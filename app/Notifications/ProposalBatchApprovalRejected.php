@@ -26,6 +26,7 @@ class ProposalBatchApprovalRejected extends Notification implements ShouldQueue
     public function toFcm($notifiable): array
     {
         return [
+            'app' => 'nikah_counselor',
             'title' => '📋 Proposal Batch needs changes',
             'body' => "Batch #{$this->batch->batch_number} wasn't approved yet: {$this->reason}",
             'data' => ['type' => 'proposal_batch_approval_rejected'],

@@ -36,15 +36,15 @@
 <h3>Step 3 — Build a Shortlist</h3>
 <p>In the <strong>Shortlist</strong> tab, search verified profiles (filter by gender/city/sect) and add promising candidates, with a short note on why each one fits. This is your own working list — nothing is sent to the client yet. If you've already saved Requirements (Step 2), check <strong>🎯 Suggested Matches</strong> at the top of this tab first — it ranks the active profile pool against what you saved and tags each one <strong>🟢 High</strong>, <strong>🟡 Medium</strong>, or <strong>⚪ Low</strong> match (a candidate is only shown if they satisfy every Must Have) so you're not searching blind.</p>
 
-<h3>Step 4 — Record Consent</h3>
-<p>Before you can send this client any proposals, get their <strong>Nikah Counseling Participation</strong> consent on file — found on the <strong>Overview</strong> tab. This isn't a formality: the system will block you from creating a proposal batch until an active consent is on file.</p>
-<p>Two ways to get it. Preferred: press <strong>🔗 Ask Them to Confirm via Link</strong> — this asks the client directly through their own secure link, and only counts once they've actually pressed "I Agree" themselves. You'll see it as "Waiting on them to confirm" until they respond. If that's not workable, use the second form below it to record consent you already got verbally, by phone, or in person — same as before. If a client ever asks to withdraw, press <strong>Revoke</strong> next to it — the record of the original consent (and the revocation) stays, nothing is deleted.</p>
+<h3>Step 4 — Verification Is Done by Customer Service</h3>
+<p>You don't verify clients or collect the verification fee (owner decision, 28 Nov 2026). After you register one of your own clients, <strong>customer service</strong> (the verification representative, 0339 111 4962) calls them, verifies them and takes the verification fee. Until then, don't work the client — no shortlist, no proposals. If it's taking long, message customer service on WhatsApp with the client's name and Profile #.</p>
+<p>Clients that come from Sallaamti itself are verified by customer service first and then assigned to you already verified — call them, ask their preferences and offer a package. Consent no longer needs a separate step: it's recorded automatically when you start a proposal batch (an admin can still revoke it).</p>
 
 <h3>Step 5 — Choosing a Package</h3>
 <p>A client picks and pays for their own Nikah counseling package directly on their secure link — you don't assign it manually any more. They see the account details (JazzCash/EasyPaisa/bank transfer, with a one-tap copy button), upload their payment screenshot, and it lands in an admin review queue. You'll see the package appear on their Overview once admin confirms the payment — nothing to do on your end except let the client know their link now has a "Choose a Package" step waiting for them.</p>
 
 <h3>Step 6 — Create &amp; Send a Proposal Batch</h3>
-<p>In the <strong>Proposal Batches</strong> tab, start a new batch (your client needs a linked Nikah profile, an active consent, and an active package first) and add up to <strong>5 candidates</strong> from your shortlist, each with an optional "why this match" note. When you're ready, press <strong>Mark as Sent</strong>.</p>
+<p>In the <strong>Proposal Batches</strong> tab, start a new batch (your client needs a linked, verified Nikah profile and an active package first — consent is recorded automatically) and add up to <strong>5 candidates</strong> from your shortlist, each with an optional "why this match" note. When you're ready, press <strong>Mark as Sent</strong>.</p>
 <p>There's no separate link to copy per candidate any more — the moment a batch is sent, those candidates simply appear on the client's <strong>one</strong> secure link, where they review each one (photo placeholder, age/city/education/profession/about, and why you suggested it) and respond Interested / Maybe / Not Interested directly. You'll see their response reflected right back in this tab.</p>
 <p>If the client's package has a proposal limit, this tab shows how many they have left and when the package expires. Sending is blocked once their limit is used up or the package has expired.</p>
 
@@ -60,11 +60,8 @@
 <p><strong>Never collect a lead's CNIC over WhatsApp — not the number, not a photo of it, not their picture.</strong> If you're registering someone remotely, check <strong>"I don't have their CNIC/photo yet — send them a secure link to upload it themselves"</strong> on the Verification step. Their profile is created without those documents, and their secure link — the same one link they use for everything else — will show a document-upload step the next time they visit it.</p>
 <p>This only works if they have a phone/WhatsApp number on file. If you only have their email, add a phone number to their account before this can be generated.</p>
 
-<h3>Collecting Their Verification Fee Payment</h3>
-<p>If a verification fee applies and your client is paying you directly (JazzCash or bank transfer), you're responsible for getting the complete document set — CNIC photos and the payment receipt — into the system together, so admin can verify everything in one pass. There are two ways to submit it, both landing in the exact same review queue as if the client had paid it themselves:</p>
-<p><strong>While registering them:</strong> the wizard's last step, <strong>Payment</strong>, lets you record the method, an optional reference number, and a photo of the receipt right there — it's optional, so skip it if they're not paying today.</p>
-<p><strong>Afterward, from their profile:</strong> open the Nikah profile (from its own page, or from the client's Overview tab if they're linked) and use the <strong>💳 Verification Fee Payment</strong> section to submit the receipt once you've collected it. This is only available for clients you registered yourself or are assigned to.</p>
-<p>Either way, this only submits the proof for admin to confirm — it does not mark the fee as paid on its own. You'll see a status note (submitted / confirmed / rejected) right there once admin has reviewed it. This is separate from the Nikah counseling package payment (Step 5 above) — the verification fee is Sallaamti's one-time "real profile" check, the package is what pays for the Nikah counseling service itself.</p>
+<h3>The Verification Fee Isn't Yours to Collect</h3>
+<p>The verification fee — Sallaamti's one-time "real profile" check — is taken by customer service when they call to verify the client, not by you. If a client tries to pay you for it, point them to customer service (0339 111 4962). Your payment work is the <strong>Nikah counseling package</strong> (Step 5): that's what you sell, and what your score and level are built on.</p>
 
 <h3>What the Client Actually Sees</h3>
 <p>Their one link shows <strong>exactly one thing at a time</strong> — whatever's next for them (confirm a consent, upload a document, choose a package, review a proposed match), never a long list of everything at once. Once nothing's waiting on them, it shows "You're All Caught Up" with a small "+N more things waiting" note if there's more queued behind whatever they just finished. Everything — their current status, active package, full proposal history, and complete activity log — is still there any time, tucked under a "Your Full Status &amp; History" section they can open, just not competing with whatever needs their attention right now.</p>
@@ -75,7 +72,7 @@
 <p>Every meaningful action — a lead received, a status change, a profile linked, requirements saved, a candidate shortlisted, a batch sent, a client's response, a package payment submitted/confirmed, a link regenerated — is logged automatically to the <strong>Timeline</strong> tab. Use it to pick up a client's history at a glance, especially useful if you're covering for another Nikah Counselor or reviewing an older case.</p>
 
 <h3>Your Level &amp; Performance</h3>
-<p>Tap your avatar (or open <strong>My Performance</strong>) to see your Quality Score — built from your Verification Rate, Paid Conversion Rate, and Compliance, the three things Sallaamti can honestly measure today — plus a real progress breakdown toward your next level: exactly how many more verified profiles, how much quality score, and how many more days you need. Levels are promoted automatically once you clear all three for a level — nothing to request, nothing to ask a coordinator about. Higher levels earn a higher commission rate on every sale.</p>
+<p>Tap your avatar (or open <strong>My Performance</strong>) to see your Quality Score — since 28 Nov 2026 it's your <strong>package conversion</strong>: how many of your verified clients bought a package — plus a real progress breakdown toward your next level: exactly how many more packages sold, how much quality score, and how many more days you need. Levels are promoted automatically once you clear all three for a level — nothing to request, nothing to ask a coordinator about. Higher levels earn a higher commission rate on every sale.</p>
 
 <h3>What's Outside Your Access</h3>
 <p>Approving/rejecting profiles, <strong>confirming</strong> a submitted verification or package payment (you can submit proof, but only admin confirms it), viewing CNIC images or a client's real phone number, and reviewing safety reports need the full Admin role. If you spot something that needs that level of action, flag it to an admin rather than trying to work around it.</p>
@@ -88,9 +85,9 @@
     <li>New lead comes in → <strong>Add Client</strong> with a phone number — their link generates itself, set a follow-up date.</li>
     <li>Understand what they want → fill in <strong>Requirements</strong>.</li>
     <li>Find candidates → check <strong>Suggested Matches</strong> (🟢/🟡/⚪ tags), then search &amp; build a <strong>Shortlist</strong>.</li>
-    <li>Record their <strong>Nikah Counseling Participation consent</strong> on Overview — required before sending proposals.</li>
+    <li>Your own client registered? <strong>Customer service verifies them</strong> — don't work them until they're verified.</li>
     <li>Client chooses &amp; pays for their own <strong>package</strong> on their link — you just wait for admin to confirm it.</li>
-    <li>Client has a registered profile, active consent, active package → start a <strong>Proposal Batch</strong>, add up to 5 candidates, <strong>Mark as Sent</strong> — no per-candidate link, they answer right on their own link.</li>
+    <li>Client is verified and has an active package → start a <strong>Proposal Batch</strong>, add up to 5 candidates, <strong>Mark as Sent</strong> — no per-candidate link, they answer right on their own link.</li>
     <li><strong>Copy Link</strong> once from their Overview tab, send it however reaches them — that one link covers everything, forever.</li>
     <li>Anything feels off (leaked link, suspicious activity)? <strong>Regenerate</strong> and, if needed, tell an admin.</li>
 </ul>
@@ -135,15 +132,15 @@
 <h3>مرحلہ 3 — شارٹ لسٹ بنائیں</h3>
 <p><strong>شارٹ لسٹ</strong> ٹیب میں، تصدیق شدہ پروفائلز تلاش کریں (جنس/شہر/فرقے کے لحاظ سے فلٹر) اور امید افزا امیدواروں کو ایک مختصر نوٹ کے ساتھ شامل کریں کہ ہر ایک کیوں موزوں ہے۔ یہ آپ کی اپنی ورکنگ فہرست ہے — ابھی کچھ بھی کلائنٹ کو نہیں بھیجا جاتا۔ اگر آپ نے پہلے سے ضروریات محفوظ کر لی ہیں (مرحلہ 2)، تو پہلے اس ٹیب کے اوپر <strong>🎯 تجویز کردہ میچز</strong> دیکھیں — یہ فعال پروفائل پول کو آپ کی محفوظ کردہ ضروریات کے مقابلے میں درجہ بندی کر کے ہر ایک کو <strong>🟢 اعلیٰ</strong>، <strong>🟡 درمیانہ</strong>، یا <strong>⚪ کم</strong> میچ کا نشان دیتا ہے (کوئی امیدوار تب ہی دکھایا جاتا ہے جب وہ ہر لازمی شرط پوری کرے) تاکہ آپ اندھیرے میں تلاش نہ کریں۔</p>
 
-<h3>مرحلہ 4 — رضامندی لینا</h3>
-<p>کسی کلائنٹ کو تجویز بھیجنے سے پہلے، اس کی <strong>نکاح مشاورت میں شرکت</strong> کی رضامندی ہونی چاہیے — یہ <strong>خلاصہ</strong> ٹیب پر ملے گی۔ جب تک یہ رضامندی نہ ہو، نظام آپ کو تجویز بھیجنے نہیں دے گا۔</p>
-<p>رضامندی لینے کے دو طریقے ہیں۔ سب سے اچھا طریقہ: <strong>🔗 انہیں لنک پر تصدیق کرنے کو کہیں</strong> بٹن دبائیں — نظام خود کلائنٹ سے ان کے اپنے محفوظ لنک پر پوچھے گا، اور رضامندی تبھی شمار ہوگی جب وہ خود "میں راضی ہوں" پر کلک کریں۔ جب تک وہ جواب نہیں دیتے، آپ کو "ان کا جواب آنے کا انتظار" نظر آئے گا۔ اگر یہ ممکن نہ ہو، تو نیچے دوسرے فارم سے وہ رضامندی درج کریں جو آپ کو پہلے ہی زبانی، فون پر، یا ملاقات میں مل چکی ہے — بالکل پہلے کی طرح۔ اگر کوئی کلائنٹ کبھی رضامندی واپس لینا چاہے، تو <strong>منسوخ کریں</strong> دبائیں — پرانا ریکارڈ ضائع نہیں ہوتا، بس منسوخ نظر آئے گا۔</p>
+<h3>مرحلہ 4 — تصدیق کسٹمر سروس کرتی ہے</h3>
+<p>آپ کلائنٹ کی تصدیق نہیں کرتے اور نہ تصدیقی فیس لیتے ہیں (مالک کا فیصلہ، 28 نومبر 2026)۔ اپنے کسی کلائنٹ کو رجسٹر کرنے کے بعد <strong>کسٹمر سروس</strong> (تصدیق کا نمائندہ، 0339 111 4962) اسے فون کر کے تصدیق کرتی ہے اور تصدیقی فیس لیتی ہے۔ تب تک اس کلائنٹ پر کام نہ کریں — نہ شارٹ لسٹ، نہ تجاویز۔ دیر ہو تو کلائنٹ کا نام اور پروفائل نمبر لکھ کر کسٹمر سروس کو واٹس ایپ کریں۔</p>
+<p>جو کلائنٹ سلامتی کی طرف سے آتے ہیں، کسٹمر سروس پہلے ان کی تصدیق کرتی ہے پھر وہ تصدیق شدہ حالت میں آپ کو ملتے ہیں — انہیں فون کریں، پسند پوچھیں اور پیکج بتائیں۔ رضامندی کا اب الگ مرحلہ نہیں: تجویز بیچ شروع کرتے ہی یہ خود ریکارڈ ہو جاتی ہے (ایڈمن اب بھی اسے منسوخ کر سکتا ہے)۔</p>
 
 <h3>مرحلہ 5 — پیکج کا انتخاب</h3>
 <p>کلائنٹ اب اپنا نکاح مشاورت پیکج خود اپنے محفوظ لنک پر منتخب اور ادا کرتا ہے — اب آپ اسے دستی طور پر تفویض نہیں کرتے۔ وہ ادائیگی کی تفصیلات دیکھتے ہیں (جاز کیش/ایزی پیسہ/بینک ٹرانسفر، ایک کلک میں کاپی کرنے کے بٹن کے ساتھ)، اپنی ادائیگی کی رسید اپلوڈ کرتے ہیں، اور یہ ایڈمن کے جائزے کی قطار میں چلی جاتی ہے۔ ایڈمن کی تصدیق کے بعد آپ کو ان کے خلاصہ پر پیکج نظر آئے گا — آپ کی طرف سے کچھ کرنے کی ضرورت نہیں، بس کلائنٹ کو بتا دیں کہ ان کے لنک پر "پیکج منتخب کریں" کا مرحلہ ان کا منتظر ہے۔</p>
 
 <h3>مرحلہ 6 — تجویز بیچ بنائیں اور بھیجیں</h3>
-<p><strong>تجویز بیچز</strong> ٹیب میں، ایک نیا بیچ شروع کریں (آپ کے کلائنٹ کے پاس پہلے سے ایک منسلک نکاح پروفائل، فعال رضامندی، اور فعال پیکج ہونا چاہیے) اور اپنی شارٹ لسٹ سے <strong>5 امیدواروں تک</strong> شامل کریں، ہر ایک کے ساتھ اختیاری "یہ میچ کیوں" نوٹ۔ تیار ہونے پر <strong>بھیجا گیا نشان زد کریں</strong> دبائیں۔</p>
+<p><strong>تجویز بیچز</strong> ٹیب میں، ایک نیا بیچ شروع کریں (آپ کے کلائنٹ کے پاس پہلے سے ایک منسلک، تصدیق شدہ نکاح پروفائل اور فعال پیکج ہونا چاہیے — رضامندی خود ریکارڈ ہو جاتی ہے) اور اپنی شارٹ لسٹ سے <strong>5 امیدواروں تک</strong> شامل کریں، ہر ایک کے ساتھ اختیاری "یہ میچ کیوں" نوٹ۔ تیار ہونے پر <strong>بھیجا گیا نشان زد کریں</strong> دبائیں۔</p>
 <p>اب ہر امیدوار کے لیے الگ لنک نہیں ہے — بیچ بھیجتے ہی وہ امیدوار سیدھا کلائنٹ کے <strong>ایک</strong> محفوظ لنک پر نظر آ جاتے ہیں، جہاں وہ ہر ایک کا جائزہ لے کر (تصویر، عمر/شہر/تعلیم/پیشہ/تعارف، اور آپ نے یہ کیوں تجویز کیا) براہ راست دلچسپی ہے / شاید / دلچسپی نہیں میں جواب دیتے ہیں۔ ان کا جواب اسی ٹیب میں فوراً نظر آ جائے گا۔</p>
 <p>اگر کلائنٹ کے پیکج میں تجویز کی حد مقرر ہے، تو یہ ٹیب دکھاتا ہے کہ ان کے پاس کتنی باقی ہیں اور پیکج کب ختم ہوگا۔ حد ختم ہونے یا پیکج کی میعاد گزرنے پر بھیجنا روک دیا جاتا ہے۔</p>
 
@@ -161,11 +158,8 @@
 <p>یہ ٹک کرنے سے پروفائل بن جائے گی، شناختی کارڈ کے بغیر بھی۔ ان کا محفوظ لنک — وہی ایک لنک جو وہ ہر کام کے لیے استعمال کرتے ہیں — اگلی بار وزٹ کرنے پر دستاویزات اپلوڈ کرنے کا مرحلہ دکھائے گا۔</p>
 <p>یاد رکھیں: یہ تب ہی کام کرے گا جب اُس کا فون/واٹس ایپ نمبر آپ نے درج کیا ہو۔ اگر صرف ای میل ہے، پہلے فون نمبر شامل کریں۔</p>
 
-<h3>ان کی تصدیقی فیس کی ادائیگی وصول کرنا</h3>
-<p>اگر تصدیقی فیس لاگو ہوتی ہے اور آپ کا کلائنٹ آپ کو براہ راست ادائیگی کر رہا ہے (جاز کیش یا بینک ٹرانسفر)، تو مکمل دستاویزات — شناختی کارڈ کی تصاویر اور ادائیگی کی رسید — ایک ساتھ نظام میں داخل کرنا آپ کی ذمہ داری ہے، تاکہ ایڈمن ایک ہی بار میں سب کچھ تصدیق کر سکے۔ اسے جمع کروانے کے دو طریقے ہیں، اور دونوں بالکل اسی جائزہ قطار میں جاتے ہیں جیسے کلائنٹ خود ادا کرتا تو جاتی۔</p>
-<p><strong>رجسٹریشن کے دوران:</strong> عمل کا آخری مرحلہ، <strong>ادائیگی</strong>، آپ کو طریقہ، اختیاری حوالہ نمبر، اور رسید کی تصویر وہیں درج کرنے دیتا ہے — یہ اختیاری ہے، اگر وہ آج ادائیگی نہیں کر رہے تو اسے چھوڑ دیں۔</p>
-<p><strong>بعد میں، پروفائل سے:</strong> نکاح پروفائل کھولیں (اس کے اپنے صفحے سے، یا کلائنٹ کے خلاصہ ٹیب سے اگر وہ منسلک ہیں) اور رسید جمع کروانے کے لیے <strong>💳 تصدیقی فیس کی ادائیگی</strong> سیکشن استعمال کریں۔ یہ صرف ان کلائنٹس کے لیے دستیاب ہے جنہیں آپ نے خود رجسٹر کیا ہو یا جو آپ کو تفویض کیے گئے ہوں۔</p>
-<p>دونوں صورتوں میں، یہ صرف ایڈمن کی تصدیق کے لیے ثبوت جمع کرواتا ہے — یہ خود بخود فیس کو ادا شدہ نشان زد نہیں کرتا۔ ایڈمن کے جائزے کے بعد آپ کو وہیں حیثیت کا نوٹ (جمع کروایا گیا / تصدیق شدہ / مسترد) نظر آئے گا۔ یہ نکاح مشاورت پیکج کی ادائیگی (اوپر مرحلہ 5) سے الگ ہے — تصدیقی فیس سلامتی کی ایک بار کی "حقیقی پروفائل" جانچ ہے، جبکہ پیکج خود نکاح مشاورت سروس کی قیمت ہے۔</p>
+<h3>تصدیقی فیس لینا آپ کا کام نہیں</h3>
+<p>تصدیقی فیس — سلامتی کی ایک بار کی "حقیقی پروفائل" جانچ — کسٹمر سروس تصدیق کے لیے فون کرتے وقت لیتی ہے، آپ نہیں۔ اگر کوئی کلائنٹ یہ فیس آپ کو دینا چاہے تو اسے کسٹمر سروس (0339 111 4962) کی طرف بھیجیں۔ آپ کا ادائیگی کا کام <strong>نکاح مشاورت پیکج</strong> ہے (مرحلہ 5): یہی آپ بیچتے ہیں، اور اسی سے آپ کا سکور اور لیول بنتا ہے۔</p>
 
 <h3>کلائنٹ کو اصل میں کیا نظر آتا ہے</h3>
 <p>ان کا ایک لنک ہمیشہ <strong>بالکل ایک ہی چیز</strong> دکھاتا ہے — جو بھی ان کے لیے اگلا مرحلہ ہو (کسی رضامندی کی تصدیق، دستاویز اپلوڈ، پیکج کا انتخاب، کسی تجویز کردہ رشتے کا جائزہ)، کبھی بھی ایک ساتھ لمبی فہرست نہیں۔ جب کچھ بھی ان کا منتظر نہ ہو تو "آپ کا سب کچھ مکمل ہے" دکھاتا ہے، اور اگر کچھ اور قطار میں ہو تو ایک چھوٹا سا "+N اور چیزیں باقی ہیں" نوٹ بھی۔ ان کی موجودہ حیثیت، فعال پیکج، مکمل تجویز کی تاریخ، اور مکمل سرگرمی کا ریکارڈ ہمیشہ موجود رہتا ہے — "آپ کی مکمل صورتحال اور تاریخ" کے نیچے، بس اس چیز کے ساتھ مقابلہ نہیں کرتا جس پر ابھی توجہ درکار ہے۔</p>
@@ -176,7 +170,7 @@
 <p>ہر اہم عمل — لیڈ موصول ہونا، حیثیت کی تبدیلی، پروفائل کا منسلک ہونا، ضروریات محفوظ ہونا، امیدوار کا شارٹ لسٹ ہونا، بیچ بھیجا جانا، کلائنٹ کا جواب، پیکج کی ادائیگی جمع/تصدیق ہونا، لنک کا دوبارہ بننا — خودکار طور پر <strong>ٹائم لائن</strong> ٹیب میں ریکارڈ ہوتا ہے۔ اسے کسی کلائنٹ کی تاریخ ایک نظر میں سمجھنے کے لیے استعمال کریں، خاص طور پر اگر آپ کسی دوسرے نکاح مشیر کی جگہ کام سنبھال رہے ہوں یا کسی پرانے کیس کا جائزہ لے رہے ہوں۔</p>
 
 <h3>آپ کی سطح اور کارکردگی</h3>
-<p>اپنی تصویر پر کلک کریں (یا <strong>میری کارکردگی</strong> کھولیں) تاکہ اپنا کوالٹی سکور دیکھ سکیں — جو آپ کی ویریفیکیشن ریٹ، ادا شدہ کنورژن ریٹ، اور کمپلائنس سے بنتا ہے، یہ تین چیزیں جو سلامتی آج ایمانداری سے ناپ سکتی ہے — ساتھ ہی اگلی سطح کی طرف اصل پیش رفت: آپ کو مزید کتنی تصدیق شدہ پروفائلز، کتنا کوالٹی سکور، اور کتنے مزید دن چاہئیں۔ کسی سطح کی تینوں شرائط پوری ہوتے ہی سطح خودکار طور پر بڑھ جاتی ہے — نہ کچھ درخواست کرنی ہے، نہ کسی کوآرڈینیٹر سے پوچھنا ہے۔ اونچی سطحیں ہر فروخت پر زیادہ کمیشن کماتی ہیں۔</p>
+<p>اپنی تصویر پر کلک کریں (یا <strong>میری کارکردگی</strong> کھولیں) تاکہ اپنا کوالٹی سکور دیکھ سکیں — 28 نومبر 2026 سے یہ آپ کی <strong>پیکج کی شرح</strong> ہے: آپ کے تصدیق شدہ کلائنٹس میں سے کتنوں نے پیکج لیا — ساتھ ہی اگلی سطح کی طرف اصل پیش رفت: آپ کو مزید کتنے پیکج، کتنا کوالٹی سکور، اور کتنے مزید دن چاہئیں۔ کسی سطح کی تینوں شرائط پوری ہوتے ہی سطح خودکار طور پر بڑھ جاتی ہے — نہ کچھ درخواست کرنی ہے، نہ کسی کوآرڈینیٹر سے پوچھنا ہے۔ اونچی سطحیں ہر فروخت پر زیادہ کمیشن کماتی ہیں۔</p>
 
 <h3>آپ کی رسائی سے باہر کیا ہے</h3>
 <p>پروفائلز کی منظوری/مسترد کرنا، جمع کروائی گئی تصدیقی یا پیکج ادائیگی کی <strong>تصدیق</strong> کرنا (آپ ثبوت جمع کروا سکتے ہیں، لیکن تصدیق صرف ایڈمن کرتا ہے)، شناختی کارڈ کی تصاویر یا کلائنٹ کا اصل موبائل نمبر دیکھنا، اور حفاظتی رپورٹس کا جائزہ لینے کے لیے مکمل ایڈمن کردار درکار ہے۔ اگر آپ کو کچھ ایسا نظر آئے جس کے لیے اس سطح کی کارروائی درکار ہو، تو خود کوئی راستہ نکالنے کی بجائے ایڈمن کو مطلع کریں۔</p>
@@ -189,9 +183,9 @@
     <li>نئی لیڈ آئے → فون نمبر کے ساتھ <strong>کلائنٹ شامل کریں</strong> — لنک خود بن جائے گا، فالو اپ تاریخ مقرر کریں۔</li>
     <li>سمجھیں وہ کیا چاہتے ہیں → <strong>ضروریات</strong> پُر کریں۔</li>
     <li>امیدوار تلاش کریں → <strong>تجویز کردہ میچز</strong> (🟢/🟡/⚪ نشانات) دیکھیں، پھر تلاش کریں اور <strong>شارٹ لسٹ</strong> بنائیں۔</li>
-    <li>خلاصہ پر ان کی <strong>نکاح مشاورت شرکت کی رضامندی</strong> درج کریں — تجاویز بھیجنے سے پہلے لازمی ہے۔</li>
+    <li>اپنا کلائنٹ رجسٹر کیا؟ <strong>تصدیق کسٹمر سروس کرتی ہے</strong> — تصدیق تک اس پر کام نہ کریں۔</li>
     <li>کلائنٹ اپنے لنک پر خود <strong>پیکج</strong> منتخب اور ادا کرے گا — آپ صرف ایڈمن کی تصدیق کا انتظار کریں۔</li>
-    <li>کلائنٹ کی رجسٹرڈ پروفائل، فعال رضامندی، اور فعال پیکج موجود ہے → <strong>تجویز بیچ</strong> شروع کریں، 5 تک امیدوار شامل کریں، <strong>بھیجا گیا نشان زد کریں</strong> — الگ لنک نہیں، وہ سیدھا اپنے ہی لنک پر جواب دیں گے۔</li>
+    <li>کلائنٹ تصدیق شدہ ہے اور فعال پیکج موجود ہے → <strong>تجویز بیچ</strong> شروع کریں، 5 تک امیدوار شامل کریں، <strong>بھیجا گیا نشان زد کریں</strong> — الگ لنک نہیں، وہ سیدھا اپنے ہی لنک پر جواب دیں گے۔</li>
     <li>ان کے خلاصہ ٹیب سے ایک بار <strong>لنک کاپی کریں</strong>، جو بھی طریقہ ان تک پہنچے اس سے بھیجیں — وہی ایک لنک ہمیشہ کے لیے سب کچھ سنبھال لے گا۔</li>
     <li>کچھ غلط محسوس ہو (لنک لیک، مشکوک سرگرمی)؟ <strong>دوبارہ بنائیں</strong> اور ضرورت پڑے تو ایڈمن کو بتائیں۔</li>
 </ul>

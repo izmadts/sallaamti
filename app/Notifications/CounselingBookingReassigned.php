@@ -26,6 +26,7 @@ class CounselingBookingReassigned extends Notification implements ShouldQueue
     public function toFcm($notifiable): array
     {
         return [
+            'app' => 'sallaamti_app',
             'title' => $this->forCounselor ? '📋 Session assigned to you' : '🔄 Counselor updated',
             'body' => $this->forCounselor
                 ? 'A session on ' . $this->booking->scheduled_at->format('d M, h:i A') . ' needs your confirmation.'

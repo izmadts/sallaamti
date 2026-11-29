@@ -49,13 +49,15 @@ class TrainingQuizQuestionSeeder extends Seeder
                 'correct_index' => 1,
             ],
             [
-                'question_en' => 'A client submits their verification fee payment. When does the "Trusted" badge appear on their profile?',
-                'question_ur' => 'ایک کلائنٹ اپنی ویریفکیشن فیس جمع کرواتا ہے۔ "Trusted" بیج ان کے پروفائل پر کب ظاہر ہوگا؟',
+                // Rewritten 28 Nov 2026 (customer service verifies now) — see
+                // migration 2026_11_28_120000 for the in-place update.
+                'question_en' => 'Who verifies a client and takes their verification fee?',
+                'question_ur' => 'کلائنٹ کی تصدیق کون کرتا ہے اور تصدیقی فیس کون لیتا ہے؟',
                 'options' => [
-                    ['text_en' => 'As soon as the payment is submitted', 'text_ur' => 'جیسے ہی ادائیگی جمع کروائی جائے'],
-                    ['text_en' => 'Only after admin confirms the payment', 'text_ur' => 'صرف ایڈمن کی طرف سے ادائیگی کی تصدیق کے بعد'],
-                    ['text_en' => 'As soon as the counselor submits it on the client\'s behalf', 'text_ur' => 'جیسے ہی کاؤنسلر کلائنٹ کی طرف سے جمع کروائے'],
-                    ['text_en' => 'It never changes based on payment', 'text_ur' => 'یہ ادائیگی کی بنیاد پر کبھی تبدیل نہیں ہوتا'],
+                    ['text_en' => 'The Nikah Counselor', 'text_ur' => 'نکاح کاؤنسلر'],
+                    ['text_en' => 'Customer service (the verification representative)', 'text_ur' => 'کسٹمر سروس (تصدیق کا نمائندہ)'],
+                    ['text_en' => 'The client\'s family', 'text_ur' => 'کلائنٹ کا خاندان'],
+                    ['text_en' => 'Nobody — it happens automatically', 'text_ur' => 'کوئی نہیں — یہ خود بخود ہو جاتا ہے'],
                 ],
                 'correct_index' => 1,
             ],
@@ -71,15 +73,17 @@ class TrainingQuizQuestionSeeder extends Seeder
                 'correct_index' => 1,
             ],
             [
-                'question_en' => 'What must exist before a Proposal Batch can be sent to a client?',
-                'question_ur' => 'کلائنٹ کو Proposal Batch بھیجنے سے پہلے کیا چیز موجود ہونی چاہیے؟',
+                // Rewritten 28 Nov 2026 (Consent step removed; pending clients
+                // are locked until customer service verifies them).
+                'question_en' => 'A client you registered shows an orange "Verification pending" marker. What should you do?',
+                'question_ur' => 'آپ کے رجسٹر کیے ہوئے کلائنٹ پر نارنجی "تصدیق باقی" کا نشان ہے۔ آپ کو کیا کرنا چاہیے؟',
                 'options' => [
-                    ['text_en' => 'The client\'s recorded consent to participate in matchmaking', 'text_ur' => 'میچ میکنگ میں شرکت کے لیے کلائنٹ کی ریکارڈ شدہ رضامندی'],
-                    ['text_en' => 'Nothing — any counselor can send a batch any time', 'text_ur' => 'کچھ نہیں — کوئی بھی کاؤنسلر کسی بھی وقت بیچ بھیج سکتا ہے'],
-                    ['text_en' => 'The client must already be Certified', 'text_ur' => 'کلائنٹ کا پہلے سرٹیفائیڈ ہونا ضروری ہے'],
-                    ['text_en' => 'Admin must create the batch himself', 'text_ur' => 'ایڈمن کو خود بیچ بنانا ضروری ہے'],
+                    ['text_en' => 'Start sending matches right away', 'text_ur' => 'فوراً رشتے بھیجنا شروع کر دیں'],
+                    ['text_en' => 'Press "Tell representative" and don\'t work the client until they\'re verified', 'text_ur' => '"نمائندے کو بتائیں" دبائیں اور تصدیق تک کلائنٹ پر کام نہ کریں'],
+                    ['text_en' => 'Collect the verification fee yourself', 'text_ur' => 'تصدیقی فیس خود لے لیں'],
+                    ['text_en' => 'Delete the client and register them again', 'text_ur' => 'کلائنٹ کو ڈیلیٹ کر کے دوبارہ رجسٹر کریں'],
                 ],
-                'correct_index' => 0,
+                'correct_index' => 1,
             ],
             [
                 'question_en' => 'You are finding matches for a female client. Which candidates can you Browse?',

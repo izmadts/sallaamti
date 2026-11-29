@@ -20,6 +20,7 @@ class NikahProfileVerified extends Notification implements ShouldQueue
     public function toFcm($notifiable): array
     {
         return [
+            'app' => 'sallaamti_app',
             'title' => '✅ Profile verified!',
             'body' => 'Congratulations! Your Nikah profile is verified and now visible to potential matches.',
             'data' => ['type' => 'profile_verified'],

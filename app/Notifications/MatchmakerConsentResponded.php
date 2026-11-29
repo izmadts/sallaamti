@@ -27,6 +27,7 @@ class MatchmakerConsentResponded extends Notification implements ShouldQueue
         $granted = $this->consentRequest->status === 'granted';
 
         return [
+            'app' => 'nikah_counselor',
             'title' => $granted ? '✅ Consent confirmed' : '❌ Consent declined',
             'body' => "{$this->lead->name} " . ($granted ? 'confirmed' : 'declined') . " their \"{$this->label()}\" consent request.",
             'data' => ['type' => 'consent_responded', 'lead_id' => (string) $this->lead->id],

@@ -20,6 +20,7 @@ class NikahPaymentConfirmed extends Notification implements ShouldQueue
     public function toFcm($notifiable): array
     {
         return [
+            'app' => 'sallaamti_app',
             'title' => '💳 Payment confirmed',
             'body' => 'Your Nikah verification fee payment has been confirmed. Our team will now review your profile.',
             'data' => ['type' => 'payment_confirmed'],

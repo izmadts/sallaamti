@@ -447,7 +447,20 @@ class ClientController extends Controller
     {
         $this->authorizeClient($lead);
         abort_unless($lead->nikah_profile_id, 422, 'This client needs a linked Nikah profile before a proposal batch can be sent to them.');
-        abort_unless($lead->hasActiveConsent('matchmaking_participation'), 422, 'Record this client\'s consent to participate in Nikah counseling (see the Consent section on Overview) before sending them proposals.');
+        // Owner (28 Nov 2026): no separate Consent step any more — it's
+        // obtained at registration / the customer-service verification call
+        // and recorded here automatically (same as the NC app's API).
+        if (!$lead->hasActiveConsent('matchmaking_participation')) {
+            MatchmakingConsent::create([
+                'lead_id' => $lead->id,
+                'consent_type' => 'matchmaking_participation',
+                'method' => 'other',
+                'notes' => 'Recorded automatically when the counselor started a proposal batch (consent is confirmed at registration/verification).',
+                'recorded_by' => auth()->id(),
+                'granted_at' => now(),
+            ]);
+            MatchmakingTimelineEvent::log($lead, $lead->nikahProfile, 'consent_recorded', MatchmakingConsent::TYPES['matchmaking_participation'] . ' consent recorded automatically (proposal batch started).');
+        }
 
         $batchNumber = ProposalBatch::where('lead_id', $lead->id)->max('batch_number') + 1;
 

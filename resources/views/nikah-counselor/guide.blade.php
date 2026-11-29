@@ -411,7 +411,7 @@
                             [__('db.Understand what they\'re looking for'), __('db.Record their requirements against their client file — age range, city, sect, education, marital status, and more.')],
                             [__('db.Search verified profiles'), __('db.Browse Sallaamti\'s verified Nikah profiles — automatically narrowed to what you recorded, so you spend less time filtering.')],
                             [__('db.Build a shortlist'), __('db.Add promising candidates, with the option to share any one\'s details straight to your WhatsApp chat with the client.')],
-                            [__('db.Mark a candidate final'), __('db.Once your client confirms they like someone, one action records their consent, moves that candidate into Proposals, and sets a 7-day follow-up automatically.')],
+                            [__('db.Mark a candidate final'), __('db.Once your client confirms they like someone, one action moves that candidate into Proposals and sets a 7-day follow-up automatically.')],
                             [__('db.See the final match'), __('db.Once your client responds "interested," it\'s highlighted clearly in Proposals — no digging through batches to find it.')],
                             [__('db.Stay in touch'), __('db.Message them in-app if they\'re active on the Sallaamti member app, or keep using WhatsApp — either way, keep notes and follow up until — in sha Allah — they\'re matched.')],
                         ] as $i => $step)

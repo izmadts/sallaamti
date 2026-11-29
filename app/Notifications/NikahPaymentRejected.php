@@ -29,6 +29,7 @@ class NikahPaymentRejected extends Notification implements ShouldQueue
     public function toFcm($notifiable): array
     {
         return [
+            'app' => 'sallaamti_app',
             'title' => '⚠️ Action needed on your Nikah payment',
             'body' => 'Your payment proof was not accepted. Please verify your profile to unlock Nikah features.',
             'data' => ['type' => 'payment_rejected'],

@@ -27,6 +27,7 @@ class VolunteerApplicationDecided extends Notification implements ShouldQueue
     public function toFcm($notifiable): array
     {
         return [
+            'app' => 'sallaamti_app',
             'title' => $this->approved ? '🎉 Volunteer application approved!' : 'Volunteer application update',
             'body' => $this->approved
                 ? 'Welcome aboard! Your Volunteer ID card is ready to download.'

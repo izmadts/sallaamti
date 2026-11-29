@@ -22,6 +22,7 @@ class NikahProfileRejected extends Notification implements ShouldQueue
     public function toFcm($notifiable): array
     {
         return [
+            'app' => 'sallaamti_app',
             'title' => 'Your profile needs a few changes',
             'body' => $this->reason,
             'data' => ['type' => 'profile_rejected'],

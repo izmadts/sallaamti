@@ -27,6 +27,7 @@ class NikahProfilePausedForNonPayment extends Notification implements ShouldQueu
     public function toFcm($notifiable): array
     {
         return [
+            'app' => 'sallaamti_app',
             'title' => '⏸️ Your Nikah profile was paused',
             'body' => $this->profile->canExtendPaymentDeadline()
                 ? 'The 7-day payment window ran out, so your profile is hidden from search. Tap to extend 7 more days.'

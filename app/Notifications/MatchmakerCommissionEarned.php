@@ -33,6 +33,7 @@ class MatchmakerCommissionEarned extends Notification implements ShouldQueue
     public function toFcm($notifiable): array
     {
         return [
+            'app' => 'nikah_counselor',
             'title' => '💰 Commission earned',
             'body' => 'You earned Rs. ' . number_format((float) $this->entry->commission_amount) . ' for ' . $this->label() . '.',
             'data' => ['type' => 'commission_earned', 'entry_id' => (string) $this->entry->id],

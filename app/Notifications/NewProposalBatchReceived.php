@@ -27,6 +27,7 @@ class NewProposalBatchReceived extends Notification implements ShouldQueue
     public function toFcm($notifiable): array
     {
         return [
+            'app' => 'sallaamti_app',
             'title' => '💍 New match proposal',
             'body' => 'Your Nikah Counselor has sent you a new proposal to review.',
             'data' => ['type' => 'proposal_batch_received', 'lead_id' => (string) $this->batch->lead_id, 'batch_id' => (string) $this->batch->id],

@@ -41,6 +41,7 @@ class CounselorLevelPromoted extends Notification implements ShouldQueue
         $label = MatchmakerApplication::LEVELS[$this->application->level];
 
         return [
+            'app' => 'nikah_counselor',
             'title' => '🎉 You\'ve been promoted!',
             'body' => "Your consistent, verified work earned you a new level: {$label}. Higher commission rates now apply.",
             'data' => ['type' => 'level_promoted', 'level' => $this->application->level],

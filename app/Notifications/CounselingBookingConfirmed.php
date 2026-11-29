@@ -23,6 +23,7 @@ class CounselingBookingConfirmed extends Notification implements ShouldQueue
     public function toFcm($notifiable): array
     {
         return [
+            'app' => 'sallaamti_app',
             'title' => '✅ Counseling session confirmed',
             'body' => $this->booking->scheduled_at->format('d M, h:i A') . ' with ' . ($this->booking->counselor?->name ?? 'your counselor'),
             'data' => ['type' => 'counseling_booking_confirmed', 'booking_id' => (string) $this->booking->id],

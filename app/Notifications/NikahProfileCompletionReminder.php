@@ -37,6 +37,7 @@ class NikahProfileCompletionReminder extends Notification implements ShouldQueue
         }
 
         return [
+            'app' => 'sallaamti_app',
             'title' => '💍 Finish your Nikah profile',
             'body' => $body,
             // type, not url — a push's data payload never carries the

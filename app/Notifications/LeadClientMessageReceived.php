@@ -27,6 +27,7 @@ class LeadClientMessageReceived extends Notification implements ShouldQueue
     public function toFcm($notifiable): array
     {
         return [
+            'app' => (int) $notifiable->id === (int) $this->message->lead?->assigned_to ? 'nikah_counselor' : 'sallaamti_app',
             'title' => '💬 New message',
             'body' => Str::limit($this->message->message, 100),
             'data' => ['type' => 'lead_client_message', 'lead_id' => (string) $this->message->lead_id],

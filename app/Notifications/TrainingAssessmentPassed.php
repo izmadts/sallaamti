@@ -27,6 +27,7 @@ class TrainingAssessmentPassed extends Notification implements ShouldQueue
     public function toFcm($notifiable): array
     {
         return [
+            'app' => 'nikah_counselor',
             'title' => '🎉 Assessment passed!',
             'body' => "You scored {$this->score}/{$this->total} and are now at the Assessed stage — more features just unlocked.",
             'data' => ['type' => 'training_assessment_passed'],

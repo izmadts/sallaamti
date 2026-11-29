@@ -13,9 +13,35 @@ use Illuminate\Http\Request;
 // "you have unread notifications," not some unrelated dashboard stat.
 class NotificationController extends Controller
 {
+    // Owner (28 Nov 2026): the Nikah Counselor app was listing the user's
+    // member-app notifications too (Nikah interests, payments, Quran Live,
+    // Wall …) — a counselor who also has a member profile saw both. Only the
+    // counselor-work notifications belong in this inbox.
+    private const NC_TYPES = [
+        \App\Notifications\CounselorLevelPromoted::class,
+        \App\Notifications\LeadsBatchAssigned::class,
+        \App\Notifications\LeadClientMessageReceived::class,
+        \App\Notifications\MatchmakerClientHired::class,
+        \App\Notifications\MatchmakerClientRegistered::class,
+        \App\Notifications\MatchmakerCommissionEarned::class,
+        \App\Notifications\MatchmakerConsentResponded::class,
+        \App\Notifications\MatchmakerLeadAssigned::class,
+        \App\Notifications\MatchmakerMutualInterestFormed::class,
+        \App\Notifications\MatchmakerProposalResponded::class,
+        \App\Notifications\NikahCounselorCertified::class,
+        \App\Notifications\ProposalBatchApprovalRejected::class,
+        \App\Notifications\ProposalBatchAwaitingApproval::class,
+        \App\Notifications\TrainingAssessmentPassed::class,
+    ];
+
+    private function mine(Request $request)
+    {
+        return $request->user()->notifications()->whereIn('type', self::NC_TYPES);
+    }
+
     public function index(Request $request): JsonResponse
     {
-        $notifications = $request->user()->notifications()->paginate(20);
+        $notifications = $this->mine($request)->paginate(20);
 
         return response()->json([
             'notifications' => $notifications->map(fn ($n) => [
@@ -26,18 +52,18 @@ class NotificationController extends Controller
                 'read' => $n->read_at !== null,
                 'created_at' => $n->created_at->toIso8601String(),
             ]),
-            'unread_count' => $request->user()->unreadNotifications()->count(),
+            'unread_count' => $this->mine($request)->whereNull('read_at')->count(),
         ]);
     }
 
     public function unreadCount(Request $request): JsonResponse
     {
-        return response()->json(['unread_count' => $request->user()->unreadNotifications()->count()]);
+        return response()->json(['unread_count' => $this->mine($request)->whereNull('read_at')->count()]);
     }
 
     public function markRead(Request $request, string $id): JsonResponse
     {
-        $notification = $request->user()->notifications()->where('id', $id)->firstOrFail();
+        $notification = $this->mine($request)->where('id', $id)->firstOrFail();
         $notification->markAsRead();
 
         return response()->json(['status' => 'ok']);
@@ -45,7 +71,9 @@ class NotificationController extends Controller
 
     public function markAllRead(Request $request): JsonResponse
     {
-        $request->user()->unreadNotifications->markAsRead();
+        // Only this inbox's own notifications — the member app keeps its own
+        // unread state.
+        $this->mine($request)->whereNull('read_at')->update(['read_at' => now()]);
 
         return response()->json(['status' => 'ok']);
     }

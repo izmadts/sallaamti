@@ -24,6 +24,7 @@ class MatchmakerMutualInterestFormed extends Notification implements ShouldQueue
     public function toFcm($notifiable): array
     {
         return [
+            'app' => 'nikah_counselor',
             'title' => '💍 Mutual interest confirmed',
             'body' => "Mutual interest confirmed for your client {$this->lead->name} — contact details are already shared, follow up on next steps.",
             'data' => ['type' => 'mutual_interest', 'lead_id' => (string) $this->lead->id],

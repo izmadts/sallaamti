@@ -19,8 +19,9 @@ class AvatarController extends Controller
 {
     public function show(User $user): StreamedResponse
     {
-        abort_unless($user->avatar && Storage::disk('private')->exists($user->avatar), 404);
+        $path = $user->apiAvatarPath();
+        abort_unless($path && Storage::disk('private')->exists($path), 404);
 
-        return Storage::disk('private')->response($user->avatar);
+        return Storage::disk('private')->response($path);
     }
 }

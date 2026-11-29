@@ -52,6 +52,7 @@ class MatchmakerProposalResponded extends Notification implements ShouldQueue
     public function toFcm($notifiable): array
     {
         return [
+            'app' => 'nikah_counselor',
             'title' => '💌 Client responded to a proposal',
             'body' => "{$this->lead->name} responded \"{$this->label()}\" to a candidate.",
             'data' => ['type' => 'proposal_responded', 'lead_id' => (string) $this->lead->id],

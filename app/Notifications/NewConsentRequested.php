@@ -33,6 +33,7 @@ class NewConsentRequested extends Notification implements ShouldQueue
     public function toFcm($notifiable): array
     {
         return [
+            'app' => 'sallaamti_app',
             'title' => '✅ Consent requested',
             'body' => 'Your Nikah Counselor is asking you to confirm: ' . $this->label(),
             'data' => ['type' => 'consent_requested', 'lead_id' => (string) $this->consentRequest->lead_id, 'consent_request_id' => (string) $this->consentRequest->id],

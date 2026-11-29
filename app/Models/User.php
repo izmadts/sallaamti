@@ -142,9 +142,25 @@ class User extends Authenticatable
     // separate, more permissive route exists for mobile.
     public function apiAvatarUrl(): string
     {
-        return $this->avatar
+        return $this->apiAvatarPath()
             ? route('api.v1.avatar', $this)
             : 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&background=0D8ABC&color=fff';
+    }
+
+    // Owner (28 Nov 2026): a Nikah Counselor's picture never showed in the
+    // apps — the only photo most counselors have is the selfie from their
+    // counselor application, which was never used as their avatar. An
+    // uploaded avatar still wins; otherwise their application selfie is used.
+    public function apiAvatarPath(): ?string
+    {
+        if ($this->avatar) {
+            return $this->avatar;
+        }
+
+        return once(fn () => \App\Models\MatchmakerApplication::where('user_id', $this->id)
+            ->whereNotNull('selfie_photo')
+            ->latest('id')
+            ->value('selfie_photo'));
     }
     public function enrollments()
     {

@@ -186,6 +186,24 @@ class NcAppSimplificationApiTest extends TestCase
         $this->assertSame([$wanted->id], $ids->all());
     }
 
+    public function test_nc_inbox_hides_member_app_notifications(): void
+    {
+        $nc = $this->makeCounselor();
+        foreach ([\App\Notifications\MatchmakerLeadAssigned::class, \App\Notifications\NikahInterestReceived::class] as $type) {
+            $nc->notifications()->create([
+                'id' => (string) \Illuminate\Support\Str::uuid(),
+                'type' => $type,
+                'data' => ['type' => class_basename($type), 'message' => $type],
+            ]);
+        }
+
+        $this->actingAs($nc)->getJson('/api/v1/matchmaker/notifications')
+            ->assertOk()
+            ->assertJsonCount(1, 'notifications')
+            ->assertJsonPath('notifications.0.type', 'MatchmakerLeadAssigned')
+            ->assertJsonPath('unread_count', 1);
+    }
+
     private function packageId(): int
     {
         return \App\Models\NikahPackage::create([

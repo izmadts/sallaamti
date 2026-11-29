@@ -23,6 +23,7 @@ class NikahGuardianMessageReceived extends Notification implements ShouldQueue
     public function toFcm($notifiable): array
     {
         return [
+            'app' => 'sallaamti_app',
             'title' => '💬 New message',
             'body' => \Illuminate\Support\Str::limit($this->message->message, 100),
             'data' => ['type' => 'guardian_message', 'interest_id' => (string) $this->message->nikah_interest_id],

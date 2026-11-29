@@ -29,6 +29,7 @@ class MatchmakerClientHired extends Notification implements ShouldQueue
     public function toFcm($notifiable): array
     {
         return [
+            'app' => 'nikah_counselor',
             'title' => '🤝 A member chose you as their counselor',
             'body' => "{$this->lead->name} selected you to help with their Nikah search — they already have a verified profile.",
             'data' => ['type' => 'client_hired', 'lead_id' => (string) $this->lead->id],

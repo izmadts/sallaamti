@@ -29,6 +29,7 @@ class MatchmakerClientRegistered extends Notification implements ShouldQueue
     public function toFcm($notifiable): array
     {
         return [
+            'app' => 'nikah_counselor',
             'title' => '📝 Client registered themselves',
             'body' => "{$this->lead->name} completed their own Nikah profile registration via their progress link.",
             'data' => ['type' => 'client_registered', 'lead_id' => (string) $this->lead->id],

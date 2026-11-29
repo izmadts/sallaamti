@@ -47,6 +47,7 @@ class MatchmakerLeadAssigned extends Notification implements ShouldQueue
     public function toFcm($notifiable): array
     {
         return [
+            'app' => 'nikah_counselor',
             'title' => 'New client assigned',
             'body' => "{$this->lead->name} has been assigned to you.",
             'data' => ['type' => 'lead_assigned', 'lead_id' => (string) $this->lead->id],

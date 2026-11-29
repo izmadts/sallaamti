@@ -23,6 +23,7 @@ class NikahInterestReceived extends Notification implements ShouldQueue
     public function toFcm($notifiable): array
     {
         return [
+            'app' => 'sallaamti_app',
             'title' => '💌 New interest request',
             'body' => 'Someone has sent you an interest request on Sallaamti Nikah.',
             'data' => ['type' => 'interest_received', 'interest_id' => (string) $this->interest->id],

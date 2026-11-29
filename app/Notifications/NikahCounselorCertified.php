@@ -24,6 +24,7 @@ class NikahCounselorCertified extends Notification implements ShouldQueue
     public function toFcm($notifiable): array
     {
         return [
+            'app' => 'nikah_counselor',
             'title' => '🎉 You\'re certified!',
             'body' => 'Your application has been approved — you are now a Certified Sallaamti Nikah Counselor (' . $this->application->counselor_code . ').',
             'data' => ['type' => 'counselor_certified'],
