@@ -119,6 +119,42 @@ class LeadsDataCheck extends Command
         }
         $this->info($fix ? 'Linked/updated ' . count($rows) . ' lead(s).' : 'Nothing changed. Run with --fix to link them.');
 
+        // ---- 2 (fix) ----
+        // After linking, any lead still marked Verified without a verified
+        // profile gets the status its account/profile really gives it. A
+        // link to a profile that no longer exists (deleted) is cleared.
+        if ($fix) {
+            $this->newLine();
+            $corrected = 0;
+            $still = Lead::with('nikahProfile')->where('status', 'verified')->get()
+                ->filter(fn (Lead $l) => $l->nikahProfile?->verification_status !== 'verified');
+            foreach ($still as $lead) {
+                $changes = [];
+                $profile = $lead->nikahProfile;
+                if ($lead->nikah_profile_id && !$profile) {
+                    $changes['nikah_profile_id'] = null;
+                }
+                $hasAccount = (bool) $profile;
+                if (!$profile && $lead->phone) {
+                    $uid = $byKey[Lead::phoneKey($lead->phone)] ?? null;
+                    if ($uid) {
+                        $hasAccount = true;
+                        $profile = User::find($uid)?->nikahProfile;
+                        if ($profile) {
+                            $changes['nikah_profile_id'] = $profile->id;
+                        }
+                    }
+                }
+                $changes['status'] = Lead::statusFromProfile($profile, $hasAccount) ?? 'contacted';
+                $lead->forceFill($changes)->saveQuietly();
+                MatchmakingTimelineEvent::log($lead, $profile, 'status_changed',
+                    'Status corrected to ' . Lead::statusLabel($changes['status']) . ' (data check: was Verified without a verified profile'
+                    . (array_key_exists('nikah_profile_id', $changes) && $changes['nikah_profile_id'] === null ? '; linked profile no longer exists' : '') . ').');
+                $corrected++;
+            }
+            $this->info("2 (fix). Verified leads without a verified profile corrected: {$corrected}");
+        }
+
         return self::SUCCESS;
     }
 

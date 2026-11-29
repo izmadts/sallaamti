@@ -112,10 +112,14 @@ class LeadSixStatusesTest extends TestCase
         $lead = $this->legacyLead('contacted');
         $lead->forceFill(['phone' => '0300-111 2233'])->saveQuietly();
         $wrong = $this->legacyLead('verified', $this->makeProfile('pending')->id);
+        $deletedProfile = $this->makeProfile('verified');
+        $dangling = $this->legacyLead('verified', $deletedProfile->id);
+
+        \Illuminate\Support\Facades\DB::table('nikah_profiles')->where('id', $deletedProfile->id)->delete();
 
         $this->artisan('leads:data-check')
             ->expectsOutputToContain('1. Verified profiles with no linked lead: 1')
-            ->expectsOutputToContain('should be 0): 1')
+            ->expectsOutputToContain('should be 0): 2')
             ->expectsOutputToContain('3. Unlinked leads whose phone matches an account: 1 (1 with a Nikah profile)')
             ->assertSuccessful();
         $this->assertNull($lead->fresh()->nikah_profile_id, 'report only without --fix');
@@ -123,7 +127,12 @@ class LeadSixStatusesTest extends TestCase
         $this->artisan('leads:data-check', ['--fix' => true])->assertSuccessful();
         $this->assertSame($profile->id, $lead->fresh()->nikah_profile_id);
         $this->assertSame('verified', $lead->fresh()->status);
-        $this->assertSame('verified', $wrong->fresh()->status, 'check 2 only reports');
+        // Check 2 under --fix: the real status from the profile; a link to a
+        // deleted profile is cleared.
+        $this->assertSame('pending_payment', $wrong->fresh()->status);
+        $this->assertNull($dangling->fresh()->nikah_profile_id);
+        $this->assertSame('contacted', $dangling->fresh()->status);
+        $this->assertSame(0, Lead::where('status', 'verified')->whereNull('nikah_profile_id')->count());
     }
 
     public function test_closed_is_never_moved_automatically(): void
