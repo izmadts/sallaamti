@@ -13,46 +13,30 @@
         <div class="max-w-6xl mx-auto sm:px-6 lg:px-8 space-y-6">
 
             <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                {{-- Owner, 14 Nov 2026: Hot leads first, and a count of paid + verified. --}}
-                <a href="{{ route('admin.leads.index', ['status' => ['hot']]) }}" class="rounded-lg shadow-sm p-3 text-center hover:opacity-90" style="background:#fee2e2">
-                    <p class="text-xl font-bold" style="color:#dc2626">{{ $stats['hot'] }}</p>
-                    <p class="text-xs" style="color:#991b1b">🔥 Hot</p>
-                </a>
-                <div class="bg-white rounded-lg shadow-sm p-3 text-center">
-                    <p class="text-xl font-bold text-blue-600">{{ $stats['new'] }}</p>
+                {{-- Owner, 21 Nov 2026: one card per status, the final six in order. --}}
+                <a href="{{ route('admin.leads.index', ['status' => ['new']]) }}" class="bg-white rounded-lg shadow-sm p-3 text-center hover:bg-gray-50">
+                    <p class="text-xl font-bold" style="color:#2563eb">{{ $stats['new'] }}</p>
                     <p class="text-xs text-gray-500">New</p>
-                </div>
-                <div class="bg-white rounded-lg shadow-sm p-3 text-center">
-                    <p class="text-xl font-bold text-amber-600">{{ $stats['contacted'] }}</p>
+                </a>
+                <a href="{{ route('admin.leads.index', ['status' => ['contacted']]) }}" class="bg-white rounded-lg shadow-sm p-3 text-center hover:bg-gray-50">
+                    <p class="text-xl font-bold" style="color:#d97706">{{ $stats['contacted'] }}</p>
                     <p class="text-xs text-gray-500">Follow-up</p>
-                </div>
-                {{-- Owner (21 Nov 2026): the real live Nikah pipeline, accurate
-                     against current account/profile/payment state (see
-                     Lead::statusFromProfile() — the same logic that keeps
-                     each lead's status in sync). Account Created = signed up,
-                     no profile yet; Registered = profile made, fee not paid
-                     yet; Profile · Fee Due = profile made, fee not paid yet (owner 21 Nov),
-                     review; Verified = fee-free verified (e.g. widowed/
-                     divorced); Paid = fee paid + verified. --}}
-                <div class="bg-white rounded-lg shadow-sm p-3 text-center">
-                    <p class="text-xl font-bold text-cyan-600">{{ $stats['account_registered'] }}</p>
+                </a>
+                <a href="{{ route('admin.leads.index', ['status' => ['account_registered']]) }}" class="bg-white rounded-lg shadow-sm p-3 text-center hover:bg-gray-50">
+                    <p class="text-xl font-bold" style="color:#0891b2">{{ $stats['account_registered'] }}</p>
                     <p class="text-xs text-gray-500">Account Created</p>
-                </div>
-                <div class="bg-white rounded-lg shadow-sm p-3 text-center">
-                    <p class="text-xl font-bold text-purple-600">{{ $stats['registered'] }}</p>
-                    <p class="text-xs text-gray-500">Profile · Free (Verify Due)</p>
-                </div>
-                <div class="bg-white rounded-lg shadow-sm p-3 text-center">
-                    <p class="text-xl font-bold text-orange-600">{{ $stats['pending_payment'] }}</p>
-                    <p class="text-xs text-gray-500">Profile · Fee Due</p>
-                </div>
-                <div class="bg-white rounded-lg shadow-sm p-3 text-center">
-                    <p class="text-xl font-bold text-emerald-600">{{ $stats['verified'] }}</p>
-                    <p class="text-xs text-gray-500">Free Verified</p>
-                </div>
-                <a href="{{ route('admin.leads.index', ['status' => ['paid']]) }}" class="bg-white rounded-lg shadow-sm p-3 text-center hover:bg-gray-50">
-                    <p class="text-xl font-bold" style="color:#ca8a04">{{ $stats['paid'] }}</p>
-                    <p class="text-xs text-gray-500">💰 Paid Verified</p>
+                </a>
+                <a href="{{ route('admin.leads.index', ['status' => ['pending_payment']]) }}" class="bg-white rounded-lg shadow-sm p-3 text-center hover:bg-gray-50">
+                    <p class="text-xl font-bold" style="color:#ea580c">{{ $stats['pending_payment'] }}</p>
+                    <p class="text-xs text-gray-500">Profile · Payment Pending</p>
+                </a>
+                <a href="{{ route('admin.leads.index', ['status' => ['verified']]) }}" class="bg-white rounded-lg shadow-sm p-3 text-center hover:bg-gray-50">
+                    <p class="text-xl font-bold" style="color:#059669">{{ $stats['verified'] }}</p>
+                    <p class="text-xs text-gray-500">Verified</p>
+                </a>
+                <a href="{{ route('admin.leads.index', ['status' => ['closed']]) }}" class="bg-white rounded-lg shadow-sm p-3 text-center hover:bg-gray-50">
+                    <p class="text-xl font-bold" style="color:#6b7280">{{ $stats['closed'] }}</p>
+                    <p class="text-xs text-gray-500">Closed</p>
                 </a>
                 <a href="{{ route('admin.leads.index', ['follow_ups_due' => 1]) }}" class="bg-white rounded-lg shadow-sm p-3 text-center hover:bg-gray-50 {{ request()->boolean('follow_ups_due') ? 'ring-2 ring-red-300' : '' }}">
                     <p class="text-xl font-bold text-red-600">{{ $stats['follow_ups_due'] }}</p>

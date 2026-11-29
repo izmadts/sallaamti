@@ -179,7 +179,7 @@ class ClientProfileController extends Controller
             $validated['payment_amount'] = NikahProfile::feeForMaritalStatus($validated['marital_status'] ?? null, $gender, $validated['city'] ?? null);
             $profile = NikahProfile::create($validated);
 
-            $lead->update(['nikah_profile_id' => $profile->id, 'status' => 'registered']);
+            $lead->update(['nikah_profile_id' => $profile->id, 'status' => \App\Models\Lead::statusForLinkedProfile($profile->id)]);
             MatchmakingTimelineEvent::log($lead, $profile, 'registration_started', 'Matchmaker started assisted registration.');
             MatchmakingTimelineEvent::log($lead, $profile, 'credentials_issued', 'Login credentials generated and shown to the Nikah Counselor for hand-off.');
 

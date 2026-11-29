@@ -65,8 +65,8 @@ class CounselorActivity
 
         return self::bulkFor([$user->id])[$user->id] + [
             'contacted' => $base()->where('status', 'contacted')->count(),
-            'registered' => $base()->whereIn('status', ['registered', 'account_registered'])->count(),
-            'paid' => $base()->whereIn('status', ['paid', 'verified'])->count(),
+            'registered' => $base()->whereIn('status', ['account_registered', 'pending_payment'])->count(),
+            'paid' => $base()->where('status', 'verified')->count(),
             'last_activity' => $base()->max('updated_at'),
         ];
     }

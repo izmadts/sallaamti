@@ -19,6 +19,12 @@ class LeadsIndexTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(\Database\Seeders\RoleSeeder::class);
+    }
+
     private function makeAdmin(): User
     {
         $user = User::create([
@@ -27,6 +33,7 @@ class LeadsIndexTest extends TestCase
             'password' => Hash::make('password'),
             'is_active' => true,
         ]);
+        $user->forceFill(['is_active' => true, 'email_verified_at' => now()])->save();
         $user->assignRole('admin');
 
         return $user;
@@ -39,7 +46,7 @@ class LeadsIndexTest extends TestCase
         Lead::create(['name' => 'B', 'status' => 'account_registered', 'source' => 'manual']);
         Lead::create(['name' => 'C', 'status' => 'pending_payment', 'source' => 'manual']);
         Lead::create(['name' => 'D', 'status' => 'verified', 'source' => 'manual']);
-        Lead::create(['name' => 'E', 'status' => 'paid', 'source' => 'manual']);
+        Lead::create(['name' => 'E', 'status' => 'closed', 'source' => 'manual']);
 
         $this->actingAs($admin)->get('/admin/leads')->assertOk();
     }
@@ -47,10 +54,10 @@ class LeadsIndexTest extends TestCase
     public function test_leads_index_loads_with_status_filter_and_each_sort(): void
     {
         $admin = $this->makeAdmin();
-        Lead::create(['name' => 'A', 'status' => 'hot', 'source' => 'manual']);
+        Lead::create(['name' => 'A', 'status' => 'contacted', 'source' => 'manual']);
         Lead::create(['name' => 'B', 'status' => 'new', 'source' => 'manual']);
 
-        $this->actingAs($admin)->get('/admin/leads?status[]=hot')->assertOk();
+        $this->actingAs($admin)->get('/admin/leads?status[]=contacted')->assertOk();
         $this->actingAs($admin)->get('/admin/leads?sort=newest')->assertOk();
         $this->actingAs($admin)->get('/admin/leads?sort=follow_up')->assertOk();
         $this->actingAs($admin)->get('/admin/leads?sort=priority')->assertOk();

@@ -48,48 +48,44 @@ class Lead extends Model
     // `auto` = set by the system from the linked account/profile (see
     // syncAutoStatus()); staff can still pick any status by hand.
     public const STATUSES = [
-        // Owner, 14 Nov 2026: Hot on top; "Paid" tag for verified + paid; Contacted shown as "Follow-up";
-        // the two Registered steps named clearly.
-        // Owner, 21 Nov 2026: labels = the real meaning (statusFromProfile): pending_payment = profile made, fee not
-        // paid yet; registered = profile made, no fee due (free) and not verified yet; verified = Free Verified.
-        'hot'                => ['label' => '🔥 Hot',             'bg' => '#dc2626', 'fg' => '#ffffff',  'auto' => false],
-        'pending_payment'    => ['label' => 'Profile · Fee Due',  'bg' => '#ffedd5', 'fg' => '#9a3412',  'auto' => true],
-        'interested'         => ['label' => 'Interested',         'bg' => '#dcfce7', 'fg' => '#166534',  'auto' => false],
-        'account_registered' => ['label' => 'Account Created', 'bg' => '#cffafe', 'fg' => '#155e75', 'auto' => true],
-        'registered'         => ['label' => 'Profile · Free (Verify Due)', 'bg' => '#f3e8ff', 'fg' => '#6b21a8', 'auto' => true],
-        'new'                => ['label' => 'New',                'bg' => '#dbeafe', 'fg' => '#1e40af',  'auto' => false],
-        'contacted'          => ['label' => 'Follow-up',          'bg' => '#fef9c3', 'fg' => '#854d0e',  'auto' => false],
-        'paid'               => ['label' => '💰 Paid Verified', 'bg' => '#ca8a04', 'fg' => '#ffffff',  'auto' => true],
-        'verified'           => ['label' => 'Free Verified',      'bg' => '#059669', 'fg' => '#ffffff',  'auto' => true],
-        'matched'            => ['label' => 'Matched',            'bg' => '#fce7f3', 'fg' => '#9d174d',  'auto' => false],
-        'not_interested'     => ['label' => 'Not Interested',     'bg' => '#fee2e2', 'fg' => '#b91c1c',  'auto' => false],
-        'number_not_valid'   => ['label' => 'Number Not Valid',   'bg' => '#e7e5e4', 'fg' => '#44403c',  'auto' => false],
-        'closed'             => ['label' => 'Closed',             'bg' => '#f3f4f6', 'fg' => '#4b5563',  'auto' => false],
+        // Owner, 21 Nov 2026: the final six, in this order. The old Hot /
+        // Interested / Registered / Paid / Matched / Not Interested / Number
+        // Not Valid keys are folded in by `php artisan leads:sync-statuses`
+        // (see LEGACY_STATUS_MAP).
+        'new'                => ['label' => 'New',                         'bg' => '#dbeafe', 'fg' => '#1e40af', 'auto' => false],
+        'contacted'          => ['label' => 'Follow-up',                   'bg' => '#fef9c3', 'fg' => '#854d0e', 'auto' => false],
+        'account_registered' => ['label' => 'Account Created',             'bg' => '#cffafe', 'fg' => '#155e75', 'auto' => true],
+        'pending_payment'    => ['label' => 'Profile · Payment Pending',   'bg' => '#ffedd5', 'fg' => '#9a3412', 'auto' => true],
+        'verified'           => ['label' => 'Verified',                    'bg' => '#059669', 'fg' => '#ffffff', 'auto' => true],
+        'closed'             => ['label' => 'Closed',                      'bg' => '#f3f4f6', 'fg' => '#4b5563', 'auto' => false],
+    ];
+
+    // Old status key => one of the six (owner, 21 Nov 2026). Applied as a
+    // data migration by leads:sync-statuses, with a timeline note per lead.
+    public const LEGACY_STATUS_MAP = [
+        'hot' => 'contacted',
+        'interested' => 'contacted',
+        'registered' => 'pending_payment',
+        'paid' => 'verified',
+        'matched' => 'verified',
+        'not_interested' => 'closed',
+        'number_not_valid' => 'closed',
     ];
 
     // No call-back needed for these, so they never show in "Follow-ups Due".
-    public const NO_FOLLOW_UP_STATUSES = ['registered', 'paid', 'verified', 'matched', 'not_interested', 'number_not_valid', 'closed'];
+    public const NO_FOLLOW_UP_STATUSES = ['verified', 'closed'];
 
     // Dead ends: not anyone's open task.
-    public const INACTIVE_STATUSES = ['not_interested', 'number_not_valid', 'closed'];
+    public const INACTIVE_STATUSES = ['closed'];
 
     // The system may move a lead automatically only while it is in one of
-    // these; a manual decision (not interested, wrong number, closed) or a
-    // match is never overwritten.
-    public const AUTO_FROM_STATUSES = ['new', 'contacted', 'interested', 'account_registered', 'registered', 'pending_payment', 'paid', 'verified', 'hot'];
-
-    // A Hot lead (set by staff) stays Hot until it reaches one of these; an
-    // account or an unpaid profile alone does not take it off the top.
-    public const HOT_EXIT_STATUSES = ['paid', 'verified'];
+    // these; Closed (a staff decision) is never overwritten.
+    public const AUTO_FROM_STATUSES = ['new', 'contacted', 'account_registered', 'pending_payment', 'verified'];
 
     // The system may move a lead from $from to $to.
     public static function canAutoMove(?string $from, ?string $to): bool
     {
-        if (!$to || $to === $from || !in_array($from, self::AUTO_FROM_STATUSES, true)) {
-            return false;
-        }
-
-        return $from !== 'hot' || in_array($to, self::HOT_EXIT_STATUSES, true);
+        return $to && $to !== $from && in_array($from, self::AUTO_FROM_STATUSES, true);
     }
 
     public static function statusKeys(): array
@@ -256,20 +252,22 @@ class Lead extends Model
     // when there is nothing to go on (no account with this phone).
     public static function statusFromProfile(?NikahProfile $profile, bool $hasAccount): ?string
     {
+        // Owner, 21 Nov 2026: verified profile -> Verified; any profile not
+        // verified yet -> Profile · Payment Pending; account only -> Account
+        // Created.
         if ($profile) {
-            if ($profile->verification_status === 'verified') {
-                // Paid tag (owner, 14 Nov 2026): verified AND the fee was paid;
-                // fee-free verified profiles (e.g. widowed/divorced) stay "Verified".
-                return ($profile->payment_status === 'confirmed' && (float) $profile->payment_amount > 0) ? 'paid' : 'verified';
-            }
-            if (in_array($profile->payment_status, ['unpaid', 'submitted', 'rejected'], true) && (float) $profile->payment_amount > 0) {
-                return 'pending_payment';
-            }
-
-            return 'registered';
+            return $profile->verification_status === 'verified' ? 'verified' : 'pending_payment';
         }
 
         return $hasAccount ? 'account_registered' : null;
+    }
+
+    // Status for a lead that has just been linked to a Nikah profile (or
+    // registered by staff): whatever the profile says, never Closed by
+    // accident.
+    public static function statusForLinkedProfile(?int $profileId): string
+    {
+        return self::statusFromProfile($profileId ? NikahProfile::find($profileId) : null, true) ?? 'pending_payment';
     }
 
     // Moves the lead to $status if the system is allowed to (see

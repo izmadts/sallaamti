@@ -103,8 +103,7 @@ class LeadController extends Controller
         $placeholders = implode(',', array_fill(0, count($dueStatuses), '?'));
         $dueSql = "next_follow_up_at IS NOT NULL AND DATE(next_follow_up_at) <= ? AND status NOT IN ({$placeholders})";
         $dueBindings = array_merge([$today], $dueStatuses);
-        // Sort (owner, 12 Nov 2026): "priority" (default) = Hot leads first
-        // (owner, 14 Nov 2026), then due follow-ups, then by status priority (Lead::STATUSES order), newest first
+        // Sort (owner, 12 Nov 2026): "priority" (default) = due follow-ups, then by status priority (Lead::STATUSES order), newest first
         // within a status. "newest" and "follow_up" are plain orders.
         $sort = in_array($request->input('sort'), ['priority', 'newest', 'follow_up'], true) ? $request->input('sort') : 'priority';
         if ($sort === 'newest') {
@@ -112,8 +111,7 @@ class LeadController extends Controller
         } elseif ($sort === 'follow_up') {
             $query->orderByRaw('next_follow_up_at IS NULL')->orderBy('next_follow_up_at')->orderByDesc('created_at');
         } else {
-            $query->orderByRaw("CASE WHEN status = 'hot' THEN 0 ELSE 1 END")
-                ->orderByRaw("CASE WHEN {$dueSql} THEN 0 ELSE 1 END", $dueBindings)
+            $query->orderByRaw("CASE WHEN {$dueSql} THEN 0 ELSE 1 END", $dueBindings)
                 ->orderByRaw("CASE WHEN {$dueSql} THEN next_follow_up_at END ASC", $dueBindings)
                 ->orderByRaw(Lead::statusPrioritySql())
                 ->orderByDesc('created_at');
@@ -153,7 +151,6 @@ class LeadController extends Controller
         $today = now()->toDateString();
         $dueStatuses = Lead::NO_FOLLOW_UP_STATUSES;
         $stats = [
-            'hot' => Lead::where('status', 'hot')->count(),
             'new' => Lead::where('status', 'new')->count(),
             'contacted' => Lead::where('status', 'contacted')->count(),
             // Owner (21 Nov 2026): the old card set only ever showed
@@ -168,10 +165,9 @@ class LeadController extends Controller
             // accurate as profiles/payments change (see syncForProfile()/
             // syncForUser(), called from NikahProfile/User observers).
             'account_registered' => Lead::where('status', 'account_registered')->count(),
-            'registered' => Lead::where('status', 'registered')->count(),
             'pending_payment' => Lead::where('status', 'pending_payment')->count(),
             'verified' => Lead::where('status', 'verified')->count(),
-            'paid' => Lead::where('status', 'paid')->count(),
+            'closed' => Lead::where('status', 'closed')->count(),
             'follow_ups_due' => Lead::whereDate('next_follow_up_at', '<=', $today)->whereNotIn('status', $dueStatuses)->count(),
             // Renamed in the view to "Package Payment Due" — kept as its
             // own figure since it's a real, separate thing (a matchmaking
@@ -472,8 +468,8 @@ class LeadController extends Controller
             'gender' => $lead->gender,
         ]);
 
-        $lead->update(['status' => 'registered']);
-
+        // Status stays as is until the profile exists (owner's six statuses
+        // have no "registration in progress" step); linkProfile() sets it.
         MatchmakingTimelineEvent::log($lead, null, 'registration_started', 'Admin started assisted registration.');
 
         return redirect()->route('admin.nikah.profiles.create.step', 'account')
@@ -489,7 +485,7 @@ class LeadController extends Controller
 
         $validated = $request->validate(['nikah_profile_id' => ['required', 'exists:nikah_profiles,id']]);
 
-        $lead->update(['nikah_profile_id' => $validated['nikah_profile_id'], 'status' => 'registered']);
+        $lead->update(['nikah_profile_id' => $validated['nikah_profile_id'], 'status' => Lead::statusForLinkedProfile((int) $validated['nikah_profile_id'])]);
 
         MatchmakingTimelineEvent::log($lead, $lead->nikahProfile, 'profile_linked', 'Sallaamti Nikah profile linked to this lead.');
 
@@ -835,8 +831,8 @@ class LeadController extends Controller
                 'city' => $areas[$user->id] ?? null,
                 'assigned' => $base()->count(),
                 'contacted' => $base()->where('status', 'contacted')->count(),
-                'registered' => $base()->whereIn('status', ['registered', 'account_registered'])->count(),
-                'paid' => $base()->whereIn('status', ['paid', 'verified'])->count(),
+                'registered' => $base()->whereIn('status', ['account_registered', 'pending_payment'])->count(),
+                'paid' => $base()->where('status', 'verified')->count(),
                 'last_activity' => $base()->max('updated_at'),
             ];
         })->filter(fn ($row) => $row['assigned'] > 0)->sortByDesc('assigned')->values();

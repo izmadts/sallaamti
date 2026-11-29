@@ -74,7 +74,7 @@ class ClientController extends Controller
         $stats = [
             'new' => (clone $mine)->where('status', 'new')->count(),
             'contacted' => (clone $mine)->where('status', 'contacted')->count(),
-            'registered' => (clone $mine)->where('status', 'registered')->count(),
+            'registered' => (clone $mine)->whereIn('status', ['pending_payment', 'verified'])->count(),
             'follow_ups_due' => (clone $mine)->whereDate('next_follow_up_at', '<=', now())->whereNotIn('status', \App\Models\Lead::NO_FOLLOW_UP_STATUSES)->count(),
         ];
 
@@ -270,8 +270,6 @@ class ClientController extends Controller
             'gender' => $lead->gender,
         ]);
 
-        $lead->update(['status' => 'registered']);
-
         MatchmakingTimelineEvent::log($lead, null, 'registration_started', 'Nikah Counselor started assisted registration.');
 
         return redirect()->route('matchmaker.nikah.profiles.create.step', 'account')
@@ -284,7 +282,7 @@ class ClientController extends Controller
 
         $validated = $request->validate(['nikah_profile_id' => ['required', 'exists:nikah_profiles,id']]);
 
-        $lead->update(['nikah_profile_id' => $validated['nikah_profile_id'], 'status' => 'registered']);
+        $lead->update(['nikah_profile_id' => $validated['nikah_profile_id'], 'status' => \App\Models\Lead::statusForLinkedProfile((int) $validated['nikah_profile_id'])]);
 
         MatchmakingTimelineEvent::log($lead, $lead->nikahProfile, 'profile_linked', 'Sallaamti Nikah profile linked to this client.');
 

@@ -455,7 +455,7 @@ class NikahProfileWizardController extends Controller
                 'gender' => $accountData['gender'],
                 'phone' => $isEmail ? null : $identifier,
                 'email' => $isEmail ? strtolower($identifier) : null,
-                'status' => 'registered',
+                'status' => \App\Models\Lead::statusForLinkedProfile($profile->id),
                 'assigned_to' => auth()->id(),
                 'nikah_profile_id' => $profile->id,
                 'source' => 'manual',

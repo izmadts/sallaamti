@@ -26,7 +26,7 @@ class MetaController extends Controller
             // payment-confirmed-by-admin. Still kept in lead_status_meta
             // below so a lead already Paid (set from the admin web panel)
             // still renders its own badge correctly in this app.
-            'lead_statuses' => collect(\App\Models\Lead::statusOptions())->except('paid')->all(),
+            'lead_statuses' => \App\Models\Lead::statusOptions(),
             // Badge colours + priority order, for apps that want them.
             'lead_status_meta' => collect(\App\Models\Lead::STATUSES)->map(fn ($s, $k) => ['label' => $s['label'], 'bg' => $s['bg'], 'fg' => $s['fg'], 'auto' => $s['auto']])->all(),
             'lead_sources' => [

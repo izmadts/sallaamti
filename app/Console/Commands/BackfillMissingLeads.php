@@ -51,7 +51,7 @@ class BackfillMissingLeads extends Command
                 'gender' => $user?->gender,
                 'phone' => $user?->phone,
                 'email' => $user?->email,
-                'status' => 'registered',
+                'status' => Lead::statusForLinkedProfile($profile->id),
                 'assigned_to' => $profile->created_by,
                 'nikah_profile_id' => $profile->id,
                 'source' => 'manual',

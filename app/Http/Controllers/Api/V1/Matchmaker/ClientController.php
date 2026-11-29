@@ -89,7 +89,7 @@ class ClientController extends Controller
         $stats = [
             'new' => (clone $mine)->where('status', 'new')->count(),
             'contacted' => (clone $mine)->where('status', 'contacted')->count(),
-            'registered' => (clone $mine)->where('status', 'registered')->count(),
+            'registered' => (clone $mine)->whereIn('status', ['pending_payment', 'verified'])->count(),
             'follow_ups_due' => (clone $mine)->whereDate('next_follow_up_at', '<=', now())->whereNotIn('status', \App\Models\Lead::NO_FOLLOW_UP_STATUSES)->count(),
         ];
 
@@ -163,10 +163,9 @@ class ClientController extends Controller
             'email' => ['nullable', 'email', 'max:255'],
             'looking_for' => ['nullable', 'in:self,family_member'],
             'source' => ['sometimes', 'required', 'in:facebook,instagram,whatsapp,website,phone,referral,manual,other'],
-            // 'paid' excluded (owner, 21 Nov 2026) — see MetaController's
-            // matching comment; this is the enforcement side of the same
-            // policy, in case a stale app build still submits it.
-            'status' => ['sometimes', 'required', 'in:' . implode(',', array_diff(\App\Models\Lead::statusKeys(), ['paid']))],
+            // 'verified' excluded: customer service verifies, not counselors
+            // (owner, 28 Nov 2026); it is set from the profile automatically.
+            'status' => ['sometimes', 'required', 'in:' . implode(',', array_diff(\App\Models\Lead::statusKeys(), ['verified']))],
             'notes' => ['nullable', 'string', 'max:2000'],
             'next_follow_up_at' => ['nullable', 'date'],
             'assigned_to' => [$canManageTeam ? 'nullable' : 'prohibited', 'exists:users,id'],
@@ -201,7 +200,7 @@ class ClientController extends Controller
 
         $validated = $request->validate(['nikah_profile_id' => ['required', 'exists:nikah_profiles,id']]);
 
-        $lead->update(['nikah_profile_id' => $validated['nikah_profile_id'], 'status' => 'registered']);
+        $lead->update(['nikah_profile_id' => $validated['nikah_profile_id'], 'status' => \App\Models\Lead::statusForLinkedProfile((int) $validated['nikah_profile_id'])]);
 
         MatchmakingTimelineEvent::log($lead, $lead->nikahProfile, 'profile_linked', 'Sallaamti Nikah profile linked to this client.');
 

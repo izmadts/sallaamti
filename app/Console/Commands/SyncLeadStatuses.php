@@ -24,6 +24,35 @@ class SyncLeadStatuses extends Command
     {
         $dry = (bool) $this->option('dry-run');
 
+        // Step 1 (owner, 21 Nov 2026): fold the old status keys into the
+        // final six — Hot/Interested -> Follow-up, Registered -> Profile ·
+        // Payment Pending, Paid/Matched -> Verified, Not Interested/Number
+        // Not Valid -> Closed. Timeline note on every lead moved.
+        $legacy = [];
+        foreach (Lead::LEGACY_STATUS_MAP as $old => $new) {
+            Lead::where('status', $old)->orderBy('id')->chunk(500, function ($leads) use ($old, $new, $dry, &$legacy) {
+                foreach ($leads as $lead) {
+                    $legacy["{$old} -> {$new}"] = ($legacy["{$old} -> {$new}"] ?? 0) + 1;
+                    if (!$dry) {
+                        $lead->forceFill(['status' => $new])->saveQuietly();
+                        \App\Models\MatchmakingTimelineEvent::log($lead, $lead->nikahProfile, 'status_changed', "Status changed from \"" . ucfirst(str_replace('_', ' ', $old)) . "\" to " . Lead::statusLabel($new) . ' (lead statuses reduced to six).');
+                    }
+                }
+            });
+        }
+        if ($legacy) {
+            $this->info('Old statuses folded into the six:');
+            ksort($legacy);
+            foreach ($legacy as $k => $n) {
+                $this->line('  ' . str_pad($k, 38) . $n);
+            }
+            $this->info(($dry ? 'Would move ' : 'Moved ') . array_sum($legacy) . ' lead(s).');
+            $this->newLine();
+        }
+        if ($dry && $legacy) {
+            $this->comment('Step 2 below is computed on the current (old) statuses; re-run --dry-run after the real run for the exact figures.');
+        }
+
         // phone key -> user id, only for numbers that belong to one account.
         $byKey = [];
         User::whereNotNull('phone')->select('id', 'phone')->orderBy('id')->chunk(1000, function ($users) use (&$byKey) {
@@ -37,7 +66,7 @@ class SyncLeadStatuses extends Command
 
         // --fix-matched: leads the first refresh moved to Matched automatically
         // (and nobody changed by hand since) go back into the normal refresh.
-        $statuses = Lead::AUTO_FROM_STATUSES;
+        $statuses = $dry ? array_merge(Lead::AUTO_FROM_STATUSES, ['hot', 'interested', 'registered', 'paid']) : Lead::AUTO_FROM_STATUSES;
         $autoMatchedIds = [];
         if ($this->option('fix-matched')) {
             foreach (Lead::where('status', 'matched')->get(['id']) as $l) {
@@ -65,7 +94,10 @@ class SyncLeadStatuses extends Command
                     }
                 }
                 $status = Lead::statusFromProfile($profile, $hasAccount) ?? ($lead->status === 'matched' ? 'new' : null);
-                if ($lead->status === 'matched' ? (!$status || $status === $lead->status) : !Lead::canAutoMove($lead->status, $status)) {
+                // In a dry run old keys are still in place: judge them as the
+                // status step 1 would give them.
+                $from = Lead::LEGACY_STATUS_MAP[$lead->status] ?? $lead->status;
+                if ($lead->status === 'matched' ? (!$status || $status === $lead->status) : !Lead::canAutoMove($from, $status)) {
                     continue;
                 }
                 $changes[$lead->status . ' -> ' . $status] = ($changes[$lead->status . ' -> ' . $status] ?? 0) + 1;
@@ -76,6 +108,7 @@ class SyncLeadStatuses extends Command
             }
         });
 
+        $this->info('Statuses refreshed from the linked account/profile:');
         ksort($changes);
         foreach ($changes as $k => $n) {
             $this->line(str_pad($k, 40) . $n);
