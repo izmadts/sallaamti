@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\NikahProfile;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
@@ -23,6 +24,56 @@ class MetaConversionsApi
 {
     private const API_VERSION = 'v21.0';
 
+    // One id per profile for the verification-fee Purchase, so the server
+    // event, the browser Pixel (FirePendingMetaPurchase) and the app SDK all
+    // send the same event_id and Meta counts the purchase once.
+    public static function purchaseEventId(NikahProfile $profile): string
+    {
+        return 'nikah_fee_' . $profile->id;
+    }
+
+    // Keeps the member's own match signals (cookies, IP, browser) from a
+    // moment they were actually present — registering or sending the fee —
+    // for the Purchase that admin's "confirm payment" sends later on.
+    public static function rememberAttribution(?NikahProfile $profile, Request $request, string $source): void
+    {
+        if (!$profile) {
+            return;
+        }
+        $data = array_filter([
+            'source' => $source, // 'web' | 'app'
+            'ip' => $request->ip(),
+            'ua' => $request->userAgent(),
+            'fbp' => $request->cookie('_fbp'),
+            'fbc' => $request->cookie('_fbc'),
+            'url' => $source === 'web' ? $request->fullUrl() : null,
+            'at' => now()->timestamp,
+        ]);
+        try {
+            $profile->forceFill(['meta_attribution' => array_merge((array) $profile->meta_attribution, $data)])->saveQuietly();
+        } catch (\Throwable $e) {
+            Log::warning('MetaConversionsApi: could not keep attribution — ' . $e->getMessage());
+        }
+    }
+
+    // The fee was confirmed (admin, customer service, offline record):
+    // Purchase, value = fee, PKR. A website member's stored browser signals
+    // make it a full "website" event; app members and anyone without a
+    // stored browser go as "system_generated", which Meta accepts without a
+    // user agent (a "website" event without one is rejected — the reason
+    // Purchase showed 0).
+    public function sendPurchase(NikahProfile $profile): string
+    {
+        $attr = (array) $profile->meta_attribution;
+        $isWeb = ($attr['source'] ?? null) === 'web' && !empty($attr['ua']);
+
+        return $this->send('Purchase', $profile->user, [
+            'value' => (float) $profile->payment_amount,
+            'currency' => 'PKR',
+            'content_name' => 'nikah_verification_fee',
+        ], null, self::purchaseEventId($profile), $isWeb ? 'website' : 'system_generated', $attr);
+    }
+
     /**
      * @param array<string, mixed> $customData e.g. ['value' => 500, 'currency' => 'PKR']
      * @param string|null $eventId SEO Agent backlog #7 (15 Nov 2026): pass the
@@ -37,7 +88,7 @@ class MetaConversionsApi
      *         same one to session('conversion_event_data') for the GTM
      *         dataLayer push in partials/gtm-body.blade.php to pick up.
      */
-    public function send(string $eventName, ?User $user = null, array $customData = [], ?Request $request = null, ?string $eventId = null): string
+    public function send(string $eventName, ?User $user = null, array $customData = [], ?Request $request = null, ?string $eventId = null, string $actionSource = 'website', array $attribution = []): string
     {
         $eventId ??= (string) Str::uuid();
 
@@ -57,6 +108,19 @@ class MetaConversionsApi
         }
         if ($user?->phone) {
             $userData['ph'] = [$this->hash($this->normalizePhone($user->phone))];
+        }
+        if ($user) {
+            $userData['external_id'] = [$this->hash((string) $user->id)];
+            $userData['country'] = [$this->hash('pk')];
+        }
+        // Stored signals (see rememberAttribution()) for an event sent when
+        // the member isn't the one making this request.
+        if (!$request && $attribution) {
+            foreach (['ip' => 'client_ip_address', 'ua' => 'client_user_agent', 'fbp' => 'fbp', 'fbc' => 'fbc'] as $from => $to) {
+                if (!empty($attribution[$from])) {
+                    $userData[$to] = $attribution[$from];
+                }
+            }
         }
         if ($request) {
             $userData['client_ip_address'] = $request->ip();
@@ -78,8 +142,8 @@ class MetaConversionsApi
                 'event_name' => $eventName,
                 'event_id' => $eventId,
                 'event_time' => now()->timestamp,
-                'action_source' => 'website',
-                'event_source_url' => $request?->fullUrl() ?? url('/'),
+                'action_source' => $actionSource,
+                'event_source_url' => $request?->fullUrl() ?? ($attribution['url'] ?? url('/')),
                 'user_data' => $userData,
                 'custom_data' => $customData,
             ]],

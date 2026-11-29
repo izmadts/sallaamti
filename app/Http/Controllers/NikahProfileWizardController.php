@@ -204,6 +204,7 @@ class NikahProfileWizardController extends Controller
         // against whatever Pixel tag fires from the same page load, instead
         // of double-counting one CompleteRegistration.
         $eventId = app(MetaConversionsApi::class)->send('CompleteRegistration', Auth::user(), ['content_name' => 'nikah_profile'], request());
+        MetaConversionsApi::rememberAttribution(Auth::user()->nikahProfile()->first(), request(), 'web');
         session()->flash('conversion_event_data', ['meta_event_id' => $eventId]);
 
         return redirect()->route('nikah.payment')->with('status', 'Profile submitted! Please complete the verification fee payment to proceed.');

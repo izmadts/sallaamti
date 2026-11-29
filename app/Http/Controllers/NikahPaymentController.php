@@ -91,6 +91,7 @@ class NikahPaymentController extends Controller
         $validated['payment_amount'] = $profile->applicableVerificationFee();
 
         $profile->update($validated);
+        \App\Services\MetaConversionsApi::rememberAttribution($profile, $request, 'web');
 
         \App\Models\User::role('admin')->each(function ($admin) use ($profile) {
             try {

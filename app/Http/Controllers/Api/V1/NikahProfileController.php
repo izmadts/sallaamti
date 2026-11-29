@@ -195,6 +195,7 @@ class NikahProfileController extends Controller
             $profile->update(['registration_conversion_sent_at' => now()]);
             app(MetaConversionsApi::class)->send('CompleteRegistration', $request->user(), ['content_name' => 'nikah_profile'], $request);
         }
+        MetaConversionsApi::rememberAttribution($profile, $request, 'app');
 
         return response()->json([
             'message' => __('db.Profile submitted for verification.'),
@@ -268,6 +269,12 @@ class NikahProfileController extends Controller
             'visibility' => $profile->visibility,
             'is_active' => $profile->is_active,
             'payment_status' => $profile->payment_status,
+            // Shown on the app's payment screen when admin rejected the proof,
+            // so the member knows what to fix before paying again.
+            'payment_rejection_reason' => $profile->payment_status === 'rejected' ? $profile->payment_rejection_reason : null,
+            // The app logs Meta's Purchase once the fee is confirmed (same
+            // event_id as the server event: nikah_fee_<id>).
+            'payment_confirmed_at' => $profile->payment_status === 'confirmed' ? $profile->payment_confirmed_at?->toIso8601String() : null,
             'fee_waived' => $profile->fee_waived,
             'payment_deadline_at' => $profile->payment_deadline_at?->toIso8601String(),
             'payment_deadline_days_remaining' => $profile->paymentDeadlineDaysRemaining(),

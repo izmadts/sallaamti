@@ -35,6 +35,7 @@ return Application::configure(basePath: dirname(__DIR__))
         \App\Http\Middleware\MaintenanceMode::class,
         \App\Http\Middleware\EnsureUserIsActive::class,
         \App\Http\Middleware\TrackIntendedUrlForGuests::class,
+        \App\Http\Middleware\FirePendingMetaPurchase::class,
     ]);
     $middleware->api(append: [
         \App\Http\Middleware\SetApiLocale::class,

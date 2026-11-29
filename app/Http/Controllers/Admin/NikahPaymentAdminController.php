@@ -29,13 +29,20 @@ class NikahPaymentAdminController extends Controller
 
         $profile->update(['payment_conversion_sent_at' => now()]);
 
-        app(MetaConversionsApi::class)->send('Purchase', $profile->user, [
-            'value' => (float) $profile->payment_amount,
-            'currency' => 'PKR',
-            'content_name' => 'nikah_verification_fee',
-        ]);
+        app(MetaConversionsApi::class)->sendPurchase($profile);
     }
 
+
+    // A profile whose verification was pulled only because its payment was
+    // revoked (see reject()) goes back to the review queue once a new payment
+    // is confirmed, instead of staying "rejected" with nothing left to fix.
+    private function restoreVerificationAfterRepayment(NikahProfile $profile): void
+    {
+        if ($profile->verification_status === 'rejected'
+            && str_starts_with((string) $profile->rejection_reason, 'Payment confirmation was revoked')) {
+            $profile->update(['verification_status' => 'pending', 'rejection_reason' => null]);
+        }
+    }
 
     public function index(Request $request)
     {
@@ -57,6 +64,7 @@ class NikahPaymentAdminController extends Controller
 
         foreach ($profiles as $profile) {
             $profile->update(['payment_status' => 'confirmed', 'payment_confirmed_at' => now()]);
+            $this->restoreVerificationAfterRepayment($profile);
             $this->recordVerifiedProfileCommission($profile);
             $this->trackPurchaseConversion($profile);
 
@@ -93,6 +101,7 @@ class NikahPaymentAdminController extends Controller
         }
 
         $profile->update(['payment_status' => 'confirmed', 'payment_confirmed_at' => now()]);
+        $this->restoreVerificationAfterRepayment($profile);
         $this->recordVerifiedProfileCommission($profile);
         $this->trackPurchaseConversion($profile);
 
@@ -151,6 +160,8 @@ class NikahPaymentAdminController extends Controller
             ]);
         });
 
+        $profile->refresh();
+        $this->restoreVerificationAfterRepayment($profile);
         $this->recordVerifiedProfileCommission($profile->fresh());
         $this->trackPurchaseConversion($profile->fresh());
 

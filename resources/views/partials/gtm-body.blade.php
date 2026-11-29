@@ -19,5 +19,19 @@
 <script>
     window.dataLayer = window.dataLayer || [];
     dataLayer.push(@json($conversionEventData));
+    @if (session('conversion_event') === 'Purchase')
+    // Verification-fee Purchase (FirePendingMetaPurchase): same event_id as
+    // the Conversions API event, so Meta dedupes the two.
+    (function (d) {
+        var fire = function () {
+            if (typeof window.fbq === 'function') {
+                window.fbq('track', 'Purchase', { value: d.value, currency: d.currency, content_name: d.content_name }, { eventID: d.meta_event_id });
+                return true;
+            }
+            return false;
+        };
+        if (!fire()) { window.addEventListener('load', function () { setTimeout(fire, 1500); }); }
+    })(@json($conversionEventData));
+    @endif
 </script>
 @endif
