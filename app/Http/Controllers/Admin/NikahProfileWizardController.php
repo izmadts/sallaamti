@@ -94,6 +94,22 @@ class NikahProfileWizardController extends Controller
         return str_starts_with(request()->route()->getName(), 'matchmaker.') ? 'matchmaker' : 'admin';
     }
 
+    // Counselors don't take the verification fee (customer service does) —
+    // the Payment step is hidden on the matchmaker route family unless
+    // services.nikah.nc_collects_verification_fee is switched back on.
+    // Admin (and the customer-service representative using it) keeps it.
+    private function paymentStepLocked(): bool
+    {
+        return $this->routeNamePrefix() === 'matchmaker' && !config('services.nikah.nc_collects_verification_fee');
+    }
+
+    protected function wizardSteps(): array
+    {
+        $steps = array_keys($this->wizardStepFields);
+
+        return $this->paymentStepLocked() ? array_values(array_diff($steps, ['payment'])) : $steps;
+    }
+
     public function start()
     {
         $this->authorizeProfileCreation();
@@ -154,6 +170,7 @@ class NikahProfileWizardController extends Controller
         $this->authorizeProfileCreation();
 
         abort_unless(array_key_exists($step, $this->wizardStepFields), 404);
+        abort_if($step === 'payment' && $this->paymentStepLocked(), 404);
 
         return view("admin.nikah.wizard.step-{$step}", [
             'step' => $step,
@@ -175,6 +192,7 @@ class NikahProfileWizardController extends Controller
         $this->authorizeProfileCreation();
 
         abort_unless(array_key_exists($step, $this->wizardStepFields), 404);
+        abort_if($step === 'payment' && $this->paymentStepLocked(), 404);
 
         if ($step === 'payment') {
             $validated = $request->validate([
@@ -284,6 +302,7 @@ class NikahProfileWizardController extends Controller
     {
         abort_unless(auth()->user()->hasRole('admin'), 403);
         abort_unless(array_key_exists($step, $this->wizardStepFields), 404);
+        abort_if($step === 'payment' && $this->paymentStepLocked(), 404);
 
         $this->saveWizardStep($step, $this->wizardStepData($step));
 

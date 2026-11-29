@@ -36,6 +36,10 @@ return [
     ],
     'nikah' => [
         'verification_fee' => env('NIKAH_VERIFICATION_FEE', 500), // PKR
+        // Owner (29 Nov 2026): customer service collects the verification
+        // fee, not Nikah Counselors. The counselor-side fee screens are kept
+        // but locked; set NC_COLLECTS_VERIFICATION_FEE=true to bring them back.
+        'nc_collects_verification_fee' => (bool) env('NC_COLLECTS_VERIFICATION_FEE', false),
     ],
 
     'webpush' => [

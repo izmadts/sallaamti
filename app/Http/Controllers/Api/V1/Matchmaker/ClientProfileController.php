@@ -204,6 +204,7 @@ class ClientProfileController extends Controller
 
     public function payment(Request $request, Lead $lead): JsonResponse
     {
+        abort_unless(config('services.nikah.nc_collects_verification_fee'), 403, 'The verification fee is collected by customer service, not by Nikah Counselors.');
         $this->authorizeLead($lead);
 
         $profile = $lead->nikahProfile;

@@ -176,9 +176,12 @@
                 </form>
 
                 @if ($lead->nikah_profile_id)
+                {{-- Locked for counselors (customer service collects the fee) — see services.nikah.nc_collects_verification_fee --}}
+                @if (config('services.nikah.nc_collects_verification_fee'))
                 <div class="mt-6 pt-6 border-t">
                     @include('matchmaker.nikah._payment-form', ['profile' => $lead->nikahProfile])
                 </div>
+                @endif
 
                 @php $pendingReceivedInterests = $lead->nikahProfile->receivedInterests()->where('status', 'pending')->with('sender.user')->latest()->get(); @endphp
                 @if ($pendingReceivedInterests->isNotEmpty())

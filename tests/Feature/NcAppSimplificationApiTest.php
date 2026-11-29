@@ -204,6 +204,19 @@ class NcAppSimplificationApiTest extends TestCase
             ->assertJsonPath('unread_count', 1);
     }
 
+    public function test_counselor_verification_fee_screens_are_locked_by_default(): void
+    {
+        $nc = $this->makeCounselor();
+        $lead = $this->makeLead($nc, $this->makeProfile());
+
+        $this->actingAs($nc)->get(route('matchmaker.nikah.profiles.create.step', 'payment'))->assertNotFound();
+        $this->actingAs($nc)->postJson("/api/v1/matchmaker/clients/{$lead->id}/profile/payment", [])->assertForbidden();
+
+        // The switch brings the wizard step back for counselors.
+        config(['services.nikah.nc_collects_verification_fee' => true]);
+        $this->actingAs($nc)->get(route('matchmaker.nikah.profiles.create.step', 'payment'))->assertOk();
+    }
+
     private function packageId(): int
     {
         return \App\Models\NikahPackage::create([

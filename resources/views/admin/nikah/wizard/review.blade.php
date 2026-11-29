@@ -129,6 +129,7 @@
                         <a href="{{ route($routePrefix . '.nikah.profiles.create.step', 'about') }}" class="text-xs text-teal-700 hover:underline">Edit</a>
                     </div>
 
+                    @if (in_array('payment', $steps, true))
                     <div class="border rounded-lg p-4 flex justify-between items-start">
                         <div>
                             <p class="text-xs text-gray-400">Payment</p>
@@ -144,12 +145,19 @@
                         </div>
                         <a href="{{ route($routePrefix . '.nikah.profiles.create.step', 'payment') }}" class="text-xs text-teal-700 hover:underline">Edit</a>
                     </div>
+                    @else
+                    {{-- Counselor route with the fee screens locked (services.nikah.nc_collects_verification_fee). --}}
+                    <div class="border rounded-lg p-4 bg-amber-50">
+                        <p class="text-xs text-gray-400">{{ __('db.Verification fee') }}</p>
+                        <p class="text-sm text-gray-700">{{ __('db.Customer service will call the client to verify them and take the verification fee.') }}</p>
+                    </div>
+                    @endif
                 </div>
 
                 <form method="POST" action="{{ route($routePrefix . '.nikah.profiles.create.finalize') }}" class="mt-6">
                     @csrf
                     <div class="flex justify-between">
-                        <a href="{{ route($routePrefix . '.nikah.profiles.create.step', 'payment') }}" class="btn-base text-gray-600 border border-gray-300 px-4 py-2 rounded-md hover:bg-gray-50">← Back</a>
+                        <a href="{{ route($routePrefix . '.nikah.profiles.create.step', last($steps)) }}" class="btn-base text-gray-600 border border-gray-300 px-4 py-2 rounded-md hover:bg-gray-50">← Back</a>
                         <x-primary-button>Create Profile & Account</x-primary-button>
                     </div>
                 </form>

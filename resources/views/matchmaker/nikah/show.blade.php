@@ -43,7 +43,7 @@
                 </dl>
             </div>
 
-            @if ($canActOnBehalf)
+            @if ($canActOnBehalf && config('services.nikah.nc_collects_verification_fee'))
             <div class="bg-white rounded-xl shadow-sm p-6">
                 @include('matchmaker.nikah._payment-form')
             </div>
