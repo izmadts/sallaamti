@@ -103,7 +103,7 @@ class LeadsDataCheck extends Command
             $rows[] = [$lead->id, $lead->status, $user?->id, $profile?->id ?? '-', $lead->status === 'closed' ? 'closed (kept)' : $new];
             if ($fix) {
                 $changes = $profile ? ['nikah_profile_id' => $profile->id] : [];
-                if ($lead->status !== 'closed' && $new) {
+                if ($lead->status !== 'closed' && $new && $new !== $lead->status) {
                     $changes['status'] = $new;
                 }
                 if ($changes) {
