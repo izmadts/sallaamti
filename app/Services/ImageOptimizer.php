@@ -20,6 +20,18 @@ class ImageOptimizer
 
     public static function store(UploadedFile $file, string $directory, string $disk = 'private', int $maxDimension = 1600, int $quality = 82): string
     {
+        // GIFs are kept as uploaded (owner, 29 Nov 2026: GIFs on the Wall) —
+        // re-encoding to JPEG would keep only the first frame. GIF carries
+        // no EXIF/GPS, so nothing private is kept by skipping it.
+        if (strtolower((string) $file->getMimeType()) === 'image/gif') {
+            $path = $file->storeAs($directory, Str::random(40) . '.gif', $disk);
+            if ($path === false) {
+                throw new \RuntimeException("Failed to store GIF to disk [{$disk}] in [{$directory}].");
+            }
+
+            return $path;
+        }
+
         try {
             $image = static::manager()->read($file->getRealPath())
                 ->scaleDown(width: $maxDimension, height: $maxDimension);

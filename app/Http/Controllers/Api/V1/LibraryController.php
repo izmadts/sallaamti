@@ -84,6 +84,8 @@ class LibraryController extends Controller
             'cover_url' => $item->coverUrl(),
             'pages' => $item->pages,
             'file_size' => $item->file_size,
+            'has_pdf' => (bool) $item->file_path,
+            'has_audio' => (bool) $item->audio_path,
             'language' => $item->language,
             'version' => $item->version,
             'published_at' => $item->published_at?->toIso8601String(),
@@ -96,6 +98,8 @@ class LibraryController extends Controller
             // itself (not through PHP), so Range requests for the in-app
             // PDF reader's page-by-page streaming already work for free.
             $data['pdf_url'] = $item->fileUrl();
+            $data['audio_url'] = $item->audioUrl();
+            $data['audio_size'] = $item->audio_size;
             $data['share_url'] = route('library.show', $item);
         }
 

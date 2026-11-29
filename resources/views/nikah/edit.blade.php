@@ -310,7 +310,7 @@
                         </div>
                         <div class="mt-4">
                             <x-input-label for="photo" :value="__('db.Your Nikah Profile Photo — shown to a match only after mutual interest is accepted, and never shown publicly')" />
-                            <input id="photo" name="photo" type="file" accept="image/*" class="w-full mt-1" {{ $profile->photo ? '' : 'required' }}
+                            <input id="photo" name="photo" type="file" accept="image/*" class="w-full mt-1"
                                 title="{{ __('db.A clear, recent photo of yourself — kept private and only shown after mutual interest is accepted.') }}" />
                             @if ($profile->photo)
                             <p class="text-xs text-gray-400 mt-1">{{ __('db.Leave blank to keep your current photo.') }}</p>

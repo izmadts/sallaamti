@@ -30,9 +30,16 @@ class LibraryItemController extends Controller
     public function store(Request $request)
     {
         $data = $this->validated($request, null);
-        $file = $request->file('file');
-        $data['file_path'] = $file->store('library', 'public');
-        $data['file_size'] = $file->getSize();
+        if ($request->hasFile('file')) {
+            $file = $request->file('file');
+            $data['file_path'] = $file->store('library', 'public');
+            $data['file_size'] = $file->getSize();
+        }
+        if ($request->hasFile('audio')) {
+            $audio = $request->file('audio');
+            $data['audio_path'] = $audio->store('library/audio', 'public');
+            $data['audio_size'] = $audio->getSize();
+        }
         if ($request->hasFile('cover')) {
             $data['cover_path'] = ImageOptimizer::store($request->file('cover'), 'library/covers', 'public', maxDimension: 900, quality: 82);
         }
@@ -59,8 +66,18 @@ class LibraryItemController extends Controller
     public function update(Request $request, LibraryItem $library)
     {
         $data = $this->validated($request, $library);
+        if ($request->hasFile('audio')) {
+            if ($library->audio_path) Storage::disk('public')->delete($library->audio_path);
+            $audio = $request->file('audio');
+            $data['audio_path'] = $audio->store('library/audio', 'public');
+            $data['audio_size'] = $audio->getSize();
+        } elseif ($request->boolean('remove_audio') && $library->audio_path && ($library->file_path || $request->hasFile('file'))) {
+            Storage::disk('public')->delete($library->audio_path);
+            $data['audio_path'] = null;
+            $data['audio_size'] = null;
+        }
         if ($request->hasFile('file')) {
-            Storage::disk('public')->delete($library->file_path);
+            if ($library->file_path) Storage::disk('public')->delete($library->file_path);
             $file = $request->file('file');
             $data['file_path'] = $file->store('library', 'public');
             $data['file_size'] = $file->getSize();
@@ -87,7 +104,7 @@ class LibraryItemController extends Controller
         // pulling it needs a real admin's call, not a staff blogger's.
         abort_if($library->is_published && !Auth::user()->hasRole('admin'), 403, 'Only an admin can delete a published library item. Hide it first.');
 
-        Storage::disk('public')->delete(array_filter([$library->file_path, $library->cover_path]));
+        Storage::disk('public')->delete(array_filter([$library->file_path, $library->cover_path, $library->audio_path]));
         $library->delete();
 
         return redirect()->route('admin.library.index')->with('status', 'Library item deleted.');
@@ -129,7 +146,9 @@ class LibraryItemController extends Controller
             'pages'       => ['nullable', 'integer', 'min:1', 'max:999'],
             'language'    => ['required', Rule::in(['ur', 'en'])],
             'sort_order'  => ['nullable', 'integer', 'min:0'],
-            'file'        => [$item ? 'nullable' : 'required', 'file', 'mimes:pdf', 'max:20480'],
+            // A PDF, an audio book, or both (owner, 29 Nov 2026).
+            'file'        => [($item && ($item->file_path || $item->audio_path)) ? 'nullable' : 'required_without:audio', 'nullable', 'file', 'mimes:pdf', 'max:20480'],
+            'audio'       => ['nullable', 'file', 'mimes:mp3,m4a,mp4,aac,ogg,oga,wav', 'max:153600'],
             'cover'       => ['nullable', 'image', 'max:4096'],
         ]);
         $data['slug'] = $data['slug'] ?: (Str::slug($data['code'] . ' ' . Str::ascii($data['title'])) ?: Str::lower(Str::random(8)));
@@ -138,7 +157,7 @@ class LibraryItemController extends Controller
         }
         $data['is_published'] = $request->boolean('is_published');
         $data['sort_order'] = $data['sort_order'] ?? 0;
-        unset($data['file'], $data['cover']);
+        unset($data['file'], $data['cover'], $data['audio']);
 
         return $data;
     }

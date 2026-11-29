@@ -49,8 +49,17 @@
                     <p class="text-xs text-gray-400 mb-4">✅ {{ $item->review_note }}</p>
                     @endif
                     <div class="flex flex-col gap-3" style="max-width:420px">
+                        {{-- Audio book (owner, 29 Nov 2026) --}}
+                        @if ($item->audio_path)
+                        <div class="rounded-xl" style="background:#ecfdf5; border:1px solid #a7f3d0; padding:12px">
+                            <p class="font-semibold mb-2" style="color:#065f46">🎧 آڈیو کتاب سنیں</p>
+                            <audio controls preload="none" src="{{ $item->audioUrl() }}" style="width:100%"></audio>
+                        </div>
+                        @endif
+                        @if ($item->file_path)
                         <a href="{{ route('library.download', $item) }}" class="font-semibold text-white rounded-xl text-center" style="background:#065f46; padding:14px; min-height:48px">⬇ مفت ڈاؤن لوڈ کریں</a>
                         <a href="{{ $item->fileUrl() }}" target="_blank" rel="noopener" class="font-semibold rounded-xl text-center" style="background:#fff; color:#065f46; border:1px solid #a7f3d0; padding:14px; min-height:48px">📖 آن لائن پڑھیں</a>
+                        @endif
                         <a href="{{ $share }}" target="_blank" rel="noopener" id="library-whatsapp-share" class="font-semibold rounded-xl text-center" style="background:#dcfce7; color:#166534; padding:14px; min-height:48px">واٹس ایپ پر شیئر کریں</a>
                         <button type="button" id="library-copy-link" data-url="{{ route('library.show', $item) }}" class="font-semibold rounded-xl text-center" style="background:#f3f4f6; color:#4b5563; padding:14px; min-height:48px; border:none; cursor:pointer">🔗 لنک کاپی کریں</button>
                     </div>

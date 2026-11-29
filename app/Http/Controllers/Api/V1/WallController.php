@@ -14,6 +14,7 @@ use App\Services\ImageOptimizer;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 // The mobile-app side of WallController (public web feed). Same merged
@@ -72,6 +73,11 @@ class WallController extends Controller
             'reaction_types' => collect(Reaction::TYPES)->map(fn ($t) => ['emoji' => $t[0], 'label' => $t[1]])->all(),
             'my_reaction' => $myReaction,
             'comments_count' => (int) ($item->comments_count ?? $item->allComments()->count()),
+            // Owner (29 Nov 2026): comments shown under the post in the feed,
+            // and how many people have seen it.
+            'latest_comments' => $item->allComments()->whereNull('parent_id')->with('user')->latest()->limit(2)->get()
+                ->map(fn (Comment $c) => $this->commentPayload($c))->values(),
+            'views_count' => (int) ($item->views_count ?? 0),
             'is_saved' => $isSaved,
             // Only ever non-null for a CommunityPost with poll_options set
             // (CommunityPost::isPoll()) — a DuaRequest can never be a poll.
@@ -157,6 +163,10 @@ class WallController extends Controller
             );
         }
 
+        if ($userId) {
+            $this->recordViews($paginated->getCollection(), $userId);
+        }
+
         $tags = CommunityPost::published()->pluck('tags')->flatten()->filter()->unique()->values();
 
         return response()->json([
@@ -164,6 +174,35 @@ class WallController extends Controller
             'has_more' => $paginated->hasMorePages(),
             'tags' => $tags,
         ]);
+    }
+
+    // One view per member per item: the first time an item comes back in
+    // their feed it counts, and its views_count goes up by one.
+    private function recordViews($items, int $userId): void
+    {
+        try {
+            foreach ($items->groupBy(fn (Model $m) => get_class($m)) as $class => $group) {
+                $ids = $group->pluck('id')->all();
+                $seen = DB::table('wall_views')->where('viewable_type', $class)->where('user_id', $userId)
+                    ->whereIn('viewable_id', $ids)->pluck('viewable_id')->all();
+                $new = array_values(array_diff($ids, $seen));
+                if (!$new) {
+                    continue;
+                }
+                DB::table('wall_views')->insertOrIgnore(array_map(fn ($id) => [
+                    'viewable_type' => $class, 'viewable_id' => $id, 'user_id' => $userId, 'created_at' => now(),
+                ], $new));
+                $class::whereIn('id', $new)->increment('views_count');
+                foreach ($group as $m) {
+                    if (in_array($m->id, $new, true)) {
+                        $m->views_count = (int) $m->views_count + 1;
+                    }
+                }
+            }
+        } catch (\Throwable $e) {
+            // A view count must never break the feed.
+            \Log::warning('Wall views not recorded: ' . $e->getMessage());
+        }
     }
 
     public function saved(Request $request): JsonResponse

@@ -27,7 +27,7 @@ class LibraryController extends Controller
     // Counts downloads, then streams the PDF with a readable file name.
     public function download(LibraryItem $libraryItem)
     {
-        abort_unless($libraryItem->is_published && Storage::disk('public')->exists($libraryItem->file_path), 404);
+        abort_unless($libraryItem->is_published && $libraryItem->file_path && Storage::disk('public')->exists($libraryItem->file_path), 404);
         $libraryItem->increment('download_count');
 
         return Storage::disk('public')->download($libraryItem->file_path, 'Sallaamti-' . $libraryItem->slug . '.pdf');

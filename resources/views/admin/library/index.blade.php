@@ -16,7 +16,7 @@
                     @forelse ($items as $item)
                     <tr>
                         <td class="px-4 py-3 font-mono text-xs">{{ $item->code ?: '—' }}</td>
-                        <td class="px-4 py-3"><span dir="rtl">{{ $item->title }}</span><br><a href="{{ $item->fileUrl() }}" target="_blank" class="text-xs text-teal-700">PDF</a></td>
+                        <td class="px-4 py-3"><span dir="rtl">{{ $item->title }}</span><br>@if ($item->file_path)<a href="{{ $item->fileUrl() }}" target="_blank" class="text-xs text-teal-700">PDF</a>@endif @if ($item->audio_path)<a href="{{ $item->audioUrl() }}" target="_blank" class="text-xs text-teal-700">🎧 Audio</a>@endif</td>
                         <td class="px-4 py-3 text-gray-500">{{ $categories[$item->category]['en'] ?? $item->category }}</td>
                         <td class="px-4 py-3 text-gray-500">{{ $item->pages ?: '—' }}</td>
                         <td class="px-4 py-3 text-gray-500">{{ $item->view_count }} / {{ $item->download_count }} / {{ $item->share_count }}</td>

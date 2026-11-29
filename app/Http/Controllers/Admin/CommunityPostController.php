@@ -165,7 +165,7 @@ class CommunityPostController extends Controller
     {
         $validated = $request->validate([
             'files' => ['required', 'array', 'min:1', 'max:30'],
-            'files.*' => ['file', 'mimes:jpg,jpeg,png,webp,mp4,mov,webm', 'max:51200'],
+            'files.*' => ['file', 'mimes:jpg,jpeg,png,webp,gif,mp4,mov,webm', 'max:51200'],
             'tags' => ['nullable', 'string'],
             'hashtags' => ['nullable', 'string', 'max:500'],
             'mode' => ['nullable', 'in:instant,queue'],
@@ -281,7 +281,7 @@ class CommunityPostController extends Controller
             'media' => ['nullable', 'array', 'max:10'],
             'media.*' => [
                 'file',
-                'mimes:jpg,jpeg,png,webp,mp4,mov,webm',
+                'mimes:jpg,jpeg,png,webp,gif,mp4,mov,webm',
                 'max:51200',
                 function (string $attribute, mixed $value, \Closure $fail) {
                     if (!str_starts_with($value->getMimeType(), 'video/')) {

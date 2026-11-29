@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Storage;
 class LibraryItem extends Model
 {
     protected $fillable = [
-        'code', 'title', 'slug', 'category', 'description', 'review_note', 'file_path', 'cover_path',
+        'code', 'title', 'slug', 'category', 'description', 'review_note', 'file_path', 'cover_path', 'audio_path', 'audio_size',
         'pages', 'language', 'is_published', 'sort_order', 'version', 'file_size',
     ];
 
@@ -47,9 +47,20 @@ class LibraryItem extends Model
         return $q->where('is_published', true);
     }
 
-    public function fileUrl(): string
+    // Null for an audio-only item (owner, 29 Nov 2026: audio books).
+    public function fileUrl(): ?string
     {
-        return Storage::disk('public')->url($this->file_path);
+        return $this->file_path ? Storage::disk('public')->url($this->file_path) : null;
+    }
+
+    public function audioUrl(): ?string
+    {
+        return $this->audio_path ? Storage::disk('public')->url($this->audio_path) : null;
+    }
+
+    public function audioSizeHuman(): ?string
+    {
+        return $this->audio_size ? number_format($this->audio_size / 1048576, 1) . ' MB' : null;
     }
 
     public function coverUrl(): ?string
@@ -89,8 +100,9 @@ class LibraryItem extends Model
     {
         return implode(' · ', array_filter([
             $this->pages ? $this->pages . ' صفحات' : null,
-            'PDF',
-            $this->fileSizeHuman(),
+            $this->file_path ? 'PDF' : null,
+            $this->file_path ? $this->fileSizeHuman() : null,
+            $this->audio_path ? '🎧 آڈیو' : null,
             'مفت',
         ]));
     }

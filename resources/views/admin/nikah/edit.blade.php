@@ -305,7 +305,7 @@
                         </div>
                         <div class="mt-4">
                             <x-input-label for="photo" :value="__('db.Profile Photo — shown to a match only after mutual interest is accepted, never shown publicly')" />
-                            <input id="photo" name="photo" type="file" accept="image/*" class="w-full mt-1" {{ $profile->photo ? '' : 'required' }} />
+                            <input id="photo" name="photo" type="file" accept="image/*" class="w-full mt-1" />
                             @if ($profile->photo)
                             <p class="text-xs text-gray-400 mt-1">{{ __('db.Leave blank to keep the current photo.') }}</p>
                             @endif

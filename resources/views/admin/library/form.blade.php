@@ -41,12 +41,24 @@
                 </div>
                 <div><x-input-label value="URL slug (optional, English letters)" /><x-text-input name="slug" class="w-full mt-1" :value="old('slug', $item->slug)" placeholder="e.g. walidain-booklet" /></div>
                 <div>
-                    <x-input-label :value="$item->exists ? 'Replace PDF (optional, max 20 MB)' : 'PDF file (max 20 MB)'" />
-                    <input type="file" name="file" accept="application/pdf" class="w-full mt-1" {{ $item->exists ? '' : 'required' }}>
-                    @if ($item->exists)
+                    <x-input-label :value="$item->file_path ? 'Replace PDF (optional, max 20 MB)' : 'PDF file (max 20 MB) — optional if you add an audio book below'" />
+                    <input type="file" name="file" accept="application/pdf" class="w-full mt-1">
+                    @if ($item->file_path)
                     <a href="{{ $item->fileUrl() }}" target="_blank" class="text-xs text-teal-700">Current PDF</a>
                     <span class="text-xs text-gray-400">· v{{ $item->version }}@if($item->fileSizeHuman()) · {{ $item->fileSizeHuman() }}@endif</span>
                     <p class="text-xs text-gray-400 mt-1">Uploading a new file here bumps the version — the app re-downloads it instead of trusting its old offline copy.</p>
+                    @endif
+                </div>
+                {{-- Audio book (owner, 29 Nov 2026) --}}
+                <div>
+                    <x-input-label :value="$item->audio_path ? 'Replace audio book (optional, MP3/M4A, max 150 MB)' : 'Audio book (optional, MP3/M4A, max 150 MB)'" />
+                    <input type="file" name="audio" accept="audio/*,.mp3,.m4a" class="w-full mt-1">
+                    @if ($item->audio_path)
+                    <audio controls preload="none" src="{{ $item->audioUrl() }}" class="w-full mt-2"></audio>
+                    <span class="text-xs text-gray-400">{{ $item->audioSizeHuman() }}</span>
+                    @if ($item->file_path)
+                    <label class="inline-flex items-center gap-1 text-xs text-red-600 ml-2"><input type="checkbox" name="remove_audio" value="1" class="rounded"> Remove audio</label>
+                    @endif
                     @endif
                 </div>
                 <div>

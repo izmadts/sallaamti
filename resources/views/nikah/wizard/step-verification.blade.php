@@ -32,7 +32,7 @@
                         <hr class="mt-4 border-rose-200">
                         <div class="mt-4">
                             <x-input-label for="photo" :value="__('db.Your Nikah Profile Photo — shown to a match only after mutual interest is accepted, and never shown publicly')" />
-                            <input id="photo" name="photo" type="file" accept="image/*" class="w-full mt-1" required />
+                            <input id="photo" name="photo" type="file" accept="image/*" class="w-full mt-1" />
                             @if (!empty($data['photo']))
                             <p class="text-xs text-green-600 mt-1">✓ {{ __('db.Already uploaded — choose a file only if you want to replace it.') }}</p>
                             @endif
