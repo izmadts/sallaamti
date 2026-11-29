@@ -76,6 +76,33 @@ class WallAndLibraryMediaTest extends TestCase
         $this->assertSame(2, $post->fresh()->views_count);
     }
 
+    public function test_merged_feed_keeps_pinned_first_then_newest_and_pages(): void
+    {
+        $admin = $this->makeUser('admin');
+        $member = $this->makeUser();
+        $make = function (string $title, $at, bool $pinned = false) use ($admin) {
+            $p = CommunityPost::create(['author_id' => $admin->id, 'title' => $title, 'body' => 'b']);
+            $p->forceFill(['status' => 'published', 'published_at' => $at, 'is_pinned' => $pinned])->save();
+
+            return $p;
+        };
+        $old = $make('old', now()->subDays(5));
+        $pinned = $make('pinned', now()->subDays(9), true);
+        $dua = \App\Models\DuaRequest::create(['user_id' => $member->id, 'body' => 'dua', 'status' => 'approved']);
+        $dua->forceFill(['created_at' => now()->subDays(2)])->save();
+        for ($i = 0; $i < 9; $i++) {
+            $make("new {$i}", now()->subHours($i + 1));
+        }
+
+        $first = collect($this->actingAs($member)->getJson('/api/v1/wall')->assertOk()->json('items'));
+        $this->assertSame($pinned->id, $first[0]['id']);
+        $this->assertCount(10, $first);
+        $second = collect($this->actingAs($member)->getJson('/api/v1/wall?page=2')->json('items'));
+        $this->assertSame([['dua', $dua->id], ['post', $old->id]], $second->map(fn ($i) => [$i['type'], $i['id']])->all());
+
+        $this->actingAs($member)->get('/wall')->assertOk()->assertSee('pinned');
+    }
+
     public function test_admin_can_add_an_audio_only_book_and_the_api_returns_it(): void
     {
         $admin = $this->makeUser('admin');

@@ -46,46 +46,25 @@ class WallController extends Controller
                 ->orderByDesc('created_at')
                 ->paginate($perPage, ['*'], 'page', $page);
         } else {
-            // No filter — merge both content types. Capped at 300 each side
-            // rather than an unbounded ->get(), since this now covers two
-            // growing tables instead of one.
-            $duas = DuaRequest::where('status', 'approved')
-                ->with(['user', 'reactions', 'savedPosts'])
-                ->withCount('allComments as comments_count')
-                ->latest()
-                ->limit(300)
-                ->get();
-
-            $posts = CommunityPost::published()
-                ->with(['author', 'reactions', 'savedPosts'])
-                ->withCount('allComments as comments_count')
-                ->orderByRaw('COALESCE(published_at, created_at) DESC')
-                ->limit(300)
-                ->get();
-
-            // Pinned CommunityPosts float to the top of the merged feed,
-            // then everything else falls back to newest-first. DuaRequest
-            // has no is_pinned attribute — accessing it just returns null,
-            // which the null-coalesce treats as "not pinned".
-            $merged = $duas->concat($posts)->sortBy([
-                fn ($a, $b) => (($b->is_pinned ?? false) <=> ($a->is_pinned ?? false)),
-                fn ($a, $b) => (($b->published_at ?? $b->created_at) <=> ($a->published_at ?? $a->created_at)),
-            ])->values();
+            // No filter — merge both content types (capped at 300 each
+            // side). Light merge: see App\Support\WallFeed (server 5xx,
+            // 29 Nov 2026).
+            [$pageItems, $total] = \App\Support\WallFeed::mergedPage(
+                $page, $perPage,
+                ['user', 'reactions', 'savedPosts'],
+                ['author', 'reactions', 'savedPosts'],
+            );
 
             $items = new \Illuminate\Pagination\LengthAwarePaginator(
-                $merged->forPage($page, $perPage),
-                $merged->count(),
+                $pageItems,
+                $total,
                 $perPage,
                 $page,
                 ['path' => $request->url(), 'query' => $request->query()]
             );
         }
 
-        $tags = CommunityPost::published()->pluck('tags')
-            ->flatten()
-            ->filter()
-            ->unique()
-            ->values();
+        $tags = \App\Support\WallFeed::tags();
 
         if ($request->ajax()) {
             return response()->json([

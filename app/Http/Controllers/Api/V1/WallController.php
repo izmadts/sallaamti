@@ -132,42 +132,23 @@ class WallController extends Controller
                 ->orderByDesc('created_at')
                 ->paginate($perPage, ['*'], 'page', $page);
         } else {
-            $duas = DuaRequest::where('status', 'approved')
-                ->with(['user', 'reactions', 'savedPosts'])
-                ->withCount('allComments as comments_count')
-                ->latest()
-                ->limit(300)
-                ->get();
-
-            // Proposal-tagged posts (admin's one-click Nikah share — see
-            // NikahVerificationController::shareToSocial()) only show under
-            // their own tab, not mixed into "All".
-            $posts = CommunityPost::published()
-                ->whereJsonDoesntContain('tags', 'Proposal')
-                ->with(['author', 'reactions', 'savedPosts', 'pollVotes'])
-                ->withCount('allComments as comments_count')
-                ->orderByRaw('COALESCE(published_at, created_at) DESC')
-                ->limit(300)
-                ->get();
-
-            $merged = $duas->concat($posts)->sortBy([
-                fn ($a, $b) => (($b->is_pinned ?? false) <=> ($a->is_pinned ?? false)),
-                fn ($a, $b) => (($b->published_at ?? $b->created_at) <=> ($a->published_at ?? $a->created_at)),
-            ])->values();
-
-            $paginated = new \Illuminate\Pagination\LengthAwarePaginator(
-                $merged->forPage($page, $perPage),
-                $merged->count(),
-                $perPage,
-                $page,
+            // Light merge: see App\Support\WallFeed (server 5xx, 29 Nov 2026).
+            // Proposal-tagged posts (admin's one-click Nikah share) only show
+            // under their own tab, not mixed into "All".
+            [$pageItems, $total] = \App\Support\WallFeed::mergedPage(
+                $page, $perPage,
+                ['user', 'reactions', 'savedPosts'],
+                ['author', 'reactions', 'savedPosts', 'pollVotes'],
+                excludeProposals: true,
             );
+            $paginated = new \Illuminate\Pagination\LengthAwarePaginator($pageItems, $total, $perPage, $page);
         }
 
         if ($userId) {
             $this->recordViews($paginated->getCollection(), $userId);
         }
 
-        $tags = CommunityPost::published()->pluck('tags')->flatten()->filter()->unique()->values();
+        $tags = \App\Support\WallFeed::tags();
 
         return response()->json([
             'items' => $paginated->getCollection()->map(fn (Model $item) => $this->itemPayload($item, $userId))->values(),

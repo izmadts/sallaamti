@@ -17,7 +17,11 @@ class FirePendingMetaPurchase
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();
-        if ($user && $request->isMethod('GET') && !$request->expectsJson() && !session()->has('conversion_event')) {
+        // Looked up at most every 10 minutes per session, not on every page
+        // view (server load, O11).
+        $checkedAt = (int) session('meta_purchase_checked_at', 0);
+        if ($user && $request->isMethod('GET') && !$request->expectsJson() && !session()->has('conversion_event') && $checkedAt < now()->subMinutes(10)->getTimestamp()) {
+            session(['meta_purchase_checked_at' => now()->getTimestamp()]);
             $profile = $user->nikahProfile;
             if ($profile
                 && $profile->payment_conversion_sent_at
