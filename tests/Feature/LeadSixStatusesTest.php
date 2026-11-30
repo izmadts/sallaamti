@@ -54,9 +54,31 @@ class LeadSixStatusesTest extends TestCase
         return $lead;
     }
 
-    public function test_there_are_exactly_the_owners_six_statuses_in_order(): void
+    public function test_the_owners_statuses_in_order(): void
     {
-        $this->assertSame(['new', 'contacted', 'account_registered', 'pending_payment', 'verified', 'closed'], Lead::statusKeys());
+        // Owner: six on 21 Nov 2026, plus Contacted, No WhatsApp, Not
+        // Interested and Wrong Number on 30 Nov 2026.
+        $this->assertSame(
+            ['new', 'reached', 'contacted', 'no_whatsapp', 'account_registered', 'pending_payment', 'verified', 'not_interested', 'number_not_valid', 'closed'],
+            Lead::statusKeys()
+        );
+        $this->assertSame('Contacted', Lead::statusLabel('reached'));
+        $this->assertSame('Wrong Number', Lead::statusLabel('number_not_valid'));
+    }
+
+    public function test_leads_folded_into_closed_on_29_nov_go_back_to_their_status(): void
+    {
+        $lead = $this->legacyLead('closed');
+        MatchmakingTimelineEvent::log($lead, null, 'status_changed', 'Status changed from "Not interested" to Closed (lead statuses reduced to six).');
+        $wrong = $this->legacyLead('closed');
+        MatchmakingTimelineEvent::log($wrong, null, 'status_changed', 'Status changed from "Number not valid" to Closed (lead statuses reduced to six).');
+        $reallyClosed = $this->legacyLead('closed');
+
+        $this->artisan('leads:sync-statuses')->assertSuccessful();
+
+        $this->assertSame('not_interested', $lead->fresh()->status);
+        $this->assertSame('number_not_valid', $wrong->fresh()->status);
+        $this->assertSame('closed', $reallyClosed->fresh()->status);
     }
 
     public function test_status_from_profile(): void
@@ -75,8 +97,6 @@ class LeadSixStatusesTest extends TestCase
             'interested' => 'contacted',
             'paid' => 'verified',
             'matched' => 'verified',
-            'not_interested' => 'closed',
-            'number_not_valid' => 'closed',
         ];
         $leads = [];
         foreach ($map as $old => $new) {

@@ -48,39 +48,45 @@ class Lead extends Model
     // `auto` = set by the system from the linked account/profile (see
     // syncAutoStatus()); staff can still pick any status by hand.
     public const STATUSES = [
-        // Owner, 21 Nov 2026: the final six, in this order. The old Hot /
-        // Interested / Registered / Paid / Matched / Not Interested / Number
-        // Not Valid keys are folded in by `php artisan leads:sync-statuses`
-        // (see LEGACY_STATUS_MAP).
+        // Owner, 21 Nov 2026: New, Follow-up, Account Created, Profile ·
+        // Payment Pending, Verified, Closed. Owner, 30 Nov 2026: plus
+        // Contacted, No WhatsApp, Wrong Number, Not Interested. Order here =
+        // the order on screens and in the "priority" sort.
+        // (Key 'contacted' is shown as "Follow-up" — kept from before so no
+        // data has to move; the new "Contacted" step is 'reached'.)
         'new'                => ['label' => 'New',                         'bg' => '#dbeafe', 'fg' => '#1e40af', 'auto' => false],
+        'reached'            => ['label' => 'Contacted',                   'bg' => '#e0e7ff', 'fg' => '#3730a3', 'auto' => false],
         'contacted'          => ['label' => 'Follow-up',                   'bg' => '#fef9c3', 'fg' => '#854d0e', 'auto' => false],
+        'no_whatsapp'        => ['label' => 'No WhatsApp',                 'bg' => '#fae8ff', 'fg' => '#86198f', 'auto' => false],
         'account_registered' => ['label' => 'Account Created',             'bg' => '#cffafe', 'fg' => '#155e75', 'auto' => true],
         'pending_payment'    => ['label' => 'Profile · Payment Pending',   'bg' => '#ffedd5', 'fg' => '#9a3412', 'auto' => true],
         'verified'           => ['label' => 'Verified',                    'bg' => '#059669', 'fg' => '#ffffff', 'auto' => true],
+        'not_interested'     => ['label' => 'Not Interested',              'bg' => '#fee2e2', 'fg' => '#b91c1c', 'auto' => false],
+        'number_not_valid'   => ['label' => 'Wrong Number',                'bg' => '#e7e5e4', 'fg' => '#44403c', 'auto' => false],
         'closed'             => ['label' => 'Closed',                      'bg' => '#f3f4f6', 'fg' => '#4b5563', 'auto' => false],
     ];
 
-    // Old status key => one of the six (owner, 21 Nov 2026). Applied as a
-    // data migration by leads:sync-statuses, with a timeline note per lead.
+    // Old status key => current one. Applied as a data migration by
+    // leads:sync-statuses, with a timeline note per lead. (Not Interested
+    // and Wrong Number are statuses again since 30 Nov 2026.)
     public const LEGACY_STATUS_MAP = [
         'hot' => 'contacted',
         'interested' => 'contacted',
         'registered' => 'pending_payment',
         'paid' => 'verified',
         'matched' => 'verified',
-        'not_interested' => 'closed',
-        'number_not_valid' => 'closed',
     ];
 
     // No call-back needed for these, so they never show in "Follow-ups Due".
-    public const NO_FOLLOW_UP_STATUSES = ['verified', 'closed'];
+    public const NO_FOLLOW_UP_STATUSES = ['verified', 'not_interested', 'number_not_valid', 'closed'];
 
     // Dead ends: not anyone's open task.
-    public const INACTIVE_STATUSES = ['closed'];
+    public const INACTIVE_STATUSES = ['not_interested', 'number_not_valid', 'closed'];
 
     // The system may move a lead automatically only while it is in one of
-    // these; Closed (a staff decision) is never overwritten.
-    public const AUTO_FROM_STATUSES = ['new', 'contacted', 'account_registered', 'pending_payment', 'verified'];
+    // these; a staff decision (Not Interested, Wrong Number, Closed) is
+    // never overwritten.
+    public const AUTO_FROM_STATUSES = ['new', 'reached', 'contacted', 'no_whatsapp', 'account_registered', 'pending_payment', 'verified'];
 
     // The system may move a lead from $from to $to.
     public static function canAutoMove(?string $from, ?string $to): bool

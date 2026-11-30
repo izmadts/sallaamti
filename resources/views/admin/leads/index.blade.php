@@ -13,31 +13,13 @@
         <div class="max-w-6xl mx-auto sm:px-6 lg:px-8 space-y-6">
 
             <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                {{-- Owner, 21 Nov 2026: one card per status, the final six in order. --}}
-                <a href="{{ route('admin.leads.index', ['status' => ['new']]) }}" class="bg-white rounded-lg shadow-sm p-3 text-center hover:bg-gray-50">
-                    <p class="text-xl font-bold" style="color:#2563eb">{{ $stats['new'] }}</p>
-                    <p class="text-xs text-gray-500">New</p>
+                {{-- One card per lead status, in order (Lead::STATUSES). --}}
+                @foreach (\App\Models\Lead::STATUSES as $key => $st)
+                <a href="{{ route('admin.leads.index', ['status' => [$key]]) }}" class="bg-white rounded-lg shadow-sm p-3 text-center hover:bg-gray-50">
+                    <p class="text-xl font-bold" style="color:{{ $st['fg'] === '#ffffff' ? $st['bg'] : $st['fg'] }}">{{ $stats[$key] ?? 0 }}</p>
+                    <p class="text-xs text-gray-500">{{ $st['label'] }}</p>
                 </a>
-                <a href="{{ route('admin.leads.index', ['status' => ['contacted']]) }}" class="bg-white rounded-lg shadow-sm p-3 text-center hover:bg-gray-50">
-                    <p class="text-xl font-bold" style="color:#d97706">{{ $stats['contacted'] }}</p>
-                    <p class="text-xs text-gray-500">Follow-up</p>
-                </a>
-                <a href="{{ route('admin.leads.index', ['status' => ['account_registered']]) }}" class="bg-white rounded-lg shadow-sm p-3 text-center hover:bg-gray-50">
-                    <p class="text-xl font-bold" style="color:#0891b2">{{ $stats['account_registered'] }}</p>
-                    <p class="text-xs text-gray-500">Account Created</p>
-                </a>
-                <a href="{{ route('admin.leads.index', ['status' => ['pending_payment']]) }}" class="bg-white rounded-lg shadow-sm p-3 text-center hover:bg-gray-50">
-                    <p class="text-xl font-bold" style="color:#ea580c">{{ $stats['pending_payment'] }}</p>
-                    <p class="text-xs text-gray-500">Profile · Payment Pending</p>
-                </a>
-                <a href="{{ route('admin.leads.index', ['status' => ['verified']]) }}" class="bg-white rounded-lg shadow-sm p-3 text-center hover:bg-gray-50">
-                    <p class="text-xl font-bold" style="color:#059669">{{ $stats['verified'] }}</p>
-                    <p class="text-xs text-gray-500">Verified</p>
-                </a>
-                <a href="{{ route('admin.leads.index', ['status' => ['closed']]) }}" class="bg-white rounded-lg shadow-sm p-3 text-center hover:bg-gray-50">
-                    <p class="text-xl font-bold" style="color:#6b7280">{{ $stats['closed'] }}</p>
-                    <p class="text-xs text-gray-500">Closed</p>
-                </a>
+                @endforeach
                 <a href="{{ route('admin.leads.index', ['follow_ups_due' => 1]) }}" class="bg-white rounded-lg shadow-sm p-3 text-center hover:bg-gray-50 {{ request()->boolean('follow_ups_due') ? 'ring-2 ring-red-300' : '' }}">
                     <p class="text-xl font-bold text-red-600">{{ $stats['follow_ups_due'] }}</p>
                     <p class="text-xs text-gray-500">Follow-ups Due</p>

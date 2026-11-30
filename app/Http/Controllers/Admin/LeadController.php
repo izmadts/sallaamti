@@ -150,9 +150,8 @@ class LeadController extends Controller
 
         $today = now()->toDateString();
         $dueStatuses = Lead::NO_FOLLOW_UP_STATUSES;
-        $stats = [
-            'new' => Lead::where('status', 'new')->count(),
-            'contacted' => Lead::where('status', 'contacted')->count(),
+        $byStatus = Lead::selectRaw('status, COUNT(*) as n')->groupBy('status')->pluck('n', 'status');
+        $stats = collect(Lead::statusKeys())->mapWithKeys(fn ($k) => [$k => (int) ($byStatus[$k] ?? 0)])->all() + [
             // Owner (21 Nov 2026): the old card set only ever showed
             // 'registered' and a 'payment_due' figure that was actually
             // counting matchmaking PACKAGE payments (package_payment_status),
@@ -164,10 +163,6 @@ class LeadController extends Controller
             // These mirror Lead::statusFromProfile() exactly, so they stay
             // accurate as profiles/payments change (see syncForProfile()/
             // syncForUser(), called from NikahProfile/User observers).
-            'account_registered' => Lead::where('status', 'account_registered')->count(),
-            'pending_payment' => Lead::where('status', 'pending_payment')->count(),
-            'verified' => Lead::where('status', 'verified')->count(),
-            'closed' => Lead::where('status', 'closed')->count(),
             'follow_ups_due' => Lead::whereDate('next_follow_up_at', '<=', $today)->whereNotIn('status', $dueStatuses)->count(),
             // Renamed in the view to "Package Payment Due" — kept as its
             // own figure since it's a real, separate thing (a matchmaking

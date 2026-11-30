@@ -24,6 +24,31 @@ class SyncLeadStatuses extends Command
     {
         $dry = (bool) $this->option('dry-run');
 
+        // Owner (30 Nov 2026): Not Interested and Wrong Number are statuses
+        // again. Leads the 29 Nov run folded from them into Closed go back,
+        // if nobody has changed them since.
+        $restored = [];
+        $back = ['Not interested' => 'not_interested', 'Number not valid' => 'number_not_valid'];
+        foreach ($back as $oldLabel => $key) {
+            $ids = \App\Models\MatchmakingTimelineEvent::where('event_type', 'status_changed')
+                ->where('description', 'like', 'Status changed from "' . $oldLabel . '" to Closed (lead statuses reduced to six).')
+                ->pluck('lead_id')->unique();
+            foreach (Lead::whereIn('id', $ids)->where('status', 'closed')->get() as $lead) {
+                $restored[$key] = ($restored[$key] ?? 0) + 1;
+                if (!$dry) {
+                    $lead->forceFill(['status' => $key])->saveQuietly();
+                    \App\Models\MatchmakingTimelineEvent::log($lead, $lead->nikahProfile, 'status_changed', 'Status set back to ' . Lead::statusLabel($key) . ' (status available again).');
+                }
+            }
+        }
+        if ($restored) {
+            $this->info('Back from Closed to their own status:');
+            foreach ($restored as $k => $n) {
+                $this->line('  closed -> ' . str_pad($k, 28) . $n);
+            }
+            $this->newLine();
+        }
+
         // Step 1 (owner, 21 Nov 2026): fold the old status keys into the
         // final six — Hot/Interested -> Follow-up, Registered -> Profile ·
         // Payment Pending, Paid/Matched -> Verified, Not Interested/Number
