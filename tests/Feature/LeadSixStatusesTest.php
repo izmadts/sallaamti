@@ -135,6 +135,26 @@ class LeadSixStatusesTest extends TestCase
         $this->assertSame(0, Lead::where('status', 'verified')->whereNull('nikah_profile_id')->count());
     }
 
+    public function test_hiring_a_counselor_from_the_app_gives_the_lead_its_profile_status(): void
+    {
+        $this->seed(\Database\Seeders\RoleSeeder::class);
+        $counselor = $this->makeUser();
+        $counselor->assignRole('matchmaker');
+        $profile = $this->makeProfile('verified');
+        $member = $profile->user;
+        $member->forceFill(['email_verified_at' => now()])->save();
+
+        $this->actingAs($member)->postJson('/api/v1/nikah/hire-counselor', ['counselor_id' => $counselor->id])->assertCreated();
+
+        $lead = Lead::where('nikah_profile_id', $profile->id)->firstOrFail();
+        $this->assertSame('verified', $lead->status);
+
+        $admin = $this->makeUser();
+        $admin->forceFill(['email_verified_at' => now()])->save();
+        $admin->assignRole('admin');
+        $this->actingAs($admin)->get('/admin/leads')->assertOk()->assertSee('Has profile')->assertSee('>Verified</span>', false);
+    }
+
     public function test_closed_is_never_moved_automatically(): void
     {
         $lead = $this->legacyLead('closed', $this->makeProfile('verified')->id);

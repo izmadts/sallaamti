@@ -349,6 +349,11 @@ class Lead extends Model
     protected static function booted(): void
     {
         static::created(function (Lead $lead) {
+            // Created without a status (e.g. a member hiring a counselor from
+            // the app): the column defaults to 'new' in the database, but the
+            // in-memory model has no status — which skipped this sync and left
+            // such leads at New even with a verified profile (30 Nov 2026).
+            $lead->status ??= 'new';
             if (!in_array($lead->status, self::AUTO_FROM_STATUSES, true)) {
                 return;
             }

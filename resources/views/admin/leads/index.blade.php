@@ -245,6 +245,19 @@
                                 <p class="font-medium text-gray-800">{{ $lead->name }}</p>
                                 @if ($lead->isConverted())
                                 <span class="text-xs text-green-600">✓ Has profile</span>
+                                {{-- Owner (30 Nov 2026): the profile's own state next to it — Verified / Pending / Rejected, plus fee due. --}}
+                                @php($p = $lead->nikahProfile)
+                                @if ($p)
+                                    @php($v = ['verified' => ['Verified', '#059669', '#ffffff'], 'rejected' => ['Rejected', '#fee2e2', '#b91c1c']][$p->verification_status] ?? ['Pending', '#fef3c7', '#92400e'])
+                                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ml-1" style="background:{{ $v[1] }};color:{{ $v[2] }}">{{ $v[0] }}</span>
+                                    @if ($p->verification_status !== 'verified' && in_array($p->payment_status, ['unpaid', 'rejected'], true) && (float) $p->applicableVerificationFee() > 0)
+                                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ml-1" style="background:#ffedd5;color:#9a3412">Fee due</span>
+                                    @elseif ($p->payment_status === 'submitted')
+                                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ml-1" style="background:#e0e7ff;color:#3730a3">Fee sent</span>
+                                    @endif
+                                @else
+                                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ml-1" style="background:#f3f4f6;color:#6b7280">Profile deleted</span>
+                                @endif
                                 @endif
                             </td>
                             {{-- Same 💬 WhatsApp link + copy icon as the Nikah profile pages; stopPropagation keeps a tap on
