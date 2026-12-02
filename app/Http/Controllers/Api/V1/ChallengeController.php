@@ -35,7 +35,7 @@ class ChallengeController extends Controller
     {
         abort_unless($challenge->is_published, 404);
         if ($challenge->hasEnded()) {
-            return response()->json(['message' => 'یہ چیلنج ختم ہو چکا ہے۔'], 422);
+            return response()->json(['message' => self::msg('ended')], 422);
         }
 
         ChallengeParticipant::firstOrCreate(
@@ -44,7 +44,7 @@ class ChallengeController extends Controller
         );
         $challenge->forgetCounters();
 
-        return response()->json(['message' => 'آپ شامل ہو گئے۔ اللہ قبول فرمائے۔', 'item' => $this->payload($challenge->fresh(), $request->user(), detailed: true)]);
+        return response()->json(['message' => self::msg('joined'), 'item' => $this->payload($challenge->fresh(), $request->user(), detailed: true)]);
     }
 
     public function checkin(Request $request, Challenge $challenge): JsonResponse
@@ -52,7 +52,7 @@ class ChallengeController extends Controller
         abort_unless($challenge->is_published, 404);
         $participant = $challenge->participantFor($request->user());
         if (! $participant) {
-            return response()->json(['message' => 'پہلے چیلنج میں شامل ہوں۔'], 422);
+            return response()->json(['message' => self::msg('join_first')], 422);
         }
 
         [$ok, $reason] = $participant->checkIn(source: 'app');
@@ -61,8 +61,36 @@ class ChallengeController extends Controller
         return response()->json(['ok' => $ok, 'reason' => $reason, 'message' => $message, 'item' => $this->payload($challenge->fresh(), $request->user(), detailed: true)], $ok ? 200 : 422);
     }
 
+    // App messages in the app's language (X-Locale); the website stays Urdu.
+    private static function msg(string $key): string
+    {
+        $en = [
+            'ended' => 'This challenge has ended.',
+            'joined' => 'You have joined. May Allah accept it.',
+            'join_first' => 'Join the challenge first.',
+        ];
+        $ur = [
+            'ended' => 'یہ چیلنج ختم ہو چکا ہے۔',
+            'joined' => 'آپ شامل ہو گئے۔ اللہ قبول فرمائے۔',
+            'join_first' => 'پہلے چیلنج میں شامل ہوں۔',
+        ];
+
+        return Challenge::isEnglish() ? $en[$key] : $ur[$key];
+    }
+
     public static function reasonMessage(string $reason, Challenge $challenge): string
     {
+        if (Challenge::isEnglish()) {
+            return match ($reason) {
+                'ok' => 'MashaAllah! Today is ticked.',
+                'already' => 'Today is already ticked. See you tomorrow.',
+                'window_closed' => 'This time has passed. Tick time: ' . ($challenge->windowLabelUr() ?? ''),
+                'not_started' => 'This challenge has not started yet.',
+                'ended' => 'This challenge has ended.',
+                default => 'Something went wrong, please try again.',
+            };
+        }
+
         return match ($reason) {
             'ok' => 'ماشاءاللہ! آج کا ٹک لگ گیا۔',
             'already' => 'آج کا ٹک پہلے ہی لگ چکا ہے۔ کل پھر۔',
@@ -82,7 +110,7 @@ class ChallengeController extends Controller
         $data = [
             'id' => $c->id,
             'slug' => $c->slug,
-            'title' => $c->title,
+            'title' => (Challenge::isEnglish() && $c->title_en) ? $c->title_en : $c->title,
             'title_en' => $c->title_en,
             'category' => $c->category,
             'cover_url' => $c->coverUrl(),
@@ -111,10 +139,12 @@ class ChallengeController extends Controller
         ];
 
         if ($detailed) {
-            $data['description'] = $c->description;
-            $data['why_text'] = $c->why_text;
-            $data['why_ref'] = $c->why_ref;
-            $data['share_text'] = 'میں «' . $c->title . '» میں شامل ہوں، آپ بھی آئیں: ' . $c->shareUrl();
+            $data['description'] = $c->localized('description');
+            $data['why_text'] = $c->localized('why_text');
+            $data['why_ref'] = $c->localized('why_ref');
+            $data['share_text'] = Challenge::isEnglish() && $c->title_en
+                ? 'I have joined "' . $c->title_en . '", join me: ' . $c->shareUrl()
+                : 'میں «' . $c->title . '» میں شامل ہوں، آپ بھی آئیں: ' . $c->shareUrl();
         }
 
         return $data;

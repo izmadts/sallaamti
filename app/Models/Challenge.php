@@ -20,7 +20,24 @@ class Challenge extends Model
         'slug', 'title', 'title_en', 'description', 'why_text', 'why_ref', 'cover_path', 'category',
         'starts_on', 'ends_on', 'target_days', 'window_type', 'window_start', 'window_end', 'checkin_label',
         'is_worship', 'sort_order', 'is_published', 'published_at',
+        'description_en', 'why_text_en', 'why_ref_en', 'checkin_label_en',
     ];
+
+    // English app (X-Locale: en): the *_en text when there is one, else the Urdu.
+    // Set by the website controller: its challenge pages are Urdu pages.
+    public static bool $forceUrdu = false;
+
+    public static function isEnglish(): bool
+    {
+        return !self::$forceUrdu && app()->getLocale() !== 'ur';
+    }
+
+    public function localized(string $field): ?string
+    {
+        $en = $this->{$field . '_en'} ?? null;
+
+        return (self::isEnglish() && filled($en)) ? $en : $this->{$field};
+    }
 
     protected function casts(): array
     {
@@ -123,12 +140,19 @@ class Challenge extends Model
             return null;
         }
         $fmt = fn (string $t) => Carbon::createFromFormat('H:i', $t, self::TZ)->format('g:i');
+        if (self::isEnglish()) {
+            return $fmt($w[0]) . ' to ' . $fmt($w[1]) . ' in the morning';
+        }
 
         return 'صبح ' . $fmt($w[0]) . ' سے ' . $fmt($w[1]) . ' بجے تک';
     }
 
     public function checkinLabel(): string
     {
+        if (self::isEnglish()) {
+            return $this->checkin_label_en ?: ($this->is_worship ? 'Alhamdulillah, done today' : 'Done today');
+        }
+
         return $this->checkin_label ?: ($this->is_worship ? 'الحمدللہ، آج ادا کیا' : 'آج مکمل کیا');
     }
 

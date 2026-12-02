@@ -8,6 +8,7 @@ use Illuminate\Support\Carbon;
 
 beforeEach(function () {
     $this->seed(SettingsSeeder::class);
+    Challenge::$forceUrdu = false; // static: reset between tests
 });
 
 function makeChallenge(array $o = []): Challenge
@@ -98,4 +99,29 @@ test('web page renders and web check-in works', function () {
     $this->actingAs($u)->post(route('challenges.join', $c))->assertRedirect(route('challenges.show', $c));
     $this->actingAs($u)->post(route('challenges.checkin', $c))->assertRedirect(route('challenges.show', $c));
     expect(ChallengeParticipant::first()->days_done)->toBe(1);
+});
+
+test('the app gets challenge text in its own language; the website page stays Urdu', function () {
+    $this->seed(\Database\Seeders\LanguageSeeder::class);
+    \Illuminate\Support\Facades\Cache::forget('default_language');
+    at('2026-12-02 10:00');
+    $c = makeChallenge([
+        'title' => 'رجال الفجر', 'title_en' => 'Rijal al-Fajr',
+        'description' => 'اردو تفصیل', 'description_en' => 'English description',
+        'checkin_label' => 'الحمدللہ', 'checkin_label_en' => 'Alhamdulillah, done',
+    ]);
+
+    $this->getJson("/api/v1/challenges/{$c->slug}", ['X-Locale' => 'en'])
+        ->assertOk()
+        ->assertJsonPath('item.title', 'Rijal al-Fajr')
+        ->assertJsonPath('item.description', 'English description')
+        ->assertJsonPath('item.checkin_label', 'Alhamdulillah, done')
+        ->assertJsonPath('item.window.label_ur', '4:30 to 8:00 in the morning');
+
+    $this->getJson("/api/v1/challenges/{$c->slug}", ['X-Locale' => 'ur'])
+        ->assertJsonPath('item.title', 'رجال الفجر')
+        ->assertJsonPath('item.description', 'اردو تفصیل');
+
+    $this->get("/c/{$c->slug}")->assertOk()->assertSee('رجال الفجر');
+    Challenge::$forceUrdu = false;
 });

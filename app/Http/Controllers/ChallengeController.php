@@ -24,6 +24,7 @@ class ChallengeController extends Controller
     public function show(Request $request, Challenge $challenge): View
     {
         abort_unless($challenge->is_published, 404);
+        Challenge::$forceUrdu = true; // the challenge page is an Urdu page
         $participant = $challenge->participantFor($request->user());
         if (! $request->user()) {
             // After login/register, come back here (join is a POST, so it can't be the intended URL).
@@ -58,6 +59,7 @@ class ChallengeController extends Controller
             return redirect()->route('challenges.show', $challenge)->with('error', 'پہلے چیلنج میں شامل ہوں۔');
         }
         [$ok, $reason] = $participant->checkIn(source: 'web');
+        Challenge::$forceUrdu = true; // the challenge page is an Urdu page
 
         return redirect()->route('challenges.show', $challenge)
             ->with($ok ? 'success' : 'error', ApiChallengeController::reasonMessage($reason, $challenge));

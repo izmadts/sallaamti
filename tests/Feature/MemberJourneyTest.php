@@ -64,3 +64,19 @@ test('member dashboard shows the journey card', function () {
     $u = User::factory()->create(['is_active' => true]);
     $this->actingAs($u)->get('/dashboard')->assertOk()->assertSee('سلامتی کا سفر');
 });
+
+test('journey text follows the app language; the website journey stays Urdu', function () {
+    $this->seed(\Database\Seeders\LanguageSeeder::class);
+    \Illuminate\Support\Facades\Cache::forget('default_language');
+    $user = \App\Models\User::factory()->create(['is_active' => true]);
+
+    $en = $this->actingAs($user, 'sanctum')->getJson('/api/v1/journey', ['X-Locale' => 'en'])->assertOk()->json('journey');
+    expect($en['level']['name_ur'])->toBe('New traveller');
+    expect(collect($en['modules'])->pluck('label_ur'))->toContain('Quran courses');
+    expect($en['note_ur'])->toStartWith('Your level');
+
+    $ur = $this->actingAs($user, 'sanctum')->getJson('/api/v1/journey', ['X-Locale' => 'ur'])->json('journey');
+    expect($ur['level']['name_ur'])->toBe('نیا مسافر');
+
+    expect(\App\Services\MemberJourney::for($user, 'ur')['level']['name_ur'])->toBe('نیا مسافر');
+});

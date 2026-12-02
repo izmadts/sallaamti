@@ -236,7 +236,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/my-journey', function () {
         \App\Services\MemberJourney::recordAttendance(auth()->user(), 'web');
 
-        return view('journey.show', ['j' => \App\Services\MemberJourney::for(auth()->user())]);
+        return view('journey.show', ['j' => \App\Services\MemberJourney::for(auth()->user(), 'ur')]);
     })->name('journey.show');
 
     // A user can hold more than one staff role at once (e.g. counselor +

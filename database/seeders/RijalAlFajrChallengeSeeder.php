@@ -25,6 +25,11 @@ class RijalAlFajrChallengeSeeder extends Seeder
             'target_days' => 40,
             'window_type' => 'fajr',
             'checkin_label' => 'الحمدللہ، آج فجر باجماعت ادا کی',
+            // English app (30 Nov / 2 Dec 2026: English app showed Urdu).
+            'description_en' => 'When the whole world is asleep, Fajr calls. Pray Fajr in the mosque with your children and tick here every day, until from Fajr to Isha it becomes the habit of our generations. Only you see your own count; everyone else sees only the total together.',
+            'why_text_en' => 'Indeed, the recitation of the Quran at dawn is ever witnessed.',
+            'why_ref_en' => 'Surah Al-Isra (17), verse 78, translation: Sahih International',
+            'checkin_label_en' => 'Alhamdulillah, I prayed Fajr in congregation today',
             'is_worship' => true,
             'sort_order' => 1,
             'is_published' => true,

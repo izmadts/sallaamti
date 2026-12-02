@@ -49,10 +49,11 @@ class MemberJourney
     // For the web dashboard card: the same numbers, cached for 5 minutes per
     // member (about 15 queries otherwise on every dashboard view). The
     // journey page itself always computes fresh.
-    public static function cachedFor(User $user): ?array
+    public static function cachedFor(User $user, ?string $lang = null): ?array
     {
+        $lang = self::lang($lang);
         try {
-            return \Illuminate\Support\Facades\Cache::remember("journey:{$user->id}", now()->addMinutes(5), fn () => self::for($user));
+            return \Illuminate\Support\Facades\Cache::remember("journey:{$user->id}:{$lang}", now()->addMinutes(5), fn () => self::for($user, $lang));
         } catch (\Throwable $e) {
             report($e);
 
@@ -82,8 +83,18 @@ class MemberJourney
         ];
     }
 
-    public static function for(User $user): array
+    // 'ur' or 'en'. Null = the request's language (the app sends X-Locale);
+    // the website's Urdu journey page/card pass 'ur'.
+    public static function lang(?string $lang = null): string
     {
+        $lang ??= app()->getLocale();
+
+        return $lang === 'ur' ? 'ur' : 'en';
+    }
+
+    public static function for(User $user, ?string $lang = null): array
+    {
+        $lang = self::lang($lang);
         $uid = $user->id;
         $today = Carbon::now(Challenge::TZ)->startOfDay();
         $memberDays = $user->created_at ? (int) $user->created_at->copy()->setTimezone(Challenge::TZ)->startOfDay()->diffInDays($today) + 1 : 1;
@@ -104,7 +115,7 @@ class MemberJourney
         $challenges = Schema::hasTable('challenge_participants')
             ? DB::table('challenge_participants')->join('challenges', 'challenges.id', '=', 'challenge_participants.challenge_id')
                 ->where('challenge_participants.user_id', $uid)
-                ->get(['challenges.slug', 'challenges.title', 'challenges.is_worship', 'challenges.target_days', 'challenge_participants.days_done', 'challenge_participants.completed_at'])
+                ->get(['challenges.slug', 'challenges.title', 'challenges.title_en', 'challenges.is_worship', 'challenges.target_days', 'challenge_participants.days_done', 'challenge_participants.completed_at'])
             : collect();
         $nonWorshipDone = $challenges->where('is_worship', false)->whereNotNull('completed_at')->count();
 
@@ -145,13 +156,13 @@ class MemberJourney
             self::badge('volunteer', 'رضاکار', $volunteer, 0, 1),
         ];
         foreach ($challenges as $c) {
-            $badges[] = self::badge('challenge_' . $c->slug, $c->title, (bool) $c->completed_at, (int) $c->days_done, (int) $c->target_days, private: (bool) $c->is_worship);
+            $badges[] = self::badge('challenge_' . $c->slug, ($lang === 'en' && $c->title_en) ? $c->title_en : $c->title, (bool) $c->completed_at, (int) $c->days_done, (int) $c->target_days, private: (bool) $c->is_worship);
         }
         if ($challenges->where('slug', 'rijal-al-fajr')->isEmpty()) {
             $badges[] = self::badge('challenge_rijal-al-fajr', 'رجال الفجر: 40 دن', false, 0, 40, private: true);
         }
 
-        return [
+        $journey = [
             'stars' => $stars,
             'level' => self::levelFor($stars),
             'member_days' => $memberDays,
@@ -163,6 +174,56 @@ class MemberJourney
             'badges_earned' => count(array_filter($badges, fn ($b) => $b['earned'])),
             'note_ur' => 'لیول آپ کی سیکھنے اور خدمت کی سرگرمی ہے، تقویٰ کا پیمانہ نہیں۔',
         ];
+
+        return $lang === 'en' ? self::toEnglish($journey) : $journey;
+    }
+
+    // English app: the same keys (the app reads *_ur), English text in them.
+    private const EN = [
+        'روز کی حاضری' => 'Daily attendance',
+        'پورے ہفتے کی حاضری' => 'Full weeks of attendance',
+        'مکمل اسباق' => 'Lessons completed',
+        'مکمل کورس' => 'Courses completed',
+        'پاس کیے کوئز' => 'Quizzes passed',
+        'مکمل چیلنج (سیکھنا/خدمت)' => 'Challenges completed (learning/service)',
+        'مکمل پروفائل' => 'Complete profile',
+        'تصدیق شدہ نکاح پروفائل' => 'Verified Nikah profile',
+        'رضاکار (منظور شدہ)' => 'Volunteer (approved)',
+        'وال پر دعائیں' => 'Duas on the Wall',
+        'رکنیت کی سالگرہ' => 'Membership milestones',
+        'قرآن کورس' => 'Quran courses',
+        'لائیو کلاس' => 'Live classes',
+        'نکاح پروفائل' => 'Nikah profile',
+        'ڈیجیٹل اسکلز' => 'Digital skills',
+        'چیلنج' => 'Challenges',
+        'رضاکار' => 'Volunteer',
+        'سلامتی وال' => 'Sallaamti Wall',
+        '۳۰ دن رکن' => '30 days a member',
+        '۱۰۰ دن رکن' => '100 days a member',
+        'ایک سال رکن' => 'One year a member',
+        '۷ دن لگاتار حاضری' => '7 days in a row',
+        '۱۰ اسباق' => '10 lessons',
+        'پہلا کورس مکمل' => 'First course completed',
+        'کوئز ماہر' => 'Quiz master',
+        'تصدیق شدہ پروفائل' => 'Verified profile',
+        'رجال الفجر: 40 دن' => 'Rijal al-Fajr: 40 days',
+        'لیول آپ کی سیکھنے اور خدمت کی سرگرمی ہے، تقویٰ کا پیمانہ نہیں۔' => 'Your level shows your learning and service on Sallaamti, not a measure of piety.',
+    ];
+
+    private static function toEnglish(array $j): array
+    {
+        $tr = fn (?string $s) => $s === null ? null : (self::EN[$s] ?? $s);
+        $levelEn = fn (?int $n) => $n ? (self::LEVELS[$n]['en'] ?? null) : null;
+
+        $j['level']['name_ur'] = $levelEn($j['level']['number']);
+        $j['level']['next_name_ur'] = $levelEn($j['level']['next_number']);
+        foreach (['stars_breakdown', 'modules'] as $list) {
+            $j[$list] = array_map(fn ($p) => ['label_ur' => $tr($p['label_ur'])] + $p, $j[$list]);
+        }
+        $j['badges'] = array_map(fn ($b) => ['title_ur' => $tr($b['title_ur'])] + $b, $j['badges']);
+        $j['note_ur'] = $tr($j['note_ur']);
+
+        return $j;
     }
 
     private static function badge(string $code, string $title, bool $earned, int $progress, int $target, bool $private = false): array
