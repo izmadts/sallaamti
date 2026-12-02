@@ -21,6 +21,7 @@ class QuizController extends Controller
         $quiz = $course->quiz;
         abort_unless($quiz, 404, 'No quiz available for this course.');
 
+        abort_unless($course->isCompletionOpen(), 403, \App\Models\Course::NOT_OPEN_MESSAGE);
         abort_unless($course->allLessonsCompletedAndPassedBy(Auth::user()), 403, 'Complete all lessons and pass their quizzes first.');
 
         $quiz->load('questions');

@@ -198,7 +198,8 @@ class LearningController extends Controller
 
         // Mirrors Course::allLessonsCompletedAndPassedBy() but reuses the ids
         // already loaded above rather than re-querying per lesson.
-        $allLessonsDone = $course->lessons->every(
+        $completionOpen = $course->completion_approved_at !== null && $course->lessons->isNotEmpty();
+        $allLessonsDone = $completionOpen && $course->lessons->every(
             fn (Lesson $lesson) => in_array($lesson->id, $completedIds, true)
                 && (!$lesson->quiz || in_array($lesson->quiz->id, $passedQuizIds, true))
         );
@@ -221,6 +222,9 @@ class LearningController extends Controller
                 ),
             ])->values(),
             'final_quiz' => $this->quizSummaryPayload($course->quiz, $finalQuizPassed),
+            // Owner (2 Dec 2026): false until an admin approves the course as ready.
+            'completion_open' => $completionOpen,
+            'completion_note' => $completionOpen ? null : Course::NOT_OPEN_MESSAGE,
             // The final quiz only opens once every lesson (and every lesson
             // quiz) is behind them — same gate QuizController::show enforces.
             'final_quiz_unlocked' => $allLessonsDone,
@@ -384,6 +388,7 @@ class LearningController extends Controller
 
         $quiz = $course->quiz;
         abort_unless($quiz, 404, 'No quiz available for this course.');
+        abort_unless($course->isCompletionOpen(), 403, Course::NOT_OPEN_MESSAGE);
         abort_unless(
             $course->allLessonsCompletedAndPassedBy($user),
             403,
@@ -443,6 +448,7 @@ class LearningController extends Controller
         $user = $request->user();
 
         $this->authorizeEnrolled($course, $user);
+        abort_unless($course->isCompletionOpen(), 403, Course::NOT_OPEN_MESSAGE);
         abort_unless(
             $course->isCertificateEligibleFor($user),
             403,

@@ -874,4 +874,5 @@ return [
     'Nikah Counselor Guide' => 'نکاح کاؤنسلر گائیڈ',
     'If you already have a Sallaamti account, use the same email — we\'ll link your counselor certification to it instead of creating a new one.' => 'اگر آپ کا پہلے سے سلامتی اکاؤنٹ موجود ہے تو وہی ای میل استعمال کریں — ہم آپ کی کاؤنسلر سرٹیفیکیشن اسی اکاؤنٹ سے جوڑ دیں گے، نیا اکاؤنٹ بنانے کے بجائے۔',
     'Your account has been deactivated. Please contact support.' => 'آپ کا اکاؤنٹ غیر فعال کر دیا گیا ہے۔ براہ کرم سپورٹ سے رابطہ کریں۔',
+    'This course is still being prepared. You can complete it and request a certificate once our team approves it.' => 'یہ کورس ابھی تیار ہو رہا ہے۔ ہماری ٹیم کی منظوری کے بعد آپ اسے مکمل کر کے سرٹیفکیٹ کی درخواست دے سکیں گے۔',
 ];

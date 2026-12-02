@@ -52,8 +52,23 @@
                     <input type="file" name="thumbnail" accept="image/*" class="w-full mt-1">
                 </div>
                 <div class="flex items-center gap-2">
-                    <input type="checkbox" name="is_published" value="1" id="is_published">
-                    <label for="is_published" class="text-sm">Publish immediately</label>
+                    {{-- Keeps the saved state (it used to start unticked, so saving an edit unpublished the course). --}}
+                    <input type="checkbox" name="is_published" value="1" id="is_published" {{ old('is_published', $course->is_published) ? 'checked' : '' }}>
+                    <label for="is_published" class="text-sm">Published</label>
+                </div>
+                {{-- Owner (2 Dec 2026): short admin approval before anyone can complete the course or request its certificate. --}}
+                <div class="rounded-md p-3" style="background:#f0fdf4;border:1px solid #bbf7d0">
+                    <div class="flex items-center gap-2">
+                        <input type="checkbox" name="completion_approved" value="1" id="completion_approved" {{ $course->completion_approved_at ? 'checked' : '' }} {{ $course->lessons()->exists() ? '' : 'disabled' }}>
+                        <label for="completion_approved" class="text-sm font-semibold">Approved: content is complete, members can finish this course and request a certificate</label>
+                    </div>
+                    @if (!$course->lessons()->exists())
+                    <p class="text-xs text-red-600 mt-1">This course has no lessons yet, so it cannot be approved.</p>
+                    @elseif ($course->completion_approved_at)
+                    <p class="text-xs text-gray-500 mt-1">Approved {{ $course->completion_approved_at->format('d M Y') }}{{ $course->completionApprover ? ' by ' . $course->completionApprover->name : '' }}.</p>
+                    @else
+                    <p class="text-xs text-amber-700 mt-1">Not approved: members can watch lessons, but the final quiz and certificate stay closed.</p>
+                    @endif
                 </div>
                 <x-primary-button>Update Course</x-primary-button>
             </form>

@@ -127,6 +127,9 @@
                     @endforeach
                 </div>
             </div>
+            @if ($isEnrolled && !$course->isCompletionOpen())
+            <div class="rounded-lg p-4 text-sm" style="background:#fef3c7;color:#92400e">⏳ {{ __('db.This course is still being prepared. You can complete it and request a certificate once our team approves it.') }}</div>
+            @endif
             @if ($course->quiz && $isEnrolled)
             <div class="bg-white rounded-lg shadow-sm p-6">
                 <h3 class="font-semibold text-gray-700 mb-2">{{ __('db.Final Course Quiz') }}</h3>

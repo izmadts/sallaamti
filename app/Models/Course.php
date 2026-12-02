@@ -11,6 +11,7 @@ class Course extends Model
     protected function casts(): array
     {
         return [
+            'completion_approved_at' => 'datetime',
             'is_published' => 'boolean',
             'min_age' => 'integer',
             'max_age' => 'integer',
@@ -64,8 +65,27 @@ class Course extends Model
         return $this->hasOne(Quiz::class);
     }
 
+    // Owner (2 Dec 2026): a course can be completed (final quiz, certificate)
+    // only after an admin approved it as ready, and only if it has lessons.
+    public function completionApprover()
+    {
+        return $this->belongsTo(User::class, 'completion_approved_by');
+    }
+
+    public function isCompletionOpen(): bool
+    {
+        return $this->completion_approved_at !== null && $this->lessons()->exists();
+    }
+
+    public const NOT_OPEN_MESSAGE = 'This course is still being prepared. You can complete it and request a certificate once our team approves it.';
+
     public function allLessonsCompletedAndPassedBy(User $user): bool
     {
+        // An empty course used to count as "all lessons done".
+        if (!$this->isCompletionOpen()) {
+            return false;
+        }
+
         foreach ($this->lessons as $lesson) {
             // Lesson itself must be marked complete
             if (!$lesson->isCompletedBy($user)) {

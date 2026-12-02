@@ -23,6 +23,7 @@ class CertificateController extends Controller
         $user = Auth::user();
 
         abort_unless($course->isEnrolledBy($user), 403);
+        abort_unless($course->isCompletionOpen(), 403, \App\Models\Course::NOT_OPEN_MESSAGE);
         abort_unless($course->isCertificateEligibleFor($user), 403, 'Complete the course and pass the final quiz first.');
 
         $certificate = Certificate::firstOrNew(['user_id' => $user->id, 'course_id' => $course->id]);

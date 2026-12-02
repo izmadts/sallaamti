@@ -27,6 +27,7 @@
                             <span class="text-xs text-gray-400">({{ $course->lessons_count }} lessons, {{ $course->enrollments_count }} enrolled)</span>
                         </p>
                         <p class="text-xs {{ $course->is_published ? 'text-green-600' : 'text-yellow-600' }}">{{ $course->is_published ? 'Published' : 'Draft' }}</p>
+                        <p class="text-xs {{ $course->completion_approved_at ? 'text-green-600' : 'text-red-600' }}">{{ $course->completion_approved_at ? '✓ Completion approved' : 'Completion not approved' }}</p>
                     </div>
                     <div class="flex gap-2">
                         <a href="{{ route('admin.courses.show', $course) }}" class="text-sm text-blue-600">Manage Lessons</a>

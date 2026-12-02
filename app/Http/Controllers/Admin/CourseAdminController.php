@@ -58,6 +58,14 @@ class CourseAdminController extends Controller
         $validated = $this->validateCourse($request);
         $validated['is_published'] = $request->has('is_published');
 
+        // Completion approval: only for a course that has lessons.
+        $approve = $request->boolean('completion_approved') && $course->lessons()->exists();
+        if ($approve && !$course->completion_approved_at) {
+            $course->forceFill(['completion_approved_at' => now(), 'completion_approved_by' => auth()->id()]);
+        } elseif (!$approve && $course->completion_approved_at) {
+            $course->forceFill(['completion_approved_at' => null, 'completion_approved_by' => null]);
+        }
+
         if ($request->hasFile('thumbnail')) {
             if ($course->thumbnail) {
                 Storage::disk('public')->delete($course->thumbnail);
