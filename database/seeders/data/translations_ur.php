@@ -33,6 +33,8 @@ return [
     'Read Our Full Story' => 'ہماری پوری کہانی پڑھیں',
     'My Testimonials' => 'میرے تجربات',
     'Wall' => 'وال',
+    'Library' => 'کتب خانہ',
+    'Challenges' => 'چیلنج',
     'Contact us' => 'ہم سے رابطہ کریں',
     'Log In' => 'لاگ ان',
     'Log Out' => 'لاگ آؤٹ',

@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\V1\DonationController;
 use App\Http\Controllers\Api\V1\FaqController;
 use App\Http\Controllers\Api\V1\LearningController;
 use App\Http\Controllers\Api\V1\LibraryController;
+use App\Http\Controllers\Api\V1\ChallengeController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\Matchmaker as MatchmakerApi;
 use App\Http\Controllers\Api\V1\MetaController;
@@ -80,6 +81,17 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::get('categories', [LibraryController::class, 'categories'])->name('categories');
         Route::get('{libraryItem:slug}', [LibraryController::class, 'show'])->name('show');
         Route::post('{libraryItem:slug}/event', [LibraryController::class, 'event'])->middleware('throttle:30,1')->name('event');
+    });
+
+    // Trends & Challenges (owner, 2 Dec 2026): list/detail public, join and
+    // check-in need the member's token.
+    Route::prefix('challenges')->name('challenges.')->group(function () {
+        Route::get('/', [ChallengeController::class, 'index'])->name('index');
+        Route::get('{challenge:slug}', [ChallengeController::class, 'show'])->name('show');
+        Route::middleware(['auth:sanctum', 'active.api'])->group(function () {
+            Route::post('{challenge:slug}/join', [ChallengeController::class, 'join'])->middleware('throttle:10,1')->name('join');
+            Route::post('{challenge:slug}/checkin', [ChallengeController::class, 'checkin'])->middleware('throttle:10,1')->name('checkin');
+        });
     });
 
     Route::middleware(['auth:sanctum', 'active.api'])->group(function () {

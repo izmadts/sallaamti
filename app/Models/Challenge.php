@@ -1,0 +1,165 @@
+<?php
+
+namespace App\Models;
+
+use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
+
+class Challenge extends Model
+{
+    public const TZ = 'Asia/Karachi';
+
+    // Day-1 Fajr window for all of Pakistan in winter (Fajr start to after
+    // sunrise, widest city). City-exact prayer times come with the app tab v2.
+    public const FAJR_WINDOW = ['04:30', '08:00'];
+
+    protected $fillable = [
+        'slug', 'title', 'title_en', 'description', 'why_text', 'why_ref', 'cover_path', 'category',
+        'starts_on', 'ends_on', 'target_days', 'window_type', 'window_start', 'window_end', 'checkin_label',
+        'is_worship', 'sort_order', 'is_published', 'published_at',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'starts_on' => 'date',
+            'ends_on' => 'date',
+            'is_worship' => 'boolean',
+            'is_published' => 'boolean',
+            'published_at' => 'datetime',
+        ];
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
+
+    public function participants(): HasMany
+    {
+        return $this->hasMany(ChallengeParticipant::class);
+    }
+
+    public function checkins(): HasMany
+    {
+        return $this->hasMany(ChallengeCheckin::class);
+    }
+
+    public function scopePublished($q)
+    {
+        return $q->where('is_published', true);
+    }
+
+    // Published and not over yet (ends_on is inclusive, Pakistan date).
+    public function scopeLive($q)
+    {
+        $today = static::today()->toDateString();
+
+        return $q->published()->where(fn ($w) => $w->whereNull('ends_on')->orWhereDate('ends_on', '>=', $today));
+    }
+
+    public static function now(): Carbon
+    {
+        return Carbon::now(self::TZ);
+    }
+
+    public static function today(): Carbon
+    {
+        return static::now()->startOfDay();
+    }
+
+    public function coverUrl(): ?string
+    {
+        if (! $this->cover_path) {
+            return null;
+        }
+
+        return str_starts_with($this->cover_path, 'images/') ? asset($this->cover_path) : asset('storage/' . $this->cover_path);
+    }
+
+    /** @return array{0: string, 1: string}|null  [start, end] as H:i, or null for "any time of day" */
+    public function window(): ?array
+    {
+        return match ($this->window_type) {
+            'fajr' => self::FAJR_WINDOW,
+            'custom' => [substr((string) $this->window_start, 0, 5), substr((string) $this->window_end, 0, 5)],
+            default => null,
+        };
+    }
+
+    public function hasStarted(?CarbonInterface $at = null): bool
+    {
+        $at ??= static::now();
+
+        return $at->copy()->startOfDay()->gte($this->starts_on->copy()->shiftTimezone(self::TZ)->startOfDay());
+    }
+
+    public function hasEnded(?CarbonInterface $at = null): bool
+    {
+        $at ??= static::now();
+
+        return $this->ends_on !== null && $at->copy()->startOfDay()->gt($this->ends_on->copy()->shiftTimezone(self::TZ)->startOfDay());
+    }
+
+    public function isWindowOpen(?CarbonInterface $at = null): bool
+    {
+        $at ??= static::now();
+        $w = $this->window();
+        if ($w === null) {
+            return true;
+        }
+        $hm = $at->copy()->setTimezone(self::TZ)->format('H:i');
+
+        return $hm >= $w[0] && $hm < $w[1];
+    }
+
+    public function windowLabelUr(): ?string
+    {
+        $w = $this->window();
+        if ($w === null) {
+            return null;
+        }
+        $fmt = fn (string $t) => Carbon::createFromFormat('H:i', $t, self::TZ)->format('g:i');
+
+        return 'صبح ' . $fmt($w[0]) . ' سے ' . $fmt($w[1]) . ' بجے تک';
+    }
+
+    public function checkinLabel(): string
+    {
+        return $this->checkin_label ?: ($this->is_worship ? 'الحمدللہ، آج ادا کیا' : 'آج مکمل کیا');
+    }
+
+    /** Community totals only: never any one member's data. Cached for a minute. */
+    public function counters(): array
+    {
+        return Cache::remember("challenge:{$this->id}:counters:" . static::today()->toDateString(), 60, fn () => [
+            'joined' => $this->participants()->count(),
+            'today' => $this->checkins()->whereDate('day', static::today()->toDateString())->count(),
+            'completed' => $this->participants()->whereNotNull('completed_at')->count(),
+        ]);
+    }
+
+    public function forgetCounters(): void
+    {
+        Cache::forget("challenge:{$this->id}:counters:" . static::today()->toDateString());
+    }
+
+    public function participantFor(?User $user): ?ChallengeParticipant
+    {
+        return $user ? $this->participants()->where('user_id', $user->id)->first() : null;
+    }
+
+    public function shareUrl(): string
+    {
+        return route('challenges.show', $this);
+    }
+
+    public static function playUrl(string $source = 'challenge'): string
+    {
+        return 'https://play.google.com/store/apps/details?id=com.sallaamti.app&referrer='
+            . rawurlencode("utm_source={$source}&utm_campaign=challenges");
+    }
+}

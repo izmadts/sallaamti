@@ -134,6 +134,13 @@ Route::get('/quran-live/{course}', [QuranLiveCourseController::class, 'show'])->
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
 Route::get('/blog/{blog_post:slug}', [BlogController::class, 'show'])->name('blog.show');
 // Sallaamti Library: free booklets + Manhaj/Manshoor PDFs (owner, 13 Nov 2026)
+// Trends & Challenges (owner, 2 Dec 2026)
+Route::get('/challenges', [\App\Http\Controllers\ChallengeController::class, 'index'])->name('challenges.index');
+Route::get('/c/{challenge:slug}', [\App\Http\Controllers\ChallengeController::class, 'show'])->name('challenges.show');
+Route::middleware(['auth', 'throttle:10,1'])->group(function () {
+    Route::post('/c/{challenge:slug}/join', [\App\Http\Controllers\ChallengeController::class, 'join'])->name('challenges.join');
+    Route::post('/c/{challenge:slug}/checkin', [\App\Http\Controllers\ChallengeController::class, 'checkin'])->name('challenges.checkin');
+});
 Route::get('/library', [\App\Http\Controllers\LibraryController::class, 'index'])->name('library.index');
 Route::get('/library/{libraryItem:slug}', [\App\Http\Controllers\LibraryController::class, 'show'])->name('library.show');
 Route::get('/library/{libraryItem:slug}/download', [\App\Http\Controllers\LibraryController::class, 'download'])->name('library.download');
