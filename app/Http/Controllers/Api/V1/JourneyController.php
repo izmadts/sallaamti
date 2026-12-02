@@ -15,7 +15,9 @@ class JourneyController extends Controller
     {
         MemberJourney::recordAttendance($request->user(), 'app');
 
-        return response()->json(['journey' => MemberJourney::for($request->user())]);
+        // The app's dashboard card asks for this on every app open: same
+        // 5-minute cache as the web dashboard card (server load).
+        return response()->json(['journey' => MemberJourney::cachedFor($request->user()) ?? MemberJourney::for($request->user())]);
     }
 
     public function attendance(Request $request): JsonResponse
