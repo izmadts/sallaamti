@@ -144,7 +144,9 @@ class Challenge extends Model
             return $fmt($w[0]) . ' to ' . $fmt($w[1]) . ' in the morning';
         }
 
-        return 'صبح ' . $fmt($w[0]) . ' سے ' . $fmt($w[1]) . ' بجے تک';
+        $part = fn (string $t) => (int) substr($t, 0, 2) < 12 ? 'صبح' : 'رات';
+
+        return $part($w[0]) . ' ' . $fmt($w[0]) . ' سے ' . $part($w[1]) . ' ' . $fmt($w[1]) . ' بجے تک';
     }
 
     public function checkinLabel(): string
@@ -174,6 +176,12 @@ class Challenge extends Model
     public function participantFor(?User $user): ?ChallengeParticipant
     {
         return $user ? $this->participants()->where('user_id', $user->id)->first() : null;
+    }
+
+    /** Members who completed target_days IN A ROW (lucky-draw list for staff; never shown publicly). */
+    public function drawEligible()
+    {
+        return $this->participants()->where('best_streak', '>=', $this->target_days)->with('user:id,name,phone,email,city');
     }
 
     public function shareUrl(): string
