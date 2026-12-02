@@ -652,6 +652,10 @@ class ClientController extends Controller
             'assigned_to' => $lead->assignedTo ? ['id' => $lead->assignedTo->id, 'name' => $lead->assignedTo->name] : null,
             'is_converted' => $lead->isConverted(),
             'nikah_profile_id' => $lead->nikah_profile_id,
+            // Owner (2 Dec 2026): the counselor sends the client's profile to
+            // the other family on WhatsApp, with the profile number. No name,
+            // phone or photo, only what a match family needs to decide.
+            'share_text' => $lead->nikahProfile ? self::shareText($lead->nikahProfile, auth()->user()) : null,
             'verification_state' => NcClientState::verificationState($lead),
             'is_own_client' => NcClientState::isOwnClient($lead),
             // Answers "is this client even reachable in-app, or is
@@ -661,9 +665,10 @@ class ClientController extends Controller
             // last_seen_at (refreshed on every member-app login/session-
             // restore — see SallaamtiFlutterApp's registerThisDevice())
             // doubles as "last time they had the app open."
-            'member_app_last_seen_at' => $lead->nikahProfile?->user
-                ? DeviceToken::where('user_id', $lead->nikahProfile->user->id)->where('app', 'sallaamti_app')->max('last_seen_at')
-                : null,
+            // 2 Dec 2026: a client who never allowed notifications has no
+            // device token, so they showed as never active. Also count their
+            // app sign-in token's last use (Sanctum updates it on every request).
+            'member_app_last_seen_at' => $lead->nikahProfile?->user ? self::memberLastSeen($lead->nikahProfile->user->id) : null,
             'member_has_account' => (bool) $lead->nikahProfile?->user,
             // The one-time verification fee on the profile itself —
             // distinct from the package fields right below. A counselor-
@@ -766,5 +771,61 @@ class ClientController extends Controller
                 ] : null,
             ]) : null,
         ];
+    }
+
+    // Plain lines (no symbols), in the counselor app's language.
+    public static function shareText(\App\Models\NikahProfile $p, ?\App\Models\User $counselor): string
+    {
+        $ur = app()->getLocale() === 'ur';
+        $gender = $p->user?->gender;
+        $marital = [
+            'never_married' => ['Never married', 'غیر شادی شدہ'],
+            'divorced' => ['Divorced', 'طلاق یافتہ'],
+            'widowed' => ['Widowed', 'بیوہ / رنڈوا'],
+            'separated' => ['Separated', 'علیحدگی'],
+            'married' => ['Married', 'شادی شدہ'],
+        ][$p->marital_status] ?? null;
+        $who = $gender === 'female' ? ['Girl', 'لڑکی'] : ($gender === 'male' ? ['Boy', 'لڑکا'] : ['Profile', 'پروفائل']);
+        $i = $ur ? 1 : 0;
+
+        $lines = [
+            ($ur ? 'سلامتی نکاح پروفائل #' : 'Sallaamti Nikah Profile #') . $p->id,
+            implode(', ', array_filter([
+                $who[$i],
+                $p->age ? ($ur ? 'عمر ' . $p->age . ' سال' : $p->age . ' years') : null,
+                $p->city,
+            ])),
+            $marital ? ($ur ? 'ازدواجی حیثیت: ' : 'Marital status: ') . $marital[$i] : null,
+            $p->height ? ($ur ? 'قد: ' : 'Height: ') . $p->height : null,
+            $p->education ? ($ur ? 'تعلیم: ' : 'Education: ') . $p->education : null,
+            $p->profession ? ($ur ? 'پیشہ: ' : 'Profession: ') . $p->profession : null,
+            $p->sect ? ($ur ? 'مسلک: ' : 'Sect: ') . $p->sect : null,
+            $p->family_type ? ($ur ? 'خاندان: ' : 'Family: ') . $p->family_type : null,
+            $p->verification_status === 'verified' ? ($ur ? 'تصدیق شدہ پروفائل' : 'Verified profile') : null,
+            $p->about ? ($ur ? 'تعارف: ' : 'About: ') . \Illuminate\Support\Str::limit(strip_tags($p->about), 300) : null,
+            '',
+            $counselor
+                ? ($ur ? 'مزید تفصیل اور رشتے کے لیے رابطہ: ' : 'For details and the proposal, contact: ') . $counselor->name . ($counselor->phone ? ', ' . $counselor->phone : '') . ($ur ? ' (نکاح کونسلر، سلامتی)' : ' (Nikah Counselor, Sallaamti)')
+                : null,
+            'www.sallaamti.com',
+        ];
+
+        return implode("\n", array_filter($lines, fn ($l) => $l !== null));
+    }
+
+    private static function memberLastSeen(int $userId): ?string
+    {
+        $times = array_filter([
+            DeviceToken::where('user_id', $userId)->where('app', 'sallaamti_app')->max('last_seen_at'),
+            \Illuminate\Support\Facades\DB::table('personal_access_tokens')
+                ->where('tokenable_type', \App\Models\User::class)->where('tokenable_id', $userId)->max('last_used_at'),
+        ]);
+        if (!$times) {
+            return null;
+        }
+
+        $latest = max(array_map(fn ($t) => \Illuminate\Support\Carbon::parse($t)->getTimestamp(), $times));
+
+        return \Illuminate\Support\Carbon::createFromTimestamp($latest)->toIso8601String();
     }
 }

@@ -217,6 +217,42 @@ class NcAppSimplificationApiTest extends TestCase
         $this->actingAs($nc)->get(route('matchmaker.nikah.profiles.create.step', 'payment'))->assertOk();
     }
 
+    public function test_interests_list_skips_interests_whose_profile_was_deleted(): void
+    {
+        $nc = $this->makeCounselor();
+        $client = $this->makeProfile('verified', 'confirmed');
+        $this->makeLead($nc, $client);
+        $sender = $this->makeProfile('verified', 'confirmed');
+        $gone = $this->makeProfile('verified', 'confirmed');
+        \App\Models\NikahInterest::create(['sender_profile_id' => $sender->id, 'receiver_profile_id' => $client->id, 'status' => 'pending']);
+        \App\Models\NikahInterest::create(['sender_profile_id' => $gone->id, 'receiver_profile_id' => $client->id, 'status' => 'pending']);
+        \Illuminate\Support\Facades\DB::statement('PRAGMA foreign_keys = OFF');
+        \Illuminate\Support\Facades\DB::table('nikah_profiles')->where('id', $gone->id)->delete();
+        \Illuminate\Support\Facades\DB::statement('PRAGMA foreign_keys = ON');
+
+        $this->actingAs($nc)->getJson('/api/v1/matchmaker/interests')
+            ->assertOk()
+            ->assertJsonCount(1, 'interests')
+            ->assertJsonPath('interests.0.sender.id', $sender->id);
+    }
+
+    public function test_client_detail_has_a_share_text_and_app_activity_from_sign_in(): void
+    {
+        $nc = $this->makeCounselor();
+        $profile = $this->makeProfile('verified', 'confirmed');
+        $profile->forceFill(['education' => "Bachelor's", 'marital_status' => 'never_married'])->save();
+        $lead = $this->makeLead($nc, $profile);
+        // The client signed in to the member app (no notification token).
+        $profile->user->createToken('app')->accessToken->forceFill(['last_used_at' => now()])->save();
+
+        $client = $this->actingAs($nc)->getJson("/api/v1/matchmaker/clients/{$lead->id}")->assertOk()->json('client');
+
+        $this->assertStringContainsString('#' . $profile->id, $client['share_text']);
+        $this->assertStringContainsString("Bachelor's", $client['share_text']);
+        $this->assertStringNotContainsString($profile->user->email, $client['share_text']);
+        $this->assertNotNull($client['member_app_last_seen_at']);
+    }
+
     private function packageId(): int
     {
         return \App\Models\NikahPackage::create([

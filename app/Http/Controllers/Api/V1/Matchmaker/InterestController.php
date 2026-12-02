@@ -31,7 +31,9 @@ class InterestController extends Controller
     {
         $isAdmin = auth()->user()->hasRole('admin');
 
-        $query = NikahInterest::where('status', 'pending')->with('sender.user', 'receiver.user');
+        // Server error fix (2 Dec 2026): an interest whose sender or receiver
+        // profile was deleted crashed the whole list; such rows are skipped.
+        $query = NikahInterest::where('status', 'pending')->whereHas('sender')->whereHas('receiver')->with('sender.user', 'receiver.user');
 
         if (!$isAdmin) {
             $query->whereIn('receiver_profile_id', $this->actionableProfileIds());
