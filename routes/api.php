@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\V1\FaqController;
 use App\Http\Controllers\Api\V1\LearningController;
 use App\Http\Controllers\Api\V1\LibraryController;
 use App\Http\Controllers\Api\V1\ChallengeController;
+use App\Http\Controllers\Api\V1\JourneyController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\Matchmaker as MatchmakerApi;
 use App\Http\Controllers\Api\V1\MetaController;
@@ -96,6 +97,9 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
 
     Route::middleware(['auth:sanctum', 'active.api'])->group(function () {
         Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard.index');
+        // «سلامتی کا سفر»: levels, stars, badges (owner, 2 Dec 2026)
+        Route::get('journey', [JourneyController::class, 'show'])->name('journey.show');
+        Route::post('attendance', [JourneyController::class, 'attendance'])->middleware('throttle:20,1')->name('attendance.store');
         Route::get('avatar/{user}', [AvatarController::class, 'show'])->name('avatar');
 
         Route::prefix('profile')->name('profile.')->group(function () {

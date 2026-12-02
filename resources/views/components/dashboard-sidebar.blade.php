@@ -15,6 +15,11 @@
             </div>
         </a>
 
+        <a href="{{ route('journey.show') }}" dir="rtl" class="bg-white rounded-lg shadow-sm p-3 flex items-center gap-3 hover:shadow-md transition" style="border:1px solid #d4a017">
+            <span class="text-lg">⭐</span>
+            <span class="text-sm font-semibold" style="color:#065f46">سلامتی کا سفر</span>
+        </a>
+
         <div class="bg-white rounded-lg shadow-sm p-3">
             {{-- Your Modules — prioritizes whatever the member showed interest in
                  at registration, same conditionals the dashboard's own module

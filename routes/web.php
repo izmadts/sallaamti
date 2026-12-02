@@ -232,6 +232,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    // «سلامتی کا سفر»: levels, stars, badges (owner, 2 Dec 2026)
+    Route::get('/my-journey', function () {
+        \App\Services\MemberJourney::recordAttendance(auth()->user(), 'web');
+
+        return view('journey.show', ['j' => \App\Services\MemberJourney::for(auth()->user())]);
+    })->name('journey.show');
 
     // A user can hold more than one staff role at once (e.g. counselor +
     // matchmaker). The generic /dashboard above always resolves to a single

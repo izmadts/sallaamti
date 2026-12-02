@@ -20,6 +20,23 @@
         </div>
     </x-slot>
 
+    @isset($journey)
+    {{-- «سلامتی کا سفر» card (owner, 2 Dec 2026): level + stars + next level --}}
+    <a href="{{ route('journey.show') }}" dir="rtl" class="block rounded-2xl shadow-sm mb-6" style="background:linear-gradient(135deg,#065f46,#022c22); border:1px solid #d4a017; padding:16px; color:#fdf6e3">
+        <div style="display:flex; align-items:center; gap:14px">
+            <div style="width:62px; height:62px; border-radius:50%; border:4px solid #d4a017; display:flex; align-items:center; justify-content:center; font-size:28px; font-weight:800; color:#f0d28c; flex-shrink:0">{{ $journey['level']['number'] }}</div>
+            <div style="flex:1; min-width:0">
+                <div style="font-size:18px; font-weight:800; color:#f0d28c">سلامتی کا سفر · لیول {{ $journey['level']['number'] }} «{{ $journey['level']['name_ur'] }}»</div>
+                <div style="font-size:14px">⭐ {{ number_format($journey['stars']) }} ستارے · {{ $journey['member_days'] }} دن سے رکن · 🔥 {{ $journey['attendance']['streak'] }} دن لگاتار</div>
+                @if ($journey['level']['next_min'])
+                <div style="background:rgba(255,255,255,.2); border-radius:8px; height:8px; margin-top:8px"><div style="background:#d4a017; height:8px; border-radius:8px; width:{{ min(100, round(($journey['stars'] - $journey['level']['min']) * 100 / max(1, $journey['level']['next_min'] - $journey['level']['min']))) }}%"></div></div>
+                <div style="font-size:12px; margin-top:4px; opacity:.85">اگلے لیول «{{ $journey['level']['next_name_ur'] }}» تک {{ $journey['level']['to_next'] }} ستارے</div>
+                @endif
+            </div>
+        </div>
+    </a>
+    @endisset
+
     {{-- Nudge toward a real, known password — either a Nikah Counselor set
          a temporary one for this account, or it was never asked for one at
          all (e.g. signed up via phone/OTP), so right now only OTP/PIN can

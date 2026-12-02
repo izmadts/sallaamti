@@ -183,7 +183,11 @@ class DashboardController extends Controller
         // Certificates earned
         $certificates = $user->certificates->take(3);
 
+        \App\Services\MemberJourney::recordAttendance($user, 'web'); // «حاضری»
+        $journey = \App\Services\MemberJourney::for($user);
+
         return view('dashboard', compact(
+            'journey',
             'user',
             'enrollments',
             'skillsEnrollments',

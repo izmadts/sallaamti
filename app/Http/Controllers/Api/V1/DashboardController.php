@@ -35,6 +35,7 @@ class DashboardController extends Controller
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
+        \App\Services\MemberJourney::recordAttendance($user, 'app'); // «حاضری»: opening the app counts for today
 
         $modules = array_values(array_filter(
             self::TILES,
