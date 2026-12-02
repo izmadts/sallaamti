@@ -32,12 +32,32 @@ class MemberJourney
 
     public static function recordAttendance(User $user, string $source = 'app'): void
     {
-        DB::table('member_attendance_days')->insertOrIgnore([
-            'user_id' => $user->id,
-            'day' => Carbon::now(Challenge::TZ)->toDateString(),
-            'source' => $source,
-            'created_at' => now(),
-        ]);
+        // Called from the app and web dashboards: a problem here (e.g. the
+        // table not migrated yet on a fresh deploy) must never break them.
+        try {
+            DB::table('member_attendance_days')->insertOrIgnore([
+                'user_id' => $user->id,
+                'day' => Carbon::now(Challenge::TZ)->toDateString(),
+                'source' => $source,
+                'created_at' => now(),
+            ]);
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    }
+
+    // For the web dashboard card: the same numbers, cached for 5 minutes per
+    // member (about 15 queries otherwise on every dashboard view). The
+    // journey page itself always computes fresh.
+    public static function cachedFor(User $user): ?array
+    {
+        try {
+            return \Illuminate\Support\Facades\Cache::remember("journey:{$user->id}", now()->addMinutes(5), fn () => self::for($user));
+        } catch (\Throwable $e) {
+            report($e);
+
+            return null;
+        }
     }
 
     public static function levelFor(int $stars): array
