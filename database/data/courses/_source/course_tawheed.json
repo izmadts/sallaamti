@@ -1,0 +1,115 @@
+{
+  "slug": "tawheed-quran-ki-roshni-mein",
+  "title_ur": "توحید: قرآن کی روشنی میں",
+  "title_en": "Tawheed in the Light of the Quran",
+  "description_ur": "اللہ کی وحدانیت کو قرآن کی آیات اور صحیح احادیث کی روشنی میں سمجھیں: اللہ ہی خالق اور رازق ہے، عبادت صرف اسی کی ہے، اس کے ناموں اور صفات میں کوئی شریک نہیں، اور شرک سے کیسے بچیں۔",
+  "description_en": "Understand the Oneness of Allah through the verses of the Quran and authentic hadith: Allah alone creates and provides, worship is for Him alone, none shares His names and attributes, and how to stay away from shirk.",
+  "lessons": [
+    {
+      "title_ur": "توحید کیا ہے؟",
+      "title_en": "What is Tawheed?",
+      "intro_ur": "توحید کا مطلب ہے اللہ کو ایک ماننا: اس کی ذات میں، اس کی صفات میں، اس کے کاموں میں اور اس کی عبادت میں کوئی اس کا شریک نہیں۔ یہ دین کی بنیاد ہے۔",
+      "intro_en": "Tawheed means believing that Allah is One: none shares His being, His attributes, His actions or His worship. It is the foundation of the religion.",
+      "points": [
+        {"ur": "سورۃ الاخلاص توحید کا خلاصہ ہے: اللہ ایک ہے، بے نیاز ہے، نہ اس کی اولاد ہے نہ وہ کسی کی اولاد، اور کوئی اس کے برابر نہیں۔", "en": "Surah Al-Ikhlas sums up Tawheed: Allah is One, the Eternal Refuge, He neither begets nor is born, and none is equal to Him.", "ayat": ["112:1", "112:2", "112:3", "112:4"]},
+        {"ur": "عبادت کے لائق صرف ایک ہی معبود ہے۔", "en": "There is only one God worthy of worship.", "ayat": ["2:163"]},
+        {"ur": "اگر زمین و آسمان میں اللہ کے سوا اور معبود ہوتے تو یہ نظام بگڑ جاتا۔ کائنات کا ایک نظام اللہ کے ایک ہونے کی دلیل ہے۔", "en": "Had there been gods other than Allah in the heavens and the earth, both would have been ruined. The order of the universe points to its One Lord.", "ayat": ["21:22"]}
+      ],
+      "quiz": [
+        {"q_ur": "توحید کا مطلب کیا ہے؟", "q_en": "What does Tawheed mean?", "options": [["اللہ کو ایک ماننا اور کسی کو اس کا شریک نہ ٹھہرانا", "Believing Allah is One with no partner"], ["صرف نماز پڑھنا", "Only praying salah"], ["بزرگوں کی تعظیم", "Honouring elders"], ["قرآن حفظ کرنا", "Memorising the Quran"]], "correct": 0},
+        {"q_ur": "کون سی سورت توحید کا خلاصہ ہے؟", "q_en": "Which surah sums up Tawheed?", "options": [["سورۃ الفلق", "Surah Al-Falaq"], ["سورۃ الاخلاص", "Surah Al-Ikhlas"], ["سورۃ الکوثر", "Surah Al-Kawthar"], ["سورۃ العصر", "Surah Al-Asr"]], "correct": 1},
+        {"q_ur": "سورۃ الانبیاء (21:22) کے مطابق اگر اللہ کے سوا اور معبود ہوتے تو کیا ہوتا؟", "q_en": "According to 21:22, what would happen if there were gods besides Allah?", "options": [["کچھ نہ ہوتا", "Nothing would change"], ["زمین و آسمان بگڑ جاتے", "The heavens and earth would be ruined"], ["بارش زیادہ ہوتی", "There would be more rain"], ["لوگ زیادہ ہوتے", "There would be more people"]], "correct": 1}
+      ]
+    },
+    {
+      "title_ur": "اللہ ہی خالق، مالک اور رازق ہے",
+      "title_en": "Allah Alone Creates, Owns and Provides",
+      "intro_ur": "ہر چیز کا پیدا کرنے والا، اس کا انتظام کرنے والا اور سب کو رزق دینے والا صرف اللہ ہے۔ یہ ماننا توحید کا پہلا حصہ ہے۔",
+      "intro_en": "Allah alone is the Creator of everything, the One who manages it and provides for all. Believing this is the first part of Tawheed.",
+      "points": [
+        {"ur": "اللہ ہر چیز کا خالق اور ہر چیز کا نگہبان ہے۔", "en": "Allah is the Creator of all things and the Disposer of all affairs.", "ayat": ["39:62"]},
+        {"ur": "اللہ کے سوا کوئی خالق نہیں جو آسمان و زمین سے رزق دے۔", "en": "There is no creator other than Allah who provides from the heaven and the earth.", "ayat": ["35:3"]},
+        {"ur": "رزق، سننا، دیکھنا، زندگی اور موت اور ہر کام کا انتظام اللہ کے ہاتھ میں ہے۔", "en": "Provision, hearing, sight, life and death, and the management of every affair are in Allah's hand.", "ayat": ["10:31"]}
+      ],
+      "quiz": [
+        {"q_ur": "سورۃ الزمر (39:62) کے مطابق ہر چیز کا خالق کون ہے؟", "q_en": "According to 39:62, who is the Creator of all things?", "options": [["فرشتے", "The angels"], ["اللہ", "Allah"], ["انسان", "Mankind"], ["فطرت", "Nature"]], "correct": 1},
+        {"q_ur": "آسمان و زمین سے رزق کون دیتا ہے؟", "q_en": "Who provides from the heaven and the earth?", "options": [["صرف اللہ", "Allah alone"], ["حکومت", "The government"], ["بزرگ", "Saints"], ["ستارے", "The stars"]], "correct": 0},
+        {"q_ur": "زندگی اور موت کس کے ہاتھ میں ہے؟", "q_en": "In whose hand are life and death?", "options": [["ڈاکٹروں کے", "Doctors"], ["ستاروں کے", "The stars'"], ["اللہ کے", "Allah's"], ["انسان کے اپنے", "Man's own"]], "correct": 2}
+      ]
+    },
+    {
+      "title_ur": "عبادت صرف اللہ کی",
+      "title_en": "Worship Belongs to Allah Alone",
+      "intro_ur": "دعا، نماز، سجدہ، قربانی، نذر اور ہر قسم کی عبادت صرف اللہ کا حق ہے۔ انسان اور جن اسی لیے پیدا کیے گئے، اور ہر نبی یہی پیغام لے کر آیا۔",
+      "intro_en": "Supplication, prayer, prostration, sacrifice, vows and every form of worship are Allah's right alone. Mankind and jinn were created for this, and every prophet brought this message.",
+      "points": [
+        {"type": "do", "ur": "ہر نماز میں ہم یہی عہد کرتے ہیں: ہم صرف تیری عبادت کرتے ہیں اور صرف تجھ سے مدد مانگتے ہیں۔", "en": "In every prayer we make this pledge: You alone we worship and You alone we ask for help.", "ayat": ["1:5"]},
+        {"ur": "جن اور انسان صرف اللہ کی عبادت کے لیے پیدا کیے گئے۔", "en": "Jinn and mankind were created only to worship Allah.", "ayat": ["51:56"]},
+        {"ur": "ہر قوم میں رسول یہی پیغام لے کر آیا کہ اللہ کی عبادت کرو اور طاغوت سے بچو۔", "en": "Every nation was sent a messenger with this message: worship Allah and avoid false gods.", "ayat": ["16:36"]},
+        {"type": "do", "ur": "اللہ کا حکم ہے کہ اس کے سوا کسی کی عبادت نہ کرو، اور اخلاص کے ساتھ صرف اسی کی عبادت کرو۔", "en": "Allah has decreed that none be worshipped but Him, sincerely and purely.", "ayat": ["17:23", "98:5"]},
+        {"ur": "بندوں پر اللہ کا حق یہ ہے کہ وہ صرف اسی کی عبادت کریں اور کسی کو اس کا شریک نہ ٹھہرائیں۔", "en": "Allah's right upon His servants is that they worship Him alone and associate nothing with Him.", "hadith": ["bukhari:2856"]}
+      ],
+      "quiz": [
+        {"q_ur": "سورۃ الذاریات (51:56) کے مطابق جن و انس کس لیے پیدا کیے گئے؟", "q_en": "According to 51:56, why were jinn and mankind created?", "options": [["دولت کمانے کے لیے", "To earn wealth"], ["اللہ کی عبادت کے لیے", "To worship Allah"], ["کھیل کود کے لیے", "For play"], ["صرف دنیا آباد کرنے کے لیے", "Only to populate the earth"]], "correct": 1},
+        {"q_ur": "ہر رسول کا بنیادی پیغام کیا تھا؟", "q_en": "What was the core message of every messenger?", "options": [["اللہ کی عبادت کرو اور طاغوت سے بچو", "Worship Allah and avoid false gods"], ["تجارت کرو", "Do trade"], ["بادشاہ کی اطاعت کرو", "Obey the king"], ["صرف روزے رکھو", "Only fast"]], "correct": 0},
+        {"q_ur": "صحیح بخاری 2856 کے مطابق بندوں پر اللہ کا حق کیا ہے؟", "q_en": "According to Sahih al-Bukhari 2856, what is Allah's right upon His servants?", "options": [["زیادہ مال دینا", "To give much wealth"], ["صرف اس کی عبادت کرنا اور شرک نہ کرنا", "To worship Him alone and not associate partners"], ["مسجد بنانا", "To build a masjid"], ["سفر کرنا", "To travel"]], "correct": 1}
+      ]
+    },
+    {
+      "title_ur": "اللہ کے نام اور صفات",
+      "title_en": "The Names and Attributes of Allah",
+      "intro_ur": "اللہ کے بہترین نام ہیں اور اس کی صفات کامل ہیں۔ کوئی چیز اس کی مثل نہیں۔ ہم اس کے ناموں کے ساتھ اسے پکارتے ہیں اور کسی مخلوق کو اس کی صفات میں شریک نہیں کرتے۔",
+      "intro_en": "Allah has the best names and perfect attributes. Nothing is like Him. We call upon Him by His names and never give any creation a share in His attributes.",
+      "points": [
+        {"ur": "اس جیسی کوئی چیز نہیں، اور وہ سننے والا، دیکھنے والا ہے۔", "en": "There is nothing like Him, and He is the Hearing, the Seeing.", "ayat": ["42:11"]},
+        {"type": "do", "ur": "اللہ کے اچھے نام ہیں، انہی ناموں سے اسے پکارو۔", "en": "To Allah belong the best names, so call upon Him by them.", "ayat": ["7:180"]},
+        {"ur": "سورۃ الحشر کی آخری آیات میں اللہ کے کئی پاک نام ایک ساتھ آئے ہیں۔", "en": "The last verses of Surah Al-Hashr bring many of Allah's beautiful names together.", "ayat": ["59:22", "59:23", "59:24"]},
+        {"ur": "آیت الکرسی اللہ کی زندگی، قیومیت، علم اور قدرت کو بیان کرتی ہے۔", "en": "Ayat al-Kursi describes Allah's life, His self-sustaining nature, His knowledge and His power.", "ayat": ["2:255"]},
+        {"ur": "رسول اللہ ﷺ نے فرمایا کہ اللہ کے ننانوے نام ہیں۔", "en": "The Prophet ﷺ said that Allah has ninety-nine names.", "hadith": ["bukhari:2736"]}
+      ],
+      "quiz": [
+        {"q_ur": "سورۃ الشوریٰ (42:11) کے مطابق اللہ کے بارے میں کیا درست ہے؟", "q_en": "According to 42:11, what is true about Allah?", "options": [["اس جیسی کوئی چیز نہیں", "There is nothing like Him"], ["وہ انسان جیسا ہے", "He is like a human"], ["وہ نظر آتا ہے", "He can be seen here"], ["وہ تھک جاتا ہے", "He gets tired"]], "correct": 0},
+        {"q_ur": "سورۃ الاعراف (7:180) میں اللہ کو کیسے پکارنے کا حکم ہے؟", "q_en": "How does 7:180 tell us to call upon Allah?", "options": [["کسی بھی نام سے", "By any name"], ["اس کے اچھے ناموں سے", "By His best names"], ["صرف خاموشی سے", "Only silently"], ["صرف ایک خاص زبان میں", "Only in one special language"]], "correct": 1},
+        {"q_ur": "آیت الکرسی کس سورت میں ہے؟", "q_en": "In which surah is Ayat al-Kursi?", "options": [["سورۃ البقرہ", "Surah Al-Baqarah"], ["سورۃ یٰسین", "Surah Ya-Sin"], ["سورۃ الملک", "Surah Al-Mulk"], ["سورۃ الرحمٰن", "Surah Ar-Rahman"]], "correct": 0}
+      ]
+    },
+    {
+      "title_ur": "شرک: سب سے بڑا گناہ",
+      "title_en": "Shirk: The Greatest Sin",
+      "intro_ur": "شرک کا مطلب ہے اللہ کے ساتھ کسی کو اس کی ذات، صفات یا عبادت میں شریک کرنا۔ قرآن اسے سب سے بڑا ظلم کہتا ہے، اور شرک کی حالت میں موت پر بخشش نہیں۔",
+      "intro_en": "Shirk means giving anyone a share with Allah in His being, attributes or worship. The Quran calls it the greatest injustice, and one who dies upon it is not forgiven.",
+      "points": [
+        {"type": "dont", "ur": "اللہ شرک کو معاف نہیں کرتا، اس کے سوا جو چاہے معاف کر دے۔", "en": "Allah does not forgive association with Him, but forgives what is less than that for whom He wills.", "ayat": ["4:48"]},
+        {"type": "dont", "ur": "لقمانؑ نے اپنے بیٹے کو نصیحت کی: اللہ کے ساتھ شرک نہ کرنا، شرک بہت بڑا ظلم ہے۔", "en": "Luqman advised his son: do not associate anything with Allah; shirk is a great injustice.", "ayat": ["31:13"]},
+        {"type": "dont", "ur": "شرک سارے اعمال برباد کر دیتا ہے۔", "en": "Shirk makes all deeds worthless.", "ayat": ["39:65"]},
+        {"type": "dont", "ur": "مسجدیں اللہ کے لیے ہیں، اللہ کے ساتھ کسی اور کو نہ پکارو۔", "en": "The masjids are for Allah, so do not call upon anyone along with Allah.", "ayat": ["72:18"]},
+        {"ur": "رسول اللہ ﷺ نے سب سے بڑا گناہ یہ بتایا کہ کسی کو اللہ کا شریک ٹھہراؤ حالانکہ اسی نے تمہیں پیدا کیا۔", "en": "The Prophet ﷺ named the greatest sin: to set up a rival to Allah though He alone created you.", "hadith": ["bukhari:4477"]}
+      ],
+      "quiz": [
+        {"q_ur": "سورۃ النساء (4:48) کے مطابق اللہ کون سا گناہ معاف نہیں کرتا؟", "q_en": "According to 4:48, which sin does Allah not forgive?", "options": [["جھوٹ", "Lying"], ["شرک", "Shirk"], ["سستی", "Laziness"], ["غصہ", "Anger"]], "correct": 1},
+        {"q_ur": "لقمانؑ نے شرک کو کیا کہا؟", "q_en": "What did Luqman call shirk?", "options": [["چھوٹی غلطی", "A small mistake"], ["بہت بڑا ظلم", "A great injustice"], ["عادت", "A habit"], ["رسم", "A custom"]], "correct": 1},
+        {"q_ur": "صحیح بخاری 4477 کے مطابق سب سے بڑا گناہ کیا ہے؟", "q_en": "According to Sahih al-Bukhari 4477, what is the greatest sin?", "options": [["کسی کو اللہ کا شریک ٹھہرانا", "Setting up a rival to Allah"], ["نماز میں دیر", "Delaying prayer"], ["کم صدقہ", "Giving little charity"], ["زیادہ سونا", "Sleeping too much"]], "correct": 0}
+      ]
+    },
+    {
+      "title_ur": "توحید روزمرہ زندگی میں",
+      "title_en": "Tawheed in Daily Life",
+      "intro_ur": "توحید صرف عقیدہ نہیں، زندگی کا طریقہ ہے: دعا صرف اللہ سے، بھروسہ صرف اللہ پر، اور جینا مرنا اللہ کے لیے۔",
+      "intro_en": "Tawheed is not only a belief but a way of life: asking Allah alone, relying on Allah alone, and living and dying for Allah.",
+      "points": [
+        {"type": "do", "ur": "اللہ فرماتا ہے: مجھے پکارو، میں تمہاری دعا قبول کروں گا۔", "en": "Allah says: Call upon Me; I will respond to you.", "ayat": ["40:60"]},
+        {"ur": "اللہ اپنے بندوں کے قریب ہے اور پکارنے والے کی پکار سنتا ہے۔", "en": "Allah is near His servants and answers the one who calls upon Him.", "ayat": ["2:186"]},
+        {"type": "do", "ur": "جو اللہ پر بھروسہ کرے، اللہ اس کے لیے کافی ہے۔", "en": "Whoever relies upon Allah, He is sufficient for him.", "ayat": ["65:3"]},
+        {"type": "do", "ur": "میری نماز، میری قربانی، میرا جینا اور مرنا سب اللہ رب العالمین کے لیے ہے۔", "en": "My prayer, my sacrifice, my living and my dying are for Allah, Lord of the worlds.", "ayat": ["6:162", "6:163"]},
+        {"type": "do", "ur": "جب مانگو تو اللہ سے مانگو، اور جب مدد چاہو تو اللہ سے مدد چاہو۔", "en": "When you ask, ask Allah; and when you seek help, seek help from Allah.", "hadith": ["tirmidhi:2516"]}
+      ],
+      "quiz": [
+        {"q_ur": "سورۃ غافر (40:60) میں اللہ نے کیا وعدہ کیا ہے؟", "q_en": "What has Allah promised in 40:60?", "options": [["مجھے پکارو، میں قبول کروں گا", "Call upon Me; I will respond"], ["صرف مال دوں گا", "I will give only wealth"], ["کچھ نہیں", "Nothing"], ["صرف نبیوں کی سنوں گا", "I will hear only prophets"]], "correct": 0},
+        {"q_ur": "جو اللہ پر بھروسہ کرے، اس کے لیے کیا ہے؟", "q_en": "What is there for the one who relies on Allah?", "options": [["اللہ اس کے لیے کافی ہے", "Allah is sufficient for him"], ["وہ اکیلا رہ جاتا ہے", "He is left alone"], ["اسے کچھ نہیں ملتا", "He gets nothing"], ["اسے دوسروں سے مانگنا پڑتا ہے", "He must ask others"]], "correct": 0},
+        {"q_ur": "جامع ترمذی 2516 کے مطابق جب مانگنا ہو تو کس سے مانگیں؟", "q_en": "According to Jami' at-Tirmidhi 2516, whom should we ask?", "options": [["لوگوں سے", "People"], ["اللہ سے", "Allah"], ["دوستوں سے", "Friends"], ["کسی سے نہیں", "No one"]], "correct": 1}
+      ]
+    }
+  ],
+  "final_quiz_title_ur": "توحید: آخری امتحان",
+  "final_quiz_title_en": "Tawheed: Final Test"
+}

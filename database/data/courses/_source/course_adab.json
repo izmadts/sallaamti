@@ -1,0 +1,147 @@
+{
+  "slug": "adab-e-quran",
+  "title_ur": "آدابِ قرآن",
+  "title_en": "Etiquette of the Quran",
+  "description_ur": "قرآن کی عظمت، اسے چھونے، رکھنے، پڑھنے، سننے اور سمجھنے کے آداب، قرآن کی آیات اور صحیح احادیث کی روشنی میں۔",
+  "description_en": "The greatness of the Quran and the etiquette of touching, keeping, reciting, listening to and understanding it, in the light of the Quran and authentic hadith.",
+  "lessons": [
+    {
+      "title_ur": "قرآن کی عظمت",
+      "title_en": "The Greatness of the Quran",
+      "intro_ur": "قرآن اللہ کا کلام ہے، رب العالمین کی طرف سے نازل ہوا۔ اس کا ادب اسی عظمت سے شروع ہوتا ہے۔",
+      "intro_en": "The Quran is the speech of Allah, sent down from the Lord of the worlds. Its etiquette begins with recognising this greatness.",
+      "points": [
+        {"ur": "یہ عزت والا قرآن ہے، محفوظ کتاب میں، رب العالمین کی طرف سے نازل کیا ہوا۔", "en": "It is a noble Quran, in a well-protected Register, a revelation from the Lord of the worlds.", "ayat": ["56:77", "56:78", "56:80"]},
+        {"ur": "اگر یہ قرآن پہاڑ پر اترتا تو وہ اللہ کے خوف سے جھک جاتا اور پھٹ جاتا۔", "en": "Had this Quran been sent down upon a mountain, it would have humbled and split from fear of Allah.", "ayat": ["59:21"]},
+        {"ur": "تم میں سب سے بہتر وہ ہے جو قرآن سیکھے اور سکھائے۔", "en": "The best among you are those who learn the Quran and teach it.", "hadith": ["bukhari:5027"]},
+        {"ur": "قرآن پڑھا کرو، یہ قیامت کے دن اپنے پڑھنے والوں کی سفارش کرے گا۔", "en": "Recite the Quran, for on the Day of Resurrection it will come as an intercessor for those who recite it.", "hadith": ["muslim:804"]}
+      ],
+      "quiz": [
+        {"q_ur": "صحیح بخاری 5027 کے مطابق تم میں سب سے بہتر کون ہے؟", "q_en": "According to Sahih al-Bukhari 5027, who is the best among you?", "options": [["جو قرآن سیکھے اور سکھائے", "One who learns the Quran and teaches it"], ["جو زیادہ مال رکھے", "One who has more wealth"], ["جو مشہور ہو", "One who is famous"], ["جو زیادہ سفر کرے", "One who travels more"]], "correct": 0},
+        {"q_ur": "صحیح مسلم 804 کے مطابق قیامت کے دن قرآن کیا کرے گا؟", "q_en": "According to Sahih Muslim 804, what will the Quran do on the Day of Resurrection?", "options": [["اپنے پڑھنے والوں کی سفارش کرے گا", "Intercede for those who recite it"], ["کچھ نہیں", "Nothing"], ["صرف علماء کی سفارش کرے گا", "Intercede only for scholars"], ["خاموش رہے گا", "Stay silent"]], "correct": 0},
+        {"q_ur": "سورۃ الحشر (59:21) کے مطابق اگر قرآن پہاڑ پر اترتا تو کیا ہوتا؟", "q_en": "According to 59:21, what would happen if the Quran were sent down on a mountain?", "options": [["وہ اللہ کے خوف سے جھک کر پھٹ جاتا", "It would humble and split from fear of Allah"], ["کچھ نہ ہوتا", "Nothing"], ["وہ اونچا ہو جاتا", "It would rise higher"], ["وہ ہرا ہو جاتا", "It would turn green"]], "correct": 0}
+      ]
+    },
+    {
+      "title_ur": "پاکیزگی اور قرآن کو چھونا",
+      "title_en": "Purity and Touching the Quran",
+      "intro_ur": "قرآن کو پاک حالت، صاف ہاتھوں اور صاف جگہ پر اٹھانا اس کی عظمت کا تقاضا ہے۔ اللہ نے نماز کے لیے وضو کا حکم دیا، اور قرآن کی تلاوت کے لیے بھی وضو کا اہتمام ادب ہے۔",
+      "intro_en": "Handling the Quran in a state of purity, with clean hands and in a clean place, is what its greatness deserves. Allah commanded wudu for prayer, and keeping wudu for reciting the Quran is part of its etiquette.",
+      "points": [
+        {"type": "do", "ur": "اللہ نے نماز سے پہلے وضو کا حکم دیا ہے۔ قرآن کی تلاوت سے پہلے بھی وضو کر لینا بہتر ادب ہے۔", "en": "Allah commanded wudu before prayer. Making wudu before reciting the Quran is also good etiquette.", "ayat": ["5:6"]},
+        {"ur": "سورۃ الواقعہ کی آیت 79 میں ہے کہ اسے صرف پاک ہی چھوتے ہیں۔ بہت سے مفسرین کے نزدیک یہاں فرشتے مراد ہیں۔ بے وضو قرآن چھونے کے مسئلے کی تفصیل کے لیے اپنے عالم سے رجوع کریں۔", "en": "Verse 79 of Surah Al-Waqi'ah says only the purified touch it; many commentators say this refers to the angels. For the ruling on touching the Quran without wudu, ask your scholar.", "ayat": ["56:79"]},
+        {"type": "do", "ur": "اللہ کے شعائر کی تعظیم دلوں کے تقویٰ سے ہے، اور قرآن اللہ کی سب سے بڑی نشانیوں میں سے ہے۔", "en": "Honouring the symbols of Allah comes from the piety of hearts, and the Quran is among the greatest of His signs.", "ayat": ["22:32"]}
+      ],
+      "quiz": [
+        {"q_ur": "سورۃ المائدہ (5:6) میں کس چیز کا حکم ہے؟", "q_en": "What does 5:6 command?", "options": [["نماز سے پہلے وضو", "Wudu before prayer"], ["روزہ", "Fasting"], ["حج", "Hajj"], ["زکوٰۃ", "Zakah"]], "correct": 0},
+        {"q_ur": "سورۃ الحج (22:32) کے مطابق اللہ کے شعائر کی تعظیم کس چیز سے ہے؟", "q_en": "According to 22:32, honouring Allah's symbols comes from what?", "options": [["دلوں کے تقویٰ سے", "The piety of hearts"], ["دکھاوے سے", "Showing off"], ["رسم سے", "Custom"], ["ڈر سے", "Fear of people"]], "correct": 0},
+        {"q_ur": "بے وضو قرآن چھونے کے مسئلے کی تفصیل کے لیے کیا کریں؟", "q_en": "For the detailed ruling on touching the Quran without wudu, what should you do?", "options": [["اپنے عالم سے پوچھیں", "Ask your scholar"], ["خود فیصلہ کریں", "Decide yourself"], ["سوشل میڈیا دیکھیں", "Check social media"], ["پرواہ نہ کریں", "Ignore it"]], "correct": 0}
+      ]
+    },
+    {
+      "title_ur": "قرآن کو رکھنا اور اس کی حفاظت",
+      "title_en": "Keeping and Protecting the Quran",
+      "intro_ur": "قرآن کو عزت کی جگہ پر رکھنا، اس کی بے ادبی سے بچانا اور اسے ایسی جگہ نہ لے جانا جہاں اس کی توہین کا خطرہ ہو، اس کا ادب ہے۔",
+      "intro_en": "Keeping the Quran in a place of honour, protecting it from disrespect and not taking it where it may be dishonoured is part of its etiquette.",
+      "points": [
+        {"type": "do", "ur": "قرآن کو اونچی اور صاف جگہ پر رکھیں، اسے زمین پر یا پاؤں کی طرف نہ رکھیں۔", "en": "Keep the Quran in a high, clean place, never on the floor or near the feet."},
+        {"type": "dont", "ur": "رسول اللہ ﷺ نے دشمن کے علاقے میں قرآن لے کر سفر کرنے سے منع فرمایا، تاکہ اس کی بے حرمتی نہ ہو۔", "en": "The Prophet ﷺ forbade travelling to hostile land carrying the Quran, so it would not be dishonoured.", "hadith": ["bukhari:2990"]},
+        {"type": "dont", "ur": "قرآن کو ایسی جگہ نہ لے جائیں جہاں اس کی بے ادبی ہو، جیسے بیت الخلا۔", "en": "Do not take the Quran into places where it would be dishonoured, such as the toilet."},
+        {"type": "do", "ur": "پرانے یا پھٹے ہوئے اوراق کو ادب کے ساتھ محفوظ کریں یا مقامی علماء کے بتائے ہوئے طریقے سے ٹھکانے لگائیں، کچرے میں نہ پھینکیں۔", "en": "Store old or torn pages with respect, or dispose of them as your local scholars advise; never throw them in the rubbish."}
+      ],
+      "quiz": [
+        {"q_ur": "صحیح بخاری 2990 میں رسول اللہ ﷺ نے کس بات سے منع فرمایا؟", "q_en": "In Sahih al-Bukhari 2990, what did the Prophet ﷺ forbid?", "options": [["دشمن کے علاقے میں قرآن لے کر سفر کرنا", "Travelling to hostile land carrying the Quran"], ["قرآن پڑھنا", "Reading the Quran"], ["قرآن سکھانا", "Teaching the Quran"], ["قرآن سننا", "Listening to the Quran"]], "correct": 0},
+        {"q_ur": "قرآن کو کہاں رکھنا چاہیے؟", "q_en": "Where should the Quran be kept?", "options": [["اونچی اور صاف جگہ پر", "In a high, clean place"], ["زمین پر", "On the floor"], ["جوتوں کے پاس", "Near shoes"], ["کہیں بھی", "Anywhere"]], "correct": 0},
+        {"q_ur": "پرانے اوراق کا کیا کریں؟", "q_en": "What should be done with old pages?", "options": [["ادب سے محفوظ کریں یا علماء کے طریقے سے ٹھکانے لگائیں", "Store respectfully or dispose of as scholars advise"], ["کچرے میں ڈال دیں", "Throw in the rubbish"], ["سڑک پر چھوڑ دیں", "Leave on the road"], ["لفافے بنا لیں", "Make bags from them"]], "correct": 0}
+      ]
+    },
+    {
+      "title_ur": "تلاوت کے آداب",
+      "title_en": "The Etiquette of Recitation",
+      "intro_ur": "تلاوت سے پہلے شیطان سے اللہ کی پناہ مانگنا، ٹھہر ٹھہر کر صاف پڑھنا اور اچھی آواز میں پڑھنا قرآن کے آداب ہیں، اور ہر حرف پر اجر ہے۔",
+      "intro_en": "Seeking refuge in Allah from Satan before reciting, reciting slowly and clearly, and with a beautiful voice are its etiquette, and every letter brings reward.",
+      "points": [
+        {"type": "do", "ur": "جب قرآن پڑھو تو پہلے شیطان مردود سے اللہ کی پناہ مانگو (اعوذ باللہ)۔", "en": "When you recite the Quran, first seek refuge in Allah from Satan, the expelled (a'udhu billah).", "ayat": ["16:98"]},
+        {"type": "do", "ur": "قرآن ٹھہر ٹھہر کر، صاف صاف پڑھو۔", "en": "Recite the Quran with measured, clear recitation.", "ayat": ["73:4"]},
+        {"type": "do", "ur": "قرآن کو اپنی آوازوں سے مزین کرو۔", "en": "Beautify the Quran with your voices.", "hadith": ["abudawud:1468"]},
+        {"ur": "اللہ کی کتاب کا ایک حرف پڑھنے پر ایک نیکی ہے، اور ہر نیکی دس گنا ہے۔", "en": "Reciting one letter of Allah's Book earns a reward, and each reward is multiplied ten times.", "hadith": ["tirmidhi:2910"]},
+        {"ur": "قرآن میں ماہر شخص معزز فرشتوں کے ساتھ ہوگا، اور جو اٹک اٹک کر مشکل سے پڑھے اس کے لیے دوہرا اجر ہے۔", "en": "One skilled in the Quran will be with the noble scribes, and one who recites with difficulty gets a double reward.", "hadith": ["bukhari:4937"]}
+      ],
+      "quiz": [
+        {"q_ur": "سورۃ النحل (16:98) کے مطابق تلاوت سے پہلے کیا پڑھیں؟", "q_en": "According to 16:98, what should be said before reciting?", "options": [["شیطان سے اللہ کی پناہ (اعوذ باللہ)", "Seek refuge in Allah from Satan"], ["کچھ نہیں", "Nothing"], ["صرف آمین", "Only Ameen"], ["سلام", "Salam"]], "correct": 0},
+        {"q_ur": "جامع ترمذی 2910 کے مطابق قرآن کے ایک حرف پر کتنا اجر ہے؟", "q_en": "According to Jami' at-Tirmidhi 2910, what is the reward for one letter of the Quran?", "options": [["ایک نیکی، جو دس گنا ہوتی ہے", "One reward, multiplied tenfold"], ["کوئی اجر نہیں", "No reward"], ["صرف پوری سورت پر اجر", "Reward only for a full surah"], ["صرف حافظ کو اجر", "Reward only for a hafiz"]], "correct": 0},
+        {"q_ur": "صحیح بخاری 4937 کے مطابق جو مشکل سے اٹک اٹک کر پڑھے اسے کیا ملتا ہے؟", "q_en": "According to Sahih al-Bukhari 4937, what does one who recites with difficulty get?", "options": [["دوہرا اجر", "A double reward"], ["کوئی اجر نہیں", "No reward"], ["آدھا اجر", "Half a reward"], ["سزا", "Punishment"]], "correct": 0}
+      ]
+    },
+    {
+      "title_ur": "قرآن سننے کے آداب",
+      "title_en": "The Etiquette of Listening",
+      "intro_ur": "جب قرآن پڑھا جائے تو خاموش ہو کر غور سے سننا رحمت کا ذریعہ ہے۔ اہل ایمان کے دل قرآن سن کر نرم ہوتے ہیں۔",
+      "intro_en": "When the Quran is recited, listening silently and attentively brings mercy. The hearts of believers soften when they hear it.",
+      "points": [
+        {"type": "do", "ur": "جب قرآن پڑھا جائے تو غور سے سنو اور خاموش رہو تاکہ تم پر رحم کیا جائے۔", "en": "When the Quran is recited, listen to it and pay attention that you may receive mercy.", "ayat": ["7:204"]},
+        {"ur": "اہل ایمان کے سامنے اللہ کی آیات پڑھی جائیں تو ان کا ایمان بڑھتا ہے اور دل ڈر جاتے ہیں۔", "en": "When Allah's verses are recited to the believers, their faith increases and their hearts become fearful.", "ayat": ["8:2"]},
+        {"ur": "قرآن سن کر اللہ سے ڈرنے والوں کے رونگٹے کھڑے ہو جاتے ہیں، پھر ان کی جلد اور دل اللہ کے ذکر کی طرف نرم ہو جاتے ہیں۔", "en": "The skins of those who fear their Lord shiver at it, then their skins and hearts soften to the remembrance of Allah.", "ayat": ["39:23"]},
+        {"type": "dont", "ur": "تلاوت ہو رہی ہو تو باتیں کرنا یا شور کرنا، یا قرآن کی آواز کو بے موقع استعمال کرنا، اس کے ادب کے خلاف ہے۔", "en": "Talking or making noise during recitation, or using the Quran's sound carelessly, goes against its etiquette."}
+      ],
+      "quiz": [
+        {"q_ur": "سورۃ الاعراف (7:204) کے مطابق جب قرآن پڑھا جائے تو کیا کریں؟", "q_en": "According to 7:204, what should we do when the Quran is recited?", "options": [["غور سے سنیں اور خاموش رہیں", "Listen attentively and stay silent"], ["باتیں کرتے رہیں", "Keep talking"], ["اٹھ کر چلے جائیں", "Get up and leave"], ["موبائل دیکھیں", "Look at the phone"]], "correct": 0},
+        {"q_ur": "سورۃ الانفال (8:2) کے مطابق آیات سن کر مومنوں کا کیا ہوتا ہے؟", "q_en": "According to 8:2, what happens to believers when they hear the verses?", "options": [["ایمان بڑھتا ہے", "Their faith increases"], ["وہ تھک جاتے ہیں", "They get tired"], ["کچھ نہیں", "Nothing"], ["وہ ناراض ہوتے ہیں", "They get angry"]], "correct": 0},
+        {"q_ur": "خاموش ہو کر قرآن سننے کا کیا فائدہ ہے (7:204)؟", "q_en": "What is the benefit of listening silently (7:204)?", "options": [["اللہ کی رحمت", "Allah's mercy"], ["شہرت", "Fame"], ["مال", "Wealth"], ["کوئی نہیں", "None"]], "correct": 0}
+      ]
+    },
+    {
+      "title_ur": "سجدہ تلاوت اور عاجزی",
+      "title_en": "The Prostration of Recitation and Humility",
+      "intro_ur": "قرآن میں کچھ آیات پر سجدہ کیا جاتا ہے۔ یہ سجدہ اللہ کے سامنے عاجزی ہے، اور شیطان اسے دیکھ کر روتا ہے۔",
+      "intro_en": "Some verses of the Quran call for a prostration. It is humility before Allah, and Satan weeps when he sees it.",
+      "points": [
+        {"ur": "جنہیں علم دیا گیا، جب ان کے سامنے قرآن پڑھا جاتا ہے تو وہ روتے ہوئے ٹھوڑیوں کے بل سجدے میں گر جاتے ہیں اور ان کی عاجزی بڑھ جاتی ہے۔", "en": "Those given knowledge, when it is recited to them, fall upon their faces in prostration, weeping, and it increases them in humility.", "ayat": ["17:107", "17:108", "17:109"]},
+        {"type": "do", "ur": "جب ابن آدم سجدے کی آیت پڑھ کر سجدہ کرتا ہے تو شیطان روتا ہوا الگ ہو جاتا ہے۔", "en": "When the son of Adam recites a verse of prostration and prostrates, Satan withdraws weeping.", "hadith": ["muslim:81"]},
+        {"type": "do", "ur": "مصحف میں سجدے کی آیات پر نشان ہوتا ہے۔ سجدہ تلاوت کا طریقہ اپنے عالم سے سیکھ لیں۔", "en": "Verses of prostration are marked in the mushaf. Learn the method of this prostration from your scholar."}
+      ],
+      "quiz": [
+        {"q_ur": "صحیح مسلم 81 کے مطابق جب ابن آدم سجدہ تلاوت کرتا ہے تو شیطان کیا کرتا ہے؟", "q_en": "According to Sahih Muslim 81, what does Satan do when a person makes the prostration of recitation?", "options": [["روتا ہوا الگ ہو جاتا ہے", "Withdraws weeping"], ["خوش ہوتا ہے", "Rejoices"], ["کچھ نہیں", "Nothing"], ["ساتھ سجدہ کرتا ہے", "Prostrates too"]], "correct": 0},
+        {"q_ur": "سورۃ بنی اسرائیل (17:109) کے مطابق قرآن اہل علم میں کیا بڑھاتا ہے؟", "q_en": "According to 17:109, what does the Quran increase in people of knowledge?", "options": [["عاجزی", "Humility"], ["غرور", "Pride"], ["غفلت", "Heedlessness"], ["غصہ", "Anger"]], "correct": 0},
+        {"q_ur": "سجدہ تلاوت کا طریقہ کس سے سیکھیں؟", "q_en": "From whom should the method of this prostration be learnt?", "options": [["اپنے عالم سے", "Your scholar"], ["اندازے سے", "By guessing"], ["کسی سے نہیں", "No one"], ["اشتہار سے", "An advert"]], "correct": 0}
+      ]
+    },
+    {
+      "title_ur": "سمجھنا اور عمل کرنا",
+      "title_en": "Understanding and Acting",
+      "intro_ur": "قرآن صرف پڑھنے کے لیے نہیں، سمجھنے اور عمل کرنے کے لیے نازل ہوا۔ اسے چھوڑ دینا یا بغیر سمجھے رکھ دینا اس کا حق ادا نہ کرنا ہے۔",
+      "intro_en": "The Quran was sent down not only to be read but to be understood and acted upon. Abandoning it, or keeping it without understanding, does not give it its due.",
+      "points": [
+        {"type": "do", "ur": "یہ بابرکت کتاب اس لیے نازل کی گئی کہ لوگ اس کی آیات پر غور کریں اور عقل والے نصیحت حاصل کریں۔", "en": "This blessed Book was sent down so that people reflect on its verses and those of understanding take heed.", "ayat": ["38:29"]},
+        {"type": "dont", "ur": "کیا یہ لوگ قرآن پر غور نہیں کرتے، یا ان کے دلوں پر تالے لگے ہیں؟", "en": "Do they not reflect upon the Quran, or are there locks upon their hearts?", "ayat": ["47:24"]},
+        {"type": "do", "ur": "جنہیں کتاب دی گئی وہ اسے پڑھنے کا حق ادا کرتے ہوئے پڑھتے ہیں۔ تلاوت کے ساتھ ترجمہ اور مطلب سمجھنے کی کوشش کریں۔", "en": "Those given the Book recite it with its true recital. Along with reciting, try to understand its translation and meaning.", "ayat": ["2:121"]},
+        {"type": "dont", "ur": "رسول ﷺ کی شکایت: اے میرے رب! میری قوم نے اس قرآن کو چھوڑ دیا تھا۔ روز تھوڑا ہی سہی، قرآن سے تعلق نہ توڑیں۔", "en": "The Messenger's complaint: My Lord, my people took this Quran as abandoned. Keep a daily link with the Quran, even a little.", "ayat": ["25:30"]},
+        {"ur": "قرآن اہل ایمان کے لیے شفا اور رحمت ہے۔", "en": "The Quran is healing and mercy for the believers.", "ayat": ["17:82"]}
+      ],
+      "quiz": [
+        {"q_ur": "سورۃ ص (38:29) کے مطابق قرآن کیوں نازل کیا گیا؟", "q_en": "According to 38:29, why was the Quran sent down?", "options": [["تاکہ لوگ اس کی آیات پر غور کریں", "So people reflect on its verses"], ["صرف سجاوٹ کے لیے", "Only for decoration"], ["صرف گھر میں رکھنے کے لیے", "Only to keep at home"], ["صرف خاص موقعوں کے لیے", "Only for special occasions"]], "correct": 0},
+        {"q_ur": "سورۃ الفرقان (25:30) میں رسول ﷺ نے کیا شکایت کی؟", "q_en": "What complaint did the Messenger make in 25:30?", "options": [["میری قوم نے قرآن کو چھوڑ دیا تھا", "My people abandoned the Quran"], ["قرآن مشکل ہے", "The Quran is hard"], ["لوگ کم ہیں", "People are few"], ["کوئی شکایت نہیں", "No complaint"]], "correct": 0},
+        {"q_ur": "سورۃ بنی اسرائیل (17:82) کے مطابق قرآن اہل ایمان کے لیے کیا ہے؟", "q_en": "According to 17:82, what is the Quran for the believers?", "options": [["شفا اور رحمت", "Healing and mercy"], ["بوجھ", "A burden"], ["صرف تاریخ", "Only history"], ["کہانی", "A story"]], "correct": 0}
+      ]
+    },
+    {
+      "title_ur": "ڈیجیٹل دور میں قرآن کے آداب",
+      "title_en": "Etiquette of the Quran in the Digital Age",
+      "intro_ur": "موبائل اور سوشل میڈیا پر بھی قرآن وہی اللہ کا کلام ہے۔ آیات شیئر کرتے وقت درست متن، درست ترجمہ اور حوالہ ضروری ہے، اور غلط ترجمے یا من گھڑت باتوں سے بچنا ہے۔",
+      "intro_en": "On phones and social media the Quran is still the speech of Allah. When sharing verses, the correct text, a correct translation and the reference are essential, and wrong translations or fabrications must be avoided.",
+      "points": [
+        {"type": "do", "ur": "آیت شیئر کریں تو سورت کا نام اور آیت نمبر لکھیں، اور کسی معتبر ذریعے (جیسے Quran.com) سے متن اور ترجمہ لیں۔", "en": "When you share a verse, give the surah name and verse number, and take the text and translation from a reliable source such as Quran.com."},
+        {"type": "dont", "ur": "بغیر حوالے کی آیات یا احادیث آگے نہ بڑھائیں۔ حدیث شیئر کرنے سے پہلے اس کا حوالہ (جیسے Sunnah.com پر) دیکھ لیں۔", "en": "Do not forward verses or hadith without a reference. Before sharing a hadith, check its reference (for example on Sunnah.com)."},
+        {"type": "dont", "ur": "قرآن کی تلاوت کو گانوں کی طرح پس منظر کی آواز، مذاق یا بے ادبی والی ویڈیو میں استعمال نہ کریں۔", "en": "Do not use Quran recitation as background sound for jokes or disrespectful videos."},
+        {"type": "do", "ur": "روز ایپ پر تھوڑا قرآن پڑھیں یا سنیں، لیکن قرآن کی آواز کی طرف بھی وہی توجہ رکھیں جو مصحف کی طرف رکھتے ہیں۔", "en": "Read or listen to a little Quran on the app every day, giving it the same attention you give a printed mushaf.", "ayat": ["7:204"]}
+      ],
+      "quiz": [
+        {"q_ur": "آیت شیئر کرتے وقت کیا لکھنا ضروری ہے؟", "q_en": "What should you include when sharing a verse?", "options": [["سورت کا نام اور آیت نمبر", "The surah name and verse number"], ["کچھ نہیں", "Nothing"], ["صرف تصویر", "Only a picture"], ["صرف اپنا نام", "Only your name"]], "correct": 0},
+        {"q_ur": "حدیث شیئر کرنے سے پہلے کیا کریں؟", "q_en": "What should you do before sharing a hadith?", "options": [["اس کا حوالہ دیکھیں", "Check its reference"], ["فوراً آگے بھیج دیں", "Forward it immediately"], ["الفاظ بدل دیں", "Change its words"], ["حوالہ ہٹا دیں", "Remove the reference"]], "correct": 0},
+        {"q_ur": "تلاوت کو مذاق والی ویڈیو میں استعمال کرنا کیسا ہے؟", "q_en": "Using recitation in a joke video is:", "options": [["قرآن کے ادب کے خلاف", "Against the etiquette of the Quran"], ["اچھا ہے", "Good"], ["ضروری ہے", "Necessary"], ["ثواب کا کام", "A rewarding act"]], "correct": 0}
+      ]
+    }
+  ],
+  "final_quiz_title_ur": "آدابِ قرآن: آخری امتحان",
+  "final_quiz_title_en": "Etiquette of the Quran: Final Test"
+}

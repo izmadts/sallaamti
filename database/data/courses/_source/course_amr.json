@@ -1,0 +1,115 @@
+{
+  "slug": "quran-ke-ahkam-kya-karein-kya-na-karein",
+  "title_ur": "قرآن کے احکام: کیا کریں، کیا نہ کریں (امر بالمعروف و نہی عن المنکر)",
+  "title_en": "The Quran's Do's & Don'ts: Enjoining Good, Forbidding Evil",
+  "description_ur": "صرف قرآن کی آیات سے سیکھیں کہ اللہ نے کن کاموں کا حکم دیا اور کن سے روکا، نیکی کی دعوت کیسے دیں، برائی سے کیسے روکیں، اور یہ کام حکمت اور نرمی سے کیسے کریں۔",
+  "description_en": "Learn only from the verses of the Quran what Allah commands and what He forbids, how to invite to good and stop evil, and how to do it with wisdom and gentleness.",
+  "lessons": [
+    {
+      "title_ur": "نیکی کا حکم دینا اور برائی سے روکنا: ایک فریضہ",
+      "title_en": "Enjoining Good and Forbidding Evil: A Duty",
+      "intro_ur": "قرآن نیکی کا حکم دینے اور برائی سے روکنے کو اہل ایمان کی پہچان اور امت کی ذمہ داری بتاتا ہے۔",
+      "intro_en": "The Quran describes enjoining good and forbidding evil as a mark of the believers and a responsibility of the Ummah.",
+      "points": [
+        {"type": "do", "ur": "تم میں ایک جماعت ایسی ہونی چاہیے جو بھلائی کی طرف بلائے، نیکی کا حکم دے اور برائی سے روکے، یہی لوگ کامیاب ہیں۔", "en": "Let there be among you a group inviting to good, enjoining right and forbidding wrong; they are the successful.", "ayat": ["3:104"]},
+        {"ur": "یہ امت بہترین امت اسی لیے ہے کہ نیکی کا حکم دیتی ہے، برائی سے روکتی ہے اور اللہ پر ایمان رکھتی ہے۔", "en": "This Ummah is the best nation because it enjoins right, forbids wrong and believes in Allah.", "ayat": ["3:110"]},
+        {"ur": "مومن مرد اور مومن عورتیں ایک دوسرے کے ساتھی ہیں، نیکی کا حکم دیتے اور برائی سے روکتے ہیں۔", "en": "Believing men and women are allies of one another; they enjoin right and forbid wrong.", "ayat": ["9:71"]},
+        {"ur": "اہل ایمان کو جب زمین میں اختیار ملے تو نماز قائم کرتے، زکوٰۃ دیتے، نیکی کا حکم دیتے اور برائی سے روکتے ہیں۔", "en": "When given authority, the believers establish prayer, give zakah, enjoin right and forbid wrong.", "ayat": ["22:41"]}
+      ],
+      "quiz": [
+        {"q_ur": "سورۃ آل عمران (3:104) کے مطابق کامیاب کون ہیں؟", "q_en": "According to 3:104, who are the successful?", "options": [["جو بھلائی کی طرف بلائیں، نیکی کا حکم دیں اور برائی سے روکیں", "Those who invite to good, enjoin right and forbid wrong"], ["جو صرف اپنی فکر کریں", "Those who worry only about themselves"], ["جو زیادہ مال جمع کریں", "Those who gather much wealth"], ["جو خاموش رہیں", "Those who stay silent"]], "correct": 0},
+        {"q_ur": "سورۃ التوبہ (9:71) میں نیکی کا حکم دینا کن کی صفت بتایا گیا ہے؟", "q_en": "In 9:71, enjoining right is described as a quality of whom?", "options": [["صرف علماء", "Only scholars"], ["مومن مردوں اور مومن عورتوں", "Believing men and believing women"], ["صرف حکمرانوں", "Only rulers"], ["صرف بزرگوں", "Only elders"]], "correct": 1},
+        {"q_ur": "امت کو بہترین امت کیوں کہا گیا (3:110)؟", "q_en": "Why is the Ummah called the best nation (3:110)?", "options": [["زیادہ تعداد کی وجہ سے", "Because of its numbers"], ["نیکی کا حکم دینے، برائی سے روکنے اور اللہ پر ایمان کی وجہ سے", "Because it enjoins right, forbids wrong and believes in Allah"], ["دولت کی وجہ سے", "Because of wealth"], ["طاقت کی وجہ سے", "Because of power"]], "correct": 1}
+      ]
+    },
+    {
+      "title_ur": "دعوت کا طریقہ: حکمت اور نرمی",
+      "title_en": "How to Invite: Wisdom and Gentleness",
+      "intro_ur": "قرآن نیکی کی دعوت کا طریقہ بھی سکھاتا ہے: حکمت، اچھی نصیحت، نرم لہجہ اور زبردستی کے بغیر۔",
+      "intro_en": "The Quran also teaches the method: wisdom, good advice, a gentle tone and no compulsion.",
+      "points": [
+        {"type": "do", "ur": "اپنے رب کے راستے کی طرف حکمت اور اچھی نصیحت سے بلاؤ، اور بہترین طریقے سے بات کرو۔", "en": "Invite to the way of your Lord with wisdom and good instruction, and argue in the best way.", "ayat": ["16:125"]},
+        {"type": "do", "ur": "اللہ نے موسیٰؑ اور ہارونؑ کو فرعون جیسے شخص سے بھی نرمی سے بات کرنے کا حکم دیا۔", "en": "Allah told Musa and Harun to speak gently even to Pharaoh.", "ayat": ["20:44"]},
+        {"type": "dont", "ur": "سخت مزاجی اور سخت دلی لوگوں کو دور کر دیتی ہے۔ نرمی اللہ کی رحمت ہے۔", "en": "Harshness drives people away. Gentleness is a mercy from Allah.", "ayat": ["3:159"]},
+        {"type": "dont", "ur": "دین میں کوئی زبردستی نہیں۔", "en": "There is no compulsion in religion.", "ayat": ["2:256"]},
+        {"type": "do", "ur": "برائی کو بہترین طریقے سے دور کرو، دشمن بھی گہرا دوست بن سکتا ہے۔", "en": "Repel evil with what is better; an enemy may become a close friend.", "ayat": ["41:34"]}
+      ],
+      "quiz": [
+        {"q_ur": "سورۃ النحل (16:125) کے مطابق دعوت کیسے دینی چاہیے؟", "q_en": "According to 16:125, how should we invite?", "options": [["حکمت اور اچھی نصیحت سے", "With wisdom and good instruction"], ["سختی اور ڈانٹ سے", "With harshness and scolding"], ["طعنوں سے", "With taunts"], ["زبردستی سے", "By force"]], "correct": 0},
+        {"q_ur": "اللہ نے موسیٰؑ اور ہارونؑ کو فرعون سے کیسے بات کرنے کا حکم دیا (20:44)؟", "q_en": "How were Musa and Harun told to speak to Pharaoh (20:44)?", "options": [["سخت لہجے میں", "Harshly"], ["نرمی سے", "Gently"], ["بالکل بات نہ کریں", "Not at all"], ["صرف لکھ کر", "Only in writing"]], "correct": 1},
+        {"q_ur": "سورۃ البقرہ (2:256) کیا کہتی ہے؟", "q_en": "What does 2:256 say?", "options": [["دین میں کوئی زبردستی نہیں", "There is no compulsion in religion"], ["دین زبردستی منواؤ", "Force the religion"], ["صرف بڑوں کو دعوت دو", "Invite only elders"], ["دعوت ضروری نہیں", "Inviting is not needed"]], "correct": 0}
+      ]
+    },
+    {
+      "title_ur": "پہلے خود عمل",
+      "title_en": "Practise It Yourself First",
+      "intro_ur": "دوسروں کو نیکی کا کہنے والے کو پہلے خود عمل کرنا چاہیے۔ قرآن کہنے اور نہ کرنے کو اللہ کے نزدیک سخت ناپسندیدہ بتاتا ہے۔",
+      "intro_en": "One who tells others to do good should act on it first. The Quran calls saying what you do not do greatly hateful to Allah.",
+      "points": [
+        {"type": "dont", "ur": "کیا تم لوگوں کو نیکی کا حکم دیتے ہو اور خود کو بھول جاتے ہو؟", "en": "Do you order righteousness of the people and forget yourselves?", "ayat": ["2:44"]},
+        {"type": "dont", "ur": "وہ بات کیوں کہتے ہو جو کرتے نہیں؟ یہ اللہ کے نزدیک بہت ناپسندیدہ ہے۔", "en": "Why do you say what you do not do? It is greatly hateful to Allah.", "ayat": ["61:2", "61:3"]},
+        {"type": "do", "ur": "لقمانؑ کی نصیحت: نماز قائم کرو، نیکی کا حکم دو، برائی سے روکو اور جو مصیبت آئے اس پر صبر کرو۔", "en": "Luqman's advice: establish prayer, enjoin right, forbid wrong and be patient over what befalls you.", "ayat": ["31:17"]}
+      ],
+      "quiz": [
+        {"q_ur": "سورۃ الصف (61:2-3) کے مطابق اللہ کے نزدیک کیا سخت ناپسندیدہ ہے؟", "q_en": "According to 61:2-3, what is greatly hateful to Allah?", "options": [["وہ کہنا جو خود نہ کرو", "Saying what you do not do"], ["خاموش رہنا", "Staying silent"], ["سوال پوچھنا", "Asking questions"], ["سفر کرنا", "Travelling"]], "correct": 0},
+        {"q_ur": "لقمانؑ نے نیکی کا حکم دینے کے ساتھ کس چیز کی نصیحت کی (31:17)؟", "q_en": "Along with enjoining right, what did Luqman advise (31:17)?", "options": [["صبر", "Patience"], ["غصہ", "Anger"], ["بحث", "Arguing"], ["شہرت", "Fame"]], "correct": 0},
+        {"q_ur": "سورۃ البقرہ (2:44) کس بات پر تنبیہ کرتی ہے؟", "q_en": "What does 2:44 warn against?", "options": [["دوسروں کو نیکی کا کہنا اور خود کو بھول جانا", "Telling others to do good and forgetting yourself"], ["قرآن پڑھنا", "Reading the Quran"], ["صدقہ دینا", "Giving charity"], ["نماز پڑھنا", "Praying"]], "correct": 0}
+      ]
+    },
+    {
+      "title_ur": "قرآن کے احکام: کیا کریں",
+      "title_en": "What the Quran Commands: Do's",
+      "intro_ur": "یہ وہ نیکیاں ہیں جن کا قرآن نے صاف حکم دیا: والدین سے حسن سلوک، رشتہ داروں، یتیموں، مسکینوں اور پڑوسیوں کے ساتھ بھلائی، عدل، امانت اور صلح۔",
+      "intro_en": "These are good deeds the Quran clearly commands: kindness to parents, goodness to relatives, orphans, the needy and neighbours, justice, trust and reconciliation.",
+      "points": [
+        {"type": "do", "ur": "والدین سے حسن سلوک کرو، انہیں اُف تک نہ کہو، ان سے نرمی اور عزت سے بات کرو، اور ان کے لیے رحمت کی دعا کرو۔", "en": "Be good to parents, do not say even 'uff' to them, speak to them with honour, and pray for mercy for them.", "ayat": ["17:23", "17:24"]},
+        {"type": "do", "ur": "رشتہ داروں، یتیموں، مسکینوں، قریب اور دور کے پڑوسیوں، ساتھیوں اور مسافروں کے ساتھ بھلائی کرو۔", "en": "Do good to relatives, orphans, the needy, near and far neighbours, companions and travellers.", "ayat": ["4:36"]},
+        {"type": "do", "ur": "اللہ عدل، احسان اور رشتہ داروں کو دینے کا حکم دیتا ہے، اور بے حیائی، برائی اور زیادتی سے روکتا ہے۔", "en": "Allah commands justice, good conduct and giving to relatives, and forbids immorality, wrongdoing and oppression.", "ayat": ["16:90"]},
+        {"type": "do", "ur": "امانتیں ان کے حق داروں کو لوٹاؤ، اور فیصلہ کرو تو انصاف سے کرو۔", "en": "Return trusts to their owners, and judge with justice.", "ayat": ["4:58"]},
+        {"type": "do", "ur": "مومن آپس میں بھائی ہیں، ان کے درمیان صلح کراؤ۔", "en": "The believers are brothers, so make peace between them.", "ayat": ["49:10"]}
+      ],
+      "quiz": [
+        {"q_ur": "سورۃ بنی اسرائیل (17:23) کے مطابق والدین کو کیا نہیں کہنا چاہیے؟", "q_en": "According to 17:23, what should we not say to parents?", "options": [["اُف تک نہیں", "Not even 'uff'"], ["سلام", "Salam"], ["شکریہ", "Thank you"], ["دعا", "A prayer"]], "correct": 0},
+        {"q_ur": "سورۃ النحل (16:90) میں اللہ کن تین چیزوں کا حکم دیتا ہے؟", "q_en": "In 16:90, which three things does Allah command?", "options": [["عدل، احسان اور رشتہ داروں کو دینا", "Justice, good conduct and giving to relatives"], ["مال، شہرت اور طاقت", "Wealth, fame and power"], ["سونا، کھانا اور کھیلنا", "Sleeping, eating and playing"], ["بحث، غصہ اور بدلہ", "Arguing, anger and revenge"]], "correct": 0},
+        {"q_ur": "سورۃ الحجرات (49:10) کے مطابق مومنوں کے درمیان جھگڑا ہو تو کیا کریں؟", "q_en": "According to 49:10, what should we do if believers quarrel?", "options": [["صلح کرائیں", "Make peace between them"], ["دور رہیں", "Stay away"], ["ایک کا ساتھ دیں", "Take one side"], ["بات پھیلائیں", "Spread the story"]], "correct": 0}
+      ]
+    },
+    {
+      "title_ur": "قرآن کی ممانعتیں: کیا نہ کریں",
+      "title_en": "What the Quran Forbids: Don'ts",
+      "intro_ur": "یہ وہ برائیاں ہیں جن سے قرآن نے صاف روکا: مذاق اڑانا، برے القاب، بدگمانی، جاسوسی، غیبت، زنا کے قریب جانا، ناحق مال کھانا، شراب اور جوا۔",
+      "intro_en": "These are evils the Quran clearly forbids: mocking, insulting nicknames, suspicion, spying, backbiting, approaching zina, consuming wealth unjustly, intoxicants and gambling.",
+      "points": [
+        {"type": "dont", "ur": "کوئی گروہ دوسرے کا مذاق نہ اڑائے، ایک دوسرے پر طعنہ نہ کرو اور برے القاب سے نہ پکارو۔", "en": "Do not ridicule others, do not insult one another, and do not call each other by offensive nicknames.", "ayat": ["49:11"]},
+        {"type": "dont", "ur": "زیادہ گمان سے بچو، جاسوسی نہ کرو اور ایک دوسرے کی غیبت نہ کرو۔", "en": "Avoid much suspicion, do not spy, and do not backbite one another.", "ayat": ["49:12"]},
+        {"type": "dont", "ur": "زنا کے قریب بھی نہ جاؤ، یہ بے حیائی اور برا راستہ ہے۔", "en": "Do not even approach zina; it is an immorality and an evil way.", "ayat": ["17:32"]},
+        {"type": "dont", "ur": "ایک دوسرے کا مال ناحق نہ کھاؤ، اور حکام کو رشوت دے کر دوسروں کا مال نہ ہڑپو۔", "en": "Do not consume one another's wealth unjustly, nor bribe rulers to take others' wealth.", "ayat": ["2:188"]},
+        {"type": "dont", "ur": "شراب، جوا، آستانے اور فال کے تیر ناپاک شیطانی کام ہیں، ان سے بچو۔", "en": "Intoxicants, gambling, stone altars and divining arrows are defilement from Satan; avoid them.", "ayat": ["5:90"]}
+      ],
+      "quiz": [
+        {"q_ur": "سورۃ الحجرات (49:12) کن تین برائیوں سے روکتی ہے؟", "q_en": "Which three evils does 49:12 forbid?", "options": [["بدگمانی، جاسوسی اور غیبت", "Suspicion, spying and backbiting"], ["نماز، روزہ اور زکوٰۃ", "Prayer, fasting and zakah"], ["سفر، تجارت اور کھیل", "Travel, trade and sport"], ["سلام، دعا اور شکر", "Salam, dua and thanks"]], "correct": 0},
+        {"q_ur": "سورۃ بنی اسرائیل (17:32) زنا کے بارے میں کیا کہتی ہے؟", "q_en": "What does 17:32 say about zina?", "options": [["اس کے قریب بھی نہ جاؤ", "Do not even approach it"], ["کبھی کبھار جائز ہے", "It is sometimes allowed"], ["یہ چھوٹا گناہ ہے", "It is a minor sin"], ["اس کا ذکر نہیں", "It is not mentioned"]], "correct": 0},
+        {"q_ur": "سورۃ المائدہ (5:90) کے مطابق شراب اور جوا کیا ہیں؟", "q_en": "According to 5:90, what are intoxicants and gambling?", "options": [["ناپاک شیطانی کام", "Defilement from the work of Satan"], ["تفریح", "Entertainment"], ["کاروبار", "Business"], ["دوا", "Medicine"]], "correct": 0}
+      ]
+    },
+    {
+      "title_ur": "خاموشی کا انجام اور کامیابی کا راستہ",
+      "title_en": "The Cost of Silence and the Path to Success",
+      "intro_ur": "قرآن بتاتا ہے کہ جو قومیں برائی دیکھ کر ایک دوسرے کو نہیں روکتی تھیں ان کا انجام برا ہوا، اور کامیاب وہ ہیں جو ایمان، نیک عمل، حق اور صبر کی تلقین کرتے ہیں۔",
+      "intro_en": "The Quran shows that nations who did not stop one another from evil met a bad end, and the successful are those with faith, good deeds, and who urge one another to truth and patience.",
+      "points": [
+        {"type": "dont", "ur": "بنی اسرائیل کے کافروں پر لعنت کی گئی کیونکہ وہ ایک دوسرے کو برائی سے نہیں روکتے تھے۔", "en": "Those who disbelieved among the Children of Israel were cursed because they did not stop one another from wrongdoing.", "ayat": ["5:78", "5:79"]},
+        {"ur": "جب لوگوں نے نصیحت بھلا دی تو اللہ نے برائی سے روکنے والوں کو بچا لیا۔", "en": "When people forgot the reminder, Allah saved those who had forbidden evil.", "ayat": ["7:165"]},
+        {"type": "dont", "ur": "منافقوں کی پہچان یہ ہے کہ وہ برائی کا حکم دیتے اور نیکی سے روکتے ہیں۔", "en": "The hypocrites enjoin what is wrong and forbid what is right.", "ayat": ["9:67"]},
+        {"type": "do", "ur": "سورۃ العصر: انسان گھاٹے میں ہے، سوائے ان کے جو ایمان لائیں، نیک عمل کریں، اور ایک دوسرے کو حق اور صبر کی تلقین کریں۔", "en": "Surah Al-Asr: mankind is in loss, except those who believe, do good deeds, and urge one another to truth and patience.", "ayat": ["103:1", "103:2", "103:3"]}
+      ],
+      "quiz": [
+        {"q_ur": "سورۃ المائدہ (5:78-79) کے مطابق بنی اسرائیل کے کافروں پر لعنت کیوں ہوئی؟", "q_en": "According to 5:78-79, why were the disbelievers of Bani Israel cursed?", "options": [["وہ ایک دوسرے کو برائی سے نہیں روکتے تھے", "They did not stop one another from wrongdoing"], ["وہ زیادہ تجارت کرتے تھے", "They traded too much"], ["وہ سفر کرتے تھے", "They travelled"], ["وہ زیادہ سوتے تھے", "They slept too much"]], "correct": 0},
+        {"q_ur": "سورۃ التوبہ (9:67) میں منافقوں کی کیا پہچان بتائی گئی؟", "q_en": "What sign of the hypocrites is given in 9:67?", "options": [["برائی کا حکم دینا اور نیکی سے روکنا", "Enjoining wrong and forbidding right"], ["نیکی کا حکم دینا", "Enjoining right"], ["صدقہ دینا", "Giving charity"], ["قرآن پڑھنا", "Reading the Quran"]], "correct": 0},
+        {"q_ur": "سورۃ العصر کے مطابق کون گھاٹے میں نہیں؟", "q_en": "According to Surah Al-Asr, who is not in loss?", "options": [["جو ایمان لائیں، نیک عمل کریں اور حق و صبر کی تلقین کریں", "Those who believe, do good and urge truth and patience"], ["جو زیادہ مال کمائیں", "Those who earn much wealth"], ["جو مشہور ہوں", "Those who are famous"], ["جو اکیلے رہیں", "Those who live alone"]], "correct": 0}
+      ]
+    }
+  ],
+  "final_quiz_title_ur": "قرآن کے احکام: آخری امتحان",
+  "final_quiz_title_en": "The Quran's Do's & Don'ts: Final Test"
+}

@@ -204,7 +204,9 @@
 
             @if ($certificate->type === 'course')
             <div class="course-line">{{ __('db.for successfully completing the course') }}</div>
-            <div class="course-title">{{ $certificate->course?->title }}</div>
+            {{-- Bilingual titles ("اردو · English", 5 Dec 2026): the PDF engine cannot join
+                 Urdu letters, so the certificate prints the English part. --}}
+            <div class="course-title">{{ \Illuminate\Support\Str::contains((string) $certificate->course?->title, ' · ') ? \Illuminate\Support\Str::afterLast($certificate->course->title, ' · ') : $certificate->course?->title }}</div>
             @endif
 
             <table class="footer-table">
