@@ -1,5 +1,5 @@
-<x-guest-layout :title="__('db.Contact Us')" :description="__('db.Get in touch with Sallaamti — questions about courses, Nikah, volunteering or donations.')">
-    @section('title', __('db.Contact Sallaamti — Get in Touch'))
+<x-guest-layout :title="__('db.Contact Us')" :description="__('db.Get in touch with Sallaamti: questions about courses, Nikah, volunteering or donations.')">
+    @section('title', __('db.Contact Sallaamti: Get in Touch'))
     @section('description', __('db.Contact Sallaamti for questions about Quran courses, live classes, Nikah platform or volunteering. We reply within 24 hours, in sha Allah.'))
     @section('canonical', url('/contact'))
     {{-- ============================================================ --}}
@@ -238,7 +238,7 @@
                     <div class="rounded-2xl p-6 text-center" style="background: linear-gradient(135deg, #25D366 0%, #128C7E 100%)">
                         <div class="text-4xl mb-3">💬</div>
                         <h5 class="font-bold text-white mb-2">{{ __('db.Prefer WhatsApp?') }}</h5>
-                        <p class="text-white/80 text-sm mb-4">{{ __('db.Chat with us directly — faster responses for urgent queries.') }}</p>
+                        <p class="text-white/80 text-sm mb-4">{{ __('db.Chat with us directly, faster responses for urgent queries.') }}</p>
                         <a href="{{ whatsapp_link() }}" target="_blank"
                             class="btn-base inline-block px-6 py-2.5 font-semibold text-sm"
                             style="background: #fff; color: #128C7E; border-color: #fff; border-radius: 0.5rem;">
@@ -331,7 +331,7 @@
         <div class="max-w-7xl mx-auto px-4 text-center">
             <div class="text-4xl mb-4">🤲</div>
             <h2 class="final-cta-title">{{ __('db.Ready to Join the Sallaamti Family?') }}</h2>
-            <p class="final-cta-sub">{{ __('db.Don\'t just reach out — become part of a global Muslim community learning, growing and connecting together.') }}</p>
+            <p class="final-cta-sub">{{ __('db.Don\'t just reach out, become part of a global Muslim community learning, growing and connecting together.') }}</p>
             <div class="flex gap-4 justify-center flex-wrap mt-8">
                 @guest
                 <a href="{{ route('register') }}" class="btn-base btn-gold text-lg px-10 py-4 font-semibold">

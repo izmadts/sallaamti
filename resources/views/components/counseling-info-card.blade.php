@@ -9,13 +9,13 @@
         <h3 class="font-bold text-gray-800">{{ __('db.Family Counseling') }}</h3>
     </div>
     <p class="text-sm text-gray-600 leading-relaxed">
-        {{ __('db.Confidential guidance from qualified counselors on marital, parenting, financial, legal, and spiritual matters — rooted in Islamic values.') }}
+        {{ __('db.Confidential guidance from qualified counselors on marital, parenting, financial, legal, and spiritual matters, rooted in Islamic values.') }}
     </p>
 
     <div class="space-y-2.5">
         <div class="flex items-start gap-2.5 text-sm text-gray-700">
             <span class="mt-0.5">🔒</span>
-            <span>{{ __("db.You can stay anonymous — your name is never shown to the counselor if you choose.") }}</span>
+            <span>{{ __("db.You can stay anonymous. Your name is never shown to the counselor if you choose.") }}</span>
         </div>
         <div class="flex items-start gap-2.5 text-sm text-gray-700">
             <span class="mt-0.5">⏱️</span>

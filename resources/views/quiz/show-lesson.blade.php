@@ -14,7 +14,7 @@
                 <p class="font-bold text-green-700">{{ __('db.Great job! You passed with :percentage%!', ['percentage' => $bestAttempt->score_percentage]) }}</p>
                 @else
                 <p class="text-2xl mb-1">💪</p>
-                <p class="font-bold text-gray-700">{{ __('db.Almost there — you scored :score%. Try again, you need :passing%!', ['score' => $bestAttempt->score_percentage, 'passing' => $quiz->passing_percentage]) }}</p>
+                <p class="font-bold text-gray-700">{{ __('db.Almost there. You scored :score%. Try again, you need :passing%!', ['score' => $bestAttempt->score_percentage, 'passing' => $quiz->passing_percentage]) }}</p>
                 @endif
             </div>
             @endif

@@ -1,4 +1,4 @@
-<x-guest-layout :title="__('db.Nikah Counselor Agreement — Sallaamti')" :description="__('db.Review and accept your Sallaamti Nikah Counselor Agreement and confidentiality agreement.')">
+<x-guest-layout :title="__('db.Nikah Counselor Agreement: Sallaamti')" :description="__('db.Review and accept your Sallaamti Nikah Counselor Agreement and confidentiality agreement.')">
 
     <div class="py-12 bg-cream">
         <div class="max-w-2xl mx-auto sm:px-6 lg:px-8 space-y-6">
@@ -9,7 +9,7 @@
                 <div class="w-16 h-16 mx-auto rounded-full flex items-center justify-center text-3xl mb-4" style="background: var(--cream);">🔒</div>
                 <h3 class="text-lg font-bold text-gray-800 mb-1">{{ __('db.Nikah Counselor Agreement') }}</h3>
                 <p class="text-sm text-gray-500 mb-1" dir="rtl">نکاح کاؤنسلر معاہدہ</p>
-                <p class="text-sm text-gray-500 mb-1">{!! __('db.Hello :name — enter the :last7 of the mobile number on your application to review and accept your agreement.', ['name' => $application->full_name, 'last7' => '<strong>' . __('db.last 7 digits') . '</strong>']) !!}</p>
+                <p class="text-sm text-gray-500 mb-1">{!! __('db.Hello :name. Enter the :last7 of the mobile number on your application to review and accept your agreement.', ['name' => $application->full_name, 'last7' => '<strong>' . __('db.last 7 digits') . '</strong>']) !!}</p>
                 <p class="text-sm text-gray-500 mb-6" dir="rtl">السلام علیکم {{ $application->full_name }} — اپنے معاہدے کو پڑھنے اور قبول کرنے کے لیے اپنی درخواست میں دیے گئے موبائل نمبر کے <strong>آخری 7 ہندسے</strong> درج کریں۔</p>
 
                 @if (($error ?? null) || $errors->any())
@@ -35,7 +35,7 @@
                 <span class="text-xl">📜</span>
                 <div>
                     <p class="text-sm text-gray-700">
-                        {{ __('db.Hello :name — please read this carefully before accepting. This is a real agreement between you and Sallaamti.', ['name' => $application->full_name]) }}
+                        {{ __('db.Hello :name. Please read this carefully before accepting. This is a real agreement between you and Sallaamti.', ['name' => $application->full_name]) }}
                     </p>
                     <p class="text-sm text-gray-700 mt-1" dir="rtl">
                         السلام علیکم {{ $application->full_name }} — قبول کرنے سے پہلے یہ معاہدہ غور سے پڑھیں۔ یہ آپ اور سلامتی کے درمیان ایک حقیقی اور پابند معاہدہ ہے۔
@@ -59,14 +59,14 @@
                 <p class="text-xs text-gray-400 mb-3" dir="rtl">📋 آسان الفاظ میں</p>
                 <ul class="text-sm text-gray-600 space-y-3 list-disc list-inside">
                     @foreach ([
-                        [__("db.You represent Sallaamti — you introduce people and help them register, you don't personally decide or guarantee any match."), 'آپ سلامتی کی نمائندگی کرتے ہیں — آپ لوگوں کا تعارف کراتے اور رجسٹریشن میں مدد دیتے ہیں، رشتہ طے کرنے یا اس کی ضمانت دینے کا اختیار آپ کے پاس نہیں۔'],
-                        [__("db.You're paid commission by Sallaamti according to its published rates — you never collect cash from a client yourself."), 'سلامتی آپ کو اپنی مقرر کردہ شرح کے مطابق کمیشن ادا کرتی ہے — آپ کبھی بھی کسی کلائنٹ سے خود نقد رقم وصول نہیں کرتے۔'],
-                        [__("db.You never collect a client's CNIC or documents over WhatsApp — everything goes through Sallaamti's secure system."), 'آپ کبھی بھی کسی کلائنٹ کا شناختی کارڈ یا دستاویزات واٹس ایپ پر نہیں مانگتے — ہر چیز سلامتی کے محفوظ نظام کے ذریعے جاتی ہے۔'],
-                        [__('db.Client information is confidential — no personal spreadsheets, no private database, no sharing outside Sallaamti.'), 'کلائنٹ کی معلومات خفیہ ہیں — کوئی ذاتی فہرست، نجی ڈیٹا بیس، یا سلامتی سے باہر شیئرنگ کی اجازت نہیں۔'],
-                        [__('db.Every client you bring in belongs to Sallaamti, not to you personally — if you ever leave, Sallaamti keeps the relationship.'), 'آپ جو بھی کلائنٹ لاتے ہیں وہ سلامتی کی ملکیت ہوتا ہے، آپ کی ذاتی نہیں — اگر آپ کبھی چھوڑ دیں تو وہ تعلق سلامتی کے پاس ہی رہتا ہے۔'],
-                        [__("db.You're never paid for recruiting other counselors — commission is only for your own verified work."), 'دوسرے کاؤنسلرز کو بھرتی کرنے پر آپ کو کبھی کمیشن نہیں ملتا — کمیشن صرف آپ کے اپنے تصدیق شدہ کام پر ملتا ہے۔'],
+                        [__("db.You represent Sallaamti. You introduce people and help them register, you don't personally decide or guarantee any match."), 'آپ سلامتی کی نمائندگی کرتے ہیں — آپ لوگوں کا تعارف کراتے اور رجسٹریشن میں مدد دیتے ہیں، رشتہ طے کرنے یا اس کی ضمانت دینے کا اختیار آپ کے پاس نہیں۔'],
+                        [__("db.You're paid commission by Sallaamti according to its published rates. You never collect cash from a client yourself."), 'سلامتی آپ کو اپنی مقرر کردہ شرح کے مطابق کمیشن ادا کرتی ہے — آپ کبھی بھی کسی کلائنٹ سے خود نقد رقم وصول نہیں کرتے۔'],
+                        [__("db.You never collect a client's CNIC or documents over WhatsApp. Everything goes through Sallaamti's secure system."), 'آپ کبھی بھی کسی کلائنٹ کا شناختی کارڈ یا دستاویزات واٹس ایپ پر نہیں مانگتے — ہر چیز سلامتی کے محفوظ نظام کے ذریعے جاتی ہے۔'],
+                        [__('db.Client information is confidential: no personal spreadsheets, no private database, no sharing outside Sallaamti.'), 'کلائنٹ کی معلومات خفیہ ہیں — کوئی ذاتی فہرست، نجی ڈیٹا بیس، یا سلامتی سے باہر شیئرنگ کی اجازت نہیں۔'],
+                        [__('db.Every client you bring in belongs to Sallaamti, not to you personally, if you ever leave, Sallaamti keeps the relationship.'), 'آپ جو بھی کلائنٹ لاتے ہیں وہ سلامتی کی ملکیت ہوتا ہے، آپ کی ذاتی نہیں — اگر آپ کبھی چھوڑ دیں تو وہ تعلق سلامتی کے پاس ہی رہتا ہے۔'],
+                        [__("db.You're never paid for recruiting other counselors, commission is only for your own verified work."), 'دوسرے کاؤنسلرز کو بھرتی کرنے پر آپ کو کبھی کمیشن نہیں ملتا — کمیشن صرف آپ کے اپنے تصدیق شدہ کام پر ملتا ہے۔'],
                         [__('db.This agreement can be ended by either side, and you must stop using the Sallaamti name and return/delete any client data immediately after.'), 'یہ معاہدہ کسی بھی فریق کی طرف سے ختم کیا جا سکتا ہے، اور ختم ہونے کے فوراً بعد آپ کو سلامتی کا نام استعمال کرنا بند کرنا اور تمام کلائنٹ ڈیٹا واپس/ڈیلیٹ کرنا ہوگا۔'],
-                        [__("db.You may also do your own private rishta work in your area and charge your own clients for it — but every payment for Sallaamti's clients and Sallaamti-provided leads goes only into Sallaamti's account, Sallaamti's name/logo/certificate is never used for your personal work, and no Sallaamti profile or member information is ever shared outside."), 'آپ اپنے علاقے میں اپنا ذاتی رشتہ کا کام بھی کر سکتے ہیں اور اپنے کلائنٹس سے خود معاوضہ لے سکتے ہیں — لیکن سلامتی کے کلائنٹس اور سلامتی کی دی ہوئی لیڈز کی ہر ادائیگی صرف سلامتی کے اکاؤنٹ میں ہوگی، اپنے ذاتی کام پر سلامتی کا نام، لوگو یا سرٹیفکیٹ استعمال نہیں ہوگا، اور سلامتی کی کسی پروفائل یا ممبر کی معلومات باہر نہیں دی جائیں گی۔'],
+                        [__("db.You may also do your own private rishta work in your area and charge your own clients for it: but every payment for Sallaamti's clients and Sallaamti-provided leads goes only into Sallaamti's account, Sallaamti's name/logo/certificate is never used for your personal work, and no Sallaamti profile or member information is ever shared outside."), 'آپ اپنے علاقے میں اپنا ذاتی رشتہ کا کام بھی کر سکتے ہیں اور اپنے کلائنٹس سے خود معاوضہ لے سکتے ہیں — لیکن سلامتی کے کلائنٹس اور سلامتی کی دی ہوئی لیڈز کی ہر ادائیگی صرف سلامتی کے اکاؤنٹ میں ہوگی، اپنے ذاتی کام پر سلامتی کا نام، لوگو یا سرٹیفکیٹ استعمال نہیں ہوگا، اور سلامتی کی کسی پروفائل یا ممبر کی معلومات باہر نہیں دی جائیں گی۔'],
                     ] as $point)
                     <li>
                         <p>{{ $point[0] }}</p>
@@ -125,7 +125,7 @@
             </div>
 
             <div class="text-center">
-                <p class="text-xs text-gray-400">{{ __('db.Sallaamti Nikah Counselor onboarding — full details available in the Nikah Counselor Code of Conduct.') }}</p>
+                <p class="text-xs text-gray-400">{{ __('db.Sallaamti Nikah Counselor onboarding, full details available in the Nikah Counselor Code of Conduct.') }}</p>
                 <p class="text-xs text-gray-400 mt-1" dir="rtl">سلامتی نکاح کاؤنسلر آن بورڈنگ — مکمل تفصیلات نکاح کاؤنسلر ضابطہ اخلاق میں دستیاب ہیں۔</p>
             </div>
 
@@ -150,7 +150,7 @@
                         </span>
                     </label>
 
-                    <button class="w-full bg-white text-gray-800 font-semibold py-3 rounded-lg hover:opacity-90 transition">{{ __('db.I Accept — Submit') }} / میں قبول کرتا ہوں — جمع کروائیں</button>
+                    <button class="w-full bg-white text-gray-800 font-semibold py-3 rounded-lg hover:opacity-90 transition">{{ __('db.I Accept: Submit') }} / میں قبول کرتا ہوں — جمع کروائیں</button>
                 </form>
             </div>
 

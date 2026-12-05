@@ -5,7 +5,7 @@
         </h2>
 
         <p class="mt-1 text-sm text-gray-600">
-            {{ __('db.Set a 4-digit PIN for faster sign-in on devices you\'ve already logged into with your password — a new or unrecognized device will still need your password.') }}
+            {{ __('db.Set a 4-digit PIN for faster sign-in on devices you\'ve already logged into with your password. A new or unrecognized device will still need your password.') }}
         </p>
     </header>
 

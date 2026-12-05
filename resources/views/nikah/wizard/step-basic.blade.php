@@ -48,7 +48,7 @@
                                     <option value="male" {{ $genderVal === 'male' ? 'selected' : '' }}>{{ __('db.Male') }}</option>
                                     <option value="female" {{ $genderVal === 'female' ? 'selected' : '' }}>{{ __('db.Female') }}</option>
                                 </select>
-                                <p class="text-xs text-gray-400 mt-1">{{ __('db.This also updates your account profile — used for opposite-gender matching.') }}</p>
+                                <p class="text-xs text-gray-400 mt-1">{{ __('db.This also updates your account profile, used for opposite-gender matching.') }}</p>
                             </div>
                             @php
                                 $heightOptions = [];
@@ -67,7 +67,7 @@
                             <div>
                                 <x-input-label for="marital_status" :value="__('db.Marital Status')" />
                                 <select id="marital_status" name="marital_status" required x-model="maritalStatus" class="border-gray-300 rounded-md shadow-sm w-full mt-1"
-                                    title="{{ __('db.Please be honest — this matters for compatibility and is checked against your CNIC where relevant.') }}">
+                                    title="{{ __('db.Please be honest. This matters for compatibility and is checked against your CNIC where relevant.') }}">
                                     <option value="never_married" {{ $ms === 'never_married' ? 'selected' : '' }}>{{ __('db.Never Married') }}</option>
                                     <option value="divorced" {{ $ms === 'divorced' ? 'selected' : '' }}>{{ __('db.Divorced') }}</option>
                                     <option value="widowed" {{ $ms === 'widowed' ? 'selected' : '' }}>{{ __('db.Widowed') }}</option>
@@ -105,7 +105,7 @@
                             <div>
                                 <x-input-label for="education" :value="__('db.Education')" />
                                 <x-searchable-select name="education" :options="$educationLevels" :value="old('education', $data['education'] ?? '')" :required="true"
-                                    placeholder="{{ __('db.Type to search, scroll, or pick from the list') }}" title="{{ __('db.Start typing to filter, scroll the list, or click one to pick it — you can also type something not listed.') }}" />
+                                    placeholder="{{ __('db.Type to search, scroll, or pick from the list') }}" title="{{ __('db.Start typing to filter, scroll the list, or click one to pick it. You can also type something not listed.') }}" />
                             </div>
                             <div>
                                 <x-input-label for="profession" :value="__('db.Profession')" />
@@ -123,7 +123,7 @@
                             <div>
                                 <x-input-label for="address" :value="__('db.Address')" />
                                 <x-text-input id="address" name="address" type="text" class="w-full mt-1" :value="old('address', $data['address'] ?? '')"
-                                    placeholder="{{ __('db.Street / area (optional)') }}" title="{{ __('db.Your street address or area — optional, never shown to other members.') }}" />
+                                    placeholder="{{ __('db.Street / area (optional)') }}" title="{{ __('db.Your street address or area, optional, never shown to other members.') }}" />
                             </div>
                         </div>
                     </x-nikah-section>

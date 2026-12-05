@@ -15,7 +15,7 @@
         </div>
         <div class="flex items-start gap-2.5 text-sm text-gray-700">
             <span class="mt-0.5">💬</span>
-            <span>{{ __('db.Message your teacher directly through Sallaamti — you never need to share personal contact details.') }}</span>
+            <span>{{ __('db.Message your teacher directly through Sallaamti. You never need to share personal contact details.') }}</span>
         </div>
         <div class="flex items-start gap-2.5 text-sm text-gray-700">
             <span class="mt-0.5">🚩</span>

@@ -30,7 +30,7 @@
                                 <x-input-label for="about" :value="__('db.About Yourself')" />
                                 <textarea id="about" name="about" rows="3" class="border-gray-300 rounded-md shadow-sm w-full mt-1"
                                     placeholder="{{ __('db.Tell us about your personality, values, daily routine, and what makes you, you...') }}"
-                                    title="{{ __('db.This is what other members read first — a few honest sentences go a long way.') }}">{{ old('about', $data['about'] ?? '') }}</textarea>
+                                    title="{{ __('db.This is what other members read first. A few honest sentences go a long way.') }}">{{ old('about', $data['about'] ?? '') }}</textarea>
                             </div>
                             <div>
                                 <x-input-label for="expectations" :value="__('db.What are you looking for in a partner?')" />
@@ -41,7 +41,7 @@
                         </div>
                     </x-nikah-section>
 
-                    <x-nikah-section :title="__('db.Partner Preferences (optional)')" icon="🎯" color="sky" :description="__('db.Tell us what you\'re looking for so we can surface better matches — none of this is required.')">
+                    <x-nikah-section :title="__('db.Partner Preferences (optional)')" icon="🎯" color="sky" :description="__('db.Tell us what you\'re looking for so we can surface better matches. None of this is required.')">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <x-input-label for="pref_min_age" :value="__('db.Minimum Age')" />

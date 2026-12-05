@@ -11,7 +11,7 @@
             <span class="section-eyebrow" style="color: rgba(255,255,255,0.7)">{{ __('db.Sadaqah Jariyah') }}</span>
             <h1 class="text-4xl md:text-5xl font-extrabold text-white mt-2 mb-4">{{ __('db.Support Sallaamti') }}</h1>
             <p class="text-white/70 text-lg max-w-xl mx-auto">
-                {{ __("db.\"The believer's shade on the Day of Resurrection will be his charity.\" — Tirmidhi") }}
+                {{ __("db.\"The believer's shade on the Day of Resurrection will be his charity.\" (Tirmidhi)") }}
             </p>
 
             {{-- Quick impact stats --}}
@@ -44,7 +44,7 @@
                     <div class="bg-white rounded-3xl shadow-sm p-8">
 
                         <h3 class="font-extrabold text-2xl text-gray-800 mb-2">{{ __('db.Make a Donation') }}</h3>
-                        <p class="text-gray-400 text-sm mb-8">{{ __('db.3 simple steps — choose amount, pay, upload screenshot.') }}</p>
+                        <p class="text-gray-400 text-sm mb-8">{{ __('db.3 simple steps: choose amount, pay, upload screenshot.') }}</p>
 
                         @if ($errors->any())
                         <div class="mb-6 p-4 rounded-xl text-red-600 text-sm"
@@ -217,7 +217,7 @@
                                     <div id="uploadPlaceholder">
                                         <div class="text-4xl mb-2">📸</div>
                                         <p class="text-gray-600 text-sm font-medium">{{ __('db.Tap to upload payment screenshot') }}</p>
-                                        <p class="text-gray-400 text-xs mt-1">{{ __('db.JPG or PNG — Max 4MB') }}</p>
+                                        <p class="text-gray-400 text-xs mt-1">{{ __('db.JPG or PNG: Max 4MB') }}</p>
                                     </div>
                                     <div id="uploadPreview" class="hidden">
                                         <img id="previewImg" alt="Selected file preview" class="max-h-40 mx-auto rounded-xl mb-2">
@@ -234,7 +234,7 @@
 
                             {{-- Optional: name only --}}
                             <div class="pt-2 border-t border-gray-100">
-                                <p class="text-xs text-gray-400 mb-3 font-medium uppercase tracking-wider">{{ __('db.Optional — helps us send you a receipt') }}</p>
+                                <p class="text-xs text-gray-400 mb-3 font-medium uppercase tracking-wider">{{ __('db.Optional, helps us send you a receipt') }}</p>
                                 <div class="grid sm:grid-cols-2 gap-3">
                                     <div>
                                         <label for="donor_name" class="sr-only">{{ __('db.Your name') }}</label>
@@ -277,7 +277,7 @@
                             <button type="submit"
                                 class="w-full py-4 rounded-2xl text-white font-extrabold text-lg transition-all duration-200 hover:opacity-90 active:scale-95"
                                 style="background: linear-gradient(135deg, #b8962e 0%, #0d6b6b 100%)">
-                                💝 {{ __('db.Submit Donation — JazakAllah Khair') }}
+                                💝 {{ __('db.Submit Donation: JazakAllah Khair') }}
                             </button>
 
                             <p class="text-center text-xs text-gray-400">

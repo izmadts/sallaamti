@@ -28,7 +28,7 @@
             @if ($profile->isPausedForNonPayment())
             <div class="bg-amber-50 border border-amber-200 rounded-lg p-5">
                 <p class="font-semibold text-amber-800 mb-1">⏸️ {{ __('db.Your profile is paused') }}</p>
-                <p class="text-sm text-amber-700 mb-3">{{ __('db.The 7-day window to complete this payment ran out, so your profile is hidden from search. Nothing is lost — it\'s all still saved.') }}</p>
+                <p class="text-sm text-amber-700 mb-3">{{ __('db.The 7-day window to complete this payment ran out, so your profile is hidden from search. Nothing is lost. It\'s all still saved.') }}</p>
                 @if ($profile->canExtendPaymentDeadline())
                 <form method="POST" action="{{ route('nikah.extend-payment-deadline') }}">
                     @csrf
@@ -42,7 +42,7 @@
                     class="inline-flex items-center gap-2 bg-green-600 text-white text-sm font-semibold px-4 py-2 rounded-lg hover:bg-green-700">
                     💬 {{ __('db.Contact Support on WhatsApp') }}
                 </a>
-                <p class="text-xs text-amber-600 mt-2">{{ __('db.You\'ve used all your self-service extensions — our team can reactivate it for you.') }}</p>
+                <p class="text-xs text-amber-600 mt-2">{{ __('db.You\'ve used all your self-service extensions. Our team can reactivate it for you.') }}</p>
                 @endif
             </div>
             @elseif (in_array($profile->payment_status, ['unpaid', 'rejected']) && !$lead)
@@ -62,7 +62,7 @@
                 </div>
                 <p class="text-sm text-amber-800">
                     ⏳ {{ __('db.Complete this payment before the timer runs out.') }}
-                    {{ __('db.If it\'s not done in time, your profile is automatically paused and hidden from search — nothing is lost, you can always extend or pay later.') }}
+                    {{ __('db.If it\'s not done in time, your profile is automatically paused and hidden from search. Nothing is lost, you can always extend or pay later.') }}
                 </p>
             </div>
             @endif
@@ -203,10 +203,10 @@
                                 {{ __('db.Continue on your own') }}
                             </h3>
                             <p class="text-sm text-gray-700 leading-relaxed">
-                                {{ __("db.This small, one-time fee is not a service charge — it's how we keep Sallaamti's Nikah section safe. This fee filters out fake accounts and confirms every profile belongs to a real, serious family — so once verified, you speak directly with the interested family, with no middleman in between.") }}
+                                {{ __("db.This small, one-time fee is not a service charge. It's how we keep Sallaamti's Nikah section safe. This fee filters out fake accounts and confirms every profile belongs to a real, serious family: so once verified, you speak directly with the interested family, with no middleman in between.") }}
                             </p>
                             <ul class="mt-3 space-y-1 text-sm text-gray-700">
-                                <li>✅ {{ __('db.Charged only once — never again') }}</li>
+                                <li>✅ {{ __('db.Charged only once, never again') }}</li>
                                 <li>✅ {{ __('db.Zero Nikah Counselor or agent commission') }}</li>
                                 <li>✅ {{ __('db.Direct contact with the interested family') }}</li>
                             </ul>
@@ -286,7 +286,7 @@
                                 <x-input-label :value="__('db.Payment Screenshot')" />
                                 <x-photo-upload-field name="payment_screenshot" :required="true" :allow-camera="false" />
                             </div>
-                            <x-primary-button>✅ {{ __('db.Complete My Verification — Submit Payment') }}</x-primary-button>
+                            <x-primary-button>✅ {{ __('db.Complete My Verification: Submit Payment') }}</x-primary-button>
                         </form>
                         @endif
                     </div>
@@ -299,7 +299,7 @@
                         <div>
                             <h3 class="font-bold text-base mb-1" style="color: var(--teal)">{{ __('db.Get a dedicated Nikah Counselor') }}</h3>
                             <p class="text-sm text-gray-600 leading-relaxed">
-                                {{ __('db.Prefer a consultant to manage your search for you — reviewing profiles, arranging introductions, and guiding your family through the process? Choose a counselor below.') }}
+                                {{ __('db.Prefer a consultant to manage your search for you: reviewing profiles, arranging introductions, and guiding your family through the process? Choose a counselor below.') }}
                             </p>
                         </div>
                     </div>

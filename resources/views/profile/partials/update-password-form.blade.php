@@ -20,7 +20,7 @@
  <x-input-error :messages="$errors->updatePassword->get('current_password')" class="mt-2" />
  </div>
  @else
- <p class="text-sm text-gray-500">{{ __("db.You don't have a password yet — just choose one below.") }}</p>
+ <p class="text-sm text-gray-500">{{ __("db.You don't have a password yet. Just choose one below.") }}</p>
  @endif
 
  <div>

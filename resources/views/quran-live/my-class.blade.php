@@ -71,7 +71,7 @@
 
             {{-- Monthly Payment Status --}}
             <div class="bg-white rounded-lg shadow-sm p-6">
-                <h3 class="font-semibold text-gray-700 mb-3">{{ __('db.Monthly Fee — :month', ['month' => now()->format('F Y')]) }}</h3>
+                <h3 class="font-semibold text-gray-700 mb-3">{{ __('db.Monthly Fee, :month', ['month' => now()->format('F Y')]) }}</h3>
                 @if (!isset($subscription) || !$subscription)
                 <p class="text-sm text-red-600 mb-3">{{ __('db.No payment submitted for this month.') }}</p>
                 <a href="{{ route('quran-live.subscribe', [$group->course, $current->admission]) }}" class="bg-pink-600 text-white text-sm px-4 py-2 rounded">{{ __("db.Pay This Month's Fee") }}</a>
@@ -117,7 +117,7 @@
                         </div>
                     </div>
                     @empty
-                    <p class="text-sm text-gray-400 text-center py-2">{{ __('db.No messages yet — say hello!') }}</p>
+                    <p class="text-sm text-gray-400 text-center py-2">{{ __('db.No messages yet, say hello!') }}</p>
                     @endforelse
                 </div>
                 <form method="POST" action="{{ route('quran-live.admission.reply', $current->admission) }}" class="flex gap-2">

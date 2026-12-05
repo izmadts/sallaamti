@@ -10,7 +10,7 @@
                 <div>
                     <p class="font-medium">{{ $cert->type === 'course' ? $cert->course?->title : $cert->title }}</p>
                     @if ($cert->isApproved())
-                    <p class="text-sm text-gray-500">{{ __('db.Issued :date — :number', ['date' => $cert->issued_at->format('M j, Y'), 'number' => $cert->certificate_number]) }}</p>
+                    <p class="text-sm text-gray-500">{{ __('db.Issued :date, :number', ['date' => $cert->issued_at->format('M j, Y'), 'number' => $cert->certificate_number]) }}</p>
                     @elseif ($cert->isPending())
                     <p class="text-sm text-amber-600">⏳ {{ __('db.Awaiting admin review') }}</p>
                     @else
@@ -22,7 +22,7 @@
                 @endif
             </div>
             @empty
-            <p class="text-gray-500">{{ __('db.No certificates earned yet — complete a course to earn one!') }}</p>
+            <p class="text-gray-500">{{ __('db.No certificates earned yet. Complete a course to earn one!') }}</p>
             @endforelse
         </div>
     </div>

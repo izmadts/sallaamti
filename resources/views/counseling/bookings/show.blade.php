@@ -30,7 +30,7 @@
                 <div class="flex justify-between items-start mb-4">
                     <div>
                         <p class="text-lg font-semibold text-gray-800">{{ $booking->scheduled_at->format('l, d M Y — h:i A') }}</p>
-                        <p class="text-xs text-gray-400">{{ $booking->status === 'requested' ? __('db.Preferred time — pending confirmation') : __('db.Scheduled time') }}</p>
+                        <p class="text-xs text-gray-400">{{ $booking->status === 'requested' ? __('db.Preferred time, pending confirmation') : __('db.Scheduled time') }}</p>
                         <p class="text-sm text-gray-500 mt-1">{{ $booking->counselor?->name ?? __('db.Counselor to be assigned') }}</p>
                         @if ($booking->isUrgent())
                         <span class="text-xs font-bold text-red-700 bg-red-100 px-2 py-0.5 rounded-full inline-block mt-1">🚨 {{ __('db.Flagged urgent') }}</span>

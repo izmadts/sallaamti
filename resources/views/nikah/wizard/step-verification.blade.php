@@ -27,19 +27,19 @@
                             <x-input-label for="cnic_number" :value="__('db.CNIC Number (Optional)')" />
                             <x-text-input id="cnic_number" name="cnic_number" type="text" class="w-full mt-1" :value="old('cnic_number', $data['cnic_number'] ?? '')"
                                 placeholder="{{ __('db.e.g. 12345-1234567-1') }}" title="{{ __('db.Your 13-digit CNIC number, exactly as printed on your card.') }}" />
-                            <p class="text-xs text-gray-400 mt-1">{{ __('db.Must be unique — one CNIC can only be used for one profile.') }}</p>
+                            <p class="text-xs text-gray-400 mt-1">{{ __('db.Must be unique. One CNIC can only be used for one profile.') }}</p>
                         </div>
                         <hr class="mt-4 border-rose-200">
                         <div class="mt-4">
-                            <x-input-label for="photo" :value="__('db.Your Nikah Profile Photo — shown to a match only after mutual interest is accepted, and never shown publicly')" />
+                            <x-input-label for="photo" :value="__('db.Your Nikah Profile Photo, shown to a match only after mutual interest is accepted, and never shown publicly')" />
                             <input id="photo" name="photo" type="file" accept="image/*" class="w-full mt-1" />
                             @if (!empty($data['photo']))
-                            <p class="text-xs text-green-600 mt-1">✓ {{ __('db.Already uploaded — choose a file only if you want to replace it.') }}</p>
+                            <p class="text-xs text-green-600 mt-1">✓ {{ __('db.Already uploaded. Choose a file only if you want to replace it.') }}</p>
                             @endif
                         </div>
                         <div class="mt-4 flex items-center gap-2">
                             <input type="checkbox" id="allow_photo_sharing" name="allow_photo_sharing" value="1" {{ old('allow_photo_sharing', $data['allow_photo_sharing'] ?? true) ? 'checked' : '' }} class="rounded"
-                                title="{{ __('db.Your photo stays private until both sides accept interest in each other — this just decides what happens after that.') }}">
+                                title="{{ __('db.Your photo stays private until both sides accept interest in each other. This just decides what happens after that.') }}">
                             <x-input-label for="allow_photo_sharing" :value="__('db.Allow my photo to be shared with a match after mutual interest is accepted')" />
                         </div>
                     </x-nikah-section>
@@ -51,7 +51,7 @@
                             <option value="public" {{ $vis === 'public' ? 'selected' : '' }}>{{ __('db.Anyone can find me (shows in search, and in Google results)') }}</option>
                             <option value="members_only" {{ $vis === 'members_only' ? 'selected' : '' }}>{{ __('db.Sallaamti members only (shows in search, but not on Google)') }}</option>
                             <option value="matchmaker_assisted" {{ $vis === 'matchmaker_assisted' ? 'selected' : '' }}>{{ __('db.Only my Nikah Counselor can find me (hidden from everyone browsing, a Nikah Counselor can still suggest me)') }}</option>
-                            <option value="confidential" {{ $vis === 'confidential' ? 'selected' : '' }}>{{ __('db.Nobody can find me by searching (fully hidden — only someone who already knows my exact profile, like a Nikah Counselor you\'ve spoken to, can work with it)') }}</option>
+                            <option value="confidential" {{ $vis === 'confidential' ? 'selected' : '' }}>{{ __('db.Nobody can find me by searching (fully hidden: only someone who already knows my exact profile, like a Nikah Counselor you\'ve spoken to, can work with it)') }}</option>
                         </select>
                         <p class="text-xs text-gray-400 mt-1">{{ __('db.Whatever you choose, a link you personally share always shows your profile to whoever opens it.') }}</p>
                     </x-nikah-section>
@@ -81,7 +81,7 @@
         // @json(__(...)), silently corrupting the compiled JS (and crashing
         // the whole page with a PHP ParseError). Passing a simple variable
         // to @json() sidesteps that parser edge case.
-        $uploadChangedMessageText = __("db.We couldn't upload your file. This can happen if a selected photo was moved, renamed, or changed since you picked it — for example, by OneDrive or another sync tool. Please choose your CNIC/photo files again and submit.");
+        $uploadChangedMessageText = __("db.We couldn't upload your file. This can happen if a selected photo was moved, renamed, or changed since you picked it, for example, by OneDrive or another sync tool. Please choose your CNIC/photo files again and submit.");
         $uploadingLabelText = __('db.Uploading…');
     @endphp
     <script>

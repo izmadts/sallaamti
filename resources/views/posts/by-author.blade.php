@@ -1,4 +1,4 @@
-<x-guest-layout :title="__('db.:name — Sallaamti Community', ['name' => $user->name])" :description="$user->public_bio ?? __('db.:name\'s posts on Sallaamti.', ['name' => $user->name])">
+<x-guest-layout :title="__('db.:name: Sallaamti Community', ['name' => $user->name])" :description="$user->public_bio ?? __('db.:name\'s posts on Sallaamti.', ['name' => $user->name])">
 
     <section class="page-hero relative overflow-hidden flex items-center" style="min-height: 220px; background: linear-gradient(135deg, #0d6b6b 0%, #1a1a2e 100%);">
         <div class="max-w-3xl mx-auto px-4 py-14 relative z-10 text-center w-full">

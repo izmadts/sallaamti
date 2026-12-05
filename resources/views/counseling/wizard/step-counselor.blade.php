@@ -51,7 +51,7 @@
                     @endforeach
 
                     @if ($counselors->isEmpty())
-                    <p class="text-sm text-gray-400 italic">{{ __('db.No counselors listed by name yet — auto-assign will still work once one is available.') }}</p>
+                    <p class="text-sm text-gray-400 italic">{{ __('db.No counselors listed by name yet, auto-assign will still work once one is available.') }}</p>
                     @endif
 
                     <div class="flex justify-between pt-4">

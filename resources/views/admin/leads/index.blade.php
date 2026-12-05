@@ -104,6 +104,24 @@
                         <option value="rejected" {{ request('payment_status') === 'rejected' ? 'selected' : '' }}>Rejected</option>
                     </select>
                 </div>
+                <div>
+                    <label class="text-xs text-gray-500">Lead for</label>
+                    <select name="interest" class="border-gray-300 rounded text-sm block">
+                        <option value="">All</option>
+                        @foreach (\App\Models\Lead::INTERESTS as $value => $i)
+                        <option value="{{ $value }}" {{ request('interest') === $value ? 'selected' : '' }}>{{ $i[0] }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="text-xs text-gray-500">Created in</label>
+                    <select name="origin" class="border-gray-300 rounded text-sm block">
+                        <option value="">Anywhere</option>
+                        @foreach (\App\Models\Lead::ORIGINS as $value => $label)
+                        <option value="{{ $value }}" {{ request('origin') === $value ? 'selected' : '' }}>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
                 <label class="flex items-center gap-1.5 text-sm text-gray-600 pb-2">
                     <input type="checkbox" name="my_leads" value="1" {{ request('my_leads') ? 'checked' : '' }} class="rounded"> My leads only
                 </label>
@@ -209,7 +227,7 @@
                             <th class="px-4 py-3 text-left"></th>
                             <th class="px-4 py-3 text-left">Name</th>
                             <th class="px-4 py-3 text-left">Contact</th>
-                            <th class="px-4 py-3 text-left">Source</th>
+                            <th class="px-4 py-3 text-left">Lead for · From</th>
                             <th class="px-4 py-3 text-left">Status</th>
                             <th class="px-4 py-3 text-left">Assigned</th>
                             <th class="px-4 py-3 text-left">Follow-up</th>
@@ -251,7 +269,12 @@
                                 {{ $lead->email ?: '—' }}
                                 @endif
                             </td>
-                            <td class="px-4 py-3 text-gray-500 capitalize">{{ $lead->source }}</td>
+                            {{-- Owner (5 Dec 2026): what the lead is for, where and when it was created, and by whom. --}}
+                            <td class="px-4 py-3 text-xs text-gray-500 whitespace-nowrap">
+                                <span class="font-semibold px-2 py-0.5 rounded-full" style="{{ \App\Models\Lead::interestStyle($lead->interest) }}">{{ \App\Models\Lead::interestLabel($lead->interest) }}</span>
+                                <span class="block mt-1">{{ \App\Models\Lead::originLabel($lead->origin) ?? '—' }} · <span class="capitalize">{{ $lead->source }}</span></span>
+                                <span class="block text-gray-400" title="Created by {{ $lead->createdBy?->name ?? '—' }}">{{ $lead->created_at?->format('d M Y, g:i a') }}@if ($lead->createdBy) · {{ \Illuminate\Support\Str::limit($lead->createdBy->name, 18) }}@endif</span>
+                            </td>
                             <td class="px-4 py-3">
                                 <span class="text-xs px-2 py-1 rounded-full font-semibold whitespace-nowrap" style="{{ \App\Models\Lead::statusStyle($lead->status) }}">
                                     {{ \App\Models\Lead::statusLabel($lead->status) }}

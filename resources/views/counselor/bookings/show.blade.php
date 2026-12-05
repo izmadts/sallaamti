@@ -72,7 +72,7 @@
                     @csrf
                     @if ($booking->contact_method === 'video')
                     <div>
-                        <x-input-label for="meeting_link" :value="__('db.Meeting link (Zoom, Google Meet, WhatsApp Video, etc. — optional, can add later)')" />
+                        <x-input-label for="meeting_link" :value="__('db.Meeting link (Zoom, Google Meet, WhatsApp Video, etc. Optional, can add later)')" />
                         <x-text-input id="meeting_link" name="meeting_link" class="w-full mt-1" placeholder="https://..." />
                     </div>
                     @endif

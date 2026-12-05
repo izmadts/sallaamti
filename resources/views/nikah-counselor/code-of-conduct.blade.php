@@ -11,16 +11,16 @@
         <div class="max-w-3xl mx-auto px-4 space-y-6">
 
             <div class="bg-white rounded-2xl shadow-sm p-8">
-                <p class="text-sm text-gray-600 leading-relaxed mb-6">{{ __("db.Every Sallaamti Nikah Counselor is certified only after identity verification, an interview, and formally accepting a written Agreement and confidentiality commitment. This page is what we hold them to — if a counselor you're working with does anything below, tell us.") }}</p>
+                <p class="text-sm text-gray-600 leading-relaxed mb-6">{{ __("db.Every Sallaamti Nikah Counselor is certified only after identity verification, an interview, and formally accepting a written Agreement and confidentiality commitment. This page is what we hold them to, if a counselor you're working with does anything below, tell us.") }}</p>
 
                 <div class="space-y-5">
                     @foreach ([
-                    ['🔒', __('db.Never collects your CNIC over WhatsApp'), __("db.Identity documents go straight into Sallaamti's secure system — never through a counselor's personal phone.")],
+                    ['🔒', __('db.Never collects your CNIC over WhatsApp'), __("db.Identity documents go straight into Sallaamti's secure system, never through a counselor's personal phone.")],
                     ['💳', __('db.Never collects payment in cash'), __('db.All payments go through Sallaamti directly. A counselor asking you to pay them personally is against the rules.')],
-                    ['🤐', __('db.Keeps your information confidential'), __("db.No personal spreadsheets, no private contact lists — your information stays inside Sallaamti's system.")],
-                    ['🚫', __('db.Never guarantees a match'), __('db.A counselor can share why a profile seems compatible — they cannot promise or guarantee marriage, character, or income.')],
+                    ['🤐', __('db.Keeps your information confidential'), __("db.No personal spreadsheets, no private contact lists. Your information stays inside Sallaamti's system.")],
+                    ['🚫', __('db.Never guarantees a match'), __('db.A counselor can share why a profile seems compatible: they cannot promise or guarantee marriage, character, or income.')],
                     ['⚖️', __('db.Treats every client fairly'), __('db.No discrimination, no harassment, no pressure.')],
-                    ['🏢', __('db.Represents Sallaamti, not themselves'), __('db.Your relationship belongs to Sallaamti as an organization — not to any one individual.')],
+                    ['🏢', __('db.Represents Sallaamti, not themselves'), __('db.Your relationship belongs to Sallaamti as an organization, not to any one individual.')],
                     ] as $item)
                     <div class="flex items-start gap-4">
                         <span class="text-2xl flex-shrink-0">{{ $item[0] }}</span>

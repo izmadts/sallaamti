@@ -54,7 +54,7 @@
                         </div>
                     </div>
                     @empty
-                    <p class="text-sm text-gray-400 text-center py-2">{{ __('db.No messages yet — say hello!') }}</p>
+                    <p class="text-sm text-gray-400 text-center py-2">{{ __('db.No messages yet, say hello!') }}</p>
                     @endforelse
 
                     <form method="POST" action="{{ route('teacher.students.message', $groupStudent) }}" class="flex gap-2 pt-1">

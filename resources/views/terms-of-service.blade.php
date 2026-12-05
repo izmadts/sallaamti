@@ -1,6 +1,6 @@
 {{-- resources/views/terms-of-service.blade.php --}}
 <x-guest-layout :title="__('db.Terms of Service')" :description="__('db.The terms and conditions for using Sallaamti\'s Quran courses, Digital Skills training, Nikah counseling, and family counseling services.')">
-    @section('title', __('db.Terms of Service — Sallaamti'))
+    @section('title', __('db.Terms of Service: Sallaamti'))
     @section('description', __('db.The terms and conditions for using Sallaamti.'))
     @section('canonical', url('/terms-of-service'))
     @section('robots', 'index, follow')
@@ -22,7 +22,7 @@
             <div class="prose prose-teal max-w-none prose-headings:font-bold prose-a:text-[--teal]">
 
                 <p>
-                    {{ __('db.Welcome to Sallaamti. By creating an account or using any part of sallaamti.com — including Quran courses, live classes, Digital Skills courses, the Nikah counseling platform, family counseling, the Sallaamti Wall, or volunteering and donations — you agree to these Terms of Service. Please read them carefully.') }}
+                    {{ __('db.Welcome to Sallaamti. By creating an account or using any part of sallaamti.com, including Quran courses, live classes, Digital Skills courses, the Nikah counseling platform, family counseling, the Sallaamti Wall, or volunteering and donations. You agree to these Terms of Service. Please read them carefully.') }}
                 </p>
 
                 <h2>{{ __('db.1. Eligibility') }}</h2>
@@ -64,13 +64,13 @@
 
                 <h2>{{ __('db.6. Quran Courses, Digital Skills & Live Classes') }}</h2>
                 <p>
-                    {{ __('db.Course enrollment, live class access, and certificates — for both Quran courses and Digital Skills courses — are provided subject to your continued account standing. Certificates are issued upon meeting the course\'s stated completion requirements. Digital Skills course content is presented in partnership with IZMA Digital Technology & Security.') }}
+                    {{ __('db.Course enrollment, live class access, and certificates, for both Quran courses and Digital Skills courses, are provided subject to your continued account standing. Certificates are issued upon meeting the course\'s stated completion requirements. Digital Skills course content is presented in partnership with IZMA Digital Technology & Security.') }}
                 </p>
 
                 <h2>{{ __('db.6a. Sallaamti Wall & Community Posts') }}</h2>
                 <ul>
                     <li>{{ __('db.Dua requests and Community Posts you submit are reviewed by our team before appearing publicly, and may be edited or removed if they violate these terms.') }}</li>
-                    <li>{{ __('db.Publishing a Community Post is a public action — your name, an optional public username and bio, and your post content are visible to anyone with the link, including outside Sallaamti if shared.') }}</li>
+                    <li>{{ __('db.Publishing a Community Post is a public action: your name, an optional public username and bio, and your post content are visible to anyone with the link, including outside Sallaamti if shared.') }}</li>
                 </ul>
 
                 <h2>{{ __('db.6b. Volunteering') }}</h2>

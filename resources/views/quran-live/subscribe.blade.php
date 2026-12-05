@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800">{{ __('db.Monthly Fee — :course (:month)', ['course' => $course->title, 'month' => $month]) }}</h2>
+        <h2 class="font-semibold text-xl text-gray-800">{{ __('db.Monthly Fee, :course (:month)', ['course' => $course->title, 'month' => $month]) }}</h2>
     </x-slot>
     <div class="py-12">
         <div class="max-w-2xl mx-auto sm:px-6 lg:px-8 bg-white rounded-lg shadow-sm p-6">

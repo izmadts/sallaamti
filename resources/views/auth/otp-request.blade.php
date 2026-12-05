@@ -8,7 +8,7 @@
                 </a>
                 <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl mx-auto mt-4 mb-3" style="background: var(--teal-light)">📱</div>
                 <h2 class="text-2xl font-extrabold text-gray-800">{{ __('db.Continue with WhatsApp Number') }}</h2>
-                <p class="text-gray-500 text-sm mt-2 max-w-xs mx-auto">{{ __("db.We'll email you a 6-digit code to verify it's you — free, no paid SMS.") }}</p>
+                <p class="text-gray-500 text-sm mt-2 max-w-xs mx-auto">{{ __("db.We'll email you a 6-digit code to verify it's you, free, no paid SMS.") }}</p>
             </div>
 
             <x-auth-session-status class="mb-4" :status="session('status')" />

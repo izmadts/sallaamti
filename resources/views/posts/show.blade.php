@@ -4,7 +4,7 @@
         <div class="max-w-3xl mx-auto px-4 py-14 relative z-10 text-center w-full">
             @if ($post->status !== 'published')
             <span class="inline-block bg-yellow-400 text-yellow-900 text-xs font-bold px-3 py-1 rounded-full mb-3 uppercase tracking-wide">
-                {{ __('db.Preview — :status, not yet public', ['status' => ucfirst($post->status)]) }}
+                {{ __('db.Preview, :status, not yet public', ['status' => ucfirst($post->status)]) }}
             </span>
             @endif
             <h1 lang="{{ $post->language }}" dir="{{ $post->language === 'ur' ? 'rtl' : 'ltr' }}" class="text-3xl md:text-4xl font-extrabold text-white mt-2 mb-3">{{ $post->title }}</h1>

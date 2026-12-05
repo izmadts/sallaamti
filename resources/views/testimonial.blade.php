@@ -6,7 +6,7 @@
             <span class="section-eyebrow" style="color: rgba(255,255,255,0.7)">{{ __('db.What People Say') }}</span>
             <h1 class="text-4xl md:text-5xl font-extrabold text-white mt-2 mb-3">{{ __('db.Testimonials') }}</h1>
             <p class="text-white/70 text-lg max-w-xl mx-auto">
-                {{ __('db.Real stories from our community — students, parents, and families who found value in Sallaamti.') }}
+                {{ __('db.Real stories from our community: students, parents, and families who found value in Sallaamti.') }}
             </p>
         </div>
     </section>
@@ -64,7 +64,7 @@
     <section class="py-14 final-cta-section">
         <div class="max-w-3xl mx-auto px-4 text-center">
             <h2 class="final-cta-title">{{ __('db.Join Thousands of Satisfied Members') }}</h2>
-            <p class="final-cta-sub">{{ __('db.Start your journey with Sallaamti today — free to join.') }}</p>
+            <p class="final-cta-sub">{{ __('db.Start your journey with Sallaamti today, free to join.') }}</p>
             <div class="flex gap-3 justify-center flex-wrap mt-6">
                 @guest
                 <a href="{{ route('register') }}" class="btn-base btn-gold px-8 py-3 font-semibold">{{ __('db.Register Free') }}</a>

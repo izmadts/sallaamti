@@ -58,7 +58,7 @@
                     </div>
                 </div>
 
-                <p class="text-xs text-gray-400 mt-4">{{ __('db.This sends your request — nothing is booked yet until a counselor confirms the time.') }}</p>
+                <p class="text-xs text-gray-400 mt-4">{{ __('db.This sends your request. Nothing is booked yet until a counselor confirms the time.') }}</p>
 
                 <form method="POST" action="{{ route('counseling.book.finalize') }}" class="mt-2 flex justify-between">
                     @csrf

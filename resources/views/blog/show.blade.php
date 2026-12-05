@@ -36,7 +36,7 @@
             @endif
             <h1 class="text-3xl md:text-4xl font-extrabold text-white mt-2 mb-4">{{ $post->title }}</h1>
             <p class="text-white/70 text-sm">
-                {{ __('db.By :author — :date', ['author' => $post->author?->name ?? 'Sallaamti', 'date' => $post->published_at?->format('d M Y')]) }}
+                {{ __('db.By :author, :date', ['author' => $post->author?->name ?? 'Sallaamti', 'date' => $post->published_at?->format('d M Y')]) }}
             </p>
             <nav class="flex justify-center gap-2 mt-6 text-sm text-white/50">
                 <a href="{{ url('/') }}" class="hover:text-white">{{ __('db.Home') }}</a>

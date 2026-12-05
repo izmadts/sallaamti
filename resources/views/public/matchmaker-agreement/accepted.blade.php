@@ -1,4 +1,4 @@
-<x-guest-layout :title="__('db.Agreement Accepted — Sallaamti')" :description="__('db.Your Nikah Counselor Agreement has been accepted.')">
+<x-guest-layout :title="__('db.Agreement Accepted: Sallaamti')" :description="__('db.Your Nikah Counselor Agreement has been accepted.')">
 
     <div class="py-16 bg-cream">
         <div class="max-w-md mx-auto sm:px-6 lg:px-8">

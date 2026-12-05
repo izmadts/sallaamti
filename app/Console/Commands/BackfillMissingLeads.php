@@ -55,6 +55,7 @@ class BackfillMissingLeads extends Command
                 'assigned_to' => $profile->created_by,
                 'nikah_profile_id' => $profile->id,
                 'source' => 'manual',
+                'origin' => 'system',
                 'created_by' => $profile->created_by,
             ]);
         }

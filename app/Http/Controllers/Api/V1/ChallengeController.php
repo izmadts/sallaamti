@@ -142,6 +142,11 @@ class ChallengeController extends Controller
             $data['description'] = $c->localized('description');
             $data['why_text'] = $c->localized('why_text');
             $data['why_ref'] = $c->localized('why_ref');
+            // Both languages, shown together (owner, 5 Dec 2026).
+            $data['rules_ur'] = $c->rulesList('ur');
+            $data['rules_en'] = $c->rulesList('en');
+            $data['whatsapp_group_url'] = $c->whatsappGroupUrl();
+            $data['social'] = (object) Challenge::socialLinks();
             $data['share_text'] = Challenge::isEnglish() && $c->title_en
                 ? 'I have joined "' . $c->title_en . '", join me: ' . $c->shareUrl()
                 : 'میں «' . $c->title . '» میں شامل ہوں، آپ بھی آئیں: ' . $c->shareUrl();

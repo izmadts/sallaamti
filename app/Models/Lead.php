@@ -37,7 +37,65 @@ class Lead extends Model
         'package_payment_rejection_reason',
         'account_setup_skipped_at',
         'created_by',
+        'interest',
+        'origin',
     ];
+
+    // What the lead is for (owner, 5 Dec 2026). [label, background, text colour]
+    public const INTERESTS = [
+        'nikah' => ['Nikah', '#fce7f3', '#9d174d'],
+        'family_counseling' => ['Family Counseling', '#e0e7ff', '#3730a3'],
+        'quran' => ['Quran', '#dcfce7', '#166534'],
+        'rijal_al_fajr' => ['Rijal al-Fajr', '#fef3c7', '#92400e'],
+        'courses' => ['Courses / Skills', '#e0f2fe', '#075985'],
+        'other' => ['Other', '#f3f4f6', '#374151'],
+    ];
+
+    // Where the lead was created. Set automatically (see booted()).
+    public const ORIGINS = [
+        'admin_panel' => 'Admin panel',
+        'nc_app' => 'Counselor app',
+        'nc_web' => 'Counselor web panel',
+        'counselor' => 'Counselor',
+        'member_app' => 'Member app',
+        'website' => 'Website',
+        'member_self' => 'Member (chose a counselor)',
+        'system' => 'System',
+    ];
+
+    public static function interestLabel(?string $key): string
+    {
+        return self::INTERESTS[$key][0] ?? self::INTERESTS['nikah'][0];
+    }
+
+    public static function interestStyle(?string $key): string
+    {
+        $i = self::INTERESTS[$key] ?? self::INTERESTS['nikah'];
+
+        return "background:{$i[1]};color:{$i[2]}";
+    }
+
+    public static function originLabel(?string $key): ?string
+    {
+        return $key ? (self::ORIGINS[$key] ?? ucfirst(str_replace('_', ' ', $key))) : null;
+    }
+
+    /** Works out where a lead is being created from the current request. */
+    public static function detectOrigin(): string
+    {
+        if (app()->runningInConsole() && !app()->runningUnitTests()) {
+            return 'system';
+        }
+        $path = ltrim(request()->path(), '/');
+
+        return match (true) {
+            str_starts_with($path, 'api/v1/matchmaker') => 'nc_app',
+            str_starts_with($path, 'api/') => 'member_app',
+            str_starts_with($path, 'matchmaker') => 'nc_web',
+            str_starts_with($path, 'admin') => 'admin_panel',
+            default => 'website',
+        };
+    }
 
     // Lead lifecycle statuses (owner, 12 Nov 2026): one list for every
     // screen, API and validation rule. Order here = priority order used for
@@ -354,6 +412,11 @@ class Lead extends Model
     // 7 separate places a lead gets created.
     protected static function booted(): void
     {
+        static::creating(function (Lead $lead) {
+            $lead->interest ??= 'nikah';
+            $lead->origin ??= self::detectOrigin();
+        });
+
         static::created(function (Lead $lead) {
             // Created without a status (e.g. a member hiring a counselor from
             // the app): the column defaults to 'new' in the database, but the

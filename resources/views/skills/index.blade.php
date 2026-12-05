@@ -15,7 +15,7 @@
                         {{ __('db.Digital Skills Training') }}
                     </h1>
                     <p class="text-white/70 text-lg max-w-xl">
-                        {{ __('db.Practical, job-ready skills for a dignified livelihood — Web Development, Graphic Design, Digital Marketing, Mobile Apps & Computer Skills. Learn at your own pace, earn a certificate.') }}
+                        {{ __('db.Practical, job-ready skills for a dignified livelihood: Web Development, Graphic Design, Digital Marketing, Mobile Apps & Computer Skills. Learn at your own pace, earn a certificate.') }}
                     </p>
                 </div>
                 <div class="hidden lg:flex justify-end gap-4">
@@ -223,7 +223,7 @@
                         <a href="{{ route('courses.show', $course) }}"
                             class="block text-center py-2.5 rounded-xl text-sm font-semibold transition-all border-2"
                             style="border-color: #0d6b6b; color: #0d6b6b">
-                            {{ __('db.Enroll Now — Free') }}
+                            {{ __('db.Enroll Now: Free') }}
                         </a>
                         @else
                         <a href="{{ route('register') }}"
@@ -278,7 +278,7 @@
                 {{ __('db.Ready to Build a New Skill?') }}
             </h2>
             <p class="text-white/70 mb-6">
-                {{ __('db.Create a free account and start learning practical, job-ready digital skills — presented by IZMA Digital Technology & Security.') }}
+                {{ __('db.Create a free account and start learning practical, job-ready digital skills, presented by IZMA Digital Technology & Security.') }}
             </p>
             <div class="flex gap-3 justify-center flex-wrap">
                 <a href="{{ route('register') }}" class="btn-base btn-gold px-8 py-3 font-semibold">

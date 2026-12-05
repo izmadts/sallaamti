@@ -26,7 +26,7 @@
                     @if ($profile->photos->isNotEmpty())
                     <div class="absolute bottom-3 left-1/2 -translate-x-1/2">
                         <span class="bg-white/80 text-gray-600 text-xs px-3 py-1 rounded-full">
-                            🔒 {{ __('db.:count photo(s) — visible after acceptance', ['count' => $profile->photos->count()]) }}
+                            🔒 {{ __('db.:count photo(s), visible after acceptance', ['count' => $profile->photos->count()]) }}
                         </span>
                     </div>
                     @endif

@@ -52,7 +52,7 @@
                 autocomplete="off" {{ $countryRequired ? 'required' : '' }}
                 class="{{ $inputClass }}"
                 placeholder="{{ __('db.Type to search or select') }}"
-                title="{{ __('db.The country you currently live in — type to search, or pick from the list.') }}">
+                title="{{ __('db.The country you currently live in. Type to search, or pick from the list.') }}">
             <div x-show="countryOpen && filteredCountries.length" x-cloak
                 class="absolute z-20 mt-1 w-full max-h-52 overflow-y-auto bg-white border border-gray-200 rounded-md shadow-lg text-sm">
                 <template x-for="opt in filteredCountries" :key="opt">
@@ -70,7 +70,7 @@
                 autocomplete="off"
                 class="{{ $inputClass }}"
                 :placeholder="stateOptions.length ? '{{ __('db.Type to search or select') }}' : '{{ __('db.Type your state / province') }}'"
-                title="{{ __('db.Updates automatically to that country\'s states/provinces once you pick a Country above — you can still type your own if it\'s not listed.') }}">
+                title="{{ __('db.Updates automatically to that country\'s states/provinces once you pick a Country above. You can still type your own if it\'s not listed.') }}">
             <div x-show="stateOpen && filteredStates.length" x-cloak
                 class="absolute z-20 mt-1 w-full max-h-52 overflow-y-auto bg-white border border-gray-200 rounded-md shadow-lg text-sm">
                 <template x-for="opt in filteredStates" :key="opt">

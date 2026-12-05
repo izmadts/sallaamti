@@ -61,7 +61,7 @@
                     @if ($isCompleted)
                     <div class="rounded-xl p-3 inline-flex items-center gap-2" style="background: #f0fdf4; border: 1px solid #86efac">
                         <span class="text-xl" style="animation: celebrate-bounce 0.6s ease">⭐</span>
-                        <span class="text-green-700 text-sm font-bold">{{ __('db.Lesson complete — great job!') }}</span>
+                        <span class="text-green-700 text-sm font-bold">{{ __('db.Lesson complete, great job!') }}</span>
                     </div>
                     @else
                     <form method="POST" action="{{ route('lessons.complete', $lesson) }}"

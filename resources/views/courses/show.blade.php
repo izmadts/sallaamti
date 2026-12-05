@@ -81,7 +81,7 @@
                         <span>{{ __('db.A parent/guardian is aware of and okay with this enrollment.') }}</span>
                     </label>
                     <button :disabled="!ok" class="bg-pink-600 text-white px-5 py-2 rounded text-sm hover:bg-pink-700 disabled:opacity-50 disabled:cursor-not-allowed">
-                        {{ __("db.Enroll Now — It's Free") }}
+                        {{ __("db.Enroll Now: It's Free") }}
                     </button>
                 </form>
                 @else

@@ -4,7 +4,7 @@
         <div class="max-w-4xl mx-auto px-4 py-14 relative z-10 text-center w-full">
             <span class="section-eyebrow" style="color:#e0c26b;">{{ __('db.Community Stories') }}</span>
             <h1 class="text-3xl md:text-4xl font-extrabold text-white mt-2 mb-3">{{ __('db.Posts from the Sallaamti Community') }}</h1>
-            <p class="text-white/70 text-sm max-w-xl mx-auto">{{ __('db.Stories, reflections, and announcements shared by our members — reviewed by our team before going live.') }}</p>
+            <p class="text-white/70 text-sm max-w-xl mx-auto">{{ __('db.Stories, reflections, and announcements shared by our members, reviewed by our team before going live.') }}</p>
             @auth
             <a href="{{ route('posts.create') }}" class="inline-block mt-5 bg-white text-teal-800 font-semibold text-sm px-5 py-2.5 rounded-lg hover:opacity-90 transition">✍️ {{ __('db.Share Your Story') }}</a>
             @else
@@ -16,7 +16,7 @@
     <section class="py-14 bg-gray-50">
         <div class="max-w-5xl mx-auto px-4">
             @if ($posts->isEmpty())
-            <p class="text-center text-gray-500 py-10">{{ __('db.No posts yet — be the first to share something with the community.') }}</p>
+            <p class="text-center text-gray-500 py-10">{{ __('db.No posts yet, be the first to share something with the community.') }}</p>
             @else
             <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 @foreach ($posts as $post)

@@ -5,7 +5,7 @@
  </h2>
 
  <p class="mt-1 text-sm text-gray-600">
- {{ __("db.Deleting your account doesn't erase anything right away — it's deactivated and your data stays safe for 30 days. Log back in anytime during that window to reactivate it. After 30 days with no login, it's permanently deleted.") }}
+ {{ __("db.Deleting your account doesn't erase anything right away. It's deactivated and your data stays safe for 30 days. Log back in anytime during that window to reactivate it. After 30 days with no login, it's permanently deleted.") }}
  </p>
  </header>
 
@@ -24,7 +24,7 @@
  </h2>
 
  <p class="mt-1 text-sm text-gray-600">
- {{ __("db.Your account will be deactivated immediately and you'll be logged out. Your data is kept safe for 30 days — simply log back in during that time to reactivate everything exactly as it was. After 30 days, it's permanently deleted. Enter your password to confirm.") }}
+ {{ __("db.Your account will be deactivated immediately and you'll be logged out. Your data is kept safe for 30 days, simply log back in during that time to reactivate everything exactly as it was. After 30 days, it's permanently deleted. Enter your password to confirm.") }}
  </p>
 
  <div class="mt-6">

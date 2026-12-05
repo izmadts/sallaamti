@@ -84,7 +84,7 @@
 
  <div class="border-t pt-6 mt-2">
  <h3 class="text-sm font-semibold text-gray-700 mb-1">{{ __('db.Public Author Profile') }}</h3>
- <p class="text-xs text-gray-500 mb-4">{{ __('db.Shown on any Community Post you publish, and on your public author page — only relevant if you write one.') }}</p>
+ <p class="text-xs text-gray-500 mb-4">{{ __('db.Shown on any Community Post you publish, and on your public author page. Only relevant if you write one.') }}</p>
  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
  <div>
  <x-input-label for="username" value="{{ __('db.Public Username (optional)') }}" />

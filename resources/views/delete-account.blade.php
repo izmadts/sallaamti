@@ -1,6 +1,6 @@
 {{-- resources/views/delete-account.blade.php --}}
 <x-guest-layout :title="__('db.Delete Your Account')" :description="__('db.How to delete your Sallaamti account and what happens to your data.')">
-    @section('title', __('db.Delete Your Account — Sallaamti'))
+    @section('title', __('db.Delete Your Account: Sallaamti'))
     @section('description', __('db.Steps to delete your Sallaamti account, and what happens to your data.'))
     @section('canonical', url('/delete-account'))
     @section('robots', 'index, follow')
@@ -21,7 +21,7 @@
             <div class="prose prose-teal max-w-none prose-headings:font-bold prose-a:text-[--teal]">
 
                 <p>
-                    {{ __('db.You can permanently delete your Sallaamti account and all its associated data — on the website or in either of our mobile apps (Sallaamti and Sallaamti Nikah Counselor) — by following the steps below.') }}
+                    {{ __('db.You can permanently delete your Sallaamti account and all its associated data, on the website or in either of our mobile apps (Sallaamti and Sallaamti Nikah Counselor), by following the steps below.') }}
                 </p>
 
                 <h2>{{ __('db.How to Request Deletion') }}</h2>
@@ -40,9 +40,9 @@
                 <h2>{{ __('db.What Happens to Your Data') }}</h2>
                 <ul>
                     <li>{{ __('db.Your account is deactivated immediately and you are logged out of all devices.') }}</li>
-                    <li>{{ __('db.For 30 days, your data is kept safe — simply log back in during that window to reactivate your account exactly as it was.') }}</li>
+                    <li>{{ __('db.For 30 days, your data is kept safe, simply log back in during that window to reactivate your account exactly as it was.') }}</li>
                     <li>{{ __('db.If you do not log back in within 30 days, your account is permanently and irreversibly deleted, along with everything tied to it: your profile, Nikah matrimonial profile and photos, course enrollments and certificates, posts, comments, messages, and uploaded files.') }}</li>
-                    <li>{{ __('db.A small number of records are kept even after deletion where required for legitimate business or legal reasons — for example, donation and payment records are retained in anonymized form, and other members\' messages to you are not deleted from their own side of a conversation.') }}</li>
+                    <li>{{ __('db.A small number of records are kept even after deletion where required for legitimate business or legal reasons: for example, donation and payment records are retained in anonymized form, and other members\' messages to you are not deleted from their own side of a conversation.') }}</li>
                 </ul>
 
             </div>

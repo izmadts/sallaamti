@@ -82,7 +82,7 @@
     <div class="flex-1 flex flex-col items-center justify-center text-center px-6 py-10">
         <div class="w-24 h-24 rounded-3xl bg-white shadow-xl flex items-center justify-center text-5xl mb-6">📲</div>
         <p class="text-white text-2xl font-extrabold leading-tight max-w-xs">{{ __('db.Get the Sallaamti App') }}</p>
-        <p class="text-white/80 text-base mt-3 leading-snug max-w-xs">{{ __('db.A faster, easier, more private way to find your match — built for your phone.') }}</p>
+        <p class="text-white/80 text-base mt-3 leading-snug max-w-xs">{{ __('db.A faster, easier, more private way to find your match, built for your phone.') }}</p>
 
         <ul class="text-left text-white/90 text-sm mt-6 space-y-2 max-w-xs">
             <li class="flex items-start gap-2"><span>✅</span> {{ __('db.Verified, serious profiles only') }}</li>

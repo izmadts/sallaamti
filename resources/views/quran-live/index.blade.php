@@ -13,7 +13,7 @@
                 {{ __('db.Live Quran Classes') }}
             </h1>
             <p class="text-white/70 text-lg max-w-xl">
-                {{ __('db.Learn face-to-face with a qualified teacher over live video — small groups, monthly subscription, real-time feedback.') }}
+                {{ __('db.Learn face-to-face with a qualified teacher over live video: small groups, monthly subscription, real-time feedback.') }}
             </p>
         </div>
     </section>
@@ -106,7 +106,7 @@
                 <div class="col-span-full py-20 text-center">
                     <div class="text-6xl mb-4">🎥</div>
                     <h3 class="text-xl font-bold text-gray-700 mb-2">{{ __('db.No Live Classes Available') }}</h3>
-                    <p class="text-gray-400">{{ __('db.Check back soon — new batches open regularly.') }}</p>
+                    <p class="text-gray-400">{{ __('db.Check back soon, new batches open regularly.') }}</p>
                 </div>
                 @endforelse
             </div>

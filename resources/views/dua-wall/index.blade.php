@@ -101,7 +101,7 @@
                         @empty
                         <div class="text-center py-16">
                             <div class="text-5xl mb-3 opacity-40">🤲</div>
-                            <p class="text-gray-500">{{ __('db.Nothing here yet — be the first to share something.') }}</p>
+                            <p class="text-gray-500">{{ __('db.Nothing here yet, be the first to share something.') }}</p>
                         </div>
                         @endforelse
                     </div>

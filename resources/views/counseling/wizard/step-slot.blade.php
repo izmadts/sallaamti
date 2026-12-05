@@ -46,10 +46,10 @@
                     @csrf
 
                     @if (empty($slots))
-                    <p class="text-sm text-gray-400 italic p-4 text-center border rounded-lg">{{ __('db.No available slots on this day — try another date, or request a session below without picking an exact slot.') }}</p>
+                    <p class="text-sm text-gray-400 italic p-4 text-center border rounded-lg">{{ __('db.No available slots on this day. Try another date, or request a session below without picking an exact slot.') }}</p>
                     @else
                     @if ($openSlots->isEmpty())
-                    <p class="text-sm text-gray-400 italic p-4 text-center border rounded-lg">{{ __('db.This counselor is fully booked on this day — try another date, or request a session below without picking an exact slot.') }}</p>
+                    <p class="text-sm text-gray-400 italic p-4 text-center border rounded-lg">{{ __('db.This counselor is fully booked on this day. Try another date, or request a session below without picking an exact slot.') }}</p>
                     @endif
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                         @foreach ($slots as $slot)
@@ -85,7 +85,7 @@
                     <div class="mb-4 p-3 bg-teal-50 text-teal-800 text-sm rounded-lg">{{ __('db.Since any counselor can take this, just tell us what time works for you and a counselor will confirm.') }}</div>
                     @else
                     <h4 class="font-semibold text-gray-700 mb-1">{{ __("db.Can't find a time that works?") }}</h4>
-                    <p class="text-sm text-gray-500 mb-3">{{ __('db.Tell us your preferred date and time — we\'ll assign a counselor and confirm with you.') }}</p>
+                    <p class="text-sm text-gray-500 mb-3">{{ __('db.Tell us your preferred date and time. We\'ll assign a counselor and confirm with you.') }}</p>
                     @endif
                     <form method="POST" action="{{ route('counseling.book.step.save', 'slot') }}" class="flex flex-col sm:flex-row gap-3">
                         @csrf

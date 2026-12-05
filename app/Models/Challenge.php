@@ -21,6 +21,7 @@ class Challenge extends Model
         'starts_on', 'ends_on', 'target_days', 'window_type', 'window_start', 'window_end', 'checkin_label',
         'is_worship', 'sort_order', 'is_published', 'published_at',
         'description_en', 'why_text_en', 'why_ref_en', 'checkin_label_en',
+        'rules', 'rules_en', 'whatsapp_group_url',
     ];
 
     // English app (X-Locale: en): the *_en text when there is one, else the Urdu.
@@ -145,6 +146,35 @@ class Challenge extends Model
         }
 
         return 'صبح ' . $fmt($w[0]) . ' سے ' . $fmt($w[1]) . ' بجے تک';
+    }
+
+    /** One rule per line; both languages are shown together (owner, 5 Dec 2026). */
+    public function rulesList(string $lang = 'ur'): array
+    {
+        $text = $lang === 'en' ? $this->rules_en : $this->rules;
+
+        return array_values(array_filter(array_map('trim', preg_split('/\R/', (string) $text))));
+    }
+
+    // Official Sallaamti WhatsApp group (owner, 5 Dec 2026): details and queries.
+    public const OFFICIAL_WHATSAPP_GROUP = 'https://chat.whatsapp.com/DV0lQQZAiluBqqEMZl1sLf';
+
+    /** The challenge's own group, else Admin > Settings, else the official group. */
+    public function whatsappGroupUrl(): ?string
+    {
+        return $this->whatsapp_group_url ?: (setting('challenge_whatsapp_group') ?: self::OFFICIAL_WHATSAPP_GROUP);
+    }
+
+    /** Follow icons: the WhatsApp channel always, the others once set in Admin > Settings. */
+    public static function socialLinks(): array
+    {
+        return array_filter([
+            'whatsapp_channel' => 'https://whatsapp.com/channel/0029Vakde1SFcowDP3r6C20f',
+            'facebook' => setting('social_facebook') ?: null,
+            'instagram' => setting('social_instagram') ?: null,
+            'youtube' => setting('social_youtube') ?: null,
+            'tiktok' => setting('social_tiktok') ?: null,
+        ]);
     }
 
     public function checkinLabel(): string

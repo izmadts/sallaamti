@@ -211,22 +211,22 @@
  @method('patch')
  <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide">{{ __('db.Show in my menu') }}</p>
  <label class="flex items-center gap-2 text-sm text-gray-700 cursor-pointer"
- title="{{ __('db.Turn this on and Nikah counseling shows in your menu. Turn it off and it stays hidden until you switch it back on — nothing is deleted either way.') }}">
+ title="{{ __('db.Turn this on and Nikah counseling shows in your menu. Turn it off and it stays hidden until you switch it back on. Nothing is deleted either way.') }}">
  <input type="checkbox" name="nikah_module_enabled" value="1" {{ Auth::user()->nikah_module_enabled ? 'checked' : '' }} class="rounded border-gray-300 text-teal-600 focus:ring-teal-500">
  💍 {{ __('db.Nikah') }}
  </label>
  <label class="flex items-center gap-2 text-sm text-gray-700 cursor-pointer"
- title="{{ __('db.Turn this on and Quran courses & live classes show in your menu. Turn it off and it stays hidden until you switch it back on — nothing is deleted either way.') }}">
+ title="{{ __('db.Turn this on and Quran courses & live classes show in your menu. Turn it off and it stays hidden until you switch it back on. Nothing is deleted either way.') }}">
  <input type="checkbox" name="quran_module_enabled" value="1" {{ Auth::user()->quran_module_enabled ? 'checked' : '' }} class="rounded border-gray-300 text-teal-600 focus:ring-teal-500">
  📖 {{ __('db.Quran Learning') }}
  </label>
  <label class="flex items-center gap-2 text-sm text-gray-700 cursor-pointer"
- title="{{ __('db.Turn this on and Family Counseling booking shows in your menu. Turn it off and it stays hidden until you switch it back on — nothing is deleted either way.') }}">
+ title="{{ __('db.Turn this on and Family Counseling booking shows in your menu. Turn it off and it stays hidden until you switch it back on. Nothing is deleted either way.') }}">
  <input type="checkbox" name="counseling_module_enabled" value="1" {{ Auth::user()->counseling_module_enabled ? 'checked' : '' }} class="rounded border-gray-300 text-teal-600 focus:ring-teal-500">
  🤝 {{ __('db.Family Support') }}
  </label>
  <label class="flex items-center gap-2 text-sm text-gray-700 cursor-pointer"
- title="{{ __('db.Turn this on and Digital Skills courses show in your menu. Turn it off and it stays hidden until you switch it back on — nothing is deleted either way.') }}">
+ title="{{ __('db.Turn this on and Digital Skills courses show in your menu. Turn it off and it stays hidden until you switch it back on. Nothing is deleted either way.') }}">
  <input type="checkbox" name="skills_module_enabled" value="1" {{ Auth::user()->skills_module_enabled ? 'checked' : '' }} class="rounded border-gray-300 text-teal-600 focus:ring-teal-500">
  💻 {{ __('db.Digital Skills') }}
  </label>

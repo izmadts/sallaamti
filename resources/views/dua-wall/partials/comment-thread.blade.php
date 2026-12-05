@@ -21,7 +21,7 @@
         @forelse ($comments as $comment)
         @include('dua-wall.partials.comment-item', ['comment' => $comment, 'storeUrl' => $storeUrl])
         @empty
-        <p class="text-xs text-gray-400">{{ __('db.No comments yet — be the first to reply.') }}</p>
+        <p class="text-xs text-gray-400">{{ __('db.No comments yet, be the first to reply.') }}</p>
         @endforelse
     </div>
 </div>

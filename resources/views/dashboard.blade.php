@@ -52,7 +52,7 @@
                 @if (Auth::user()->has_real_password)
                 {{ __('db.Your Nikah Counselor set up a temporary password for you. For your account\'s security, please choose your own password.') }}
                 @else
-                {{ __('db.For your account\'s security, please set a password — you can then log in with it any time, using either your phone number or email.') }}
+                {{ __('db.For your account\'s security, please set a password. You can then log in with it any time, using either your phone number or email.') }}
                 @endif
             </p>
             <div class="flex items-center justify-end gap-3">
@@ -97,7 +97,7 @@
                     <span class="text-3xl">⏳</span>
                     <div>
                         <p class="font-semibold text-yellow-800">{{ __('db.Your Nikah profile is under review') }}</p>
-                        <p class="text-sm text-yellow-700">{{ __('db.Our team is verifying your details — we\'ll notify you once approved.') }}</p>
+                        <p class="text-sm text-yellow-700">{{ __('db.Our team is verifying your details. We\'ll notify you once approved.') }}</p>
                     </div>
                 </div>
                 <button type="button" @click="show = false" class="text-yellow-600 hover:text-yellow-800 text-2xl leading-none flex-shrink-0" aria-label="Dismiss">&times;</button>
@@ -219,7 +219,7 @@
                                 </span>
                             </div>
                             <h4 class="font-medium text-gray-800 mt-2">{{ __('db.Digital Skills') }}</h4>
-                            <p class="text-xs text-gray-500">{{ __('db.Presented by IZMA — practical job skills') }}</p>
+                            <p class="text-xs text-gray-500">{{ __('db.Presented by IZMA, practical job skills') }}</p>
                         </a>
                         @endif
 
@@ -290,7 +290,7 @@
                         @include('dua-wall.partials.dua-card', ['dua' => $dua])
                     </div>
                     @empty
-                    <p class="text-sm text-gray-400 text-center py-4">{{ __('db.No duas on the wall yet — be the first to share one.') }}</p>
+                    <p class="text-sm text-gray-400 text-center py-4">{{ __('db.No duas on the wall yet, be the first to share one.') }}</p>
                     @endforelse
                 </div>
 

@@ -19,7 +19,7 @@
             <div class="text-4xl">💍</div>
             <div>
                 <h3 class="text-lg font-bold">{{ __('db.Find your match, the halal way') }}</h3>
-                <p class="text-teal-50 text-sm opacity-90">{{ __('db.Every profile below is a real member, guardian-verified where noted — sorted by how well they match your preferences.') }}</p>
+                <p class="text-teal-50 text-sm opacity-90">{{ __('db.Every profile below is a real member, guardian-verified where noted, sorted by how well they match your preferences.') }}</p>
             </div>
         </div>
     </div>
@@ -135,7 +135,7 @@
             <div class="flex items-center justify-between">
                 <p class="text-sm font-medium text-gray-600">
                     <span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-white text-xs font-bold me-1" style="background: var(--teal)">{{ $paginated->total() }}</span>
-                    {{ __('db.profiles found — sorted by match %') }}
+                    {{ __('db.profiles found, sorted by match %') }}
                 </p>
             </div>
 
@@ -163,7 +163,7 @@
                 <button id="infinite-scroll-load-more" type="button" class="{{ $paginated->hasMorePages() ? '' : 'hidden' }} text-sm font-semibold px-6 py-2.5 rounded-lg border-2 hover:bg-teal-50 transition" style="color: var(--teal); border-color: var(--teal)">
                     {{ __('db.Load More Profiles') }} ↓
                 </button>
-                <p id="infinite-scroll-end" class="hidden text-sm text-gray-400">{{ __("db.You've reached the end — that's everyone matching your filters.") }}</p>
+                <p id="infinite-scroll-end" class="hidden text-sm text-gray-400">{{ __("db.You've reached the end, that's everyone matching your filters.") }}</p>
             </div>
         </div>
     </div>

@@ -48,6 +48,14 @@
                             </select>
                         </div>
                         <div>
+                                <x-input-label for="interest" value="Lead for" />
+                                <select id="interest" name="interest" required class="border-gray-300 rounded-md shadow-sm w-full mt-1">
+                                    @foreach (\App\Models\Lead::INTERESTS as $value => $i)
+                                    <option value="{{ $value }}" {{ old('interest', 'nikah') === $value ? 'selected' : '' }}>{{ $i[0] }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        <div>
                             <x-input-label for="looking_for" value="Looking For" />
                             <select id="looking_for" name="looking_for" class="border-gray-300 rounded-md shadow-sm w-full mt-1">
                                 <option value="">Unknown</option>

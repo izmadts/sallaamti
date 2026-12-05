@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800">{{ __('db.Admission — :course', ['course' => $course->title]) }}</h2>
+        <h2 class="font-semibold text-xl text-gray-800">{{ __('db.Admission, :course', ['course' => $course->title]) }}</h2>
     </x-slot>
     <div class="py-12">
         <div class="max-w-2xl mx-auto sm:px-6 lg:px-8">
@@ -18,7 +18,7 @@
                     <div>
                         <x-input-label :value="__('db.Student Full Name')" />
                         <x-text-input name="student_name" class="w-full mt-1" :value="old('student_name', $data['student_name'] ?? '')" required
-                            title="{{ __("db.If you're admitting more than one child, use each child's own name here — that's what tells them apart.") }}" />
+                            title="{{ __("db.If you're admitting more than one child, use each child's own name here, that's what tells them apart.") }}" />
                     </div>
                     <div class="grid grid-cols-2 gap-4">
                         <div>

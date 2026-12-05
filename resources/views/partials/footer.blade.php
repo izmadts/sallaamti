@@ -56,6 +56,10 @@
                     <a class="text-gray-300 hover:text-white inline-flex items-center justify-center w-11 h-11" href="{{ setting('social_youtube') }}" target="_blank" rel="noopener" aria-label="Sallaamti on YouTube"><i class="fab fa-youtube"></i></a>
                     <a class="text-gray-300 hover:text-white inline-flex items-center justify-center w-11 h-11" href="{{ setting('social_instagram') }}" target="_blank" rel="noopener" aria-label="Sallaamti on Instagram"><i class="fab fa-instagram"></i></a>
                 </div>
+                <a href="{{ setting('challenge_whatsapp_group') ?: \App\Models\Challenge::OFFICIAL_WHATSAPP_GROUP }}" target="_blank" rel="noopener"
+                   class="inline-flex items-center gap-2 rounded-md text-white font-medium py-2 px-4 mt-4 w-fit" style="background:#128c7e">
+                    <i class="fab fa-whatsapp text-xl"></i> {{ __('db.Join our WhatsApp group') }}
+                </a>
                 <a href="https://play.google.com/store/apps/details?id=com.sallaamti.app&pcampaignid=web_share"
                    target="_blank" rel="noopener"
                    class="inline-flex items-center gap-2 rounded-md bg-black border border-gray-600 text-white py-2 px-4 mt-4 hover:bg-gray-800 transition w-fit">

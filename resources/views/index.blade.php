@@ -4,11 +4,11 @@
      its own first step (auth-check redirect to /dashboard for everyone
      else lives in routes/web.php). Full marketing content that used to
      live here has moved into resources/views/about.blade.php. --}}
-<x-guest-layout :description="__('db.Quran education, halal matrimonial matching, and community programs for the Muslim Ummah — :tagline', ['tagline' => setting('site_tagline')])">
-    @section('title', __('db.Sallaamti — Learn Quran Online | Live Classes | Islamic Matrimonial'))
+<x-guest-layout :description="__('db.Quran education, halal matrimonial matching, and community programs for the Muslim Ummah, :tagline', ['tagline' => setting('site_tagline')])">
+    @section('title', __('db.Sallaamti: Learn Quran Online | Live Classes | Islamic Matrimonial'))
     @section('description', __('db.Join Sallaamti to learn Quran online with expert teachers. Self-paced Quran courses, live classes, free Digital Skills training, halal matrimonial platform and family counseling. Free to join.'))
     @section('keywords', __('db.learn quran online pakistan, online quran classes, quran teacher online, islamic matrimonial pakistan, nikah platform, free digital skills courses, web development graphic design digital marketing courses'))
-    @section('og_title', __('db.Sallaamti — Learn Quran Online | Live Classes | Islamic Matrimonial'))
+    @section('og_title', __('db.Sallaamti: Learn Quran Online | Live Classes | Islamic Matrimonial'))
     @section('og_description', __('db.Learn Quran with expert teachers, free Digital Skills courses, and a halal matrimonial platform. Join thousands of Muslims worldwide.'))
     @section('og_image', asset('img/og-home.jpg'))
 
@@ -82,9 +82,9 @@
                     {{ __('db.Learn Quran. Find Your Match. Build Community.') }}
                 </h1>
                 <p class="text-white/80 mt-4 leading-relaxed">
-                    {{ __('db.Sallaamti brings self-paced Quran courses, live classes with qualified teachers, free Digital Skills training, a halal Islamic matrimonial platform, and family counseling together in one place — built for Muslims everywhere, free to join.') }}
+                    {{ __('db.Sallaamti brings self-paced Quran courses, live classes with qualified teachers, free Digital Skills training, a halal Islamic matrimonial platform, and family counseling together in one place, built for Muslims everywhere, free to join.') }}
                 </p>
-                <p class="text-white/70 text-sm font-semibold mt-6">{{ __('db.Tap a card below to get started — we\'ll walk you through it step by step.') }}</p>
+                <p class="text-white/70 text-sm font-semibold mt-6">{{ __('db.Tap a card below to get started. We\'ll walk you through it step by step.') }}</p>
             </div>
 
             @php
@@ -132,7 +132,7 @@
         <div class="max-w-3xl mx-auto px-4 text-center">
             <span class="section-eyebrow">{{ setting('about_heading') ?: __('db.About Sallaamti') }}</span>
             <div class="prose prose-sm sm:prose-base max-w-none mx-auto text-gray-700 leading-relaxed mt-3">
-                {!! setting('about_text') ?: __('db.Sallaamti brings Quran education, a halal matrimonial platform, family counseling, and community giving together in one trusted place — built for Muslims everywhere, and free to join.') !!}
+                {!! setting('about_text') ?: __('db.Sallaamti brings Quran education, a halal matrimonial platform, family counseling, and community giving together in one trusted place, built for Muslims everywhere, and free to join.') !!}
             </div>
             <a href="{{ url('/about') }}" class="btn-base btn-teal inline-flex items-center px-6 py-3 text-sm font-semibold mt-6">
                 {{ __('db.Read Our Full Story') }} <i class="fa fa-arrow-right ms-2"></i>

@@ -215,6 +215,11 @@
                         <x-input-label value="TikTok URL" />
                         <x-text-input name="social_tiktok" class="w-full mt-1" :value="$settings['social_tiktok'] ?? ''" placeholder="https://tiktok.com/..." />
                     </div>
+                    <div class="sm:col-span-2">
+                        <x-input-label value="Challenges WhatsApp group link (Rijal al-Fajr)" />
+                        <x-text-input name="challenge_whatsapp_group" class="w-full mt-1" :value="$settings['challenge_whatsapp_group'] ?? ''" placeholder="https://chat.whatsapp.com/..." />
+                        <p class="text-xs text-gray-400 mt-1">Shown as a "Join the WhatsApp group" button on the challenge page, on the website and in the app. Leave blank to use the official group (chat.whatsapp.com/DV0lQQZAiluBqqEMZl1sLf).</p>
+                    </div>
                 </div>
             </div>
 

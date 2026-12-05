@@ -118,7 +118,7 @@
     <section class="py-16 final-cta-section">
         <div class="max-w-3xl mx-auto px-4 text-center">
             <h2 class="final-cta-title">{{ __('db.Join Our Team') }}</h2>
-            <p class="final-cta-sub">{{ __('db.Whether you\'re a teacher, counselor, developer or organizer — your skills are needed.') }}</p>
+            <p class="final-cta-sub">{{ __('db.Whether you\'re a teacher, counselor, developer or organizer. Your skills are needed.') }}</p>
             <a href="{{ route('volunteer.create') }}" class="btn-base btn-gold px-8 py-3 font-semibold mt-6 inline-block">
                 {{ __('db.Apply as Volunteer →') }}
             </a>

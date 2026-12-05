@@ -125,3 +125,19 @@ test('the app gets challenge text in its own language; the website page stays Ur
     $this->get("/c/{$c->slug}")->assertOk()->assertSee('رجال الفجر');
     Challenge::$forceUrdu = false;
 });
+
+test('rules show in both languages with the whatsapp group and follow icons', function () {
+    at('2026-12-02 10:00');
+    \App\Models\Setting::set('challenge_whatsapp_group', 'https://chat.whatsapp.com/testgroup', 'social');
+    $c = makeChallenge(['rules' => "پہلا اصول\nدوسرا اصول", 'rules_en' => "First rule\n\nSecond rule"]);
+
+    $this->getJson(route('api.v1.challenges.show', $c))->assertOk()
+        ->assertJsonPath('item.rules_ur', ['پہلا اصول', 'دوسرا اصول'])
+        ->assertJsonPath('item.rules_en', ['First rule', 'Second rule'])
+        ->assertJsonPath('item.whatsapp_group_url', 'https://chat.whatsapp.com/testgroup')
+        ->assertJsonPath('item.social.whatsapp_channel', 'https://whatsapp.com/channel/0029Vakde1SFcowDP3r6C20f');
+
+    $this->get(route('challenges.show', $c))->assertOk()
+        ->assertSee('چیلنج کے اصول')->assertSee('Challenge rules')->assertSee('Second rule')
+        ->assertSee('https://chat.whatsapp.com/testgroup');
+});

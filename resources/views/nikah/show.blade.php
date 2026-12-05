@@ -8,11 +8,11 @@
     <div class="py-12">
         <div class="max-w-6xl mx-auto sm:px-6 lg:px-8">
             <x-first-visit-tour storage-key="hub" :steps="[
-                ['emoji' => '💍', 'title' => __('db.Your profile is live!'), 'description' => __('db.Verified members can now find and send interest in your profile. Sallaamti is for serious proposals — your guardian stays involved at every step, as it should be.')],
-                ['emoji' => '🔎', 'title' => __('db.Browse Matches'), 'description' => __('db.Search verified profiles filtered by what actually matters to you — sect, education, city, and more.')],
+                ['emoji' => '💍', 'title' => __('db.Your profile is live!'), 'description' => __('db.Verified members can now find and send interest in your profile. Sallaamti is for serious proposals. Your guardian stays involved at every step, as it should be.')],
+                ['emoji' => '🔎', 'title' => __('db.Browse Matches'), 'description' => __('db.Search verified profiles filtered by what actually matters to you: sect, education, city, and more.')],
                 ['emoji' => '💌', 'title' => __('db.Interests & Messages'), 'description' => __('db.When someone shows interest in you, or you in them, it shows up here. Accept it and guardian contact details are shared so families can connect.')],
                 ['emoji' => '🔖', 'title' => __('db.Saved Profiles'), 'description' => __('db.Found someone promising while browsing? Save their profile to come back to it later.')],
-                ['emoji' => '✏️', 'title' => __('db.Edit Profile'), 'description' => __('db.Update your details any time — a complete, honest profile gets better, more serious matches.')],
+                ['emoji' => '✏️', 'title' => __('db.Edit Profile'), 'description' => __('db.Update your details any time: a complete, honest profile gets better, more serious matches.')],
             ]" />
 
             <div class="flex flex-col lg:flex-row gap-6">
@@ -219,7 +219,7 @@
                 </div>
                 <div class="bg-white rounded-lg shadow-sm p-6">
                     <h3 class="font-semibold text-gray-700 mb-4">{{ __('db.My Photos') }}
-                        <span class="text-xs text-gray-400 font-normal">{{ __('db.(:count/5 — only visible after mutual interest accepted)', ['count' => $profile->photos?->count() ?? 0]) }}</span>
+                        <span class="text-xs text-gray-400 font-normal">{{ __('db.(:count/5. Only visible after mutual interest accepted)', ['count' => $profile->photos?->count() ?? 0]) }}</span>
                     </h3>
 
                     @if ($profile->photos && $profile->photos->count() > 0)
@@ -295,7 +295,7 @@
                 @if ($profile->verification_status === 'verified' && $profile->is_active && !$profile->isSuspended())
                 <div class="mt-6 bg-teal-50 border border-teal-100 rounded-lg p-5">
                     <h3 class="font-semibold text-gray-700 mb-1">📤 {{ __('db.Share My Profile') }}</h3>
-                    <p class="text-xs text-gray-500 mb-3">{{ __("db.A safe preview link (no photos, no guardian contact) — share it on WhatsApp or anywhere else to invite people to view your profile on Sallaamti. This link always works, no matter which visibility option you've chosen above — it's the only way people can view a profile that isn't set to \"Anyone can find me.\"") }}</p>
+                    <p class="text-xs text-gray-500 mb-3">{{ __("db.A safe preview link (no photos, no guardian contact), share it on WhatsApp or anywhere else to invite people to view your profile on Sallaamti. This link always works, no matter which visibility option you've chosen above. It's the only way people can view a profile that isn't set to \"Anyone can find me.\"") }}</p>
                     @php $shareUrl = route('nikah.public-view', $profile->public_token); @endphp
                     <div class="flex gap-2 items-center mb-3">
                         <input type="text" readonly value="{{ $shareUrl }}" id="nikah-share-link" class="flex-1 border-gray-300 rounded-md text-xs bg-white">

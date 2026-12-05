@@ -8,7 +8,7 @@
             <div class="bg-white rounded-lg shadow-sm p-6">
 
                 <p class="text-sm text-gray-500 mb-6">
-                    {{ __('db.Write something worth sharing with the Sallaamti community — a story, a reflection, an announcement.') }}
+                    {{ __('db.Write something worth sharing with the Sallaamti community: a story, a reflection, an announcement.') }}
                     @if (\App\Models\Post::isAutoPublishedFor(Auth::user()))
                     {{ __('db.It will be published immediately.') }}
                     @else
@@ -31,7 +31,7 @@
                     <div>
                         <x-input-label for="excerpt" :value="__('db.Short Summary (optional)')" />
                         <x-text-input id="excerpt" name="excerpt" class="w-full mt-1" :value="old('excerpt')" maxlength="300"
-                            placeholder="{{ __('db.Shown on the posts list and when shared — auto-generated from your post if left blank.') }}" />
+                            placeholder="{{ __('db.Shown on the posts list and when shared, auto-generated from your post if left blank.') }}" />
                     </div>
                     <div>
                         <x-input-label for="language" :value="__('db.Language')" />

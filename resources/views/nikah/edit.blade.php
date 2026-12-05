@@ -9,7 +9,7 @@
         <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">
 
-                <p class="text-sm text-gray-500 mb-6">{{ __('db.Keep your profile up to date — a complete, honest profile gets better matches.') }}</p>
+                <p class="text-sm text-gray-500 mb-6">{{ __('db.Keep your profile up to date. A complete, honest profile gets better matches.') }}</p>
 
                 <div id="verification-errors" class="mb-4 p-4 bg-red-50 border border-red-200 text-red-700 rounded-lg {{ $errors->any() ? '' : 'hidden' }}">
                     <p class="font-medium text-sm mb-1">{{ __('db.Please fix the following before saving:') }}</p>
@@ -48,7 +48,7 @@
                                     <option value="male" {{ $genderVal === 'male' ? 'selected' : '' }}>{{ __('db.Male') }}</option>
                                     <option value="female" {{ $genderVal === 'female' ? 'selected' : '' }}>{{ __('db.Female') }}</option>
                                 </select>
-                                <p class="text-xs text-gray-400 mt-1">{{ __('db.This also updates your account profile — used for opposite-gender matching.') }}</p>
+                                <p class="text-xs text-gray-400 mt-1">{{ __('db.This also updates your account profile, used for opposite-gender matching.') }}</p>
                             </div>
                             @php
                                 $heightOptions = [];
@@ -67,7 +67,7 @@
                             <div>
                                 <x-input-label for="marital_status" :value="__('db.Marital Status')" />
                                 <select id="marital_status" name="marital_status" required x-model="maritalStatus" class="border-gray-300 rounded-md shadow-sm w-full mt-1"
-                                    title="{{ __('db.Please be honest — this matters for compatibility and is checked against your CNIC where relevant.') }}">
+                                    title="{{ __('db.Please be honest. This matters for compatibility and is checked against your CNIC where relevant.') }}">
                                     @foreach (['never_married' => __('db.Never Married'), 'divorced' => __('db.Divorced'), 'widowed' => __('db.Widowed'), 'separated' => __('db.Separated'), 'married' => __('db.Married (Second Wife)')] as $val => $label)
                                     <option value="{{ $val }}" {{ $ms === $val ? 'selected' : '' }}>{{ $label }}</option>
                                     @endforeach
@@ -107,7 +107,7 @@
                             <div x-data="{ sect: @js($isOtherSect ? 'Other' : $currentSect) }">
                                 <x-input-label for="sect" :value="__('db.Sect')" />
                                 <select id="sect" name="sect" x-model="sect" required class="border-gray-300 rounded-md shadow-sm w-full mt-1"
-                                    title="{{ __('db.Your school of thought — helps us match you with someone compatible.') }}">
+                                    title="{{ __('db.Your school of thought, helps us match you with someone compatible.') }}">
                                     <option value="">{{ __('db.Select Sect') }}</option>
                                     <option value="Sunni">{{ __('db.Sunni') }}</option>
                                     <option value="Shia">{{ __('db.Shia') }}</option>
@@ -122,12 +122,12 @@
                             <div>
                                 <x-input-label for="caste" :value="__('db.Caste (optional)')" />
                                 <x-text-input id="caste" name="caste" type="text" class="w-full mt-1" :value="old('caste', $profile->caste)"
-                                    placeholder="{{ __('db.e.g. Rajput, Sheikh, Syed') }}" title="{{ __('db.Only if caste/biradari matters to your family — leave blank if not.') }}" />
+                                    placeholder="{{ __('db.e.g. Rajput, Sheikh, Syed') }}" title="{{ __('db.Only if caste/biradari matters to your family, leave blank if not.') }}" />
                             </div>
                         </div>
                         <div class="mt-4 flex items-center gap-2">
                             <input type="checkbox" id="open_to_polygamy" name="open_to_polygamy" value="1" {{ old('open_to_polygamy', $profile->open_to_polygamy) ? 'checked' : '' }} class="rounded"
-                                title="{{ __('db.Only check this if it genuinely applies to you — visible to everyone who views your profile.') }}">
+                                title="{{ __('db.Only check this if it genuinely applies to you, visible to everyone who views your profile.') }}">
                             <x-input-label for="open_to_polygamy" :value="__('db.I am open to a polygamous marriage (e.g. as/marrying a second wife)')" />
                         </div>
                     </x-nikah-section>
@@ -137,9 +137,9 @@
                             <div>
                                 <x-input-label for="prayer_frequency" :value="__('db.Prayer (Salah) Regularity')" />
                                 <select id="prayer_frequency" name="prayer_frequency" class="border-gray-300 rounded-md shadow-sm w-full mt-1"
-                                    title="{{ __('db.How regularly you pray — helps match people at a similar stage of practice.') }}">
+                                    title="{{ __('db.How regularly you pray, helps match people at a similar stage of practice.') }}">
                                     <option value="">{{ __('db.Prefer not to say') }}</option>
-                                    @foreach (['always' => __('db.Always — 5 times a day'), 'usually' => __('db.Usually'), 'sometimes' => __('db.Sometimes'), 'rarely' => __('db.Rarely')] as $val => $label)
+                                    @foreach (['always' => __('db.Always, 5 times a day'), 'usually' => __('db.Usually'), 'sometimes' => __('db.Sometimes'), 'rarely' => __('db.Rarely')] as $val => $label)
                                     <option value="{{ $val }}" {{ old('prayer_frequency', $profile->prayer_frequency) === $val ? 'selected' : '' }}>{{ $label }}</option>
                                     @endforeach
                                 </select>
@@ -157,7 +157,7 @@
                             <div>
                                 <x-input-label for="smokes" :value="__('db.Smoking')" />
                                 <select id="smokes" name="smokes" class="border-gray-300 rounded-md shadow-sm w-full mt-1"
-                                    title="{{ __('db.Be honest — many members filter matches by this.') }}">
+                                    title="{{ __('db.Be honest, many members filter matches by this.') }}">
                                     <option value="">{{ __('db.Prefer not to say') }}</option>
                                     @foreach (['no' => __('db.No'), 'occasionally' => __('db.Occasionally'), 'yes' => __('db.Yes')] as $val => $label)
                                     <option value="{{ $val }}" {{ old('smokes', $profile->smokes) === $val ? 'selected' : '' }}>{{ $label }}</option>
@@ -183,7 +183,7 @@
                             <div>
                                 <x-input-label for="education" :value="__('db.Education')" />
                                 <x-searchable-select name="education" :options="$educationLevels" :value="old('education', $profile->education)" :required="true"
-                                    placeholder="{{ __('db.Type to search, scroll, or pick from the list') }}" title="{{ __('db.Start typing to filter, scroll the list, or click one to pick it — you can also type something not listed.') }}" />
+                                    placeholder="{{ __('db.Type to search, scroll, or pick from the list') }}" title="{{ __('db.Start typing to filter, scroll the list, or click one to pick it. You can also type something not listed.') }}" />
                             </div>
                             <div>
                                 <x-input-label for="profession" :value="__('db.Profession')" />
@@ -201,7 +201,7 @@
                             <div>
                                 <x-input-label for="address" :value="__('db.Address')" />
                                 <x-text-input id="address" name="address" type="text" class="w-full mt-1" :value="old('address', $profile->address)"
-                                    placeholder="{{ __('db.Street / area (optional)') }}" title="{{ __('db.Your street address or area — optional, never shown to other members.') }}" />
+                                    placeholder="{{ __('db.Street / area (optional)') }}" title="{{ __('db.Your street address or area, optional, never shown to other members.') }}" />
                             </div>
                             <div>
                                 <x-input-label for="ethnicity" :value="__('db.Ethnicity (optional)')" />
@@ -253,12 +253,12 @@
                             <div>
                                 <x-input-label for="guardian_relation" :value="__('db.Guardian Relation (Sarparast Family)')" />
                                 <x-searchable-select name="guardian_relation" :options="$guardianRelOptions" :value="old('guardian_relation', $profile->guardian_relation)"
-                                    placeholder="{{ __('db.Type to search, scroll, or pick from the list') }}" title="{{ __('db.Your relationship to the guardian named below — pick Self if you\'re acting as your own guardian.') }}" />
+                                    placeholder="{{ __('db.Type to search, scroll, or pick from the list') }}" title="{{ __('db.Your relationship to the guardian named below. Pick Self if you\'re acting as your own guardian.') }}" />
                             </div>
                             <div>
                                 <x-input-label for="guardian_name" :value="__('db.Guardian Name (Sarparast Family)')" />
                                 <x-text-input id="guardian_name" name="guardian_name" type="text" class="w-full mt-1" :value="old('guardian_name', $profile->guardian_name)" required
-                                    placeholder="{{ __('db.e.g. Muhammad Ahmed') }}" title="{{ __('db.Your Wali/guardian\'s full name — so we can involve your family in the process.') }}" />
+                                    placeholder="{{ __('db.e.g. Muhammad Ahmed') }}" title="{{ __('db.Your Wali/guardian\'s full name. So we can involve your family in the process.') }}" />
                             </div>
                             <div>
                                 <x-input-label for="guardian_contact" :value="__('db.Guardian Contact Number (Sarparast Family)')" />
@@ -274,7 +274,7 @@
                                 <x-input-label for="about" :value="__('db.About Yourself')" />
                                 <textarea id="about" name="about" rows="3" class="border-gray-300 rounded-md shadow-sm w-full mt-1"
                                     placeholder="{{ __('db.Tell us about your personality, values, daily routine, and what makes you, you...') }}"
-                                    title="{{ __('db.This is what other members read first — a few honest sentences go a long way.') }}">{{ old('about', $profile->about) }}</textarea>
+                                    title="{{ __('db.This is what other members read first. A few honest sentences go a long way.') }}">{{ old('about', $profile->about) }}</textarea>
                             </div>
                             <div>
                                 <x-input-label for="expectations" :value="__('db.Looking For')" />
@@ -298,20 +298,20 @@
                                 <x-input-label for="cnic_number" value="CNIC Number (Optional)" />
                                 <x-text-input id="cnic_number" name="cnic_number" type="text" class="w-full mt-1" :value="old('cnic_number')"
                                     placeholder="{{ __('db.e.g. 12345-1234567-1') }}" title="{{ __('db.Your 13-digit CNIC number, exactly as printed on your card.') }}" />
-                                <p class="text-xs text-gray-400 mt-1">{{ __('db.Must be unique — one CNIC can only be used for one profile.') }}</p>
+                                <p class="text-xs text-gray-400 mt-1">{{ __('db.Must be unique. One CNIC can only be used for one profile.') }}</p>
                             </div>
                             @endif
                         </div>
                         <hr class="mt-4 border-rose-200">
                         <div class="mt-4 flex items-center gap-2">
                             <input type="checkbox" id="allow_photo_sharing" name="allow_photo_sharing" value="1" {{ old('allow_photo_sharing', $profile->allow_photo_sharing) ? 'checked' : '' }} class="rounded"
-                                title="{{ __('db.Your photo stays private until both sides accept interest in each other — this just decides what happens after that.') }}">
+                                title="{{ __('db.Your photo stays private until both sides accept interest in each other. This just decides what happens after that.') }}">
                             <x-input-label for="allow_photo_sharing" value="Allow my photo to be shared with a match after mutual interest is accepted" />
                         </div>
                         <div class="mt-4">
-                            <x-input-label for="photo" :value="__('db.Your Nikah Profile Photo — shown to a match only after mutual interest is accepted, and never shown publicly')" />
+                            <x-input-label for="photo" :value="__('db.Your Nikah Profile Photo, shown to a match only after mutual interest is accepted, and never shown publicly')" />
                             <input id="photo" name="photo" type="file" accept="image/*" class="w-full mt-1"
-                                title="{{ __('db.A clear, recent photo of yourself — kept private and only shown after mutual interest is accepted.') }}" />
+                                title="{{ __('db.A clear, recent photo of yourself, kept private and only shown after mutual interest is accepted.') }}" />
                             @if ($profile->photo)
                             <p class="text-xs text-gray-400 mt-1">{{ __('db.Leave blank to keep your current photo.') }}</p>
                             @endif
@@ -325,7 +325,7 @@
                             <option value="public" {{ $vis === 'public' ? 'selected' : '' }}>{{ __('db.Anyone can find me (shows in search, and in Google results)') }}</option>
                             <option value="members_only" {{ $vis === 'members_only' ? 'selected' : '' }}>{{ __('db.Sallaamti members only (shows in search, but not on Google)') }}</option>
                             <option value="matchmaker_assisted" {{ $vis === 'matchmaker_assisted' ? 'selected' : '' }}>{{ __('db.Only my Nikah Counselor can find me (hidden from everyone browsing, a Nikah Counselor can still suggest me)') }}</option>
-                            <option value="confidential" {{ $vis === 'confidential' ? 'selected' : '' }}>{{ __('db.Nobody can find me by searching (fully hidden — only someone who already knows my exact profile, like a Nikah Counselor you\'ve spoken to, can work with it)') }}</option>
+                            <option value="confidential" {{ $vis === 'confidential' ? 'selected' : '' }}>{{ __('db.Nobody can find me by searching (fully hidden: only someone who already knows my exact profile, like a Nikah Counselor you\'ve spoken to, can work with it)') }}</option>
                         </select>
                         <p class="text-xs text-gray-400 mt-1">{{ __('db.Whatever you choose, a link you personally share always shows your profile to whoever opens it.') }}</p>
                     </x-nikah-section>
@@ -420,7 +420,7 @@
         // a comma-containing translated string passed directly gets silently
         // truncated/corrupted at compile time, crashing the whole page with
         // a PHP ParseError. A bare variable has no comma, so it's safe.
-        $uploadChangedMessageText = __("db.We couldn't upload your file. This can happen if a selected photo was moved, renamed, or changed since you picked it — for example, by OneDrive or another sync tool. Please choose your CNIC/photo files again and submit.");
+        $uploadChangedMessageText = __("db.We couldn't upload your file. This can happen if a selected photo was moved, renamed, or changed since you picked it, for example, by OneDrive or another sync tool. Please choose your CNIC/photo files again and submit.");
         $uploadingLabelText = __('db.Uploading…');
         $errorHeadingText = __('db.Please fix the following before saving:');
     @endphp

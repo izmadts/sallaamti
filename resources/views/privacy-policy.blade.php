@@ -1,6 +1,6 @@
 {{-- resources/views/privacy-policy.blade.php --}}
 <x-guest-layout :title="__('db.Privacy Policy')" :description="__('db.How Sallaamti collects, uses, and protects your personal information across our Quran learning, Digital Skills, Nikah counseling, family counseling, volunteering, and donation services.')">
-    @section('title', __('db.Privacy Policy — Sallaamti'))
+    @section('title', __('db.Privacy Policy: Sallaamti'))
     @section('description', __('db.How Sallaamti collects, uses, and protects your personal information.'))
     @section('canonical', url('/privacy-policy'))
     @section('robots', 'index, follow')
@@ -32,8 +32,8 @@
                     <li><strong>{{ __('db.Nikah profile information') }}:</strong> {{ __('db.family and personal background, religious practice, partner preferences, a profile photo (shown to a match only after mutual interest, never public), and your CNIC number, used only to confirm one genuine profile per person and never shown to other members.') }}</li>
                     <li><strong>{{ __('db.Course progress') }}:</strong> {{ __('db.your enrollment, lesson progress, and quiz results for Quran and Digital Skills courses, used to issue completion certificates.') }}</li>
                     <li><strong>{{ __('db.Family counseling information') }}:</strong> {{ __('db.the category and description of your concern, preferred contact method, and any details you share with a counselor while booking or attending a session.') }}</li>
-                    <li><strong>{{ __('db.Volunteer application information') }}:</strong> {{ __('db.your name, email, phone, city, and area of interest when you apply to volunteer — collected even if you apply without an account.') }}</li>
-                    <li><strong>{{ __('db.Donation information') }}:</strong> {{ __('db.the amount, cause, and optional message you submit when donating — collected even if you donate without an account.') }}</li>
+                    <li><strong>{{ __('db.Volunteer application information') }}:</strong> {{ __('db.your name, email, phone, city, and area of interest when you apply to volunteer, collected even if you apply without an account.') }}</li>
+                    <li><strong>{{ __('db.Donation information') }}:</strong> {{ __('db.the amount, cause, and optional message you submit when donating, collected even if you donate without an account.') }}</li>
                     <li><strong>{{ __('db.Wall and Community Post content') }}:</strong> {{ __('db.dua requests and posts you submit to the Sallaamti Wall, and any comments or reactions you leave.') }}</li>
                     <li><strong>{{ __('db.Payment information') }}:</strong> {{ __('db.for donations, verification fees, or paid courses, we collect the payment method details you submit (e.g. JazzCash/EasyPaisa transaction reference or bank deposit slip). We do not store full card numbers.') }}</li>
                     <li><strong>{{ __('db.Sign-in via Google or Facebook') }}:</strong> {{ __('db.if you choose to sign in with Google or Facebook, we receive your name, email address, and profile photo from that provider, as permitted by your settings with them.') }}</li>
@@ -65,19 +65,19 @@
                 </p>
                 <ul>
                     <li>{{ __('db.With service providers who help us operate the platform (e.g. hosting, email delivery), under confidentiality obligations.') }}</li>
-                    <li>{{ __('db.Within the Nikah module, limited profile details are shown to other verified members according to your privacy choices — never your CNIC or full contact details without your consent.') }}</li>
+                    <li>{{ __('db.Within the Nikah module, limited profile details are shown to other verified members according to your privacy choices, never your CNIC or full contact details without your consent.') }}</li>
                     <li>{{ __('db.With a family counselor, solely to provide the counseling session you booked.') }}</li>
                     <li>{{ __('db.When required by law, or to protect the rights, safety, and security of Sallaamti and our users.') }}</li>
                 </ul>
 
-                <h2>{{ __('db.5. Nikah Profile Data — Special Care') }}</h2>
+                <h2>{{ __('db.5. Nikah Profile Data, Special Care') }}</h2>
                 <p>
-                    {{ __('db.Because matrimonial data is sensitive, your CNIC number is used only to confirm one genuine profile per person and is never shown to other members. Your profile photo is never public — it is only released to another member after you both accept a mutual interest, and never to anyone you have blocked. You control what appears on your public Nikah profile, and you may block or report any member.') }}
+                    {{ __('db.Because matrimonial data is sensitive, your CNIC number is used only to confirm one genuine profile per person and is never shown to other members. Your profile photo is never public. It is only released to another member after you both accept a mutual interest, and never to anyone you have blocked. You control what appears on your public Nikah profile, and you may block or report any member.') }}
                 </p>
 
                 <h2>{{ __('db.6. Data Security') }}</h2>
                 <p>
-                    {{ __('db.We use industry-standard measures — including encrypted password storage and access controls — to protect your information. No method of transmission or storage is 100% secure, but we work to protect your data appropriately.') }}
+                    {{ __('db.We use industry-standard measures, including encrypted password storage and access controls, to protect your information. No method of transmission or storage is 100% secure, but we work to protect your data appropriately.') }}
                 </p>
 
                 <h2>{{ __('db.7. Your Rights & Choices') }}</h2>

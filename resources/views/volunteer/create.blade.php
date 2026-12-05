@@ -1,4 +1,4 @@
-<x-guest-layout :title="__('db.Volunteer With Sallaamti')" :description="__('db.Serve the Muslim Ummah as a Sallaamti volunteer — teaching, tech, counseling, outreach and more.')">
+<x-guest-layout :title="__('db.Volunteer With Sallaamti')" :description="__('db.Serve the Muslim Ummah as a Sallaamti volunteer: teaching, tech, counseling, outreach and more.')">
 
     {{-- Page Hero --}}
     <section class="page-hero relative overflow-hidden flex items-center" style="min-height: 280px; background: linear-gradient(135deg, #0d6b6b 0%, #1a1a2e 100%);">
@@ -6,7 +6,7 @@
         <div class="max-w-7xl mx-auto px-4 py-16 relative z-10 text-center w-full">
             <span class="section-eyebrow" style="color: rgba(255,255,255,0.7)">{{ __('db.Join Our Team') }}</span>
             <h1 class="text-4xl md:text-5xl font-extrabold text-white mt-2 mb-3">🤝 {{ __('db.Volunteer with Sallaamti') }}</h1>
-            <p class="text-white/70 text-lg max-w-xl mx-auto">{{ __('db."The best of people are those who are most beneficial to people." — Prophet Muhammad ﷺ') }}</p>
+            <p class="text-white/70 text-lg max-w-xl mx-auto">{{ __('db."The best of people are those who are most beneficial to people." (Prophet Muhammad ﷺ)') }}</p>
         </div>
     </section>
 

@@ -107,6 +107,14 @@
                                 </select>
                             </div>
                             <div>
+                                <x-input-label for="interest" value="Lead for" />
+                                <select id="interest" name="interest" required class="border-gray-300 rounded-md shadow-sm w-full mt-1">
+                                    @foreach (\App\Models\Lead::INTERESTS as $value => $i)
+                                    <option value="{{ $value }}" {{ ($lead->interest ?? 'nikah') === $value ? 'selected' : '' }}>{{ $i[0] }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div>
                                 <x-input-label for="source" value="Source" />
                                 <select id="source" name="source" required class="border-gray-300 rounded-md shadow-sm w-full mt-1">
                                     @foreach (['facebook' => 'Facebook', 'instagram' => 'Instagram', 'whatsapp' => 'WhatsApp', 'website' => 'Website', 'phone' => 'Phone', 'referral' => 'Referral', 'manual' => 'Manual', 'other' => 'Other'] as $value => $label)
@@ -181,7 +189,9 @@
                 {{-- Side info --}}
                 <div class="space-y-4">
                     <div class="bg-white rounded-xl shadow-sm p-4 text-sm text-gray-500">
-                        <p>Added {{ $lead->created_at->format('d M Y') }} by {{ $lead->createdBy?->name ?? '—' }}</p>
+                        <p>Added {{ $lead->created_at->format('d M Y, g:i a') }} by {{ $lead->createdBy?->name ?? '—' }}</p>
+                        <p class="mt-1">Lead for: <span class="text-xs font-semibold px-2 py-0.5 rounded-full" style="{{ \App\Models\Lead::interestStyle($lead->interest) }}">{{ \App\Models\Lead::interestLabel($lead->interest) }}</span></p>
+                        <p class="mt-1">Created in: {{ \App\Models\Lead::originLabel($lead->origin) ?? 'Not recorded' }} · Source: {{ ucfirst($lead->source ?? '—') }}</p>
                         <p class="mt-1">Looking for: {{ $lead->looking_for ? str_replace('_', ' ', $lead->looking_for) : 'Unknown' }}</p>
                     </div>
                 </div>

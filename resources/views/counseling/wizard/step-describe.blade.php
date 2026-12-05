@@ -22,7 +22,7 @@
                 @endif
 
                 <h3 class="font-semibold text-gray-700 mb-1">{{ __('db.Tell us a bit more') }}</h3>
-                <p class="text-sm text-gray-500 mb-4">{{ __('db.A short summary helps your counselor prepare — you can share more detail during the session.') }}</p>
+                <p class="text-sm text-gray-500 mb-4">{{ __('db.A short summary helps your counselor prepare. You can share more detail during the session.') }}</p>
 
                 <form method="POST" action="{{ route('counseling.book.step.save', 'describe') }}" class="space-y-4">
                     @csrf

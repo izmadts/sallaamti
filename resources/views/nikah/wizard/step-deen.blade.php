@@ -24,12 +24,12 @@
                 <form method="POST" action="{{ route('nikah.create.step.save', 'deen') }}" class="space-y-6">
                     @csrf
 
-                    <x-nikah-section :title="__('db.Deen & Lifestyle')" icon="🕌" color="emerald" :description="__('db.These help us match you with someone at a similar stage of practice — Sect is required, the rest are optional, but the more you share, the better your matches.')">
+                    <x-nikah-section :title="__('db.Deen & Lifestyle')" icon="🕌" color="emerald" :description="__('db.These help us match you with someone at a similar stage of practice: Sect is required, the rest are optional, but the more you share, the better your matches.')">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div x-data="{ sect: '{{ old('sect', $data['sect'] ?? '') }}' }">
                                 <x-input-label for="sect" :value="__('db.Sect')" />
                                 <select id="sect" name="sect" x-model="sect" required class="border-gray-300 rounded-md shadow-sm w-full mt-1"
-                                    title="{{ __('db.Your school of thought — helps us match you with someone compatible.') }}">
+                                    title="{{ __('db.Your school of thought, helps us match you with someone compatible.') }}">
                                     <option value="">{{ __('db.Select Sect') }}</option>
                                     <option value="Sunni">{{ __('db.Sunni') }}</option>
                                     <option value="Shia">{{ __('db.Shia') }}</option>
@@ -45,9 +45,9 @@
                                 <x-input-label for="prayer_frequency" :value="__('db.Prayer (Salah) Regularity')" />
                                 @php $pf = old('prayer_frequency', $data['prayer_frequency'] ?? ''); @endphp
                                 <select id="prayer_frequency" name="prayer_frequency" class="border-gray-300 rounded-md shadow-sm w-full mt-1"
-                                    title="{{ __('db.How regularly you pray — helps match people at a similar stage of practice.') }}">
+                                    title="{{ __('db.How regularly you pray, helps match people at a similar stage of practice.') }}">
                                     <option value="">{{ __('db.Prefer not to say') }}</option>
-                                    <option value="always" {{ $pf === 'always' ? 'selected' : '' }}>{{ __('db.Always — 5 times a day') }}</option>
+                                    <option value="always" {{ $pf === 'always' ? 'selected' : '' }}>{{ __('db.Always, 5 times a day') }}</option>
                                     <option value="usually" {{ $pf === 'usually' ? 'selected' : '' }}>{{ __('db.Usually') }}</option>
                                     <option value="sometimes" {{ $pf === 'sometimes' ? 'selected' : '' }}>{{ __('db.Sometimes') }}</option>
                                     <option value="rarely" {{ $pf === 'rarely' ? 'selected' : '' }}>{{ __('db.Rarely') }}</option>
@@ -68,7 +68,7 @@
                                 <x-input-label for="smokes" :value="__('db.Smoking')" />
                                 @php $sm = old('smokes', $data['smokes'] ?? ''); @endphp
                                 <select id="smokes" name="smokes" class="border-gray-300 rounded-md shadow-sm w-full mt-1"
-                                    title="{{ __('db.Be honest — many members filter matches by this.') }}">
+                                    title="{{ __('db.Be honest, many members filter matches by this.') }}">
                                     <option value="">{{ __('db.Prefer not to say') }}</option>
                                     <option value="no" {{ $sm === 'no' ? 'selected' : '' }}>{{ __('db.No') }}</option>
                                     <option value="occasionally" {{ $sm === 'occasionally' ? 'selected' : '' }}>{{ __('db.Occasionally') }}</option>
@@ -89,7 +89,7 @@
                         </div>
                         <div class="mt-4 flex items-center gap-2">
                             <input type="checkbox" id="open_to_polygamy" name="open_to_polygamy" value="1" {{ old('open_to_polygamy', $data['open_to_polygamy'] ?? false) ? 'checked' : '' }} class="rounded"
-                                title="{{ __('db.Only check this if it genuinely applies to you — visible to everyone who views your profile.') }}">
+                                title="{{ __('db.Only check this if it genuinely applies to you, visible to everyone who views your profile.') }}">
                             <x-input-label for="open_to_polygamy" :value="__('db.I am open to a polygamous marriage (e.g. as/marrying a second wife)')" />
                         </div>
                     </x-nikah-section>

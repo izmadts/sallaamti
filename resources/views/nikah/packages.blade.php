@@ -5,7 +5,7 @@
 
             <div class="text-center mb-6 sm:mb-10">
                 <h1 class="text-2xl sm:text-3xl font-bold text-gray-800">{{ __('db.Nikah Counseling Packages') }}</h1>
-                <p class="text-sm sm:text-base text-gray-500 mt-2 max-w-2xl mx-auto">{{ __('db.Whether you want to manage your own search or have a dedicated consultant do the work for you — choose the level of support that fits you.') }}</p>
+                <p class="text-sm sm:text-base text-gray-500 mt-2 max-w-2xl mx-auto">{{ __('db.Whether you want to manage your own search or have a dedicated consultant do the work for you. Choose the level of support that fits you.') }}</p>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 items-start">
@@ -56,7 +56,7 @@
             </div>
 
             <p class="text-center text-xs text-gray-400 mt-6 sm:mt-10 max-w-2xl mx-auto">
-                {{ __('db.Proposal counts are a cap on how many candidates our consultants review and share with you, based on database availability and compatibility with your requirements — not a guarantee of matches. Prices and package details may be updated from time to time.') }}
+                {{ __('db.Proposal counts are a cap on how many candidates our consultants review and share with you, based on database availability and compatibility with your requirements, not a guarantee of matches. Prices and package details may be updated from time to time.') }}
             </p>
         </div>
     </div>

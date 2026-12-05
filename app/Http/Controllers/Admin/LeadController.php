@@ -91,6 +91,12 @@ class LeadController extends Controller
         if ($request->filled('city')) {
             $query->where('city', $request->city);
         }
+        if ($request->filled('interest')) {
+            $query->where('interest', $request->interest);
+        }
+        if ($request->filled('origin')) {
+            $query->where('origin', $request->origin);
+        }
 
         // Follow-ups that are due (the red "Follow-ups Due" card) always come
         // first, oldest due date first, so nobody waiting on a call-back gets
@@ -134,7 +140,7 @@ class LeadController extends Controller
         // column, computed as EXISTS/COUNT subqueries rather than N+1
         // per-row queries across a paginated list.
         $query = $this->filteredLeadsQuery($request)
-            ->with(['assignedTo', 'nikahProfile.user', 'nikahPackage'])
+            ->with(['assignedTo', 'createdBy:id,name', 'nikahProfile.user', 'nikahPackage'])
             ->withExists('requirement')
             ->withCount('shortlistItems')
             ->withExists(['consents as has_participation_consent' => fn ($q) => $q->active()->where('consent_type', 'matchmaking_participation')])
@@ -222,6 +228,7 @@ class LeadController extends Controller
             'email' => ['nullable', 'email', 'max:255'],
             'city' => ['nullable', 'string', 'max:80'],
             'looking_for' => ['nullable', 'in:self,family_member'],
+            'interest' => ['sometimes', 'required', 'in:' . implode(',', array_keys(Lead::INTERESTS))],
             'source' => ['required', 'in:facebook,instagram,whatsapp,website,phone,referral,manual,other'],
             'assigned_to' => ['nullable', 'exists:users,id'],
             'notes' => ['nullable', 'string', 'max:2000'],
@@ -332,6 +339,7 @@ class LeadController extends Controller
             'email' => ['nullable', 'email', 'max:255'],
             'city' => ['nullable', 'string', 'max:80'],
             'looking_for' => ['nullable', 'in:self,family_member'],
+            'interest' => ['sometimes', 'required', 'in:' . implode(',', array_keys(Lead::INTERESTS))],
             'source' => ['required', 'in:facebook,instagram,whatsapp,website,phone,referral,manual,other'],
             'status' => ['required', \App\Models\Lead::statusRule()],
             'assigned_to' => ['nullable', 'exists:users,id'],

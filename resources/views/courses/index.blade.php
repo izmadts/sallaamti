@@ -15,7 +15,7 @@
                         {{ __('db.Self-Paced Courses') }}
                     </h1>
                     <p class="text-white/70 text-lg max-w-xl">
-                        {{ __('db.Structured Quran courses — Naazira, Tajweed, Translation, Arabic Grammar, Seerah & Hadith. Learn at your own pace, earn a certificate.') }}
+                        {{ __('db.Structured Quran courses: Naazira, Tajweed, Translation, Arabic Grammar, Seerah & Hadith. Learn at your own pace, earn a certificate.') }}
                     </p>
                 </div>
                 <div class="hidden lg:flex justify-end gap-4">
@@ -228,7 +228,7 @@
                         <a href="{{ route('courses.show', $course) }}"
                             class="block text-center py-2.5 rounded-xl text-sm font-semibold transition-all border-2"
                             style="border-color: #0d6b6b; color: #0d6b6b">
-                            {{ __('db.Enroll Now — Free') }}
+                            {{ __('db.Enroll Now: Free') }}
                         </a>
                         @else
                         <a href="{{ route('register') }}"

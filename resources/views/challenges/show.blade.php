@@ -73,9 +73,61 @@
                             @endif
                         @endif
                     @endguest
+                        <a href="{{ $challenge->whatsappGroupUrl() }}" target="_blank" rel="noopener" class="font-semibold rounded-xl text-center" style="background:#128c7e; color:#fff; padding:12px"><i class="fab fa-whatsapp"></i> واٹس ایپ گروپ جوائن کریں · Join WhatsApp group</a>
                         <a href="{{ $share }}" target="_blank" rel="noopener" class="font-semibold rounded-xl text-center" style="background:#25d366; color:#fff; padding:12px">واٹس ایپ پر دوستوں کو بلائیں</a>
                         <a href="{{ \App\Models\Challenge::playUrl('challenge_page') }}" target="_blank" rel="noopener" class="font-semibold rounded-xl text-center" style="border:2px solid #d4a017; color:#8a6d1c; padding:12px">سلامتی ایپ ڈاؤن لوڈ کریں (گوگل پلے)</a>
                     </div>
+                </div>
+            </div>
+
+            @php
+                $rulesUr = $challenge->rulesList('ur');
+                $rulesEn = $challenge->rulesList('en');
+                $group = $challenge->whatsappGroupUrl();
+                $social = \App\Models\Challenge::socialLinks();
+                $icons = [
+                    'whatsapp_channel' => ['fab fa-whatsapp', '#25D366', 'WhatsApp Channel'],
+                    'facebook' => ['fab fa-facebook-f', '#1877F2', 'Facebook'],
+                    'instagram' => ['fab fa-instagram', '#E1306C', 'Instagram'],
+                    'youtube' => ['fab fa-youtube', '#FF0000', 'YouTube'],
+                    'tiktok' => ['fab fa-tiktok', '#000000', 'TikTok'],
+                ];
+            @endphp
+            @if ($rulesUr || $rulesEn)
+                <div class="grid md:grid-cols-2 gap-4 mt-8">
+                    @if ($rulesUr)
+                        <div class="rounded-2xl bg-white" style="border:1px solid #e5e7eb; padding:18px">
+                            <h2 class="font-bold mb-3" style="color:#065f46; font-size:20px">چیلنج کے اصول</h2>
+                            <ol style="list-style:decimal; padding-right:20px; line-height:2; color:#374151">
+                                @foreach ($rulesUr as $rule)<li>{{ $rule }}</li>@endforeach
+                            </ol>
+                        </div>
+                    @endif
+                    @if ($rulesEn)
+                        <div class="rounded-2xl bg-white" dir="ltr" style="border:1px solid #e5e7eb; padding:18px">
+                            <h2 class="font-bold mb-3" style="color:#065f46; font-size:20px">Challenge rules</h2>
+                            <ol style="list-style:decimal; padding-left:20px; line-height:1.8; color:#374151">
+                                @foreach ($rulesEn as $rule)<li>{{ $rule }}</li>@endforeach
+                            </ol>
+                        </div>
+                    @endif
+                </div>
+            @endif
+
+            <div class="rounded-2xl mt-6 text-center" style="background:#022c22; color:#fdf6e3; padding:20px">
+                @if ($group)
+                    <a href="{{ $group }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 font-semibold rounded-xl" style="background:#25d366; color:#fff; padding:12px 22px">
+                        <i class="fab fa-whatsapp text-xl"></i> واٹس ایپ گروپ میں شامل ہوں · Join the WhatsApp group
+                    </a>
+                @endif
+                <p class="mt-4 mb-3" style="font-size:14px">ہمیں فالو کریں · Follow us</p>
+                <div class="flex justify-center flex-wrap gap-3">
+                    @foreach ($social as $key => $url)
+                        <a href="{{ $url }}" target="_blank" rel="noopener" aria-label="{{ $icons[$key][2] }}" title="{{ $icons[$key][2] }}"
+                           class="inline-flex items-center justify-center rounded-full" style="width:44px; height:44px; background:{{ $icons[$key][1] }}; color:#fff">
+                            <i class="{{ $icons[$key][0] }}"></i>
+                        </a>
+                    @endforeach
                 </div>
             </div>
         </div>

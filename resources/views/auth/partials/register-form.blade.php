@@ -73,7 +73,7 @@
     <div x-data="{ nikah: {{ $initNikah ? 'true' : 'false' }}, quran: {{ $initQuran ? 'true' : 'false' }}, counseling: {{ $initCounseling ? 'true' : 'false' }}, skills: {{ $initSkills ? 'true' : 'false' }} }">
         <label class="auth-label">
             {{ __('db.What brings you to Sallaamti?') }}
-            <span class="text-gray-400 block text-xs mt-0.5 font-normal">{{ __('db.Pick one or more — we\'ll take you straight there after you sign up.') }}</span>
+            <span class="text-gray-400 block text-xs mt-0.5 font-normal">{{ __('db.Pick one or more. We\'ll take you straight there after you sign up.') }}</span>
         </label>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2">
             <label class="relative flex flex-col items-center gap-1 py-3 px-1 rounded-xl border-2 cursor-pointer transition text-center"
@@ -114,7 +114,7 @@
             </label>
         </div>
         <p class="text-[11px] text-gray-400 mt-2 leading-relaxed">
-            💡 {{ __('db.Tap an icon anytime to turn that module on or off — nothing is ever deleted, and you can always change this again later from your profile or the topbar.') }}
+            💡 {{ __('db.Tap an icon anytime to turn that module on or off. Nothing is ever deleted, and you can always change this again later from your profile or the topbar.') }}
         </p>
     </div>
 

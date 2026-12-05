@@ -30,7 +30,7 @@
                         @empty
                         <div class="text-center py-16">
                             <div class="text-5xl mb-3 opacity-40">🔖</div>
-                            <p class="text-gray-500">{{ __('db.Nothing saved yet — tap Save on any post to keep it here.') }}</p>
+                            <p class="text-gray-500">{{ __('db.Nothing saved yet. Tap Save on any post to keep it here.') }}</p>
                         </div>
                         @endforelse
                     </div>
