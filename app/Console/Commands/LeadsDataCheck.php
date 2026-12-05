@@ -29,7 +29,7 @@ class LeadsDataCheck extends Command
 
         // ---- 1 ----
         $linkedProfileIds = Lead::whereNotNull('nikah_profile_id')->pluck('nikah_profile_id')->flip();
-        $leadPhoneKeys = Lead::whereNotNull('phone')->pluck('phone')->map(fn ($p) => Lead::phoneKey($p))->filter()->flip();
+        $leadPhoneKeys = Lead::where('interest', 'nikah')->whereNotNull('phone')->pluck('phone')->map(fn ($p) => Lead::phoneKey($p))->filter()->flip();
         $appUserIds = $this->appUserIds();
 
         $sources = ['app' => 0, 'website' => 0, 'nikah_counselor' => 0, 'admin' => 0];
@@ -85,7 +85,7 @@ class LeadsDataCheck extends Command
         });
 
         $matches = [];
-        Lead::whereNull('nikah_profile_id')->whereNotNull('phone')->orderBy('id')->chunk(500, function ($leads) use ($byKey, &$matches) {
+        Lead::whereNull('nikah_profile_id')->where('interest', 'nikah')->whereNotNull('phone')->orderBy('id')->chunk(500, function ($leads) use ($byKey, &$matches) {
             foreach ($leads as $lead) {
                 $uid = $byKey[Lead::phoneKey($lead->phone)] ?? null;
                 if ($uid) {

@@ -356,7 +356,9 @@ class Lead extends Model
         return self::where(function ($q) use ($profile, $key) {
             $q->where('nikah_profile_id', $profile->id);
             if ($key) {
-                $q->orWhere(fn ($qq) => $qq->whereNull('nikah_profile_id')->where('phone', 'like', '%' . $key));
+                // Phone matches only for Nikah leads: a Quran or challenge lead
+                // with the same number is not about this profile (5 Dec 2026).
+                $q->orWhere(fn ($qq) => $qq->whereNull('nikah_profile_id')->where('interest', 'nikah')->where('phone', 'like', '%' . $key));
             }
         })->get();
     }
@@ -396,7 +398,7 @@ class Lead extends Model
         }
         $profile = $user->nikahProfile ?? null;
         $status = self::statusFromProfile($profile, true);
-        foreach (self::whereNull('nikah_profile_id')->where('phone', 'like', '%' . $key)->get() as $lead) {
+        foreach (self::whereNull('nikah_profile_id')->where('interest', 'nikah')->where('phone', 'like', '%' . $key)->get() as $lead) {
             $lead->applyAutoStatus($status);
         }
     }
@@ -423,7 +425,8 @@ class Lead extends Model
             // in-memory model has no status — which skipped this sync and left
             // such leads at New even with a verified profile (30 Nov 2026).
             $lead->status ??= 'new';
-            if (!in_array($lead->status, self::AUTO_FROM_STATUSES, true)) {
+            // Statuses follow the Nikah account/profile, so only Nikah leads.
+            if (($lead->interest ?? 'nikah') !== 'nikah' || !in_array($lead->status, self::AUTO_FROM_STATUSES, true)) {
                 return;
             }
 

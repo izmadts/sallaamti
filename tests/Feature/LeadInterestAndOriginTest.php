@@ -53,6 +53,8 @@ test('the leads table shows purpose, origin and time and filters by them', funct
 });
 
 test('public pages render after the text clean-up, with the whatsapp group in the footer', function () {
+    // Blank setting: the official group is used (another test may have set one).
+    \App\Models\Setting::set('challenge_whatsapp_group', '', 'social');
     foreach (['/', '/about'] as $url) {
         $this->get($url)->assertOk()->assertSee('chat.whatsapp.com/DV0lQQZAiluBqqEMZl1sLf');
     }

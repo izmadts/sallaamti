@@ -104,7 +104,7 @@ class SyncLeadStatuses extends Command
         }
 
         $changes = [];
-        Lead::with('nikahProfile')->whereIn('status', $statuses)->orderBy('id')->chunk(500, function ($leads) use ($byKey, $autoMatchedIds, $dry, &$changes) {
+        Lead::with('nikahProfile')->where('interest', 'nikah')->whereIn('status', $statuses)->orderBy('id')->chunk(500, function ($leads) use ($byKey, $autoMatchedIds, $dry, &$changes) {
             foreach ($leads as $lead) {
                 if ($lead->status === 'matched' && !in_array($lead->id, $autoMatchedIds, true)) {
                     continue; // set by staff: keep

@@ -38,6 +38,9 @@ class AppServiceProvider extends ServiceProvider
         // they already return 'mail'/'database'.
         Notification::extend('webpush', fn ($app) => $app->make(WebPushChannel::class));
 
+        // Quran admissions, counseling bookings and challenge joins become leads.
+        \App\Support\ModuleLeads::register();
+
         // Throttles SendBulkEmailJob/SendBulkWhatsappJob (admin bulk
         // messaging) regardless of campaign size — 15/minute keeps Gmail
         // SMTP (500/day cap) comfortably safe even sending non-stop for
