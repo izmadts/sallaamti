@@ -153,7 +153,11 @@ class Challenge extends Model
     {
         $text = $lang === 'en' ? $this->rules_en : $this->rules;
 
-        return array_values(array_filter(array_map('trim', preg_split('/\R/', (string) $text))));
+        // Split on real line breaks only. A bare /\R/ (no /u) also matched the
+        // byte 0x85 inside Urdu letters like "م", cutting them in half: the
+        // web page showed broken letters and the app API failed to encode
+        // the JSON (500), 5 Dec 2026.
+        return array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) $text))));
     }
 
     // Official Sallaamti WhatsApp group (owner, 5 Dec 2026): details and queries.
