@@ -211,6 +211,18 @@ class MemberSocial
         ];
     }
 
+    /** "Urdu · English" titles: the viewer's side, else the other side. */
+    public static function titleFor(string $title, string $lang): string
+    {
+        if (! str_contains($title, '·')) {
+            return trim($title);
+        }
+        $parts = array_map('trim', explode('·', $title, 2));
+        $pick = $parts[$lang === 'en' ? 1 : 0] ?? '';
+
+        return $pick !== '' ? $pick : ($parts[0] !== '' ? $parts[0] : ($parts[1] ?? ''));
+    }
+
     /** A member in a list (followers, requests). */
     public static function card(User $u, ?User $viewer, bool $api = true): array
     {
@@ -248,7 +260,8 @@ class MemberSocial
             return $out + ['city' => null, 'bio' => null, 'level' => null, 'admin_badges' => [], 'donor_badges' => [], 'certificates' => [], 'badges' => [], 'modules' => [], 'posts' => []];
         }
 
-        $journey = MemberJourney::for($target, $lang);
+        // Cached for 5 minutes, like the dashboard (the profile took ~10 s).
+        $journey = MemberJourney::cachedFor($target, $lang) ?? MemberJourney::for($target, $lang);
         $showAch = $isMe || $privacy['show_achievements'];
 
         $certificates = $showAch
@@ -256,7 +269,7 @@ class MemberSocial
                 ->map(fn (Certificate $c) => [
                     'id' => $c->id,
                     // "Urdu · English" titles: the viewer's language.
-                    'title' => str_contains((string) $c->title, ' · ') ? explode(' · ', $c->title, 2)[$lang === 'en' ? 1 : 0] : $c->title,
+                    'title' => self::titleFor((string) $c->title, $lang) ?: self::titleFor((string) ($c->course?->title ?? ''), $lang) ?: ($lang === 'en' ? 'Certificate' : 'سرٹیفکیٹ'),
                     'number' => $c->certificate_number,
                     'issued_at' => $c->issued_at?->toDateString(),
                     'verify_url' => url('/verify-certificate/' . $c->certificate_number),

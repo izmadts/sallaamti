@@ -156,3 +156,10 @@ test('the app can set the profile bio, and the profile shows it', function () {
     $this->actingAs(member(), 'sanctum')->getJson("/api/v1/members/{$m->id}")->assertJsonPath('profile.bio', 'Quran student from Lahore');
     $this->actingAs($m, 'sanctum')->patchJson('/api/v1/me/privacy', ['public_bio' => str_repeat('x', 301)])->assertStatus(422);
 });
+
+test('certificate titles never come out empty in either language', function () {
+    expect(MemberSocial::titleFor('توحید · Tawheed', 'en'))->toBe('Tawheed')
+        ->and(MemberSocial::titleFor('توحید · Tawheed', 'ur'))->toBe('توحید')
+        ->and(MemberSocial::titleFor('Quran Course · ', 'en'))->toBe('Quran Course')
+        ->and(MemberSocial::titleFor('Sallaamti Volunteer ID', 'en'))->toBe('Sallaamti Volunteer ID');
+});
