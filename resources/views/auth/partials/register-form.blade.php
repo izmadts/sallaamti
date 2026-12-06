@@ -3,6 +3,7 @@
      never drift apart. --}}
 <form method="POST" action="{{ route('register') }}" class="space-y-4">
     @csrf
+    @include('partials.recaptcha-field', ['action' => 'register'])
     <input type="hidden" name="module" value="{{ old('module', request('module')) }}">
     @php
         $moduleParam = old('module', request('module'));

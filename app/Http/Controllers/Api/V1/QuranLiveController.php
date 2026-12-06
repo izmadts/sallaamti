@@ -166,7 +166,7 @@ class QuranLiveController extends Controller
     {
         return [
             'guardian_name' => ['required', 'string', 'max:255'],
-            'whatsapp_number' => ['required', 'string', 'max:30'],
+            'whatsapp_number' => ['required', 'string', 'max:30', new \App\Rules\NotFakePhoneNumber()],
             'country' => ['required', 'string', 'max:100'],
             'city_state' => ['nullable', 'string', 'max:100'],
             'student_name' => [
@@ -199,6 +199,11 @@ class QuranLiveController extends Controller
         $validated = $request->validate($this->admissionRules($course), [
             'student_name.unique' => 'You already have an admission under this name for this course. Use a different name if this is a different child.',
         ]);
+
+        // Fake admissions (6 Dec 2026): a daily cap per account.
+        if (QuranAdmission::dailyLimitReachedFor((int) $request->user()->id)) {
+            return response()->json(['message' => __('db.You have sent the most admissions allowed for today. Please try again tomorrow, or contact us on WhatsApp.')], 429);
+        }
 
         $validated['learned_quran_before'] = $request->boolean('learned_quran_before');
         $validated['declaration_accepted'] = true;

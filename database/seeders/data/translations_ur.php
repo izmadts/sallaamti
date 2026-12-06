@@ -876,4 +876,8 @@ return [
     'Your account has been deactivated. Please contact support.' => 'آپ کا اکاؤنٹ غیر فعال کر دیا گیا ہے۔ براہ کرم سپورٹ سے رابطہ کریں۔',
     'This course is still being prepared. You can complete it and request a certificate once our team approves it.' => 'یہ کورس ابھی تیار ہو رہا ہے۔ ہماری ٹیم کی منظوری کے بعد آپ اسے مکمل کر کے سرٹیفکیٹ کی درخواست دے سکیں گے۔',
     'Join our WhatsApp group' => 'ہمارا واٹس ایپ گروپ جوائن کریں',
+    'Please enter a real WhatsApp number, so we can send you the class link.' => 'براہ کرم اپنا اصل واٹس ایپ نمبر لکھیں تاکہ ہم آپ کو کلاس کا لنک بھیج سکیں۔',
+    'We could not confirm this submission. Please try again.' => 'ہم اس فارم کی تصدیق نہیں کر سکے۔ براہ کرم دوبارہ کوشش کریں۔',
+    'You have sent the most admissions allowed for today. Please try again tomorrow, or contact us on WhatsApp.' => 'آج کے لیے آپ زیادہ سے زیادہ داخلے بھیج چکے ہیں۔ براہ کرم کل دوبارہ کوشش کریں یا واٹس ایپ پر ہم سے رابطہ کریں۔',
+    'We could not confirm this sign-up. Please try again.' => 'ہم اس رجسٹریشن کی تصدیق نہیں کر سکے۔ براہ کرم دوبارہ کوشش کریں۔',
 ];

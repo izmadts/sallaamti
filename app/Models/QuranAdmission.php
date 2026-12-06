@@ -53,6 +53,15 @@ class QuranAdmission extends Model
         ];
     }
 
+    // Owner (6 Dec 2026, fake admissions): at most this many admissions per
+    // account in 24 hours, on the website and in the app.
+    public const DAILY_LIMIT = 3;
+
+    public static function dailyLimitReachedFor(int $userId): bool
+    {
+        return static::where('user_id', $userId)->where('created_at', '>=', now()->subDay())->count() >= self::DAILY_LIMIT;
+    }
+
     public function course()
     {
         return $this->belongsTo(QuranLiveCourse::class, 'quran_live_course_id');

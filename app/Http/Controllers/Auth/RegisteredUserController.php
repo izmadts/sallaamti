@@ -44,6 +44,13 @@ class RegisteredUserController extends Controller
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
+        // Bots (6 Dec 2026): reCAPTCHA v3 on sign-up. A lower score bar than
+        // the contact form, so no real visitor is turned away.
+        if (! \App\Support\Recaptcha::verify($request->input('recaptcha_token'), 'register', 0.3)) {
+            return back()->withInput($request->except('password', 'password_confirmation'))
+                ->withErrors(['identifier' => __('db.We could not confirm this sign-up. Please try again.')]);
+        }
+
         $identifier = trim($request->identifier);
         $isEmail = (bool) filter_var($identifier, FILTER_VALIDATE_EMAIL);
 
