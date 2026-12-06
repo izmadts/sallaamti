@@ -20,6 +20,14 @@ class JourneyController extends Controller
         return response()->json(['journey' => MemberJourney::cachedFor($request->user()) ?? MemberJourney::for($request->user())]);
     }
 
+    // Daily task "read today's verse or hadith": the app's "I've read it" button.
+    public function markRead(Request $request): JsonResponse
+    {
+        \App\Services\DailyTasks::mark($request->user()->id, 'read');
+
+        return response()->json(['journey' => MemberJourney::for($request->user())]);
+    }
+
     public function attendance(Request $request): JsonResponse
     {
         MemberJourney::recordAttendance($request->user(), $request->input('source') === 'web' ? 'web' : 'app');

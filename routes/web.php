@@ -238,6 +238,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         return view('journey.show', ['j' => \App\Services\MemberJourney::for(auth()->user(), 'ur')]);
     })->name('journey.show');
+    // Daily task "read today's verse or hadith" on the website.
+    Route::post('/my-journey/read', function () {
+        \App\Services\DailyTasks::mark(auth()->id(), 'read');
+
+        return back()->with('status', 'ماشاءاللہ! آج کا کام مکمل ہو گیا۔');
+    })->middleware('throttle:20,1')->name('journey.tasks.read');
 
     // A user can hold more than one staff role at once (e.g. counselor +
     // matchmaker). The generic /dashboard above always resolves to a single

@@ -99,6 +99,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard.index');
         // «سلامتی کا سفر»: levels, stars, badges (owner, 2 Dec 2026)
         Route::get('journey', [JourneyController::class, 'show'])->name('journey.show');
+        Route::post('journey/tasks/read', [JourneyController::class, 'markRead'])->middleware('throttle:20,1')->name('journey.tasks.read');
         Route::post('attendance', [JourneyController::class, 'attendance'])->middleware('throttle:20,1')->name('attendance.store');
         Route::get('avatar/{user}', [AvatarController::class, 'show'])->name('avatar');
 

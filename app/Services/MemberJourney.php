@@ -171,6 +171,7 @@ class MemberJourney
             ['key' => 'nikah_verified', 'label_ur' => 'تصدیق شدہ نکاح پروفائل', 'count' => ($nikah?->verification_status === 'verified') ? 1 : 0, 'stars' => ($nikah?->verification_status === 'verified') ? 30 : 0],
             ['key' => 'volunteer', 'label_ur' => 'رضاکار (منظور شدہ)', 'count' => $volunteer ? 1 : 0, 'stars' => $volunteer ? 30 : 0],
             ['key' => 'wall_duas', 'label_ur' => 'وال پر دعائیں', 'count' => $duas, 'stars' => min(30, $duas * 3)],
+            ['key' => 'daily_tasks', 'label_ur' => 'روز کے کام', 'count' => 0, 'stars' => DailyTasks::totalStars($uid)],
             ['key' => 'donations', 'label_ur' => 'صدقہ و عطیات', 'count' => $donations->count(), 'stars' => $donationStars],
             ['key' => 'membership', 'label_ur' => 'رکنیت کی سالگرہ', 'count' => $memberDays, 'stars' => ($memberDays >= 30 ? 10 : 0) + ($memberDays >= 100 ? 30 : 0) + ($memberDays >= 365 ? 100 : 0) + ($memberDays >= 1000 ? 300 : 0)],
         ];
@@ -211,6 +212,7 @@ class MemberJourney
             'member_since' => $user->created_at?->toDateString(),
             'attendance' => ['days' => $attendanceDays, 'streak' => $attendanceStreak, 'today' => self::attendedOn($uid, $today)],
             'stars_breakdown' => array_values(array_filter($parts, fn ($p) => $p['stars'] > 0)),
+            'daily' => DailyTasks::todayFor($user, $lang),
             'modules' => $modules,
             'badges' => $badges,
             'badges_earned' => count(array_filter($badges, fn ($b) => $b['earned'])),
@@ -234,6 +236,7 @@ class MemberJourney
         'وال پر دعائیں' => 'Duas on the Wall',
         'رکنیت کی سالگرہ' => 'Membership milestones',
         'صدقہ و عطیات' => 'Donations',
+        'روز کے کام' => 'Daily tasks',
         'قرآن کورس' => 'Quran courses',
         'لائیو کلاس' => 'Live classes',
         'نکاح پروفائل' => 'Nikah profile',
