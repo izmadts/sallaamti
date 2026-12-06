@@ -55,6 +55,14 @@ class QuranCoursesSeeder extends Seeder
                 $course->update(['title' => $data['title'], 'description' => $data['description']]);
             }
 
+            // Cover (6 Dec 2026): only while the course has none, so a cover the
+            // admin uploads is never replaced.
+            if (! $course->thumbnail && File::exists("{$dir}/cover.png")) {
+                $cover = "courses/thumbnails/{$slug}.png";
+                Storage::disk('public')->put($cover, File::get("{$dir}/cover.png"));
+                $course->forceFill(['thumbnail' => $cover])->save();
+            }
+
             // A quiz belongs either to one lesson (lesson_id) or to the course
             // itself (course_id, the final test): both columns are unique.
             $quizIds = Quiz::where('course_id', $course->id)

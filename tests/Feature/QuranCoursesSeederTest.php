@@ -22,7 +22,9 @@ test('the three quran courses are seeded hidden with a pdf and quiz per lesson',
         expect($course->is_published)->toBeFalse()
             ->and($course->completion_approved_at)->toBeNull()
             ->and($course->track)->toBe('quran')
-            ->and($course->lessons()->count())->toBe($lessons);
+            ->and($course->lessons()->count())->toBe($lessons)
+            ->and($course->thumbnail)->toBe("courses/thumbnails/{$slug}.png");
+        Storage::disk('public')->assertExists($course->thumbnail);
 
         foreach ($course->lessons as $lesson) {
             Storage::disk('public')->assertExists($lesson->file_path);
@@ -43,7 +45,9 @@ test('the three quran courses are seeded hidden with a pdf and quiz per lesson',
     expect($l1->content)->toContain($ayat['112:1']['arabic'])->toContain('https://quran.com/112/1');
     expect(Course::where('slug', 'adab-e-quran')->first()->lessons()->where('content', 'like', '%sunnah.com/bukhari:5027%')->exists())->toBeTrue();
 
-    // Re-running refreshes without duplicating.
+    // Re-running refreshes without duplicating, and keeps a cover the admin uploaded.
+    Course::where('slug', 'adab-e-quran')->update(['thumbnail' => 'courses/thumbnails/admin-upload.webp']);
     $this->seed(QuranCoursesSeeder::class);
+    expect(Course::where('slug', 'adab-e-quran')->value('thumbnail'))->toBe('courses/thumbnails/admin-upload.webp');
     expect(Course::count())->toBe(3)->and(Lesson::count())->toBe(20);
 });
