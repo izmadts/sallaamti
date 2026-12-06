@@ -2,12 +2,12 @@
     <x-slot name="header"><h2 class="font-semibold text-xl text-gray-800 leading-tight">سلامتی کا سفر</h2></x-slot>
     <div dir="rtl" class="max-w-3xl mx-auto px-4 py-6">
         <div class="rounded-2xl shadow-sm" style="background:linear-gradient(135deg,#065f46,#022c22); border:1px solid #d4a017; padding:22px; color:#fdf6e3; text-align:center">
-            <div style="width:110px; height:110px; margin:0 auto; border-radius:50%; border:6px solid #d4a017; display:flex; align-items:center; justify-content:center; font-size:52px; font-weight:800; color:#f0d28c">{{ $j['level']['number'] }}</div>
-            <div style="font-size:24px; font-weight:800; color:#f0d28c; margin-top:10px">لیول {{ $j['level']['number'] }} · {{ $j['level']['name_ur'] }}</div>
+            <div style="width:110px; height:110px; margin:0 auto; border-radius:50%; border:6px solid {{ $j['level']['tier_color'] ?? '#d4a017' }}; display:flex; align-items:center; justify-content:center; font-size:{{ $j['level']['number'] >= 100 ? 40 : 52 }}px; font-weight:800; color:#f0d28c">{{ $j['level']['number'] }}</div>
+            <div style="font-size:24px; font-weight:800; color:#f0d28c; margin-top:10px">لیول {{ $j['level']['number'] }} / {{ $j['level']['max'] ?? 100 }} · {{ $j['level']['name_ur'] }}</div>
             <div style="font-size:18px; margin-top:4px">⭐ {{ number_format($j['stars']) }} ستارے</div>
             @if ($j['level']['next_min'])
                 <div style="background:rgba(255,255,255,.2); border-radius:8px; height:10px; margin:12px auto 4px; max-width:420px"><div style="background:#d4a017; height:10px; border-radius:8px; width:{{ min(100, round(($j['stars'] - $j['level']['min']) * 100 / max(1, $j['level']['next_min'] - $j['level']['min']))) }}%"></div></div>
-                <div style="font-size:13px; opacity:.85">اگلے لیول «{{ $j['level']['next_name_ur'] }}» تک {{ $j['level']['to_next'] }} ستارے</div>
+                <div style="font-size:13px; opacity:.85">اگلے لیول ({{ $j['level']['next_number'] }}) تک {{ $j['level']['to_next'] }} ستارے</div>
             @endif
             <div style="font-size:12px; opacity:.7; margin-top:8px">{{ $j['note_ur'] }}</div>
         </div>

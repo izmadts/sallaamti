@@ -13,22 +13,51 @@ use Illuminate\Support\Facades\Schema;
  * badges, computed from what the member really did on Sallaamti.
  * Rules (plan section 2 + 13): stars come from learning, khidmat and showing up;
  * worship itself earns a badge only (no stars, never public); no stars for
- * donations, comments or likes. A level is a measure of activity, not of piety.
+ * comments or likes. A level is a measure of activity, not of piety.
+ * Owner, 5 Dec 2026 (levels plan): 100 levels in 10 coloured tiers, each tier
+ * harder than the one before; confirmed donations earn 1 star per Rs 50 (the
+ * amount itself is never shown to anyone else).
  */
 class MemberJourney
 {
-    public const LEVELS = [
-        1 => ['ur' => 'نیا مسافر', 'en' => 'New traveller', 'min' => 0],
-        2 => ['ur' => 'قدم بہ قدم', 'en' => 'Step by step', 'min' => 50],
-        3 => ['ur' => 'طالب', 'en' => 'Seeker', 'min' => 150],
-        4 => ['ur' => 'ساتھی', 'en' => 'Companion', 'min' => 300],
-        5 => ['ur' => 'مددگار', 'en' => 'Helper', 'min' => 500],
-        6 => ['ur' => 'روشن قدم', 'en' => 'Bright step', 'min' => 800],
-        7 => ['ur' => 'رہنما', 'en' => 'Guide', 'min' => 1200],
-        8 => ['ur' => 'معمار', 'en' => 'Builder', 'min' => 1800],
-        9 => ['ur' => 'سفیرِ سلامتی', 'en' => 'Sallaamti ambassador', 'min' => 2600],
-        10 => ['ur' => 'ستارۂ سلامتی', 'en' => 'Sallaamti star', 'min' => 3600],
+    // Ten tiers of ten levels. 'step' = stars needed for each level inside the
+    // tier, so every tier is harder than the one before (level 100 = 51,450).
+    public const TIERS = [
+        1 => ['ur' => 'مسافر', 'en' => 'Traveller', 'key' => 'emerald', 'color' => '#10b981', 'step' => 50],
+        2 => ['ur' => 'طالب', 'en' => 'Seeker', 'key' => 'turquoise', 'color' => '#14b8a6', 'step' => 100],
+        3 => ['ur' => 'ساتھی', 'en' => 'Companion', 'key' => 'blue', 'color' => '#3b82f6', 'step' => 200],
+        4 => ['ur' => 'مددگار', 'en' => 'Helper', 'key' => 'purple', 'color' => '#8b5cf6', 'step' => 300],
+        5 => ['ur' => 'روشن قدم', 'en' => 'Bright step', 'key' => 'silver', 'color' => '#cbd5e1', 'step' => 400],
+        6 => ['ur' => 'رہنما', 'en' => 'Guide', 'key' => 'gold', 'color' => '#d4a017', 'step' => 500],
+        7 => ['ur' => 'معمار', 'en' => 'Builder', 'key' => 'rose_gold', 'color' => '#e8a598', 'step' => 600],
+        8 => ['ur' => 'سفیر', 'en' => 'Ambassador', 'key' => 'ruby', 'color' => '#e11d48', 'step' => 800],
+        9 => ['ur' => 'ستارہ', 'en' => 'Star', 'key' => 'diamond', 'color' => '#7dd3fc', 'step' => 1000],
+        10 => ['ur' => 'نورِ سلامتی', 'en' => 'Noor of Sallaamti', 'key' => 'noor', 'color' => '#fde68a', 'step' => 1200],
     ];
+
+    public const MAX_LEVEL = 100;
+
+    // Stars for donations: 1 star for every full Rs 50 of a confirmed donation.
+    public const RUPEES_PER_STAR = 50;
+
+    private static ?array $levels = null;
+
+    /** @return array<int, array{min: int, tier: int}> level => minimum stars and tier */
+    public static function levels(): array
+    {
+        if (self::$levels === null) {
+            $min = 0;
+            for ($n = 1; $n <= self::MAX_LEVEL; $n++) {
+                $tier = intdiv($n - 1, 10) + 1;
+                if ($n > 1) {
+                    $min += self::TIERS[$tier]['step'];
+                }
+                self::$levels[$n] = ['min' => $min, 'tier' => $tier];
+            }
+        }
+
+        return self::$levels;
+    }
 
     public static function recordAttendance(User $user, string $source = 'app'): void
     {
@@ -63,21 +92,29 @@ class MemberJourney
 
     public static function levelFor(int $stars): array
     {
+        $levels = self::levels();
         $level = 1;
-        foreach (self::LEVELS as $n => $l) {
+        foreach ($levels as $n => $l) {
             if ($stars >= $l['min']) {
                 $level = $n;
             }
         }
-        $next = self::LEVELS[$level + 1] ?? null;
+        $tier = self::TIERS[$levels[$level]['tier']];
+        $next = $levels[$level + 1] ?? null;
+        $nextTier = $next ? self::TIERS[$next['tier']] : null;
 
         return [
             'number' => $level,
-            'name_ur' => self::LEVELS[$level]['ur'],
-            'name_en' => self::LEVELS[$level]['en'],
-            'min' => self::LEVELS[$level]['min'],
+            'max' => self::MAX_LEVEL,
+            'tier' => $levels[$level]['tier'],
+            'tier_key' => $tier['key'],
+            'tier_color' => $tier['color'],
+            'name_ur' => $tier['ur'],
+            'name_en' => $tier['en'],
+            'min' => $levels[$level]['min'],
             'next_number' => $next ? $level + 1 : null,
-            'next_name_ur' => $next['ur'] ?? null,
+            'next_name_ur' => $nextTier['ur'] ?? null,
+            'next_name_en' => $nextTier['en'] ?? null,
             'next_min' => $next['min'] ?? null,
             'to_next' => $next ? max(0, $next['min'] - $stars) : 0,
         ];
@@ -111,6 +148,10 @@ class MemberJourney
         $volunteer = $count('volunteer_applications', fn ($q) => $q->where('user_id', $uid)->where('status', 'approved')) > 0;
         $duas = $count('dua_requests', fn ($q) => $q->where('user_id', $uid)->where('status', 'approved'));
         $profileComplete = $user->avatar && $user->phone && $user->email && $user->city;
+        $donations = Schema::hasTable('donations')
+            ? DB::table('donations')->where('user_id', $uid)->where('payment_status', 'confirmed')->pluck('amount')
+            : collect();
+        $donationStars = (int) $donations->sum(fn ($a) => intdiv((int) floor((float) $a), self::RUPEES_PER_STAR));
 
         $challenges = Schema::hasTable('challenge_participants')
             ? DB::table('challenge_participants')->join('challenges', 'challenges.id', '=', 'challenge_participants.challenge_id')
@@ -130,6 +171,7 @@ class MemberJourney
             ['key' => 'nikah_verified', 'label_ur' => 'تصدیق شدہ نکاح پروفائل', 'count' => ($nikah?->verification_status === 'verified') ? 1 : 0, 'stars' => ($nikah?->verification_status === 'verified') ? 30 : 0],
             ['key' => 'volunteer', 'label_ur' => 'رضاکار (منظور شدہ)', 'count' => $volunteer ? 1 : 0, 'stars' => $volunteer ? 30 : 0],
             ['key' => 'wall_duas', 'label_ur' => 'وال پر دعائیں', 'count' => $duas, 'stars' => min(30, $duas * 3)],
+            ['key' => 'donations', 'label_ur' => 'صدقہ و عطیات', 'count' => $donations->count(), 'stars' => $donationStars],
             ['key' => 'membership', 'label_ur' => 'رکنیت کی سالگرہ', 'count' => $memberDays, 'stars' => ($memberDays >= 30 ? 10 : 0) + ($memberDays >= 100 ? 30 : 0) + ($memberDays >= 365 ? 100 : 0) + ($memberDays >= 1000 ? 300 : 0)],
         ];
         $stars = array_sum(array_column($parts, 'stars'));
@@ -191,6 +233,7 @@ class MemberJourney
         'رضاکار (منظور شدہ)' => 'Volunteer (approved)',
         'وال پر دعائیں' => 'Duas on the Wall',
         'رکنیت کی سالگرہ' => 'Membership milestones',
+        'صدقہ و عطیات' => 'Donations',
         'قرآن کورس' => 'Quran courses',
         'لائیو کلاس' => 'Live classes',
         'نکاح پروفائل' => 'Nikah profile',
@@ -213,10 +256,8 @@ class MemberJourney
     private static function toEnglish(array $j): array
     {
         $tr = fn (?string $s) => $s === null ? null : (self::EN[$s] ?? $s);
-        $levelEn = fn (?int $n) => $n ? (self::LEVELS[$n]['en'] ?? null) : null;
-
-        $j['level']['name_ur'] = $levelEn($j['level']['number']);
-        $j['level']['next_name_ur'] = $levelEn($j['level']['next_number']);
+        $j['level']['name_ur'] = $j['level']['name_en'];
+        $j['level']['next_name_ur'] = $j['level']['next_name_en'];
         foreach (['stars_breakdown', 'modules'] as $list) {
             $j[$list] = array_map(fn ($p) => ['label_ur' => $tr($p['label_ur'])] + $p, $j[$list]);
         }

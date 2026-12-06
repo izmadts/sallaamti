@@ -10,12 +10,28 @@ use Illuminate\Support\Facades\DB;
 beforeEach(fn () => $this->seed(SettingsSeeder::class));
 afterEach(fn () => Carbon::setTestNow());
 
-test('level thresholds', function () {
+test('100 levels in 10 tiers, each tier harder (owner, 5 Dec 2026)', function () {
     expect(MemberJourney::levelFor(0)['number'])->toBe(1);
     expect(MemberJourney::levelFor(49)['to_next'])->toBe(1);
-    expect(MemberJourney::levelFor(500)['name_ur'])->toBe('مددگار');
-    expect(MemberJourney::levelFor(99999)['number'])->toBe(10);
-    expect(MemberJourney::levelFor(99999)['next_min'])->toBeNull();
+    expect(MemberJourney::levelFor(450))->toMatchArray(['number' => 10, 'tier' => 1, 'tier_key' => 'emerald', 'name_ur' => 'مسافر']);
+    expect(MemberJourney::levelFor(550))->toMatchArray(['number' => 11, 'tier' => 2, 'name_en' => 'Seeker']);
+    expect(MemberJourney::levelFor(1450)['number'])->toBe(20);
+    expect(MemberJourney::levelFor(3450)['number'])->toBe(30);
+    expect(MemberJourney::levelFor(10450)['number'])->toBe(50);
+    expect(MemberJourney::levelFor(39450)['number'])->toBe(90);
+    expect(MemberJourney::levelFor(51449)['number'])->toBe(99);
+    expect(MemberJourney::levelFor(51450))->toMatchArray(['number' => 100, 'tier_key' => 'noor', 'next_min' => null, 'to_next' => 0, 'max' => 100]);
+    expect(MemberJourney::levelFor(999999)['number'])->toBe(100);
+});
+
+test('confirmed donations earn 1 star per full Rs 50; others earn nothing', function () {
+    $u = User::factory()->create(['is_active' => true]);
+    foreach ([[500, 'confirmed'], [1275, 'confirmed'], [49, 'confirmed'], [5000, 'submitted'], [2000, 'rejected']] as [$amount, $status]) {
+        DB::table('donations')->insert(['donation_number' => 'D' . uniqid(), 'user_id' => $u->id, 'donor_name' => 'X', 'amount' => $amount, 'payment_status' => $status, 'created_at' => now(), 'updated_at' => now()]);
+    }
+
+    $part = collect(MemberJourney::for($u, 'ur')['stars_breakdown'])->firstWhere('key', 'donations');
+    expect($part['stars'])->toBe(10 + 25 + 0)->and($part['count'])->toBe(3);
 });
 
 test('journey api needs auth, records attendance once a day and returns level', function () {
@@ -71,12 +87,12 @@ test('journey text follows the app language; the website journey stays Urdu', fu
     $user = \App\Models\User::factory()->create(['is_active' => true]);
 
     $en = $this->actingAs($user, 'sanctum')->getJson('/api/v1/journey', ['X-Locale' => 'en'])->assertOk()->json('journey');
-    expect($en['level']['name_ur'])->toBe('New traveller');
+    expect($en['level']['name_ur'])->toBe('Traveller');
     expect(collect($en['modules'])->pluck('label_ur'))->toContain('Quran courses');
     expect($en['note_ur'])->toStartWith('Your level');
 
     $ur = $this->actingAs($user, 'sanctum')->getJson('/api/v1/journey', ['X-Locale' => 'ur'])->json('journey');
-    expect($ur['level']['name_ur'])->toBe('نیا مسافر');
+    expect($ur['level']['name_ur'])->toBe('مسافر');
 
-    expect(\App\Services\MemberJourney::for($user, 'ur')['level']['name_ur'])->toBe('نیا مسافر');
+    expect(\App\Services\MemberJourney::for($user, 'ur')['level']['name_ur'])->toBe('مسافر');
 });
