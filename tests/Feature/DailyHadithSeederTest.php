@@ -19,3 +19,13 @@ test('the seeder adds the hadith once, in both languages, from Bukhari and Musli
     $json = collect(json_decode(file_get_contents(database_path('data/daily_hadith/hadith.json')), true))->keyBy('reference_en');
     expect(DailyContent::where('reference_en', 'Sahih al-Bukhari 5027')->value('arabic_text'))->toBe($json['Sahih al-Bukhari 5027']['arabic']);
 });
+
+test('the verse seeder adds each verse once, Arabic exactly as fetched from quran.com', function () {
+    $this->seed(\Database\Seeders\DailyAyatSeeder::class);
+    $this->seed(\Database\Seeders\DailyAyatSeeder::class);
+    expect(DailyContent::where('type', 'ayah')->count())->toBe(73)
+        ->and(DailyContent::where('type', 'ayah')->whereNull('translation_en')->count())->toBe(0);
+    $json = collect(json_decode(file_get_contents(database_path('data/daily_ayat/ayat.json')), true))->keyBy('key');
+    $row = DailyContent::where('reference_en', 'like', 'Surah Ash-Sharh (94), verses 5-6%')->first();
+    expect($row->arabic_text)->toBe($json['94:5-6']['arabic']);
+});
