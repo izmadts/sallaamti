@@ -223,6 +223,22 @@
                 </div>
             </div>
 
+            {{-- Volunteer conditions (levels plan, 6 Dec 2026) --}}
+            <div class="bg-white rounded-lg shadow-sm p-6 space-y-3 border-l-4" style="border-left-color: #0D6B6B">
+                <h3 class="font-semibold pb-2 border-b" style="color: #0D6B6B">Volunteer conditions</h3>
+                <p class="text-xs text-gray-500">New volunteers need Level {{ \App\Services\VolunteerGate::REQUIRED_LEVEL }}, the 5 daily prayers challenge (40 days), and every course ticked here. Members who applied before are not affected.</p>
+                <input type="hidden" name="volunteer_courses_present" value="1">
+                @php $volSlugs = \App\Services\VolunteerGate::requiredSlugs(); @endphp
+                <div class="grid sm:grid-cols-2 gap-2">
+                    @foreach (\App\Models\Course::orderBy('title')->get(['slug', 'title', 'is_published']) as $vc)
+                    <label class="flex items-start gap-2 text-sm">
+                        <input type="checkbox" name="volunteer_required_courses[]" value="{{ $vc->slug }}" @checked(in_array($vc->slug, $volSlugs, true)) class="mt-0.5 rounded border-gray-300 text-teal-600">
+                        <span>{{ $vc->title }} @unless ($vc->is_published)<span class="text-xs text-amber-600">(draft)</span>@endunless</span>
+                    </label>
+                    @endforeach
+                </div>
+            </div>
+
             {{-- Mobile App Promotion --}}
             <div class="bg-white rounded-lg shadow-sm p-6 space-y-4 border-l-4" style="border-left-color: #0D6B6B">
                 <h3 class="font-semibold pb-2 border-b flex items-center gap-2" style="color: #0D6B6B">

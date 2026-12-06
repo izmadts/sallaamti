@@ -44,6 +44,22 @@ class AppServiceProvider extends ServiceProvider
         // Daily tasks are marked when the member does them (levels plan, part 2).
         \App\Services\DailyTasks::register();
 
+        // Antique donor badges and automatic Wall posts (levels plan).
+        \App\Services\Badges::register();
+
+        // A new account made through a member's link (cookie on the website,
+        // "ref" from the app) is linked to that member (levels plan).
+        \App\Models\User::created(function (\App\Models\User $u) {
+            try {
+                $code = request()->cookie(\App\Services\Referrals::COOKIE) ?: request()->input('ref');
+                if (is_string($code) && $code !== '') {
+                    \App\Services\Referrals::attach($u, $code);
+                }
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        });
+
         // Throttles SendBulkEmailJob/SendBulkWhatsappJob (admin bulk
         // messaging) regardless of campaign size — 15/minute keeps Gmail
         // SMTP (500/day cap) comfortably safe even sending non-stop for

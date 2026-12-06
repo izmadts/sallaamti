@@ -146,7 +146,9 @@ class MemberJourney
         $quizzesPassed = Schema::hasTable('quiz_attempts') ? (int) DB::table('quiz_attempts')->where('user_id', $uid)->where('passed', true)->distinct()->count('quiz_id') : 0;
         $nikah = Schema::hasTable('nikah_profiles') ? DB::table('nikah_profiles')->where('user_id', $uid)->first(['verification_status']) : null;
         $volunteer = $count('volunteer_applications', fn ($q) => $q->where('user_id', $uid)->where('status', 'approved')) > 0;
-        $duas = $count('dua_requests', fn ($q) => $q->where('user_id', $uid)->where('status', 'approved'));
+        // Automatic posts (milestones) earn no stars.
+        $duas = $count('dua_requests', fn ($q) => $q->where('user_id', $uid)->where('status', 'approved')
+            ->when(Schema::hasColumn('dua_requests', 'kind'), fn ($w) => $w->where('kind', '!=', 'milestone')));
         $profileComplete = $user->avatar && $user->phone && $user->email && $user->city;
         $donations = Schema::hasTable('donations')
             ? DB::table('donations')->where('user_id', $uid)->where('payment_status', 'confirmed')->pluck('amount')
@@ -160,6 +162,8 @@ class MemberJourney
             : collect();
         $nonWorshipDone = $challenges->where('is_worship', false)->whereNotNull('completed_at')->count();
 
+        $ref = Referrals::stars($user);
+
         $parts = [
             ['key' => 'attendance', 'label_ur' => 'روز کی حاضری', 'count' => $attendanceDays, 'stars' => $attendanceDays],
             ['key' => 'streak_weeks', 'label_ur' => 'پورے ہفتے کی حاضری', 'count' => $fullWeeks, 'stars' => $fullWeeks * 5],
@@ -172,6 +176,9 @@ class MemberJourney
             ['key' => 'volunteer', 'label_ur' => 'رضاکار (منظور شدہ)', 'count' => $volunteer ? 1 : 0, 'stars' => $volunteer ? 30 : 0],
             ['key' => 'wall_duas', 'label_ur' => 'وال پر دعائیں', 'count' => $duas, 'stars' => min(30, $duas * 3)],
             ['key' => 'daily_tasks', 'label_ur' => 'روز کے کام', 'count' => 0, 'stars' => DailyTasks::totalStars($uid)],
+            ['key' => 'referrals', 'label_ur' => 'دوستوں کو سلامتی پر لانا', 'count' => $ref['friends'], 'stars' => $ref['referral']],
+            ['key' => 'shares', 'label_ur' => 'شیئر کیے لنک کھولے گئے', 'count' => $ref['opens'], 'stars' => $ref['share']],
+            ['key' => 'welcome', 'label_ur' => 'خوش آمدید (دوست کی دعوت)', 'count' => $ref['welcome'] ? 1 : 0, 'stars' => $ref['welcome']],
             ['key' => 'donations', 'label_ur' => 'صدقہ و عطیات', 'count' => $donations->count(), 'stars' => $donationStars],
             ['key' => 'membership', 'label_ur' => 'رکنیت کی سالگرہ', 'count' => $memberDays, 'stars' => ($memberDays >= 30 ? 10 : 0) + ($memberDays >= 100 ? 30 : 0) + ($memberDays >= 365 ? 100 : 0) + ($memberDays >= 1000 ? 300 : 0)],
         ];
@@ -205,6 +212,9 @@ class MemberJourney
             $badges[] = self::badge('challenge_rijal-al-fajr', 'رجال الفجر: 40 دن', false, 0, 40, private: true);
         }
 
+        // Every fifth level goes on the Wall once (automatic posts).
+        Badges::announceLevel($user, self::levelFor($stars)['number']);
+
         $journey = [
             'stars' => $stars,
             'level' => self::levelFor($stars),
@@ -213,6 +223,12 @@ class MemberJourney
             'attendance' => ['days' => $attendanceDays, 'streak' => $attendanceStreak, 'today' => self::attendedOn($uid, $today)],
             'stars_breakdown' => array_values(array_filter($parts, fn ($p) => $p['stars'] > 0)),
             'daily' => DailyTasks::todayFor($user, $lang),
+            'referral' => Referrals::ready() ? [
+                'code' => Referrals::codeFor($user),
+                'link' => Referrals::link($user),
+                'friends' => $ref['friends'],
+                'opens' => $ref['opens'],
+            ] : null,
             'modules' => $modules,
             'badges' => $badges,
             'badges_earned' => count(array_filter($badges, fn ($b) => $b['earned'])),
@@ -237,6 +253,9 @@ class MemberJourney
         'رکنیت کی سالگرہ' => 'Membership milestones',
         'صدقہ و عطیات' => 'Donations',
         'روز کے کام' => 'Daily tasks',
+        'دوستوں کو سلامتی پر لانا' => 'Friends you brought to Sallaamti',
+        'شیئر کیے لنک کھولے گئے' => 'People who opened your shared links',
+        'خوش آمدید (دوست کی دعوت)' => 'Welcome (invited by a friend)',
         'قرآن کورس' => 'Quran courses',
         'لائیو کلاس' => 'Live classes',
         'نکاح پروفائل' => 'Nikah profile',

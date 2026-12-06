@@ -83,6 +83,8 @@ class User extends Authenticatable
             'counseling_module_enabled' => 'boolean',
             'skills_module_enabled' => 'boolean',
             'whatsapp_notify_opt_in' => 'boolean',
+            'show_achievements' => 'boolean',
+            'show_donor_badges' => 'boolean',
         ];
     }
 

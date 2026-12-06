@@ -17,9 +17,10 @@ class WallFeed
     /**
      * @return array{0: Collection, 1: int} [page items in feed order, total]
      */
-    public static function mergedPage(int $page, int $perPage, array $duaWith, array $postWith, bool $excludeProposals = false): array
+    public static function mergedPage(int $page, int $perPage, array $duaWith, array $postWith, bool $excludeProposals = false, array $hideUserIds = []): array
     {
         $duaKeys = DuaRequest::where('status', 'approved')
+            ->when($hideUserIds, fn ($q) => $q->whereNotIn('user_id', $hideUserIds))
             ->latest()->limit(300)
             ->get(['id', 'created_at'])
             ->map(fn ($d) => ['t' => 'd', 'id' => $d->id, 'pin' => 0, 'at' => $d->created_at?->getTimestamp() ?? 0]);
@@ -49,6 +50,26 @@ class WallFeed
         $items = $slice->map(fn ($k) => $k['t'] === 'd' ? $duas->get($k['id']) : $posts->get($k['id']))->filter()->values();
 
         return [$items, $merged->count()];
+    }
+
+    /**
+     * A filtered list of member posts: the Duas tab (kind dua) or the
+     * Following tab (posts by people I follow, not anonymous ones), without
+     * blocked or muted authors.
+     */
+    public static function memberPosts(string $tag, ?int $viewerId, array $with)
+    {
+        $q = DuaRequest::where('status', 'approved')->with($with)->withCount('allComments as comments_count');
+        if ($tag === 'following') {
+            $q->whereIn('user_id', $viewerId ? \App\Services\MemberSocial::followingIds($viewerId) : [])->where('is_anonymous', false);
+        } else {
+            $q->where('kind', 'dua');
+        }
+        if ($hide = \App\Services\MemberSocial::hiddenAuthorIds($viewerId)) {
+            $q->whereNotIn('user_id', $hide);
+        }
+
+        return $q->orderByDesc('created_at');
     }
 
     // Tag chips for the Wall: every published post's tags, cached briefly

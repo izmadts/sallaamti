@@ -15,11 +15,17 @@ class ReactionReceived extends Notification implements ShouldQueue
 {
     use Queueable;
 
-    public function __construct(public Model $reactable, public User $reactor, public string $type) {}
+    public function __construct(public Model $reactable, public User $reactor, public string $type, public int $others = 0) {}
 
     public function via($notifiable): array
     {
-        return ['database', 'webpush', FcmChannel::class];
+        return \App\Support\SocialPush::channels(); // no push 11 pm to Fajr
+    }
+
+    // "Ali" or "Ali and 12 others": reactions are gathered (SocialPush::reaction).
+    protected function who(): string
+    {
+        return $this->reactor->name . ($this->others > 0 ? " and {$this->others} " . ($this->others === 1 ? 'other' : 'others') : '');
     }
 
     protected function label(): string
@@ -37,16 +43,16 @@ class ReactionReceived extends Notification implements ShouldQueue
     public function toWebPush($notifiable): WebPushMessage
     {
         return (new WebPushMessage)
-            ->title("Someone reacted {$this->label()} to your {$this->subject()}")
-            ->body($this->reactor->name . " reacted on Sallaamti.")
+            ->title("{$this->who()} reacted {$this->label()} to your {$this->subject()}")
+            ->body('Open Sallaamti to see it.')
             ->url(route('wall.index'));
     }
 
     public function toFcm($notifiable): array
     {
         return [
-            'title' => "Someone reacted {$this->label()} to your {$this->subject()}",
-            'body' => $this->reactor->name . ' reacted on Sallaamti.',
+            'title' => "{$this->who()} reacted {$this->label()} to your {$this->subject()}",
+            'body' => 'Open Sallaamti to see it.',
             'data' => ['type' => 'wall_reaction', 'reactable_type' => get_class($this->reactable), 'reactable_id' => (string) $this->reactable->id],
             'app' => 'sallaamti_app',
         ];
@@ -59,7 +65,7 @@ class ReactionReceived extends Notification implements ShouldQueue
             // fix: the in-app list reads this row, not the FCM payload, and
             // needs its own `type` to resolve correctly on tap.
             'type' => 'wall_reaction',
-            'message' => $this->reactor->name . " reacted {$this->label()} to your {$this->subject()}.",
+            'message' => "{$this->who()} reacted {$this->label()} to your {$this->subject()}.",
             'reactable_type' => get_class($this->reactable),
             'reactable_id' => $this->reactable->id,
             'url' => route('wall.index'),

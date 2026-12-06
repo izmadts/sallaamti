@@ -32,6 +32,12 @@
                                 class="flex-shrink-0 px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition {{ $activeTag === 'dua' ? 'bg-teal-50 text-[--teal]' : 'text-gray-600 hover:bg-gray-50' }}">
                                 🤲 {{ __('db.Duas') }}
                             </a>
+                            @auth
+                            <a href="{{ route('wall.index', ['tag' => 'following']) }}"
+                                class="flex-shrink-0 px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition {{ $activeTag === 'following' ? 'bg-teal-50 text-[--teal]' : 'text-gray-600 hover:bg-gray-50' }}">
+                                👥 {{ __('db.Following') }}
+                            </a>
+                            @endauth
                             @foreach ($tags as $tag)
                             <a href="{{ route('wall.index', ['tag' => $tag]) }}"
                                 class="flex-shrink-0 px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition {{ $activeTag === $tag ? 'bg-teal-50 text-[--teal]' : 'text-gray-600 hover:bg-gray-50' }}">
@@ -56,7 +62,7 @@
                     <x-module-nav module="wall" layout="bar" />
 
                     @auth
-                    {{-- Post a dua --}}
+                    {{-- Write a post: General by default, or a dua request (levels plan) --}}
                     <form method="POST" action="{{ route('wall.store') }}" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4">
                         @csrf
                         {{-- Honeypot: hidden from real visitors, bots that auto-fill every field will trip it --}}
@@ -64,9 +70,15 @@
                             <label for="wall_website">Leave this field empty</label>
                             <input type="text" name="website" id="wall_website" tabindex="-1" autocomplete="off">
                         </div>
-                        <label class="text-sm font-semibold text-gray-700">{{ __('db.Share a dua request') }}</label>
+                        <div class="flex items-center gap-3">
+                            <img src="{{ auth()->user()->avatarUrl() }}" alt="" class="w-9 h-9 rounded-full object-cover">
+                            <div class="flex gap-2 text-sm">
+                                <label class="flex items-center gap-1 cursor-pointer"><input type="radio" name="kind" value="general" checked class="text-[--teal] focus:ring-[--teal]"> 💬 {{ __('db.General post') }}</label>
+                                <label class="flex items-center gap-1 cursor-pointer"><input type="radio" name="kind" value="dua" class="text-[--teal] focus:ring-[--teal]"> 🤲 {{ __('db.Dua request') }}</label>
+                            </div>
+                        </div>
                         <textarea name="body" rows="3" maxlength="1000" required
-                            placeholder="{{ __('db.What would you like the community to make dua for?') }}"
+                            placeholder="{{ __("db.What's on your mind?") }}"
                             class="w-full mt-1.5 border-gray-300 rounded-lg text-sm focus:border-[--teal] focus:ring-[--teal]">{{ old('body') }}</textarea>
                         @error('body')
                         <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
@@ -80,7 +92,7 @@
                                 {{ __('db.Share') }}
                             </button>
                         </div>
-                        <p class="text-xs text-gray-400 mt-2">{{ __('db.Your dua is reviewed by our team before it appears on the wall.') }}</p>
+                        <p class="text-xs text-gray-400 mt-2">{{ __("db.Members at Level 3 and above post straight to the Wall. Newer members' posts are checked by our team first.") }}</p>
                     </form>
                     @else
                     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 text-center">

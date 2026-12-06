@@ -10,7 +10,12 @@ class VolunteerController extends Controller
 {
     public function create()
     {
-        return view('volunteer.create');
+        // Conditions to apply (levels plan): Level 5, the 5 daily prayers
+        // challenge, and the required Quran courses. Visitors see the list
+        // and a login button.
+        $gate = Auth::check() ? \App\Services\VolunteerGate::check(Auth::user(), \App\Services\MemberJourney::lang()) : null;
+
+        return view('volunteer.create', ['gate' => $gate]);
     }
 
     public function store(Request $request)
@@ -20,6 +25,14 @@ class VolunteerController extends Controller
         // learn to skip the field next time.
         if ($request->filled('website')) {
             return back()->with('status', 'Thank you! Your volunteer application has been received.');
+        }
+
+        // A visitor must log in first; then every condition must be met.
+        if (! Auth::check()) {
+            return redirect()->route('login');
+        }
+        if (! \App\Services\VolunteerGate::check(Auth::user())['ok']) {
+            return back()->withErrors(['level' => __('db.The form opens once every condition is complete.')]);
         }
 
         $validated = $request->validate([

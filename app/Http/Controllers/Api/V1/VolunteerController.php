@@ -57,7 +57,11 @@ class VolunteerController extends Controller
     {
         $application = $this->myApplication($request);
 
-        return response()->json(['application' => $application ? $this->payload($application) : null]);
+        return response()->json([
+            'application' => $application ? $this->payload($application) : null,
+            // Conditions to apply, with a link for each one not done yet.
+            'requirements' => \App\Services\VolunteerGate::check($request->user(), \App\Services\MemberJourney::lang()),
+        ]);
     }
 
     public function apply(Request $request): JsonResponse
@@ -65,6 +69,7 @@ class VolunteerController extends Controller
         $existing = $this->myApplication($request);
         abort_if($existing && $existing->status === 'pending', 409, 'Your application is already awaiting review.');
         abort_if($existing && $existing->status === 'approved', 409, 'You are already an approved volunteer.');
+        abort_unless(\App\Services\VolunteerGate::check($request->user())['ok'], 422, 'Please complete the conditions first: Level 5, the 5 daily prayers challenge and the required Quran courses.');
 
         $validated = $request->validate([
             'city' => ['nullable', 'string', 'max:100'],

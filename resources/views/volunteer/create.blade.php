@@ -29,6 +29,9 @@
                         </div>
                         @endif
 
+                        @include('volunteer.requirements')
+
+                        @if ($gate && $gate['ok'])
                         <form method="POST" action="{{ route('volunteer.store') }}" class="space-y-5">
                             @csrf
                             {{-- Honeypot: hidden from real visitors, bots that auto-fill every field will trip it --}}
@@ -166,6 +169,7 @@
                                 {{ __('db.Our team will review your application and contact you within 3–5 business days.') }}
                             </p>
                         </form>
+                        @endif
                     </div>
                 </div>
 

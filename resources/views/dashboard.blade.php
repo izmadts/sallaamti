@@ -36,6 +36,7 @@
         </div>
     </a>
     @include('partials.daily-tasks-card')
+    @include('partials.invite-card')
     @endisset
 
     {{-- Nudge toward a real, known password — either a Nikah Counselor set

@@ -180,6 +180,13 @@ Route::get('/wall/post/{communityPost}/comments', [WallController::class, 'postC
 // Standalone single-item pages — what a member's "Share" button links to.
 Route::get('/wall/dua/{duaRequest}', [WallController::class, 'showDua'])->name('wall.dua.show');
 Route::get('/wall/post/{communityPost}', [WallController::class, 'showPost'])->name('wall.post.show');
+// A member's invite link (levels plan): the TrackReferralLink middleware
+// remembers the code; visitors land on sign-up, members on the home page.
+Route::get('/r/{code}', function (string $code) {
+    return redirect()->to((auth()->check() ? url('/') : route('register')) . '?ref=' . urlencode(strtoupper($code)));
+})->where('code', '[A-Za-z0-9]{4,12}')->name('referral.link');
+// A member's public profile (levels plan, Phase 2); what it shows follows their privacy settings.
+Route::get('/members/{user}', [\App\Http\Controllers\MemberProfileController::class, 'show'])->whereNumber('user')->name('members.show');
 
 // Public Posts — any logged-in member/staff can submit one (admin approval
 // required unless the author already holds posts.manage), and every
@@ -262,6 +269,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::patch('/profile/modules', [ProfileController::class, 'updateModules'])->name('profile.modules.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::patch('/profile/privacy', [\App\Http\Controllers\MemberProfileController::class, 'updatePrivacy'])->name('profile.privacy.update');
+    Route::post('/members/{user}/follow', [\App\Http\Controllers\MemberProfileController::class, 'follow'])->whereNumber('user')->middleware('throttle:30,1')->name('members.follow');
+    Route::delete('/members/{user}/follow', [\App\Http\Controllers\MemberProfileController::class, 'unfollow'])->whereNumber('user')->name('members.unfollow');
+    Route::post('/members/{user}/follow-request', [\App\Http\Controllers\MemberProfileController::class, 'answer'])->whereNumber('user')->name('members.follow-request');
+    Route::post('/members/{user}/block', [\App\Http\Controllers\MemberProfileController::class, 'block'])->whereNumber('user')->name('members.block');
+    Route::post('/members/{user}/mute', [\App\Http\Controllers\MemberProfileController::class, 'mute'])->whereNumber('user')->name('members.mute');
 
     // Avatar
     Route::get('/user/avatar/{user}', [UserAvatarController::class, 'show'])->name('user.avatar');
@@ -389,6 +402,12 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // role assignment, live app config, and destructive maintenance actions
     // are not "can this staff member moderate content" style decisions.
     Route::middleware('admin.only')->group(function () {
+        // Levels plan: how engagement is doing (DAU, return rates, posts ...).
+        Route::get('engagement', fn () => view('admin.engagement.index', ['s' => \App\Services\EngagementStats::summary()]))->name('engagement');
+        // Badges from the Sallaamti administration (levels plan).
+        Route::get('badges', [\App\Http\Controllers\Admin\MemberBadgeController::class, 'index'])->name('badges.index');
+        Route::post('badges', [\App\Http\Controllers\Admin\MemberBadgeController::class, 'store'])->name('badges.store');
+        Route::delete('badges/{badge}', [\App\Http\Controllers\Admin\MemberBadgeController::class, 'destroy'])->whereNumber('badge')->name('badges.destroy');
         Route::get('users', [UserManagementController::class, 'index'])->name('users.index');
         // Must be registered before users/{user} below — otherwise Laravel's
         // implicit route-model binding swallows this as {user}="broadcast"

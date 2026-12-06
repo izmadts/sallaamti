@@ -7,7 +7,37 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class DuaRequest extends Model
 {
-    protected $fillable = ['user_id', 'body', 'is_anonymous', 'image', 'media', 'status', 'rejection_reason'];
+    protected $fillable = ['user_id', 'kind', 'body', 'is_anonymous', 'image', 'media', 'status', 'rejection_reason'];
+
+    // general = a normal post, dua = a dua request, milestone = automatic
+    // ("finished a course", "reached Level 10"). Levels plan, 5 Dec 2026.
+    public const KINDS = ['general', 'dua'];
+
+    // Members at this level or above post straight to the Wall; newer
+    // members' posts are reviewed first (owner decision 7, 5 Dec 2026).
+    public const AUTO_APPROVE_LEVEL = 3;
+
+    public static function statusFor(\App\Models\User $user): string
+    {
+        try {
+            $level = \App\Services\MemberJourney::for($user, 'ur')['level']['number'] ?? 1;
+        } catch (\Throwable $e) {
+            report($e);
+            $level = 1;
+        }
+
+        return $level >= self::AUTO_APPROVE_LEVEL ? 'approved' : 'pending';
+    }
+
+    protected static function booted(): void
+    {
+        // Followers hear about a post the moment it goes live.
+        static::saved(function (DuaRequest $d) {
+            if ($d->status === 'approved' && ($d->wasRecentlyCreated || $d->wasChanged('status'))) {
+                \App\Support\SocialPush::newPost($d);
+            }
+        });
+    }
 
     protected $casts = [
         'is_anonymous' => 'boolean',

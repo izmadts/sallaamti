@@ -14,11 +14,11 @@ class CommentReceived extends Notification implements ShouldQueue
 {
     use Queueable;
 
-    public function __construct(public Comment $comment, public User $commenter) {}
+    public function __construct(public Comment $comment, public User $commenter, public bool $mention = false) {}
 
     public function via($notifiable): array
     {
-        return ['database', 'webpush', FcmChannel::class];
+        return \App\Support\SocialPush::channels(); // no push 11 pm to Fajr
     }
 
     protected function subject(): string
@@ -28,6 +28,10 @@ class CommentReceived extends Notification implements ShouldQueue
 
     protected function verb(): string
     {
+        if ($this->mention) {
+            return 'mentioned you in a comment on a';
+        }
+
         return $this->comment->parent_id ? 'replied to your comment on' : 'commented on your';
     }
 

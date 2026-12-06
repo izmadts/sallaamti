@@ -235,6 +235,10 @@ class SettingsController extends Controller
         Setting::set('nikah_discount_marital_statuses', implode(',', $request->input('nikah_discount_marital_statuses', [])), 'payment');
         Setting::set('nikah_discount_genders', implode(',', $request->input('nikah_discount_genders', [])), 'payment');
         Setting::set('nikah_discount_cities', trim((string) $request->input('nikah_discount_cities', '')), 'payment');
+        // Courses a new volunteer must pass (levels plan); see VolunteerGate.
+        if ($request->has('volunteer_courses_present')) {
+            Setting::set(\App\Services\VolunteerGate::SETTING, implode(',', array_filter((array) $request->input('volunteer_required_courses', []), 'is_string')), 'general');
+        }
 
         if ($request->hasFile('seo_og_image')) {
             if (setting('seo_og_image')) {

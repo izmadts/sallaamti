@@ -13,10 +13,14 @@
     <img src="{{ \Illuminate\Support\Facades\Storage::url($dua->image) }}" alt="" class="w-full h-44 object-cover">
     @endif
     <div class="p-4 sm:p-5 flex items-start gap-3">
-        <div class="w-10 h-10 rounded-full flex items-center justify-center text-lg flex-shrink-0" style="background: #f0fdfa">🤲</div>
+        <div class="w-10 h-10 rounded-full flex items-center justify-center text-lg flex-shrink-0" style="background: #f0fdfa">{{ ['general' => '💬', 'milestone' => '🏅'][$dua->kind ?? 'dua'] ?? '🤲' }}</div>
         <div class="flex-1 min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
+                @if ($dua->is_anonymous || ! $dua->user)
                 <p class="font-semibold text-sm text-gray-800">{{ $displayName }}</p>
+                @else
+                <a href="{{ route('members.show', $dua->user_id) }}" class="font-semibold text-sm text-gray-800 hover:underline">{{ $displayName }}</a>
+                @endif
                 <span class="text-xs text-gray-400">{{ $dua->created_at->diffForHumans() }}</span>
             </div>
             <p class="text-gray-700 text-sm mt-1.5 whitespace-pre-line break-words">{{ $dua->body }}</p>

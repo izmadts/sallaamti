@@ -10,6 +10,8 @@ class Reaction extends Model
     // One "Ameen"-style set of reaction types, shared by every reactable
     // model — [emoji, label].
     public const TYPES = [
+        'like' => ['👍', 'Like'],
+        'love' => ['❤️', 'Love'],
         'ameen' => ['🤲', 'Ameen'],
         'jazakallah' => ['🌟', 'JazakAllah'],
         'mashaallah' => ['✨', 'MashaAllah'],
