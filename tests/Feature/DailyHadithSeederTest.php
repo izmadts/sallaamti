@@ -29,3 +29,14 @@ test('the verse seeder adds each verse once, Arabic exactly as fetched from qura
     $row = DailyContent::where('reference_en', 'like', 'Surah Ash-Sharh (94), verses 5-6%')->first();
     expect($row->arabic_text)->toBe($json['94:5-6']['arabic']);
 });
+
+test('a verse one day, a hadith the next', function () {
+    $this->seed(\Database\Seeders\DailyHadithSeeder::class);
+    $this->seed(\Database\Seeders\DailyAyatSeeder::class);
+    \Illuminate\Support\Carbon::setTestNow('2026-12-08 10:00');
+    $a = DailyContent::forToday()->type;
+    \Illuminate\Support\Carbon::setTestNow('2026-12-09 10:00');
+    $b = DailyContent::forToday()->type;
+    \Illuminate\Support\Carbon::setTestNow();
+    expect([$a, $b])->toEqualCanonicalizing(['ayah', 'hadith']);
+});
