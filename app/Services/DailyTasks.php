@@ -30,7 +30,7 @@ class DailyTasks
         'read' => [2, 'آج کی آیت یا حدیث پڑھیں', "Read today's verse or hadith", '/journey'],
         'learn' => [5, 'ایک سبق مکمل کریں یا کوئز پاس کریں', 'Finish a lesson or pass a quiz', '/learning/track/quran'],
         'comment' => [2, 'کسی پوسٹ پر اچھا تبصرہ کریں', 'Leave a good comment on a post', '/wall'],
-        'ameen' => [1, 'کسی دعا پر آمین کہیں', 'Say Ameen to a dua', '/wall'],
+        'ameen' => [1, 'کسی دعا پر آمین کہیں', 'Say Ameen to a dua', '/wall?tag=dua'],
     ];
 
     /** Hooks: tasks are marked the moment the member does them. */
@@ -47,8 +47,9 @@ class DailyTasks
             }
         });
         Comment::created(fn (Comment $c) => self::mark($c->user_id, 'comment'));
-        Reaction::created(function (Reaction $r) {
-            if ($r->type === 'ameen') {
+        // New, or changed to Ameen (a Like turned into Ameen counts too).
+        Reaction::saved(function (Reaction $r) {
+            if ($r->type === 'ameen' && ($r->wasRecentlyCreated || $r->wasChanged('type'))) {
                 self::mark($r->user_id, 'ameen');
             }
         });

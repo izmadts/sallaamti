@@ -88,3 +88,12 @@ test('the website dashboard shows today\'s tasks', function () {
     $u = User::factory()->create(['is_active' => true, 'email_verified_at' => now()]);
     $this->actingAs($u)->get('/dashboard')->assertOk()->assertSee("Today's tasks")->assertSee('+5 ⭐', false);
 });
+
+test('changing a Like into Ameen marks the Ameen task', function () {
+    $u = User::factory()->create(['is_active' => true]);
+    $post = \App\Models\DuaRequest::create(['user_id' => User::factory()->create()->id, 'body' => 'x', 'status' => 'approved']);
+    $r = Reaction::create(['reactable_type' => \App\Models\DuaRequest::class, 'reactable_id' => $post->id, 'user_id' => $u->id, 'type' => 'like']);
+    expect(DB::table('member_daily_tasks')->where('user_id', $u->id)->where('task', 'ameen')->exists())->toBeFalse();
+    $r->update(['type' => 'ameen']);
+    expect(DB::table('member_daily_tasks')->where('user_id', $u->id)->where('task', 'ameen')->exists())->toBeTrue();
+});
