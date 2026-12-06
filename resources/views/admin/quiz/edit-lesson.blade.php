@@ -28,20 +28,7 @@
 
                 <div class="space-y-3 mb-6">
                     @foreach ($quiz->questions as $q)
-                    <div class="border rounded p-3 flex justify-between items-start">
-                        <div>
-                            <p class="font-medium text-sm">{{ $q->question }}</p>
-                            <ul class="text-xs text-gray-500 mt-1 list-disc list-inside">
-                                @foreach ($q->options as $i => $opt)
-                                <li class="{{ $i === $q->correct_option ? 'text-green-600 font-medium' : '' }}">{{ $opt }} {{ $i === $q->correct_option ? '(correct)' : '' }}</li>
-                                @endforeach
-                            </ul>
-                        </div>
-                        <form method="POST" action="{{ route('admin.quiz.questions.destroy', $q) }}" onsubmit="return confirm('Delete this question?')">
-                            @csrf @method('DELETE')
-                            <button class="text-xs text-red-600">Delete</button>
-                        </form>
-                    </div>
+                    @include('admin.quiz._question', ['q' => $q])
                     @endforeach
                 </div>
 

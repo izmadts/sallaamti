@@ -237,12 +237,13 @@
                     <tbody class="divide-y divide-gray-100">
                         @forelse ($leads as $lead)
                         @php($followUpDue = $lead->next_follow_up_at && $lead->next_follow_up_at->lte(today()) && ! in_array($lead->status, \App\Models\Lead::NO_FOLLOW_UP_STATUSES))
-                        <tr class="{{ $followUpDue ? 'bg-red-50 hover:bg-red-100' : 'hover:bg-gray-50' }} cursor-pointer" onclick="window.location='{{ route('admin.leads.show', $lead) }}'">
+                        <tr class="{{ $followUpDue ? 'bg-red-50 hover:bg-red-100' : 'hover:bg-gray-50' }} cursor-pointer" onclick="(event.ctrlKey || event.metaKey) ? window.open('{{ route('admin.leads.show', $lead) }}', '_blank') : (window.location = '{{ route('admin.leads.show', $lead) }}')" onauxclick="if (event.button === 1) window.open('{{ route('admin.leads.show', $lead) }}', '_blank')">
                             <td class="px-4 py-3" onclick="event.stopPropagation()">
                                 <input type="checkbox" value="{{ $lead->id }}" x-model="selected" class="rounded border-gray-300">
                             </td>
                             <td class="px-4 py-3">
-                                <p class="font-medium text-gray-800">{{ $lead->name }}</p>
+                                {{-- A real link (6 Dec 2026): right-click / Ctrl+click opens the lead in a new tab. --}}
+                                <a href="{{ route('admin.leads.show', $lead) }}" onclick="event.stopPropagation()" class="font-medium text-gray-800 hover:text-teal-700 hover:underline">{{ $lead->name }}</a>
                                 @if ($lead->isConverted())
                                 <span class="text-xs text-green-600">✓ Has profile</span>
                                 {{-- Owner (30 Nov 2026): the profile's own state next to it — Verified / Pending / Rejected, plus fee due. --}}
