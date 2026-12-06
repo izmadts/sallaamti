@@ -24,6 +24,9 @@ use Illuminate\Support\Facades\Storage;
 // nobody has attempted them.
 class QuranCoursesSeeder extends Seeder
 {
+    // Raise when the cover images in database/data/courses change.
+    private const COVER_VERSION = 'v2';
+
     private const COURSES = [
         'tawheed-quran-ki-roshni-mein' => ['category' => 'Aqeedah'],
         'quran-ke-ahkam-kya-karein-kya-na-karein' => ['category' => 'Quran Ahkam'],
@@ -55,11 +58,17 @@ class QuranCoursesSeeder extends Seeder
                 $course->update(['title' => $data['title'], 'description' => $data['description']]);
             }
 
-            // Cover (6 Dec 2026): only while the course has none, so a cover the
-            // admin uploads is never replaced.
-            if (! $course->thumbnail && File::exists("{$dir}/cover.png")) {
-                $cover = "courses/thumbnails/{$slug}.png";
+            // Cover (6 Dec 2026): set while the course has none or still has one
+            // of ours ("courses/thumbnails/<slug>..."), so a cover the admin
+            // uploads is never replaced. The version in the name makes browsers
+            // fetch a redesigned cover instead of showing a cached one.
+            $cover = "courses/thumbnails/{$slug}-" . self::COVER_VERSION . '.png';
+            $ours = ! $course->thumbnail || str_starts_with($course->thumbnail, "courses/thumbnails/{$slug}");
+            if ($ours && $course->thumbnail !== $cover && File::exists("{$dir}/cover.png")) {
                 Storage::disk('public')->put($cover, File::get("{$dir}/cover.png"));
+                if ($course->thumbnail) {
+                    Storage::disk('public')->delete($course->thumbnail);
+                }
                 $course->forceFill(['thumbnail' => $cover])->save();
             }
 

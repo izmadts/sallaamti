@@ -23,7 +23,7 @@ test('the three quran courses are seeded hidden with a pdf and quiz per lesson',
             ->and($course->completion_approved_at)->toBeNull()
             ->and($course->track)->toBe('quran')
             ->and($course->lessons()->count())->toBe($lessons)
-            ->and($course->thumbnail)->toBe("courses/thumbnails/{$slug}.png");
+            ->and($course->thumbnail)->toBe("courses/thumbnails/{$slug}-v2.png");
         Storage::disk('public')->assertExists($course->thumbnail);
 
         foreach ($course->lessons as $lesson) {
@@ -44,6 +44,11 @@ test('the three quran courses are seeded hidden with a pdf and quiz per lesson',
     $ayat = json_decode(file_get_contents(database_path('data/courses/_source/ayat.json')), true);
     expect($l1->content)->toContain($ayat['112:1']['arabic'])->toContain('https://quran.com/112/1');
     expect(Course::where('slug', 'adab-e-quran')->first()->lessons()->where('content', 'like', '%sunnah.com/bukhari:5027%')->exists())->toBeTrue();
+
+    // An older cover of ours is replaced by the current one.
+    Course::where('slug', 'tawheed-quran-ki-roshni-mein')->update(['thumbnail' => 'courses/thumbnails/tawheed-quran-ki-roshni-mein.png']);
+    $this->seed(QuranCoursesSeeder::class);
+    expect(Course::where('slug', 'tawheed-quran-ki-roshni-mein')->value('thumbnail'))->toBe('courses/thumbnails/tawheed-quran-ki-roshni-mein-v2.png');
 
     // Re-running refreshes without duplicating, and keeps a cover the admin uploaded.
     Course::where('slug', 'adab-e-quran')->update(['thumbnail' => 'courses/thumbnails/admin-upload.webp']);
