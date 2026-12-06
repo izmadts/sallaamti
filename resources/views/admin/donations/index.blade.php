@@ -32,7 +32,7 @@
                             @endif
                         </p>
                         <p class="text-sm text-gray-500">{{ $donation->email }} {{ $donation->phone }}</p>
-                        <p class="text-sm text-gray-500">Rs. {{ number_format($donation->amount) }} — {{ $donation->purpose }}</p>
+                        <p class="text-sm text-gray-500">Rs. {{ number_format($donation->amount) }} — {{ $donation->fund?->name_en ?? $donation->purpose }}</p>
                         <p class="text-sm text-gray-500">Ref: {{ $donation->payment_reference }} via {{ $donation->payment_method }}</p>
                         <p class="text-xs text-gray-400 mt-1">{{ $donation->donation_number }} | {{ $donation->created_at->format('d M Y, h:i A') }}</p>
 

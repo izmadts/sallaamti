@@ -32,6 +32,9 @@ class DonationController extends Controller
             'donation_number' => $donation->donation_number,
             'amount' => $donation->amount,
             'purpose' => $donation->purpose,
+            'fund' => $donation->fund?->name(),
+            // Where it was used, with receipts (donation transparency).
+            'uses' => \App\Services\DonationTransparency::usesOf($donation),
             'message' => $donation->message,
             'payment_method' => $donation->payment_method,
             'payment_status' => $donation->payment_status,
@@ -41,11 +44,21 @@ class DonationController extends Controller
         ];
     }
 
-    public function meta(): JsonResponse
+    // App builds from 62 send X-App-Build and show the fund names the server
+    // sends. Older builds label choices from their own fixed list, so they
+    // keep getting those (which map to funds when saved).
+    public const FUNDS_FROM_BUILD = 62;
+
+    public function meta(Request $request): JsonResponse
     {
         return response()->json([
             'tiers' => [500, 1000, 3000, 5000, 10000],
-            'purposes' => self::PURPOSES,
+            // Funds (donation transparency). Same {value, label} shape as before.
+            'purposes' => \App\Services\DonationTransparency::ready() && (int) $request->header('X-App-Build', 0) >= self::FUNDS_FROM_BUILD
+                ? \App\Models\DonationFund::where('is_active', true)->orderBy('sort_order')->get()
+                    ->map(fn ($f) => ['value' => $f->slug, 'label' => $f->name(), 'description' => $f->description()])->values()
+                : array_values(array_filter(self::PURPOSES, fn ($p) => $p['value'] !== 'orphan_support')),
+            'transparency_url' => route('transparency'),
             'payment_instructions' => [
                 'bank_name' => setting('bank_name'),
                 'bank_account_number' => setting('bank_account_number'),
@@ -81,7 +94,9 @@ class DonationController extends Controller
             'email' => $user->email,
             'phone' => $user->phone,
             'amount' => $validated['amount'],
+            // Kept as sent (an older app labels it from its own list); the fund is what counts.
             'purpose' => $validated['purpose'] ?? 'general',
+            'fund_id' => \App\Models\DonationFund::fromPurpose($validated['purpose'] ?? 'general')?->id,
             'message' => $validated['message'] ?? null,
             'payment_method' => $validated['payment_method'],
             // Matches the public web form: no free-text reference is

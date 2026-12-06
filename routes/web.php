@@ -158,6 +158,13 @@ Route::get('/nikah-counselor/thank-you', [\App\Http\Controllers\NikahCounselorAp
 
 // Donation (guests can donate)
 Route::get('/donate', [DonationController::class, 'create'])->name('donate.create');
+// Where donations go: fund totals and expenses with receipts (donation transparency).
+Route::get('/transparency', function () {
+    $months = \App\Models\FundExpense::with('fund')->orderByDesc('spent_on')->orderByDesc('id')->limit(500)->get()
+        ->groupBy(fn ($e) => $e->spent_on->format('Y-m'));
+
+    return view('transparency.index', ['totals' => \App\Services\DonationTransparency::fundTotals(), 'months' => $months]);
+})->name('transparency');
 Route::get('/donate/{donation}/thank-you', [DonationController::class, 'thankYou'])->name('donate.thank-you');
 
 Route::middleware('throttle:10,1')->group(function () {
@@ -719,6 +726,12 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('donations/{donation}/reject', [DonationAdminController::class, 'reject'])->name('donations.reject')->middleware('can:donations.manage');
     Route::get('donation-screenshot/{donation}', [DonationAdminController::class, 'screenshot'])->name('admin.donation.screenshot')->middleware('can:donations.view');
     Route::delete('donations/{donation}', [DonationAdminController::class, 'destroy'])->name('donations.destroy')->middleware('can:donations.delete');
+    // Funds & expenses (donation transparency)
+    Route::get('transparency', [\App\Http\Controllers\Admin\TransparencyAdminController::class, 'index'])->name('transparency.index')->middleware('can:donations.view');
+    Route::post('transparency/expenses', [\App\Http\Controllers\Admin\TransparencyAdminController::class, 'storeExpense'])->name('transparency.expenses.store')->middleware('can:donations.manage');
+    Route::delete('transparency/expenses/{expense}', [\App\Http\Controllers\Admin\TransparencyAdminController::class, 'destroyExpense'])->name('transparency.expenses.destroy')->middleware('can:donations.manage');
+    Route::post('transparency/funds', [\App\Http\Controllers\Admin\TransparencyAdminController::class, 'storeFund'])->name('transparency.funds.store')->middleware('can:donations.manage');
+    Route::patch('transparency/funds/{fund}', [\App\Http\Controllers\Admin\TransparencyAdminController::class, 'updateFund'])->name('transparency.funds.update')->middleware('can:donations.manage');
 
     // Subscribers — 'admin.only'; this is a raw contact-info export/delete
     // surface (email/phone PII), not a delegatable moderation resource

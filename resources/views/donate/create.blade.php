@@ -259,8 +259,21 @@
                                 </div>
                             </div>
 
+                            {{-- Which fund (donation transparency) --}}
+                            <div>
+                                <p class="text-sm font-semibold text-gray-700 mb-2">{{ __('db.Where should your donation go?') }}</p>
+                                <div class="grid grid-cols-2 gap-2">
+                                    @foreach (\App\Models\DonationFund::where('is_active', true)->orderBy('sort_order')->get() as $fund)
+                                    <label class="flex items-center gap-2 border border-gray-200 rounded-xl px-3 py-2 cursor-pointer has-[:checked]:border-teal-600 has-[:checked]:bg-teal-50">
+                                        <input type="radio" name="fund" value="{{ $fund->slug }}" class="text-teal-600" @checked(old('fund', 'aam') === $fund->slug)>
+                                        <span class="text-sm text-gray-700">{{ $fund->name() }}</span>
+                                    </label>
+                                    @endforeach
+                                </div>
+                                <a href="{{ route('transparency') }}" target="_blank" class="text-xs text-teal-700 underline mt-1 inline-block">{{ __('db.See how each fund is spent') }}</a>
+                            </div>
+
                             {{-- Hidden fields with defaults --}}
-                            <input type="hidden" name="cause" value="general">
                             <input type="hidden" name="payment_reference" value="pending-admin-verify">
 
                             {{-- Anonymous toggle --}}

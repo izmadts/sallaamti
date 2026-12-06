@@ -14,6 +14,7 @@ class Donation extends Model
         'phone',
         'amount',
         'purpose',
+        'fund_id',
         'message',
         'is_anonymous',
         'payment_method',
@@ -30,6 +31,16 @@ class Donation extends Model
             'is_anonymous' => 'boolean',
             'payment_confirmed_at' => 'datetime',
         ];
+    }
+
+    public function fund()
+    {
+        return $this->belongsTo(DonationFund::class, 'fund_id');
+    }
+
+    public function allocations()
+    {
+        return $this->hasMany(DonationAllocation::class);
     }
 
     public function user()

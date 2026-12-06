@@ -47,6 +47,9 @@ class AppServiceProvider extends ServiceProvider
         // Antique donor badges and automatic Wall posts (levels plan).
         \App\Services\Badges::register();
 
+        // Donation transparency: match each fund's expenses to its donations.
+        \App\Services\DonationTransparency::register();
+
         // A new account made through a member's link (cookie on the website,
         // "ref" from the app) is linked to that member (levels plan).
         \App\Models\User::created(function (\App\Models\User $u) {

@@ -36,6 +36,7 @@ class DonationController extends Controller
         'donor_email'         => ['nullable', 'email', 'max:255'],
         'donor_phone'         => ['nullable', 'string', 'max:30'],
         'cause'               => ['nullable', 'string', 'max:100'],
+        'fund'                => ['nullable', 'string', 'max:40'],
         'message'             => ['nullable', 'string', 'max:1000'],
         'is_anonymous'        => ['nullable', 'boolean'],
         'payment_reference'   => ['nullable', 'string', 'max:255'],
@@ -49,8 +50,11 @@ class DonationController extends Controller
     // that reads it back) is "purpose" - "cause" isn't a column at all, so
     // Donation::create() silently dropped it and every donation showed the
     // "General Fund" fallback regardless of what the donor picked.
-    $validated['purpose']      = $request->input('cause', 'general');
-    unset($validated['cause']);
+    // The chosen fund (donation transparency); an old form's "cause" maps to one.
+    $fund = \App\Models\DonationFund::fromPurpose($request->input('fund') ?: $request->input('cause', 'general'));
+    $validated['fund_id']      = $fund?->id;
+    $validated['purpose']      = $fund?->slug ?? $request->input('cause', 'general');
+    unset($validated['cause'], $validated['fund']);
     $validated['payment_reference'] = $request->input('payment_reference', 'pending-admin-verify');
     // donor_name has no DB default and the column is NOT nullable, but
     // validation allows it blank (anonymous / logged-in donors who don't
@@ -161,7 +165,7 @@ class DonationController extends Controller
 
     public function myDonations()
     {
-        $donations = Auth::user()->donations()->latest()->get();
+        $donations = Auth::user()->donations()->with('fund')->latest()->get();
         return view('donate.my', compact('donations'));
     }
 
