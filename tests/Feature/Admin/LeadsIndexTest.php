@@ -72,4 +72,24 @@ class LeadsIndexTest extends TestCase
 
         $this->actingAs($admin)->get("/admin/leads/{$first->id}")->assertOk();
     }
+    // Owner (6 Dec 2026): the cards count only what the filters show, and the
+    // "Lead for" cards count each module within the other filters.
+    public function test_cards_follow_the_filters(): void
+    {
+        $admin = $this->makeAdmin();
+        Lead::create(['name' => 'N1', 'status' => 'new', 'source' => 'manual', 'interest' => 'nikah', 'city' => 'Lahore']);
+        Lead::create(['name' => 'N2', 'status' => 'contacted', 'source' => 'manual', 'interest' => 'nikah', 'city' => 'Multan']);
+        Lead::create(['name' => 'Q1', 'status' => 'new', 'source' => 'manual', 'interest' => 'quran', 'city' => 'Lahore']);
+        Lead::create(['name' => 'Q2', 'status' => 'new', 'source' => 'manual', 'interest' => 'quran', 'city' => 'Lahore']);
+
+        $r = $this->actingAs($admin)->get('/admin/leads?interest=quran')->assertOk();
+        $this->assertSame(2, $r->viewData('stats')['new']);
+        $this->assertSame(0, $r->viewData('stats')['contacted']);
+        $this->assertSame(['nikah' => 2, 'quran' => 2], array_map('intval', $r->viewData('interestCounts')));
+
+        $r = $this->actingAs($admin)->get('/admin/leads?city=Lahore&status[]=new')->assertOk();
+        $this->assertSame(['nikah' => 1, 'quran' => 2], array_map('intval', $r->viewData('interestCounts')));
+        $this->assertSame(3, $r->viewData('stats')['new']);
+        $r->assertSee('All leads');
+    }
 }

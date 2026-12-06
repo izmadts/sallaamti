@@ -156,7 +156,14 @@ class LeadController extends Controller
 
         $today = now()->toDateString();
         $dueStatuses = Lead::NO_FOLLOW_UP_STATUSES;
-        $byStatus = Lead::selectRaw('status, COUNT(*) as n')->groupBy('status')->pluck('n', 'status');
+        // Owner (6 Dec 2026): the cards count only what the filters show.
+        // Status counts ignore the status filter itself (so every status
+        // card still has its number), "Lead for" counts ignore the interest
+        // filter; every other filter (search, city, counselor ...) applies.
+        $without = fn (array $keys) => $this->filteredLeadsQuery($request->duplicate(collect($request->query())->except($keys)->all()))->reorder();
+        $base = $without(['status', 'page']);
+        $byStatus = (clone $base)->selectRaw('status, COUNT(*) as n')->groupBy('status')->pluck('n', 'status');
+        $interestCounts = $without(['interest', 'page'])->selectRaw('interest, COUNT(*) as n')->groupBy('interest')->pluck('n', 'interest')->all();
         $stats = collect(Lead::statusKeys())->mapWithKeys(fn ($k) => [$k => (int) ($byStatus[$k] ?? 0)])->all() + [
             // Owner (21 Nov 2026): the old card set only ever showed
             // 'registered' and a 'payment_due' figure that was actually
@@ -169,14 +176,14 @@ class LeadController extends Controller
             // These mirror Lead::statusFromProfile() exactly, so they stay
             // accurate as profiles/payments change (see syncForProfile()/
             // syncForUser(), called from NikahProfile/User observers).
-            'follow_ups_due' => Lead::whereDate('next_follow_up_at', '<=', $today)->whereNotIn('status', $dueStatuses)->count(),
+            'follow_ups_due' => (clone $base)->whereDate('next_follow_up_at', '<=', $today)->whereNotIn('status', $dueStatuses)->count(),
             // Renamed in the view to "Package Payment Due" — kept as its
             // own figure since it's a real, separate thing (a matchmaking
             // package payment awaiting admin review), just no longer
             // confusable with the Nikah verification-fee stats above.
-            'payment_due' => Lead::where('package_payment_status', 'submitted')->count(),
+            'payment_due' => (clone $base)->where('package_payment_status', 'submitted')->count(),
         ];
-        $statusCounts = Lead::selectRaw('status, COUNT(*) as n')->groupBy('status')->pluck('n', 'status')->all();
+        $statusCounts = $byStatus->all();
 
         // Found live (16 Nov 2026) — this plain role query never included
         // matchmaker_trainee, so a Training/Assessed/Probation counselor
@@ -199,7 +206,7 @@ class LeadController extends Controller
             ->orderByDesc('open_count')
             ->get();
 
-        return view('admin.leads.index', compact('leads', 'stats', 'matchmakers', 'statusCounts', 'statuses', 'sort', 'cities'));
+        return view('admin.leads.index', compact('leads', 'stats', 'matchmakers', 'statusCounts', 'statuses', 'sort', 'cities', 'interestCounts'));
     }
 
     public function create()

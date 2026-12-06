@@ -12,15 +12,36 @@
     <div class="py-6">
         <div class="max-w-6xl mx-auto sm:px-6 lg:px-8 space-y-6">
 
+            {{-- "Lead for" cards (owner, 6 Dec 2026): how many leads each
+                 module has, within the other filters; tap one to see only it. --}}
+            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+                <a href="{{ route('admin.leads.index', request()->except(['interest', 'page'])) }}"
+                   class="rounded-lg shadow-sm p-3 text-center bg-white hover:bg-gray-50 {{ request()->filled('interest') ? '' : 'ring-2 ring-gray-700' }}">
+                    <p class="text-xl font-bold text-gray-800">{{ array_sum($interestCounts) }}</p>
+                    <p class="text-xs text-gray-500">All leads</p>
+                </a>
+                @foreach (\App\Models\Lead::INTERESTS as $value => [$label, $bg, $fg])
+                <a href="{{ route('admin.leads.index', array_merge(request()->except(['interest', 'page']), ['interest' => $value])) }}"
+                   class="rounded-lg shadow-sm p-3 text-center hover:opacity-90 {{ request('interest') === $value ? 'ring-2 ring-gray-700' : '' }}"
+                   style="background: {{ $bg }}">
+                    <p class="text-xl font-bold" style="color: {{ $fg }}">{{ $interestCounts[$value] ?? 0 }}</p>
+                    <p class="text-xs" style="color: {{ $fg }}">{{ $label }}</p>
+                </a>
+                @endforeach
+            </div>
+            @if (collect(request()->except(['page', 'sort']))->filter(fn ($v) => filled($v))->isNotEmpty())
+                <p class="text-xs text-gray-500 -mt-3">Numbers below follow the filters you picked. <a href="{{ route('admin.leads.index') }}" class="text-teal-700 underline">Clear filters</a></p>
+            @endif
+
             <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                {{-- One card per lead status, in order (Lead::STATUSES). --}}
+                {{-- One card per lead status, in order (Lead::STATUSES); counts and links keep the other filters. --}}
                 @foreach (\App\Models\Lead::STATUSES as $key => $st)
-                <a href="{{ route('admin.leads.index', ['status' => [$key]]) }}" class="bg-white rounded-lg shadow-sm p-3 text-center hover:bg-gray-50">
+                <a href="{{ route('admin.leads.index', array_merge(request()->except(['status', 'page']), ['status' => [$key]])) }}" class="bg-white rounded-lg shadow-sm p-3 text-center hover:bg-gray-50">
                     <p class="text-xl font-bold" style="color:{{ $st['fg'] === '#ffffff' ? $st['bg'] : $st['fg'] }}">{{ $stats[$key] ?? 0 }}</p>
                     <p class="text-xs text-gray-500">{{ $st['label'] }}</p>
                 </a>
                 @endforeach
-                <a href="{{ route('admin.leads.index', ['follow_ups_due' => 1]) }}" class="bg-white rounded-lg shadow-sm p-3 text-center hover:bg-gray-50 {{ request()->boolean('follow_ups_due') ? 'ring-2 ring-red-300' : '' }}">
+                <a href="{{ route('admin.leads.index', array_merge(request()->except(['follow_ups_due', 'page']), ['follow_ups_due' => 1])) }}" class="bg-white rounded-lg shadow-sm p-3 text-center hover:bg-gray-50 {{ request()->boolean('follow_ups_due') ? 'ring-2 ring-red-300' : '' }}">
                     <p class="text-xl font-bold text-red-600">{{ $stats['follow_ups_due'] }}</p>
                     <p class="text-xs text-gray-500">Follow-ups Due</p>
                 </a>
@@ -29,7 +50,7 @@
                      (package_payment_status), a different thing from the
                      Nikah verification-fee "Pending Payment" card above; the
                      old shared name made the two easy to mix up. --}}
-                <a href="{{ route('admin.leads.index', ['payment_status' => 'submitted']) }}" class="bg-white rounded-lg shadow-sm p-3 text-center hover:bg-gray-50">
+                <a href="{{ route('admin.leads.index', array_merge(request()->except(['payment_status', 'page']), ['payment_status' => 'submitted'])) }}" class="bg-white rounded-lg shadow-sm p-3 text-center hover:bg-gray-50">
                     <p class="text-xl font-bold text-pink-600">{{ $stats['payment_due'] }}</p>
                     <p class="text-xs text-gray-500">Package Payment Due</p>
                 </a>
