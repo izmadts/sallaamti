@@ -29,7 +29,8 @@ class QuizGrader
         $correctCount = 0;
         foreach ($questions as $question) {
             $submitted = $answers[$question->id] ?? null;
-            if ($submitted !== null && (int) $submitted === $question->correct_option) {
+            // Both sides as integers: correct_option can arrive as a string.
+            if ($submitted !== null && $submitted !== '' && (int) $submitted === (int) $question->correct_option) {
                 $correctCount++;
             }
         }

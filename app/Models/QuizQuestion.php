@@ -10,7 +10,10 @@ class QuizQuestion extends Model
 
     protected function casts(): array
     {
-        return ['options' => 'array'];
+        // correct_option as an integer: some MySQL setups return it as the
+        // string "2", and the grader's strict check then marked every answer
+        // wrong (score 0, 6 Dec 2026).
+        return ['options' => 'array', 'correct_option' => 'integer'];
     }
 
     public function quiz()
