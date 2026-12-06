@@ -41,6 +41,14 @@
                 <x-input-label value="Reference" />
                 <x-text-input name="reference" class="w-full mt-1" value="{{ old('reference', $dailyContent->reference) }}" required />
             </div>
+            <div>
+                <x-input-label value="English translation (for the English app)" />
+                <textarea name="translation_en" rows="3" class="w-full mt-1 rounded-md border-gray-300">{{ old('translation_en', $dailyContent->translation_en) }}</textarea>
+            </div>
+            <div>
+                <x-input-label value="English reference" />
+                <x-text-input name="reference_en" class="w-full mt-1" value="{{ old('reference_en', $dailyContent->reference_en) }}" placeholder="e.g. Surah Al-Baqarah 2:153" />
+            </div>
             <div class="flex items-center gap-2">
                 <input type="checkbox" name="is_active" value="1" id="is_active" {{ old('is_active', $dailyContent->is_active) ? 'checked' : '' }}>
                 <label for="is_active" class="text-sm text-gray-700">Include in the daily rotation</label>

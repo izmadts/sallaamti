@@ -59,7 +59,8 @@ test('finishing a course posts on the Wall, and the post earns no stars', functi
     $e = Enrollment::create(['user_id' => $m->id, 'course_id' => $course->id]);
     $e->update(['completed_at' => now()]);
 
-    expect(DuaRequest::where('kind', 'milestone')->value('body'))->toBe('Zaid نے «توحید» کورس مکمل کیا۔ ماشاءاللہ!');
+    expect(DuaRequest::where('kind', 'milestone')->value('body'))->toBe("Zaid نے «توحید» کورس مکمل کیا۔ ماشاءاللہ!
+Zaid finished the course «Tawheed». MashaAllah!");
     expect(collect(MemberJourney::for($m, 'ur')['stars_breakdown'])->firstWhere('key', 'wall_duas'))->toBeNull();
 });
 
@@ -69,7 +70,8 @@ test('every fifth level is announced once, old levels never', function () {
     Badges::announceLevel($m, 9);
     Badges::announceLevel($m, 10);
     Badges::announceLevel($m, 10);
-    expect(DuaRequest::where('kind', 'milestone')->pluck('body')->all())->toBe(['Saad لیول 10 پر پہنچ گئے۔ ماشاءاللہ!']);
+    expect(DuaRequest::where('kind', 'milestone')->pluck('body')->all())->toBe(["Saad لیول 10 پر پہنچ گئے۔ ماشاءاللہ!
+Saad reached Level 10. MashaAllah!"]);
 });
 
 test('antique badges come only from donations after Level 100, and never show the amount', function () {

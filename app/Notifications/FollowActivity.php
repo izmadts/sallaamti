@@ -24,9 +24,16 @@ class FollowActivity extends Notification implements ShouldQueue
         return \App\Support\SocialPush::channels(); // no push 11 pm to Fajr
     }
 
-    private function text(): array
+    private function text($notifiable = null): array
     {
         $n = $this->actor->name;
+        if (\App\Support\SocialPush::lang($notifiable) === 'ur') {
+            return match ($this->kind) {
+                'request' => ['فالو کی درخواست', "$n آپ کو فالو کرنا چاہتے ہیں۔"],
+                'accepted' => ['درخواست قبول ہو گئی', "$n نے آپ کی فالو کی درخواست قبول کر لی۔"],
+                default => ['نیا فالوور', "$n نے آپ کو فالو کرنا شروع کیا۔"],
+            };
+        }
 
         return match ($this->kind) {
             'request' => ['Follow request', "$n wants to follow you."],
@@ -42,14 +49,14 @@ class FollowActivity extends Notification implements ShouldQueue
 
     public function toWebPush($notifiable): WebPushMessage
     {
-        [$title, $body] = $this->text();
+        [$title, $body] = $this->text($notifiable);
 
         return (new WebPushMessage)->title($title)->body($body)->url($this->url());
     }
 
     public function toFcm($notifiable): array
     {
-        [$title, $body] = $this->text();
+        [$title, $body] = $this->text($notifiable);
 
         return [
             'title' => $title,
@@ -63,7 +70,7 @@ class FollowActivity extends Notification implements ShouldQueue
     {
         return [
             'type' => 'member_' . $this->kind,
-            'message' => $this->text()[1],
+            'message' => $this->text($notifiable)[1],
             'user_id' => $this->actor->id,
             'url' => $this->url(),
         ];

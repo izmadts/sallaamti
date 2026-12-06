@@ -249,7 +249,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/my-journey/read', function () {
         \App\Services\DailyTasks::mark(auth()->id(), 'read');
 
-        return back()->with('status', 'ماشاءاللہ! آج کا کام مکمل ہو گیا۔');
+        return back()->with('status', __("db.MashaAllah! Today's task is done."));
     })->middleware('throttle:20,1')->name('journey.tasks.read');
 
     // A user can hold more than one staff role at once (e.g. counselor +

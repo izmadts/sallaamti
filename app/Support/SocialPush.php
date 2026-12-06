@@ -30,6 +30,12 @@ class SocialPush
     public const QUIET_FROM = '23:00';
     public const QUIET_UNTIL = '05:30'; // around Fajr in Pakistan
 
+    /** The language for a member's push: their app language, else Urdu. */
+    public static function lang($user): string
+    {
+        return ($user->app_locale ?? null) === 'en' ? 'en' : 'ur';
+    }
+
     public static function quiet(?Carbon $at = null): bool
     {
         $t = ($at ?? Carbon::now('Asia/Karachi'))->copy()->setTimezone('Asia/Karachi')->format('H:i');

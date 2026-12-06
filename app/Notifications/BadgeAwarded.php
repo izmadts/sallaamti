@@ -20,8 +20,14 @@ class BadgeAwarded extends Notification implements ShouldQueue
         return \App\Support\SocialPush::channels(); // no push 11 pm to Fajr
     }
 
-    private function text(): array
+    private function text($notifiable = null): array
     {
+        if (\App\Support\SocialPush::lang($notifiable) === 'ur') {
+            return $this->kind === 'admin'
+                ? ['مبارک ہو! سلامتی کی طرف سے اعزاز', "سلامتی کی انتظامیہ نے آپ کو «{$this->titleUr}» کا اعزاز دیا ہے۔"]
+                : ['جزاک اللہ خیراً!', "سلامتی کی مدد پر آپ کو «{$this->titleUr}» کا اعزاز ملا ہے۔"];
+        }
+
         return $this->kind === 'admin'
             ? ['Mubarak! A badge from Sallaamti', "The Sallaamti administration gave you the «{$this->titleEn}» badge."]
             : ['JazakAllah Khair!', "You have earned the «{$this->titleEn}» badge for your support of Sallaamti."];
@@ -29,20 +35,20 @@ class BadgeAwarded extends Notification implements ShouldQueue
 
     public function toWebPush($notifiable): WebPushMessage
     {
-        [$t, $b] = $this->text();
+        [$t, $b] = $this->text($notifiable);
 
         return (new WebPushMessage)->title($t)->body($b)->url(route('members.show', $notifiable));
     }
 
     public function toFcm($notifiable): array
     {
-        [$t, $b] = $this->text();
+        [$t, $b] = $this->text($notifiable);
 
         return ['title' => $t, 'body' => $b, 'data' => ['type' => 'badge_awarded', 'user_id' => (string) $notifiable->id], 'app' => 'sallaamti_app'];
     }
 
     public function toArray($notifiable): array
     {
-        return ['type' => 'badge_awarded', 'message' => $this->text()[1], 'title_ur' => $this->titleUr, 'user_id' => $notifiable->id, 'url' => route('members.show', $notifiable)];
+        return ['type' => 'badge_awarded', 'message' => $this->text($notifiable)[1], 'title_ur' => $this->titleUr, 'user_id' => $notifiable->id, 'url' => route('members.show', $notifiable)];
     }
 }

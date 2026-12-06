@@ -254,7 +254,8 @@ class MemberSocial
             ? Certificate::where('user_id', $target->id)->where('status', 'approved')->latest('issued_at')->limit(30)->get()
                 ->map(fn (Certificate $c) => [
                     'id' => $c->id,
-                    'title' => $c->title,
+                    // "Urdu · English" titles: the viewer's language.
+                    'title' => str_contains((string) $c->title, ' · ') ? explode(' · ', $c->title, 2)[$lang === 'en' ? 1 : 0] : $c->title,
                     'number' => $c->certificate_number,
                     'issued_at' => $c->issued_at?->toDateString(),
                     'verify_url' => url('/verify-certificate/' . $c->certificate_number),

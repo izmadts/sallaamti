@@ -184,7 +184,7 @@ class DashboardController extends Controller
         $certificates = $user->certificates->take(3);
 
         \App\Services\MemberJourney::recordAttendance($user, 'web'); // «حاضری»
-        $journey = \App\Services\MemberJourney::cachedFor($user, 'ur');
+        $journey = \App\Services\MemberJourney::cachedFor($user);
 
         return view('dashboard', compact(
             'journey',

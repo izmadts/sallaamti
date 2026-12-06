@@ -27,10 +27,14 @@ class DailyContentController extends Controller
             'arabic_text' => ['nullable', 'string'],
             'translation' => ['required', 'string'],
             'reference' => ['required', 'string', 'max:255'],
+            // English for the English app (owner, 6 Dec 2026).
+            'translation_en' => ['nullable', 'string'],
+            'reference_en' => ['nullable', 'string', 'max:255'],
         ]);
 
         $validated['is_active'] = $request->has('is_active');
         $validated['translation'] = HtmlSanitizer::clean($validated['translation']);
+        $validated['translation_en'] = filled($validated['translation_en'] ?? null) ? HtmlSanitizer::clean($validated['translation_en']) : null;
 
         DailyContent::create($validated);
 
@@ -49,10 +53,14 @@ class DailyContentController extends Controller
             'arabic_text' => ['nullable', 'string'],
             'translation' => ['required', 'string'],
             'reference' => ['required', 'string', 'max:255'],
+            // English for the English app (owner, 6 Dec 2026).
+            'translation_en' => ['nullable', 'string'],
+            'reference_en' => ['nullable', 'string', 'max:255'],
         ]);
 
         $validated['is_active'] = $request->has('is_active');
         $validated['translation'] = HtmlSanitizer::clean($validated['translation']);
+        $validated['translation_en'] = filled($validated['translation_en'] ?? null) ? HtmlSanitizer::clean($validated['translation_en']) : null;
 
         $daily_content->update($validated);
 

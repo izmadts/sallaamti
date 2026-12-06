@@ -11,6 +11,8 @@ Artisan::command('inspire', function () {
 Schedule::command('bookings:send-reminders')->hourly();
 Schedule::command('users:purge-deactivated')->daily();
 Schedule::command('notifications:prune')->daily();
+// Today's tasks reminder at each member's usual time (owner, 6 Dec 2026).
+Schedule::command('journey:remind-daily-tasks')->everyFifteenMinutes()->withoutOverlapping();
 Schedule::command('quran:send-class-reminders')->dailyAt('08:00');
 Schedule::command('quran:send-fee-reminders')->dailyAt('08:30');
 Schedule::command('matchmaker:promote-eligible-counselors')->dailyAt('02:00');

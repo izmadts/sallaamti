@@ -13,7 +13,7 @@ class MemberProfileController extends Controller
 {
     public function show(User $user, Request $request)
     {
-        $p = MemberSocial::profile($user, $request->user(), 'ur', api: false);
+        $p = MemberSocial::profile($user, $request->user(), \App\Services\MemberJourney::lang(), api: false);
 
         return view('members.show', ['p' => $p, 'member' => $user]);
     }
@@ -22,7 +22,7 @@ class MemberProfileController extends Controller
     {
         $status = MemberSocial::follow($request->user(), $user);
 
-        return back()->with('status', $status === 'pending' ? 'فالو کی درخواست بھیج دی گئی۔' : 'آپ اب فالو کر رہے ہیں۔');
+        return back()->with('status', $status === 'pending' ? __('db.Follow request sent.') : __('db.You are now following.'));
     }
 
     public function unfollow(User $user, Request $request)
@@ -36,14 +36,14 @@ class MemberProfileController extends Controller
     {
         $on = MemberSocial::toggle($request->user(), $user, 'block');
 
-        return back()->with('status', $on ? 'بلاک کر دیا گیا۔' : 'بلاک ختم کر دیا گیا۔');
+        return back()->with('status', $on ? __('db.Blocked.') : __('db.Unblocked.'));
     }
 
     public function mute(User $user, Request $request)
     {
         $on = MemberSocial::toggle($request->user(), $user, 'mute');
 
-        return back()->with('status', $on ? 'ان کی پوسٹس اب آپ کی وال پر نہیں آئیں گی۔' : 'میوٹ ختم کر دیا گیا۔');
+        return back()->with('status', $on ? __('db.Their posts will no longer show on your Wall.') : __('db.Unmuted.'));
     }
 
     public function answer(User $user, Request $request)

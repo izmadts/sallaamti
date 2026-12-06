@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class DailyContent extends Model
 {
-    protected $fillable = ['type', 'arabic_text', 'translation', 'reference', 'is_active'];
+    protected $fillable = ['type', 'arabic_text', 'translation', 'translation_en', 'reference', 'reference_en', 'is_active'];
 
     protected $casts = [
         'is_active' => 'boolean',

@@ -223,6 +223,7 @@ class MemberJourney
             'attendance' => ['days' => $attendanceDays, 'streak' => $attendanceStreak, 'today' => self::attendedOn($uid, $today)],
             'stars_breakdown' => array_values(array_filter($parts, fn ($p) => $p['stars'] > 0)),
             'daily' => DailyTasks::todayFor($user, $lang),
+            'tiers' => self::tierPath($stars),
             'referral' => Referrals::ready() ? [
                 'code' => Referrals::codeFor($user),
                 'link' => Referrals::link($user),
@@ -287,6 +288,27 @@ class MemberJourney
         $j['note_ur'] = $tr($j['note_ur']);
 
         return $j;
+    }
+
+    /** The 10 tiers in order: levels, stars to reach, reached or not. */
+    private static function tierPath(int $stars): array
+    {
+        $levels = self::levels();
+        $out = [];
+        foreach (self::TIERS as $n => $t) {
+            $from = ($n - 1) * 10 + 1;
+            $to = $n * 10;
+            $out[] = [
+                'number' => $n, 'key' => $t['key'], 'color' => $t['color'],
+                'name_ur' => $t['ur'], 'name_en' => $t['en'],
+                'from' => $from, 'to' => $to,
+                'min_stars' => $levels[$from]['min'],
+                'reached' => $stars >= $levels[$from]['min'],
+                'complete' => $to < self::MAX_LEVEL ? $stars >= $levels[$to + 1]['min'] : $stars >= $levels[$to]['min'],
+            ];
+        }
+
+        return $out;
     }
 
     private static function badge(string $code, string $title, bool $earned, int $progress, int $target, bool $private = false): array

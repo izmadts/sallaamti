@@ -64,7 +64,8 @@ class Badges
                 $user = User::find($e->user_id);
                 if ($course && $user) {
                     $title = str_contains($course->title, ' · ') ? explode(' · ', $course->title, 2)[0] : $course->title;
-                    self::milestone($user, "{$user->name} نے «{$title}» کورس مکمل کیا۔ ماشاءاللہ!");
+                    $enTitle = str_contains($course->title, ' · ') ? explode(' · ', $course->title, 2)[1] : $course->title;
+                    self::milestone($user, "{$user->name} نے «{$title}» کورس مکمل کیا۔ ماشاءاللہ!", "{$user->name} finished the course «{$enTitle}». MashaAllah!");
                 }
             }
         });
@@ -81,9 +82,9 @@ class Badges
         } catch (\Throwable $e) {
             report($e);
         }
-        self::milestone($user, $kind === 'admin'
-            ? "{$user->name} کو سلامتی کی انتظامیہ کی طرف سے «{$titleUr}» کا اعزاز ملا۔ مبارک ہو!"
-            : "{$user->name} کو «{$titleUr}» کا اعزاز ملا۔ جزاک اللہ خیراً!");
+        $kind === 'admin'
+            ? self::milestone($user, "{$user->name} کو سلامتی کی انتظامیہ کی طرف سے «{$titleUr}» کا اعزاز ملا۔ مبارک ہو!", "{$user->name} received the «{$titleEn}» badge from the Sallaamti administration. Mubarak!")
+            : self::milestone($user, "{$user->name} کو «{$titleUr}» کا اعزاز ملا۔ جزاک اللہ خیراً!", "{$user->name} earned the «{$titleEn}» badge. JazakAllah Khair!");
     }
 
     /** Rupees given beyond what was needed to reach Level 100. */
@@ -132,13 +133,14 @@ class Badges
     }
 
     /** An automatic Wall post, if the member allows it and anyone may see their profile. */
-    public static function milestone(User $user, string $body): void
+    public static function milestone(User $user, string $body, ?string $bodyEn = null): void
     {
         try {
             if (! ($user->share_milestones ?? true) || MemberSocial::privacy($user)['profile_visibility'] !== 'everyone' || ! Schema::hasColumn('dua_requests', 'kind')) {
                 return;
             }
-            \App\Models\DuaRequest::create(['user_id' => $user->id, 'kind' => 'milestone', 'body' => $body, 'is_anonymous' => false, 'status' => 'approved']);
+            // Both languages in one post: Urdu, then English.
+            \App\Models\DuaRequest::create(['user_id' => $user->id, 'kind' => 'milestone', 'body' => $bodyEn ? "$body\n$bodyEn" : $body, 'is_anonymous' => false, 'status' => 'approved']);
         } catch (\Throwable $e) {
             report($e);
         }
@@ -159,7 +161,7 @@ class Badges
         }
         if (intdiv($level, 5) > intdiv((int) $last, 5)) {
             $user->forceFill(['announced_level' => $level])->saveQuietly();
-            self::milestone($user, "{$user->name} لیول {$level} پر پہنچ گئے۔ ماشاءاللہ!");
+            self::milestone($user, "{$user->name} لیول {$level} پر پہنچ گئے۔ ماشاءاللہ!", "{$user->name} reached Level {$level}. MashaAllah!");
         }
     }
 }

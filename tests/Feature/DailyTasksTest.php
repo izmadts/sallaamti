@@ -86,5 +86,5 @@ test('today not finished yet keeps yesterday\'s streak', function () {
 
 test('the website dashboard shows today\'s tasks', function () {
     $u = User::factory()->create(['is_active' => true, 'email_verified_at' => now()]);
-    $this->actingAs($u)->get('/dashboard')->assertOk()->assertSee('آج کے کام')->assertSee('+5 ⭐', false);
+    $this->actingAs($u)->get('/dashboard')->assertOk()->assertSee("Today's tasks")->assertSee('+5 ⭐', false);
 });

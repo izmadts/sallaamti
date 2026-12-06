@@ -146,5 +146,5 @@ test('the website profile page and privacy form work', function () {
     ])->assertRedirect();
     expect($m->fresh()->profile_visibility)->toBe('nobody');
     $this->actingAs(member())->get("/members/{$m->id}")->assertOk()->assertSee('🔒', false);
-    $this->actingAs($m)->get('/profile')->assertOk()->assertSee('پروفائل اور پرائیویسی');
+    $this->actingAs($m)->get('/profile')->assertOk()->assertSee('Profile and privacy');
 });

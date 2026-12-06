@@ -169,7 +169,16 @@ class DailyTasks
         try {
             $c = Cache::remember('home.daily_content.' . now()->toDateString(), now()->endOfDay(), fn () => DailyContent::forToday());
             if ($c) {
-                $content = ['type' => $c->type, 'arabic_text' => $c->arabic_text, 'translation' => $c->translation, 'reference' => $c->reference];
+                // Plain text (the admin editor stores HTML); English when the
+                // English app asks and an English translation exists.
+                $plain = fn ($t) => $t === null ? null : trim(html_entity_decode(strip_tags(str_replace(['<br>', '<br/>', '<br />', '</p>', '</div>'], "\n", (string) $t)), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+                $useEn = $en && filled($c->translation_en ?? null);
+                $content = [
+                    'type' => $c->type,
+                    'arabic_text' => $c->arabic_text,
+                    'translation' => $plain($useEn ? $c->translation_en : $c->translation),
+                    'reference' => $useEn && filled($c->reference_en ?? null) ? $c->reference_en : $c->reference,
+                ];
             }
         } catch (\Throwable $e) {
             report($e);

@@ -21,20 +21,24 @@ class NewPostFromFollowed extends Notification implements ShouldQueue
         return \App\Support\SocialPush::channels(); // no push 11 pm to Fajr
     }
 
-    private function title(): string
+    private function title($notifiable = null): string
     {
-        return ($this->post->user?->name ?? 'A member') . ' posted on the Wall';
+        $name = $this->post->user?->name ?? '';
+
+        return \App\Support\SocialPush::lang($notifiable) === 'ur'
+            ? "$name نے وال پر پوسٹ کی"
+            : "$name posted on the Wall";
     }
 
     public function toWebPush($notifiable): WebPushMessage
     {
-        return (new WebPushMessage)->title($this->title())->body(Str::limit($this->post->body, 100))->url(route('wall.dua.show', $this->post));
+        return (new WebPushMessage)->title($this->title($notifiable))->body(Str::limit($this->post->body, 100))->url(route('wall.dua.show', $this->post));
     }
 
     public function toFcm($notifiable): array
     {
         return [
-            'title' => $this->title(),
+            'title' => $this->title($notifiable),
             'body' => Str::limit($this->post->body, 100),
             'data' => ['type' => 'wall_following_post', 'dua_id' => (string) $this->post->id],
             'app' => 'sallaamti_app',
@@ -45,7 +49,7 @@ class NewPostFromFollowed extends Notification implements ShouldQueue
     {
         return [
             'type' => 'wall_following_post',
-            'message' => $this->title() . ': ' . Str::limit($this->post->body, 80),
+            'message' => $this->title($notifiable) . ': ' . Str::limit($this->post->body, 80),
             'dua_id' => $this->post->id,
             'url' => route('wall.dua.show', $this->post),
         ];

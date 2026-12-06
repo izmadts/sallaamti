@@ -40,6 +40,18 @@ class SetApiLocale
             Translation::applyToTranslator($locale);
         }
 
-        return $next($request);
+        $response = $next($request);
+
+        // Remember the member's app language so pushes come in it (6 Dec 2026).
+        try {
+            $user = $request->user();
+            if ($user && in_array($locale, ['en', 'ur'], true) && $user->app_locale !== $locale && Schema::hasColumn('users', 'app_locale')) {
+                $user->forceFill(['app_locale' => $locale])->saveQuietly();
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        return $response;
     }
 }
