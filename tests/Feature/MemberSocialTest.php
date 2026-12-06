@@ -148,3 +148,11 @@ test('the website profile page and privacy form work', function () {
     $this->actingAs(member())->get("/members/{$m->id}")->assertOk()->assertSee('🔒', false);
     $this->actingAs($m)->get('/profile')->assertOk()->assertSee('Profile and privacy');
 });
+
+test('the app can set the profile bio, and the profile shows it', function () {
+    $m = member(['gender' => 'male']);
+    $this->actingAs($m, 'sanctum')->patchJson('/api/v1/me/privacy', ['public_bio' => '  Quran student from Lahore  '])
+        ->assertOk()->assertJsonPath('privacy.bio', 'Quran student from Lahore');
+    $this->actingAs(member(), 'sanctum')->getJson("/api/v1/members/{$m->id}")->assertJsonPath('profile.bio', 'Quran student from Lahore');
+    $this->actingAs($m, 'sanctum')->patchJson('/api/v1/me/privacy', ['public_bio' => str_repeat('x', 301)])->assertStatus(422);
+});

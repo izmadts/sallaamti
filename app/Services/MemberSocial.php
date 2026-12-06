@@ -36,6 +36,7 @@ class MemberSocial
             'show_achievements' => $u->show_achievements ?? true,
             'show_donor_badges' => (bool) ($u->show_donor_badges ?? false),
             'share_milestones' => (bool) ($u->share_milestones ?? true),
+            'bio' => $u->public_bio,
         ];
     }
 

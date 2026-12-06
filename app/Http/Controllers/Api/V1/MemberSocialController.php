@@ -88,7 +88,12 @@ class MemberSocialController extends Controller
             'show_achievements' => ['sometimes', 'boolean'],
             'show_donor_badges' => ['sometimes', 'boolean'],
             'share_milestones' => ['sometimes', 'boolean'],
+            // The short "about me" on the public profile (same limit as the website).
+            'public_bio' => ['sometimes', 'nullable', 'string', 'max:300'],
         ]);
+        if (array_key_exists('public_bio', $data)) {
+            $data['public_bio'] = filled($data['public_bio']) ? trim($data['public_bio']) : null;
+        }
         $request->user()->forceFill($data)->save();
 
         return response()->json(['privacy' => MemberSocial::privacy($request->user()->fresh())]);
