@@ -139,6 +139,8 @@ class ChallengeController extends Controller
         ];
 
         if ($detailed) {
+            // Every day by its real date (done / missed / today).
+            $data['me']['calendar'] = $p ? $p->calendar($now) : [];
             $data['description'] = $c->localized('description');
             $data['why_text'] = $c->localized('why_text');
             $data['why_ref'] = $c->localized('why_ref');

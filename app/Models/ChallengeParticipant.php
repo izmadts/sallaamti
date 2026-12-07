@@ -94,6 +94,44 @@ class ChallengeParticipant extends Model
         return [true, 'ok'];
     }
 
+    /**
+     * Each day from joining (or the challenge start) to today, by its real
+     * date: done (ticked), missed, today (not ticked yet) or today_done
+     * (owner, 7 Dec 2026: the dots used to fill by count, so a missed day
+     * looked ticked once the next day was).
+     *
+     * @return array<int, array{date: string, state: string}>
+     */
+    public function calendar(?CarbonInterface $at = null): array
+    {
+        $at ??= Challenge::now();
+        $today = $at->copy()->setTimezone(Challenge::TZ)->startOfDay();
+        $challenge = $this->challenge;
+        $start = $this->joined_at ? $this->joined_at->copy()->setTimezone(Challenge::TZ)->startOfDay() : $today->copy();
+        if ($challenge->starts_on && $start->lt($s = $challenge->starts_on->copy()->shiftTimezone(Challenge::TZ)->startOfDay())) {
+            $start = $s;
+        }
+        $end = $today->copy();
+        if ($challenge->ends_on && $end->gt($e = $challenge->ends_on->copy()->shiftTimezone(Challenge::TZ)->startOfDay())) {
+            $end = $e;
+        }
+        if ($start->lt($end->copy()->subDays(120))) {
+            $start = $end->copy()->subDays(120); // keep the list short
+        }
+        $ticked = $this->checkins()->whereBetween('day', [$start->toDateString(), $end->toDateString()])->pluck('day')
+            ->map(fn ($d) => substr((string) $d, 0, 10))->flip();
+
+        $out = [];
+        for ($d = $start->copy(); $d->lte($end); $d->addDay()) {
+            $date = $d->toDateString();
+            $isToday = $date === $today->toDateString();
+            $done = isset($ticked[$date]);
+            $out[] = ['date' => $date, 'state' => $isToday ? ($done ? 'today_done' : 'today') : ($done ? 'done' : 'missed')];
+        }
+
+        return $out;
+    }
+
     /** Streak shown to the member: drops to 0 once a whole day was missed. */
     public function liveStreak(?CarbonInterface $at = null): int
     {

@@ -142,3 +142,23 @@ test('rules show in both languages with the whatsapp group and follow icons', fu
         ->assertSee('چیلنج کے اصول')->assertSee('Challenge rules')->assertSee('Second rule')
         ->assertSee('https://chat.whatsapp.com/testgroup');
 });
+
+// Owner (7 Dec 2026): a missed day must stay missed; the next day's tick
+// must not look like it filled the missed day too.
+test('a missed day stays missed and the calendar shows each real date', function () {
+    $this->seed(\Database\Seeders\RijalAlFajrChallengeSeeder::class);
+    $c = \App\Models\Challenge::where('slug', 'rijal-al-fajr')->first();
+    $u = \App\Models\User::factory()->create(['is_active' => true]);
+    $p = \App\Models\ChallengeParticipant::create(['challenge_id' => $c->id, 'user_id' => $u->id, 'joined_at' => \Illuminate\Support\Carbon::parse('2026-12-02 05:00', 'Asia/Karachi')]);
+    foreach (['2026-12-02', '2026-12-03', '2026-12-05'] as $d) {
+        [$ok] = $p->fresh()->checkIn(\Illuminate\Support\Carbon::parse("$d 05:30", 'Asia/Karachi'));
+        expect($ok)->toBeTrue();
+    }
+    $p = $p->fresh();
+    expect($p->days_done)->toBe(3)
+        ->and(\App\Models\ChallengeCheckin::where('challenge_participant_id', $p->id)->pluck('day')->map(fn ($d) => substr((string) $d, 0, 10))->all())
+        ->toBe(['2026-12-02', '2026-12-03', '2026-12-05']);
+
+    $cal = collect($p->calendar(\Illuminate\Support\Carbon::parse('2026-12-06 09:00', 'Asia/Karachi')))->pluck('state', 'date')->all();
+    expect($cal)->toBe(['2026-12-02' => 'done', '2026-12-03' => 'done', '2026-12-04' => 'missed', '2026-12-05' => 'done', '2026-12-06' => 'today']);
+});

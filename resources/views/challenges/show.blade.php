@@ -54,11 +54,21 @@
                         @else
                             <div class="rounded-xl" style="background:#ecfdf5; border:1px solid #a7f3d0; padding:14px">
                                 <p style="color:#065f46; font-weight:700">آپ کا سفر: {{ $days }} / {{ $target }} دن · لگاتار: {{ $participant->liveStreak($now) }} دن</p>
-                                <div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:10px; direction:rtl">
-                                    @for ($i = 1; $i <= $target; $i++)
-                                        <span style="width:14px; height:14px; border-radius:50%; display:inline-block; background:{{ $i <= $days ? '#d4a017' : '#d1d5db' }}"></span>
-                                    @endfor
+                                {{-- Total days towards the target (they need not be in a row). --}}
+                                <div style="height:8px; border-radius:6px; background:#d1fae5; margin-top:10px; overflow:hidden">
+                                    <div style="height:8px; background:#d4a017; width:{{ min(100, round(100 * $days / $target)) }}%"></div>
                                 </div>
+                                {{-- Each day by its real date (owner, 7 Dec 2026): ✓ ticked, ✗ missed, today. --}}
+                                <div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:10px; direction:rtl">
+                                    @foreach ($participant->calendar($now) as $day)
+                                        @php
+                                            $bg = ['done' => '#d4a017', 'today_done' => '#d4a017', 'missed' => '#fee2e2', 'today' => '#ffffff'][$day['state']];
+                                        @endphp
+                                        <span title="{{ \Illuminate\Support\Carbon::parse($day['date'])->format('d M') }}"
+                                              style="width:22px; height:22px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:11px; background:{{ $bg }}; border:{{ str_starts_with($day['state'], 'today') ? '2px solid #065f46' : '1px solid #e5e7eb' }}; color:{{ $day['state'] === 'missed' ? '#dc2626' : '#1f2a1f' }}">{{ in_array($day['state'], ['done', 'today_done'], true) ? '✓' : ($day['state'] === 'missed' ? '✗' : '') }}</span>
+                                    @endforeach
+                                </div>
+                                <p style="font-size:11px; color:#6b7280; margin-top:6px">✓ ٹک لگا · ✗ رہ گیا · گول دائرہ: آج</p>
                                 @if ($participant->completed_at)<p style="color:#8a6d1c; margin-top:8px">ماشاءاللہ! ہدف مکمل۔</p>@endif
                             </div>
                             @if ($checkedToday)
