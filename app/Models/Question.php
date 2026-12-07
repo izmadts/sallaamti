@@ -53,6 +53,34 @@ class Question extends Model
         return $this->status === 'answered';
     }
 
+    /**
+     * The answer as plain text, with line breaks and bullets kept: what app
+     * builds before 65 show (they print it as text; newer builds render
+     * answer_html).
+     */
+    public static function plainText(?string $html): ?string
+    {
+        if ($html === null) {
+            return null;
+        }
+        $t = preg_replace('~<li[^>]*>~i', "\n• ", $html);
+        $t = preg_replace('~<(br|/p|/div|/h[1-6]|/li|/blockquote)[^>]*>~i', "\n", $t);
+        $t = html_entity_decode(strip_tags($t), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $t = preg_replace("~[ \t]+\n~", "\n", $t);
+
+        return trim(preg_replace("~\n{3,}~", "\n\n", $t));
+    }
+
+    /** Safe HTML for showing an answer: old plain-text answers keep their line breaks. */
+    public static function toHtml(?string $answer): ?string
+    {
+        if ($answer === null) {
+            return null;
+        }
+
+        return $answer === strip_tags($answer) ? nl2br(e($answer)) : \App\Support\HtmlSanitizer::clean($answer);
+    }
+
     public function effectiveAnswer(): ?string
     {
         return $this->canonical?->answer ?? $this->answer;

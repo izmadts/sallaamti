@@ -27,7 +27,7 @@
                         <x-input-label for="name" value="Name" />
                         <x-text-input id="name" name="name" type="text" class="w-full mt-1" :value="old('name')" required autofocus />
                     </div>
-                    <div class="grid grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <x-input-label for="phone" value="Phone / WhatsApp" />
                             <x-text-input id="phone" name="phone" type="text" class="w-full mt-1" :value="old('phone')" />
@@ -38,7 +38,7 @@
                         </div>
                     </div>
                     <x-lead-city-field :value="old('city')" />
-                    <div class="grid grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <x-input-label for="gender" value="Gender" />
                             <select id="gender" name="gender" class="border-gray-300 rounded-md shadow-sm w-full mt-1">
@@ -64,7 +64,7 @@
                             </select>
                         </div>
                     </div>
-                    <div class="grid grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <x-input-label for="source" value="Source" />
                             <select id="source" name="source" required class="border-gray-300 rounded-md shadow-sm w-full mt-1">

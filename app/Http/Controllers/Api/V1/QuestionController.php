@@ -24,7 +24,10 @@ class QuestionController extends Controller
         return [
             'id' => $question->id,
             'question' => $question->question,
-            'answer' => $question->effectiveAnswer(),
+            // Plain text for older app builds; formatted (from the rich text
+            // editor) for builds that render it.
+            'answer' => Question::plainText($question->effectiveAnswer()),
+            'answer_html' => Question::toHtml($question->effectiveAnswer()),
             'status' => $question->status,
             'answered_at' => $question->effectiveAnsweredAt()?->toIso8601String(),
             'created_at' => $question->created_at?->toIso8601String(),

@@ -19,9 +19,12 @@ class QuestionAdminController extends Controller
         ];
 
         $status = $request->get('status', 'pending');
-        $query = Question::with(['asker', 'canonical'])->latest();
+        $query = Question::with(['asker', 'canonical', 'answeredBy'])->latest();
         if ($status !== 'all') {
             $query->where('status', $status);
+        }
+        if ($request->filled('q')) {
+            $query->where(fn ($w) => $w->where('question', 'like', '%' . $request->q . '%')->orWhere('answer', 'like', '%' . $request->q . '%'));
         }
 
         $questions = $query->paginate(20)->withQueryString();
@@ -35,19 +38,29 @@ class QuestionAdminController extends Controller
 
     public function answer(Request $request, Question $question)
     {
-        $request->validate(['answer' => ['required', 'string', 'max:5000']]);
+        // Written in the rich text editor (owner, 7 Dec 2026): bold, lists,
+        // headings and links, cleaned of anything unsafe.
+        $request->validate(['answer' => ['required', 'string', 'max:20000']]);
+        $answer = \App\Support\HtmlSanitizer::clean($request->answer);
+        if (trim(strip_tags($answer)) === '') {
+            return back()->withErrors(['answer' => 'Please write the answer.']);
+        }
+        $wasAnswered = $question->status === 'answered';
 
         $question->update([
-            'answer' => $request->answer,
+            'answer' => $answer,
             'answered_by' => Auth::id(),
             'answered_at' => now(),
             'status' => 'answered',
             'canonical_question_id' => null,
         ]);
 
-        $question->asker->notify(new QuestionAnswered($question));
+        // Tell the member the first time; an edit to a published answer is quiet.
+        if (! $wasAnswered) {
+            $question->asker?->notify(new QuestionAnswered($question));
+        }
 
-        return back()->with('status', 'Question answered and is now public.');
+        return back()->with('status', $wasAnswered ? 'Answer updated.' : 'Question answered and is now public.');
     }
 
     public function linkToExisting(Request $request, Question $question)

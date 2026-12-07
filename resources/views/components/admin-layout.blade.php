@@ -34,6 +34,16 @@
             padding: 0.75rem;
         }
 
+        /* Mobile first (owner, 7 Dec 2026): wide tables scroll sideways inside
+           the page instead of pushing it wider; big page paddings shrink. */
+        @media (max-width: 767px) {
+            main table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+            main .py-12 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+            main .p-8 { padding: 1rem; }
+            main .p-6 { padding: 1rem; }
+            main h2.text-xl { font-size: 1rem; }
+            trix-toolbar .trix-button-group { margin-bottom: 4px; }
+        }
         trix-toolbar {
             border: 1px solid #d1d5db;
             border-bottom: none;
@@ -453,8 +463,8 @@
         <div class="flex-1 flex flex-col overflow-hidden">
 
             {{-- Top bar --}}
-            <header class="bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between flex-shrink-0">
-                <div class="flex items-center gap-3">
+            <header class="bg-white border-b border-gray-200 px-3 sm:px-4 py-3 flex items-center justify-between gap-2 flex-shrink-0">
+                <div class="flex items-center gap-3 min-w-0">
                     {{-- Mobile menu toggle --}}
                     <button @click="sidebarOpen = !sidebarOpen" class="lg:hidden text-gray-500 hover:text-gray-700">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -464,12 +474,12 @@
 
                     {{-- Page title slot --}}
                     @isset($header)
-                    <div>{{ $header }}</div>
+                    <div class="min-w-0 truncate">{{ $header }}</div>
                     @endisset
                 </div>
 
                 {{-- Admin info --}}
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
                     <x-language-switcher />
                     <span class="text-xs text-gray-400 hidden sm:block">{{ now()->format('d M Y') }}</span>
                     <img src="{{ Auth::user()->avatarUrl() }}" class="w-8 h-8 rounded-full object-cover">
@@ -478,7 +488,7 @@
             </header>
 
             {{-- Scrollable page content --}}
-            <main class="flex-1 overflow-y-auto p-6">
+            <main class="flex-1 overflow-y-auto p-3 sm:p-6">
                 @if (isset($errors) && $errors->any())
                 <div class="mb-6">
                     <x-alert type="error">

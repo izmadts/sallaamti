@@ -241,7 +241,37 @@
                     </div>
                 </div>
 
-            <div class="bg-white rounded-lg shadow-sm overflow-x-auto">
+            {{-- Phones (owner, 7 Dec 2026): one card per lead. --}}
+            <div class="md:hidden space-y-2">
+                @forelse ($leads as $lead)
+                @php($followUpDue = $lead->next_follow_up_at && $lead->next_follow_up_at->lte(today()) && ! in_array($lead->status, \App\Models\Lead::NO_FOLLOW_UP_STATUSES))
+                <div class="bg-white rounded-xl shadow-sm p-3 {{ $followUpDue ? 'ring-1 ring-red-300 bg-red-50' : '' }}">
+                    <div class="flex items-start gap-2">
+                        <input type="checkbox" value="{{ $lead->id }}" x-model="selected" class="rounded border-gray-300 mt-1">
+                        <div class="flex-1 min-w-0">
+                            <a href="{{ route('admin.leads.show', $lead) }}" class="font-semibold text-gray-900 hover:underline">{{ $lead->name }}</a>
+                            <div class="flex flex-wrap gap-1 mt-1">
+                                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full" style="{{ \App\Models\Lead::interestStyle($lead->interest) }}">{{ \App\Models\Lead::interestLabel($lead->interest) }}</span>
+                                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full" style="{{ \App\Models\Lead::statusStyle($lead->status) }}">{{ \App\Models\Lead::statusLabel($lead->status) }}</span>
+                                @if ($lead->package_payment_status === 'submitted')<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">💵 Payment Due</span>@endif
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-2 text-sm text-gray-600">
+                        @if ($lead->phone)<x-phone-actions :phone="$lead->phone" />@else{{ $lead->email ?: '—' }}@endif
+                    </div>
+                    <div class="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-gray-500">
+                        <span>👤 {{ $lead->assignedTo?->name ?? 'Unassigned' }}</span>
+                        <span class="{{ $followUpDue ? 'text-red-600 font-semibold' : '' }}">📅 {{ $lead->next_follow_up_at?->format('d M') ?? '—' }}{{ $followUpDue ? ' · due' : '' }}</span>
+                        <span>🕒 {{ $lead->created_at?->format('d M Y') }}</span>
+                    </div>
+                </div>
+                @empty
+                <p class="bg-white rounded-xl p-6 text-center text-gray-400">No leads match your filters.</p>
+                @endforelse
+            </div>
+
+            <div class="hidden md:block bg-white rounded-lg shadow-sm overflow-x-auto">
                 <table class="min-w-full text-sm">
                     <thead class="bg-gray-50 text-gray-500 text-xs uppercase">
                         <tr>

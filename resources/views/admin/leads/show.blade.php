@@ -72,7 +72,7 @@
                     <form method="POST" action="{{ route('admin.leads.update', $lead) }}" class="space-y-4">
                         @csrf
                         @method('PUT')
-                        <div class="grid grid-cols-2 gap-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <x-input-label for="name" value="Name" />
                                 <x-text-input id="name" name="name" type="text" class="w-full mt-1" :value="$lead->name" required />
@@ -86,7 +86,7 @@
                                 </select>
                             </div>
                         </div>
-                        <div class="grid grid-cols-2 gap-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <x-input-label for="phone" value="Phone / WhatsApp" />
                                 <x-text-input id="phone" name="phone" type="text" class="w-full mt-1" :value="$lead->phone" />
@@ -97,7 +97,7 @@
                             </div>
                         </div>
                         <x-lead-city-field :value="$lead->city" />
-                        <div class="grid grid-cols-3 gap-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             <div>
                                 <x-input-label for="gender" value="Gender" />
                                 <select id="gender" name="gender" class="border-gray-300 rounded-md shadow-sm w-full mt-1">
@@ -150,7 +150,7 @@
 
                         <div class="pt-3 border-t border-gray-100">
                             <p class="text-xs font-semibold text-gray-500 uppercase mb-2">Matchmaking Package</p>
-                            <div class="grid grid-cols-4 gap-4">
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
                                 <div class="col-span-2">
                                     <x-input-label for="nikah_package_id" value="Package" />
                                     <select id="nikah_package_id" name="nikah_package_id" class="border-gray-300 rounded-md shadow-sm w-full mt-1">
