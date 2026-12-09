@@ -5,7 +5,7 @@ const root = 'C:/xampp/htdocs/sallaamti/database/data/courses/';
 const unesc = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 (async () => {
   let checked = 0, bad = 0;
-  for (const slug of ['tawheed-quran-ki-roshni-mein', 'quran-ke-ahkam-kya-karein-kya-na-karein', 'adab-e-quran']) {
+  for (const slug of ['tawheed-quran-ki-roshni-mein', 'quran-ke-ahkam-kya-karein-kya-na-karein', 'adab-e-quran', 'quran-ke-ahkam-kya-karein-para-ba-para', 'quran-ki-mamnuat-kya-na-karein-para-ba-para']) {
     const c = JSON.parse(fs.readFileSync(root + slug + '/course.json', 'utf8'));
     for (const l of c.lessons) {
       const re = /<blockquote class="ayah">\s*<p class="ar"[^>]*>([\s\S]*?)<\/p>\s*<p class="ur"[^>]*>([\s\S]*?)<\/p>\s*<p class="en"[^>]*>([\s\S]*?)<\/p>\s*<p class="ref"><a href="https:\/\/quran.com\/(\d+)\/(\d+)">/g;

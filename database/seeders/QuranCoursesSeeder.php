@@ -11,8 +11,9 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 
-// Owner (5 Dec 2026): three bilingual Quran courses with a PDF and a quiz per
-// lesson and a final test. Built from database/data/courses/<slug>/course.json:
+// Owner (5 Dec 2026): bilingual Quran courses with a PDF and a quiz per
+// lesson and a final test (three courses; two para-by-para Do's / Don'ts
+// courses added 9 Dec 2026). Built from database/data/courses/<slug>/course.json:
 // every verse comes from Quran.com (Urdu: Fateh Muhammad Jalandhari, English:
 // Saheeh International) and every hadith carries its Sunnah.com number and link.
 //
@@ -31,6 +32,10 @@ class QuranCoursesSeeder extends Seeder
         'tawheed-quran-ki-roshni-mein' => ['category' => 'Aqeedah'],
         'quran-ke-ahkam-kya-karein-kya-na-karein' => ['category' => 'Quran Ahkam'],
         'adab-e-quran' => ['category' => 'Quran Adab'],
+        // Owner (9 Dec 2026): every command and every prohibition in the
+        // Quran, para by para (451 and 229 verses, reviewed verse by verse).
+        'quran-ke-ahkam-kya-karein-para-ba-para' => ['category' => 'Quran Ahkam'],
+        'quran-ki-mamnuat-kya-na-karein-para-ba-para' => ['category' => 'Quran Ahkam'],
     ];
 
     public function run(): void

@@ -1,0 +1,231 @@
+# Don'ts: one short heading per verse (key|Urdu|English). Headings are our own
+# summaries for the lesson; the verse text and translations come from quran.com.
+2:11|زمین میں فساد نہ پھیلاؤ|Do not spread corruption on the earth
+2:22|جان بوجھ کر اللہ کے برابر کسی کو نہ ٹھہراؤ|Do not knowingly set up equals to Allah
+2:41|اللہ کی آیات کو تھوڑی قیمت پر نہ بیچو|Do not sell Allah's verses for a small price
+2:42|حق کو باطل کے ساتھ نہ ملاؤ اور جان بوجھ کر حق نہ چھپاؤ|Do not mix truth with falsehood or knowingly hide the truth
+2:104|رسول ﷺ سے بے ادبی والے الفاظ نہ کہو|Do not use disrespectful words with the Messenger
+2:132|اسلام کے سوا کسی حال میں نہ مرنا|Do not die except as Muslims
+2:152|اللہ کی ناشکری نہ کرو|Do not be ungrateful to Allah
+2:154|اللہ کی راہ میں مارے جانے والوں کو مردہ نہ کہو|Do not call those killed in Allah's way dead
+2:168|شیطان کے قدموں پر نہ چلو|Do not follow the footsteps of Satan
+2:173|مردار، خون، سور کا گوشت اور غیر اللہ کے نام کا ذبیحہ حرام ہے|Carrion, blood, pork and what is offered to other than Allah are forbidden
+2:187|اعتکاف کی حالت میں بیویوں سے صحبت نہ کرو، یہ اللہ کی حدیں ہیں|Do not approach wives during i'tikaf; these are Allah's limits
+2:188|ایک دوسرے کا مال ناحق نہ کھاؤ اور حکام کو رشوت نہ دو|Do not consume one another's wealth unjustly or bribe the authorities
+2:190|لڑائی میں زیادتی نہ کرو|Do not transgress in fighting
+2:191|مسجد حرام کے پاس لڑائی میں پہل نہ کرو|Do not start fighting at al-Masjid al-Haram
+2:195|اپنے ہاتھوں خود کو ہلاکت میں نہ ڈالو|Do not throw yourselves into ruin with your own hands
+2:196|قربانی اپنی جگہ پہنچنے سے پہلے سر نہ منڈاؤ|Do not shave your heads before the sacrifice reaches its place
+2:208|اسلام میں پورے داخل ہو اور شیطان کے قدموں پر نہ چلو|Enter Islam fully and do not follow Satan's footsteps
+2:221|مشرک عورتوں اور مردوں سے نکاح نہ کرو جب تک ایمان نہ لائیں|Do not marry polytheist women or men until they believe
+2:222|حیض کی حالت میں بیویوں کے قریب نہ جاؤ|Do not approach wives during menstruation
+2:224|اللہ کی قسم کو نیکی اور صلح نہ کرنے کا بہانہ نہ بناؤ|Do not use oaths by Allah as an excuse to avoid good and reconciliation
+2:229|بیوی کو دیا ہوا مال واپس لینا جائز نہیں، اللہ کی حدوں سے آگے نہ بڑھو|Do not take back what you gave your wife; do not cross Allah's limits
+2:231|عورتوں کو ستانے کے لیے نہ روکو اور اللہ کی آیات کو مذاق نہ بناؤ|Do not keep women to harm them, and do not make a mockery of Allah's verses
+2:232|طلاق یافتہ عورتوں کو اپنی پسند کا نکاح کرنے سے نہ روکو|Do not stop divorced women from remarrying by mutual agreement
+2:235|عدت میں چھپ کر وعدے نہ کرو اور عدت پوری ہونے سے پہلے نکاح نہ کرو|Do not make secret promises or marry before the waiting period ends
+2:237|آپس میں احسان کرنا نہ بھولو|Do not forget kindness between you
+2:264|احسان جتا کر اور تکلیف دے کر صدقے ضائع نہ کرو|Do not ruin your charity with reminders and hurt
+2:267|خرچ کے لیے ردی چیز نہ چنو|Do not choose the worthless to give in charity
+2:275|اللہ نے تجارت حلال اور سود حرام کیا ہے|Allah has permitted trade and forbidden interest
+2:278|باقی سود چھوڑ دو|Give up what remains of interest
+2:282|لکھنے والا لکھنے سے اور گواہ گواہی سے انکار نہ کرے|Let no scribe refuse to write and no witness refuse to testify
+2:283|گواہی نہ چھپاؤ، چھپانے والے کا دل گنہگار ہے|Do not conceal testimony; whoever hides it has a sinful heart
+3:28|مومنوں کو چھوڑ کر کافروں کو دوست نہ بناؤ|Do not take disbelievers as allies instead of believers
+3:60|حق میں شک کرنے والوں میں نہ ہو|Do not be among the doubters about the truth
+3:103|فرقوں میں نہ بٹو|Do not split into factions
+3:105|ان لوگوں جیسے نہ بنو جو واضح دلیلوں کے بعد بٹ گئے|Do not be like those who divided after clear proofs came
+3:118|غیروں کو اپنا راز دار نہ بناؤ|Do not take outsiders as your intimate confidants
+3:130|دگنا چوگنا سود نہ کھاؤ|Do not consume interest, doubled and multiplied
+3:139|ہمت نہ ہارو اور غم نہ کرو|Do not lose heart and do not grieve
+3:156|کافروں کی طرح یہ نہ کہو کہ گھر رہتے تو نہ مرتے|Do not say like the disbelievers: had they stayed home they would not have died
+3:169|اللہ کی راہ میں شہید ہونے والوں کو مردہ نہ سمجھو|Never think of those killed in Allah's way as dead
+3:175|شیطان کے دوستوں سے نہ ڈرو|Do not fear the allies of Satan
+3:176|کفر میں دوڑنے والوں پر غم نہ کرو|Do not grieve over those who rush into disbelief
+3:196|کافروں کی شہروں میں چلت پھرت سے دھوکا نہ کھاؤ|Do not be deceived by the disbelievers' movement through the land
+4:2|یتیموں کا اچھا مال اپنے برے مال سے نہ بدلو اور ان کا مال نہ کھاؤ|Do not swap orphans' good property for bad or consume their wealth
+4:5|ناسمجھوں کے حوالے اپنا مال نہ کرو|Do not hand your wealth to the immature
+4:6|یتیموں کا مال بڑے ہونے کے ڈر سے جلدی جلدی نہ کھاؤ|Do not hastily consume orphans' wealth before they grow up
+4:19|عورتوں کے زبردستی وارث نہ بنو اور انہیں تنگ نہ کرو|Do not inherit women by force or make life hard for them
+4:20|بیوی کو دیا ہوا مال واپس نہ لو چاہے ڈھیر ہو|Do not take back anything you gave a wife, even a great amount
+4:22|باپ کی منکوحہ سے نکاح نہ کرو|Do not marry women your fathers married
+4:23|ماں، بیٹی، بہن اور دوسرے محرم رشتوں سے نکاح حرام ہے|Marriage to mothers, daughters, sisters and other close relatives is forbidden
+4:29|ایک دوسرے کا مال ناحق نہ کھاؤ اور اپنے آپ کو قتل نہ کرو|Do not consume one another's wealth unjustly, and do not kill yourselves
+4:31|بڑے گناہوں سے بچو تو چھوٹے معاف ہو جائیں گے|Avoid the major sins and the minor ones will be forgiven
+4:32|دوسروں کو ملی ہوئی فضیلت کی تمنا نہ کرو|Do not covet what Allah gave others
+4:34|فرمانبردار بیویوں پر زیادتی کا بہانہ نہ ڈھونڈو|Do not seek a way against wives who obey
+4:36|اللہ کے ساتھ کسی کو شریک نہ کرو، اکڑنے اور فخر کرنے والے نہ بنو|Associate nothing with Allah; do not be arrogant and boastful
+4:43|نشے کی حالت میں نماز کے قریب نہ جاؤ|Do not approach prayer while intoxicated
+4:89|منافقوں کو دوست نہ بناؤ|Do not take hypocrites as allies
+4:94|سلام کرنے والے کو دنیا کے لالچ میں کافر نہ کہو|Do not call one who greets you a disbeliever for worldly gain
+4:104|دشمن کے تعاقب میں سستی نہ کرو|Do not weaken in pursuing the enemy
+4:105|خیانت کرنے والوں کے حمایتی نہ بنو|Do not be an advocate for the deceitful
+4:107|اپنے آپ سے خیانت کرنے والوں کی طرف سے نہ جھگڑو|Do not argue on behalf of those who betray themselves
+4:129|ایک بیوی کی طرف پورا جھک کر دوسری کو لٹکا ہوا نہ چھوڑو|Do not lean wholly to one wife and leave the other hanging
+4:135|انصاف میں خواہش کی پیروی نہ کرو اور گواہی میں ہیر پھیر نہ کرو|Do not follow desire against justice or twist your testimony
+4:140|جہاں اللہ کی آیات کا مذاق اڑے وہاں نہ بیٹھو|Do not sit where Allah's verses are mocked
+4:144|مومنوں کو چھوڑ کر کافروں کو دوست نہ بناؤ|Do not take disbelievers as allies instead of believers
+4:171|دین میں حد سے نہ بڑھو اور اللہ کے بارے میں حق کے سوا کچھ نہ کہو|Do not exceed limits in religion; say only the truth about Allah
+5:2|اللہ کی نشانیوں اور حرمت والے مہینے کی بے حرمتی نہ کرو، گناہ اور زیادتی میں مدد نہ کرو|Do not violate Allah's rites and sacred months; do not help in sin and aggression
+5:3|مردار، خون، سور کا گوشت اور غیر اللہ کا ذبیحہ حرام ہے|Carrion, blood, pork and what is offered to other than Allah are forbidden
+5:8|کسی قوم کی دشمنی تمہیں بے انصافی پر نہ ابھارے|Do not let hatred of a people lead you to injustice
+5:44|لوگوں سے نہ ڈرو اور اللہ کی آیات تھوڑی قیمت پر نہ بیچو|Do not fear people, and do not sell Allah's verses for a small price
+5:48|حق چھوڑ کر لوگوں کی خواہشوں کی پیروی نہ کرو|Do not follow people's desires away from the truth
+5:49|لوگوں کی خواہشوں پر نہ چلو اور ان کے فتنے سے بچو|Do not follow their desires and beware of their temptation
+5:51|یہود و نصاریٰ کو اپنا سرپرست دوست نہ بناؤ|Do not take the Jews and Christians as protecting allies
+5:57|دین کا مذاق اڑانے والوں کو دوست نہ بناؤ|Do not befriend those who mock your religion
+5:77|دین میں ناحق غلو نہ کرو اور گمراہوں کی خواہشوں پر نہ چلو|Do not exceed limits in religion or follow the desires of the misguided
+5:87|اللہ کی حلال کی ہوئی پاک چیزوں کو حرام نہ ٹھہراؤ|Do not forbid the good things Allah made lawful
+5:90|شراب، جوا، آستانے اور فال کے تیروں سے بچو|Avoid wine, gambling, idol altars and divining arrows
+5:95|احرام کی حالت میں شکار نہ کرو|Do not kill game while in ihram
+5:96|احرام میں خشکی کا شکار حرام ہے|Land game is forbidden while in ihram
+5:101|ایسی باتیں نہ پوچھو جو ظاہر ہوں تو تمہیں بری لگیں|Do not ask about things which, if shown, would trouble you
+6:52|صبح شام رب کو پکارنے والوں کو اپنے پاس سے نہ ہٹاؤ|Do not drive away those who call on their Lord morning and evening
+6:68|یاد آنے کے بعد ظالموں کے ساتھ نہ بیٹھو|Do not sit with the wrongdoers once you remember
+6:108|دوسروں کے معبودوں کو برا نہ کہو|Do not insult those whom others worship
+6:120|ظاہر اور چھپے گناہ چھوڑ دو|Leave sin, open and hidden
+6:121|جس پر اللہ کا نام نہ لیا گیا ہو وہ نہ کھاؤ|Do not eat that over which Allah's name was not mentioned
+6:141|اسراف نہ کرو|Do not be wasteful
+6:142|شیطان کے قدموں پر نہ چلو|Do not follow Satan's footsteps
+6:150|جھٹلانے والوں کی جھوٹی گواہی اور خواہشوں کا ساتھ نہ دو|Do not side with the deniers' false testimony and desires
+6:151|شرک نہ کرو، اولاد کو قتل نہ کرو، بے حیائی کے قریب نہ جاؤ، ناحق جان نہ لو|No shirk, no killing children, no approaching indecency, no unjust killing
+6:152|یتیم کے مال کے قریب نہ جاؤ مگر بہتر طریقے سے|Do not go near the orphan's wealth except in the best way
+6:153|اللہ کے راستے کے سوا دوسرے راستوں پر نہ چلو|Do not follow other paths than Allah's
+7:3|اللہ کے سوا دوسرے سرپرستوں کی پیروی نہ کرو|Do not follow guardians other than Allah
+7:31|کھانے پینے میں اسراف نہ کرو|Do not be excessive in eating and drinking
+7:32|اللہ کی زینت اور پاک رزق کو حرام نہ ٹھہراؤ|Do not forbid the adornment and good provision Allah made
+7:33|بے حیائی، گناہ، ناحق زیادتی، شرک اور اللہ پر بے علمی کی بات حرام ہے|Indecency, sin, unjust oppression, shirk and speaking of Allah without knowledge are forbidden
+7:56|زمین کی اصلاح کے بعد اس میں فساد نہ پھیلاؤ|Do not spread corruption on earth after it has been set right
+7:74|زمین میں فساد پھیلاتے نہ پھرو|Do not go about spreading corruption on earth
+7:85|لوگوں کو ان کی چیزیں کم نہ دو اور فساد نہ پھیلاؤ|Do not cheat people of their things and do not spread corruption
+7:86|راستوں پر بیٹھ کر ڈرانے اور اللہ کی راہ سے روکنے والے نہ بنو|Do not sit on paths threatening people and blocking Allah's way
+7:205|غافلوں میں سے نہ ہو|Do not be among the heedless
+8:15|کافروں کے مقابلے میں پیٹھ نہ پھیرو|Do not turn your backs to the attacking disbelievers
+8:20|رسول کی بات سن کر منہ نہ پھیرو|Do not turn away from the Messenger after hearing him
+8:21|ان جیسے نہ بنو جو کہتے ہیں ہم نے سنا مگر سنتے نہیں|Do not be like those who say 'we hear' but do not listen
+8:27|اللہ، رسول اور اپنی امانتوں میں خیانت نہ کرو|Do not betray Allah, the Messenger or your trusts
+8:46|آپس میں نہ جھگڑو ورنہ ہمت ہار جاؤ گے|Do not quarrel, or you will lose courage
+8:47|اکڑ اور دکھاوے کے ساتھ نکلنے والوں جیسے نہ بنو|Do not be like those who set out with arrogance and showing off
+9:23|کفر کو ترجیح دینے والے باپ بھائیوں کو بھی سرپرست نہ بناؤ|Do not take even fathers or brothers as allies if they prefer disbelief
+9:28|مشرک مسجد حرام کے قریب نہ آئیں|Polytheists must not approach al-Masjid al-Haram
+9:36|حرمت والے مہینوں میں اپنے اوپر ظلم نہ کرو|Do not wrong yourselves in the sacred months
+9:55|منافقوں کے مال اور اولاد سے متاثر نہ ہو|Do not be impressed by the hypocrites' wealth and children
+9:84|منافقوں کی نمازِ جنازہ نہ پڑھو اور ان کی قبر پر نہ کھڑے ہو|Do not pray over the hypocrites or stand at their graves
+9:85|ان کے مال اور اولاد پر رشک نہ کرو|Let not their wealth and children impress you
+9:108|نقصان پہنچانے کے لیے بنائی گئی مسجد میں کبھی کھڑے نہ ہو|Never stand in a mosque built to cause harm
+10:65|مخالفوں کی باتوں سے غمگین نہ ہو|Do not be grieved by what opponents say
+10:105|شرک کرنے والوں میں ہرگز نہ ہو|Never be among those who associate partners with Allah
+10:106|اللہ کے سوا انہیں نہ پکارو جو نفع نقصان نہیں دے سکتے|Do not call on others besides Allah who can neither benefit nor harm
+11:84|ناپ تول میں کمی نہ کرو|Do not reduce the measure and weight
+11:85|لوگوں کو ان کی چیزیں کم نہ دو اور زمین میں فساد نہ پھیلاؤ|Do not cheat people of their due or spread corruption on earth
+11:109|باپ دادا کی اندھی تقلید میں شرک کرنے والوں کے بارے میں شک نہ کرو|Have no doubt about those who worship as their forefathers did
+11:112|حد سے نہ بڑھو|Do not transgress
+11:113|ظالموں کی طرف نہ جھکو ورنہ آگ تمہیں چھوئے گی|Do not incline toward the wrongdoers, lest the Fire touch you
+12:87|اللہ کی رحمت سے مایوس نہ ہو|Do not despair of Allah's mercy
+15:88|دنیا والوں کے سامان پر نظر نہ جماؤ|Do not fix your eyes on the worldly enjoyment given to others
+16:36|طاغوت (جھوٹے معبودوں) سے بچو|Avoid false gods
+16:51|دو معبود نہ بناؤ|Do not take two gods
+16:74|اللہ کے لیے مثالیں نہ گھڑو|Do not invent comparisons for Allah
+16:91|پکی قسمیں نہ توڑو|Do not break oaths after confirming them
+16:92|اس عورت جیسے نہ بنو جو اپنا کاتا ہوا سوت ادھیڑ دیتی ہے، قسموں کو دھوکے کا ذریعہ نہ بناؤ|Do not be like her who unravels her spun thread; do not use oaths to deceive
+16:94|قسموں کو آپس میں فریب کا ذریعہ نہ بناؤ|Do not make your oaths a means of deceit
+16:95|اللہ کے عہد کو تھوڑی قیمت پر نہ بیچو|Do not sell Allah's covenant for a small price
+16:115|مردار، خون، سور کا گوشت اور غیر اللہ کا ذبیحہ حرام ہے|Carrion, blood, pork and what is offered to other than Allah are forbidden
+16:116|اپنی طرف سے حلال حرام کہہ کر اللہ پر جھوٹ نہ باندھو|Do not invent lies about Allah by calling things lawful or unlawful
+16:127|مخالفوں پر غم اور ان کی چالوں سے تنگ دل نہ ہو|Do not grieve over them or be distressed by their plots
+17:22|اللہ کے ساتھ کوئی دوسرا معبود نہ بناؤ|Do not set up another god with Allah
+17:23|والدین کو اف تک نہ کہو اور نہ جھڑکو|Do not say 'uff' to your parents or scold them
+17:26|فضول خرچی نہ کرو|Do not squander wastefully
+17:29|نہ کنجوسی کرو نہ سب کچھ لٹا دو|Be neither miserly nor spend everything
+17:31|غربت کے ڈر سے اولاد کو قتل نہ کرو|Do not kill your children for fear of poverty
+17:32|زنا کے قریب بھی نہ جاؤ|Do not even approach adultery
+17:33|کسی جان کو ناحق قتل نہ کرو، بدلے میں بھی زیادتی نہ کرو|Do not kill a soul unjustly, nor exceed limits in retribution
+17:34|یتیم کے مال کے قریب نہ جاؤ مگر بہتر طریقے سے|Do not go near the orphan's wealth except in the best way
+17:36|جس بات کا علم نہ ہو اس کے پیچھے نہ پڑو|Do not pursue what you have no knowledge of
+17:37|زمین پر اکڑ کر نہ چلو|Do not walk on the earth arrogantly
+17:39|اللہ کے ساتھ کوئی دوسرا معبود نہ بناؤ|Do not set up another god with Allah
+17:110|نماز میں نہ بہت اونچی آواز سے پڑھو نہ بہت آہستہ|Do not recite too loudly or too quietly in prayer
+18:23|ان شاء اللہ کہے بغیر نہ کہو کہ میں کل یہ کام کروں گا|Never say 'I will do it tomorrow' without 'if Allah wills'
+18:28|دنیا کی زینت کے لیے نیک لوگوں سے نظریں نہ ہٹاؤ اور غافل کی بات نہ مانو|Do not turn your eyes from the righteous for worldly glitter or obey the heedless
+18:110|اپنے رب کی عبادت میں کسی کو شریک نہ کرو|Associate no one in the worship of your Lord
+19:44|شیطان کی عبادت (اطاعت) نہ کرو|Do not worship Satan
+20:16|بے ایمان اور خواہش پرست تمہیں آخرت سے نہ روکیں|Let not the faithless and desire-driven turn you away from the Hereafter
+20:81|رزق میں حد سے نہ بڑھو|Do not transgress in what you are provided
+20:131|دنیا کی چمک دمک پر نظر نہ جماؤ|Do not fix your eyes on the glitter of worldly life
+22:26|اللہ کے ساتھ کسی کو شریک نہ کرو|Associate nothing with Allah
+22:30|بتوں کی گندگی اور جھوٹی بات سے بچو|Avoid the filth of idols and false speech
+24:2|اللہ کی حد نافذ کرنے میں ترس نہ کھاؤ|Do not let pity stop the punishment set by Allah
+24:4|تہمت لگانے والوں کی گواہی کبھی قبول نہ کرو|Never accept the testimony of slanderers
+24:21|شیطان کے قدموں پر نہ چلو، وہ بے حیائی کا حکم دیتا ہے|Do not follow Satan's footsteps; he orders indecency
+24:22|اہلِ فضل رشتہ داروں کو دینے سے انکار کی قسم نہ کھائیں|The well-off should not swear to stop giving to relatives
+24:27|اجازت اور سلام کے بغیر دوسروں کے گھروں میں داخل نہ ہو|Do not enter others' homes without permission and greeting
+24:28|اجازت نہ ملے تو گھر میں داخل نہ ہو|Do not enter a house until you are given permission
+24:31|عورتیں اپنی زینت غیر محرموں پر ظاہر نہ کریں|Women should not display their adornment to non-mahrams
+24:33|لونڈیوں کو بدکاری پر مجبور نہ کرو|Do not force maidservants into prostitution
+24:57|یہ نہ سمجھو کہ کافر اللہ کو عاجز کر دیں گے|Never think the disbelievers can escape Allah
+24:63|رسول ﷺ کو عام آدمی کی طرح نہ پکارو|Do not call the Messenger as you call one another
+25:52|کافروں کی بات نہ مانو|Do not obey the disbelievers
+25:68|شرک، ناحق قتل اور زنا نہ کرو|No shirk, no unjust killing, no adultery
+26:151|حد سے بڑھنے والوں کا حکم نہ مانو|Do not obey the command of the transgressors
+26:181|کم تول کر نقصان دینے والے نہ بنو|Do not be among those who give short measure
+26:183|لوگوں کو ان کی چیزیں کم نہ دو اور فساد نہ پھیلاؤ|Do not cheat people or spread corruption on earth
+26:213|اللہ کے ساتھ کسی اور کو نہ پکارو|Do not call on another god with Allah
+27:70|مخالفوں پر غم نہ کرو اور ان کی چالوں سے تنگ دل نہ ہو|Do not grieve over them or be distressed by their plots
+28:76|دولت پر اترایا نہ کرو|Do not exult in wealth
+28:77|زمین میں فساد نہ چاہو|Do not seek corruption on earth
+28:88|اللہ کے ساتھ کسی اور معبود کو نہ پکارو|Do not call on any other god with Allah
+29:8|والدین شرک کا کہیں تو ان کی بات نہ مانو|Do not obey parents if they urge you to shirk
+29:36|زمین میں فساد نہ پھیلاؤ|Do not spread corruption on earth
+29:46|اہلِ کتاب سے بحث نہ کرو مگر بہترین طریقے سے|Do not argue with the People of the Book except in the best way
+30:31|شرک کرنے والوں میں نہ ہو|Do not be among those who associate partners with Allah
+31:13|اللہ کے ساتھ شرک نہ کرو، شرک بہت بڑا ظلم ہے|Do not associate partners with Allah; shirk is a great injustice
+31:15|شرک کے معاملے میں والدین کی بات نہ مانو|Do not obey parents in matters of shirk
+31:18|لوگوں سے منہ نہ پھیرو اور زمین پر اکڑ کر نہ چلو|Do not turn your cheek from people or walk arrogantly
+31:23|کافروں کا کفر تمہیں غمگین نہ کرے|Let not the disbelief of others grieve you
+31:33|دنیا کی زندگی اور شیطان تمہیں دھوکے میں نہ ڈالیں|Let not worldly life or the Deceiver delude you
+33:1|کافروں اور منافقوں کی بات نہ مانو|Do not obey the disbelievers and hypocrites
+33:32|غیر مردوں سے نرم لہجے میں بات نہ کرو|Do not speak in a soft, alluring tone to strangers
+33:33|جاہلیت کی طرح بن سنور کر نہ نکلو|Do not display yourselves as in the days of ignorance
+33:48|کافروں اور منافقوں کی بات نہ مانو|Do not obey the disbelievers and hypocrites
+33:53|نبی ﷺ کے گھروں میں بغیر اجازت داخل نہ ہو اور باتوں میں نہ بیٹھے رہو|Do not enter the Prophet's houses without permission or linger in talk
+33:69|ان لوگوں جیسے نہ بنو جنہوں نے موسیٰ علیہ السلام کو ستایا|Do not be like those who abused Moses
+35:5|دنیا کی زندگی اور شیطان تمہیں دھوکا نہ دیں|Let not worldly life or the Deceiver delude you
+35:8|گمراہوں کے غم میں اپنی جان نہ گھلاؤ|Do not wear yourself out with grief over those who go astray
+36:60|شیطان کی عبادت نہ کرو، وہ کھلا دشمن ہے|Do not worship Satan; he is a clear enemy
+36:76|ان کی باتیں تمہیں غمگین نہ کریں|Let not their words grieve you
+38:26|فیصلے میں خواہش کی پیروی نہ کرو|Do not follow desire in judgement
+39:53|اللہ کی رحمت سے مایوس نہ ہو، وہ سب گناہ معاف کرتا ہے|Do not despair of Allah's mercy; He forgives all sins
+40:4|کافروں کی شہروں میں چلت پھرت سے دھوکا نہ کھاؤ|Do not be deceived by the disbelievers' movement through the land
+41:37|سورج اور چاند کو سجدہ نہ کرو|Do not prostrate to the sun or the moon
+42:13|دین میں تفرقہ نہ ڈالو|Do not divide in religion
+42:15|لوگوں کی خواہشوں کی پیروی نہ کرو|Do not follow people's desires
+45:18|بے علموں کی خواہشوں کی پیروی نہ کرو|Do not follow the desires of those who do not know
+46:35|جلدی نہ کرو|Do not be impatient
+47:33|اپنے اعمال ضائع نہ کرو|Do not ruin your deeds
+47:35|غالب ہوتے ہوئے کمزوری دکھا کر صلح کی درخواست نہ کرو|Do not weaken and call for peace while you have the upper hand
+49:1|اللہ اور رسول سے آگے نہ بڑھو|Do not put yourselves before Allah and His Messenger
+49:2|نبی ﷺ کی آواز سے اپنی آواز اونچی نہ کرو|Do not raise your voices above the Prophet's voice
+49:11|ایک دوسرے کا مذاق نہ اڑاؤ، طعنے نہ دو اور برے ناموں سے نہ پکارو|Do not mock one another, insult each other or call by bad nicknames
+49:12|جاسوسی نہ کرو اور ایک دوسرے کی غیبت نہ کرو|Do not spy or backbite one another
+51:51|اللہ کے ساتھ کوئی دوسرا معبود نہ بناؤ|Do not set up another god with Allah
+53:32|بڑے گناہوں اور بے حیائی سے بچو اور اپنی پاکیزگی کا دعویٰ نہ کرو|Avoid major sins and indecencies, and do not claim purity for yourselves
+55:8|ترازو میں زیادتی نہ کرو|Do not transgress in the balance
+55:9|تول میں کمی نہ کرو|Do not short the balance
+57:23|چھوٹ جانے پر غم اور ملنے پر اترانا نہ ہو|Do not despair over what you miss or exult over what you are given
+58:9|گناہ، زیادتی اور رسول کی نافرمانی کی سرگوشی نہ کرو|Do not whisper about sin, aggression and disobeying the Messenger
+59:7|رسول جس سے روکیں اس سے رک جاؤ، دولت صرف امیروں میں نہ گھومے|Refrain from what the Messenger forbids; wealth must not circulate only among the rich
+59:19|ان جیسے نہ بنو جو اللہ کو بھول گئے|Do not be like those who forgot Allah
+60:1|اللہ کے دشمنوں کو دوست نہ بناؤ|Do not take Allah's enemies as friends
+60:10|مومن عورتوں کو کافروں کی طرف واپس نہ کرو|Do not return believing women to the disbelievers
+60:12|شرک، چوری، زنا، اولاد کا قتل اور بہتان سے بچو|No shirk, theft, adultery, killing children or slander
+60:13|جن پر اللہ کا غضب ہوا انہیں دوست نہ بناؤ|Do not befriend those with whom Allah is angry
+63:9|مال اور اولاد تمہیں اللہ کی یاد سے غافل نہ کریں|Let not wealth and children divert you from Allah's remembrance
+65:1|عدت میں عورتوں کو گھروں سے نہ نکالو|Do not turn women out of their homes during the waiting period
+65:6|طلاق والی عورتوں کو تنگ کرنے کے لیے تکلیف نہ دو|Do not harm divorced women to make life hard for them
+68:8|جھٹلانے والوں کی بات نہ مانو|Do not obey the deniers
+68:10|بہت قسمیں کھانے والے ذلیل کی بات نہ مانو|Do not obey every contemptible habitual swearer
+68:48|بے صبری میں مچھلی والے (یونس علیہ السلام) کی طرح نہ ہو|Do not be impatient like the companion of the fish
+72:18|مسجدیں اللہ کی ہیں، اللہ کے ساتھ کسی کو نہ پکارو|The mosques are for Allah; call on no one with Him
+74:5|گندگی سے دور رہو|Keep away from filth
+74:6|زیادہ لینے کی نیت سے احسان نہ کرو|Do not do a favour to gain more in return
+76:24|کسی گنہگار یا ناشکرے کی بات نہ مانو|Do not obey a sinner or an ungrateful one

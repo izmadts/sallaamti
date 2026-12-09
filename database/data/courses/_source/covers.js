@@ -19,6 +19,12 @@ const covers = [
   { slug: 'adab-e-quran', bg1: '#3b0d1a', bg2: '#7a1f35', accent: '#f1c27d',
     en: 'ETIQUETTE OF\nTHE QURAN', enSub: 'Touching, keeping, reciting, listening',
     ur: 'آدابِ قرآن', urSub: 'چھونے، پڑھنے اور سننے کے آداب', lessons: 8, icon: 'book' },
+  { slug: 'quran-ke-ahkam-kya-karein-para-ba-para', bg1: '#032b1f', bg2: '#0f766e', accent: '#86efac',
+    en: "THE QURAN'S\nDO'S", enSub: 'Every command, para by para: 451 verses',
+    ur: 'کیا کریں', urSub: 'قرآن کے احکام، پارہ بہ پارہ', lessons: 29, icon: 'tick' },
+  { slug: 'quran-ki-mamnuat-kya-na-karein-para-ba-para', bg1: '#3a0a0a', bg2: '#9f1239', accent: '#fca5a5',
+    en: "THE QURAN'S\nDON'TS", enSub: 'Every prohibition, para by para: 229 verses',
+    ur: 'کیا نہ کریں', urSub: 'قرآن کی ممانعتیں، پارہ بہ پارہ', lessons: 10, icon: 'cross' },
 ];
 
 const pattern = (c) => `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" style="position:absolute;inset:0;opacity:.10">
@@ -30,6 +36,8 @@ const pattern = (c) => `<svg xmlns="http://www.w3.org/2000/svg" width="1200" hei
 const icons = {
   star: (c) => `<svg width="230" height="230" viewBox="0 0 100 100"><g fill="none" stroke="${c}" stroke-width="2.4"><rect x="20" y="20" width="60" height="60"/><rect x="20" y="20" width="60" height="60" transform="rotate(45 50 50)"/><circle cx="50" cy="50" r="16"/><circle cx="50" cy="50" r="4" fill="${c}"/></g></svg>`,
   check: () => `<svg width="230" height="230" viewBox="0 0 100 100"><g fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="50" r="21" stroke="#4ade80"/><path d="M21 50 l8 8 l14 -16" stroke="#4ade80"/><circle cx="70" cy="50" r="21" stroke="#f87171"/><path d="M62 42 l16 16 M78 42 l-16 16" stroke="#f87171"/></g></svg>`,
+  tick: (c) => `<svg width="230" height="230" viewBox="0 0 100 100"><g fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="38"/><path d="M31 51 l13 13 l25 -28"/></g></svg>`,
+  cross: (c) => `<svg width="230" height="230" viewBox="0 0 100 100"><g fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"><circle cx="50" cy="50" r="38"/><path d="M35 35 l30 30 M65 35 l-30 30"/></g></svg>`,
   book: (c) => `<svg width="230" height="230" viewBox="0 0 100 100"><g fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round"><path d="M50 30 C40 24 26 24 16 28 V74 C26 70 40 70 50 76 C60 70 74 70 84 74 V28 C74 24 60 24 50 30 Z"/><path d="M50 30 V76"/><path d="M28 80 L50 88 L72 80"/><path d="M24 40 h16 M24 48 h16 M24 56 h16 M60 40 h16 M60 48 h16 M60 56 h16" stroke-width="1.6" opacity=".7"/></g></svg>`,
 };
 

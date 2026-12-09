@@ -1,0 +1,453 @@
+# Do's: one short heading per verse (key|Urdu|English). Headings are our own
+# summaries for the lesson; the verse text and translations come from quran.com.
+2:21|اپنے رب کی عبادت کرو جس نے تمہیں پیدا کیا|Worship your Lord who created you
+2:40|اللہ کی نعمتیں یاد رکھو، اس سے کیا ہوا عہد پورا کرو اور اسی سے ڈرو|Remember Allah's favours, fulfil His covenant and fear Him alone
+2:41|اللہ کی نازل کردہ کتاب پر ایمان لاؤ اور اسی سے ڈرو|Believe in what Allah has revealed and fear Him
+2:43|نماز قائم کرو، زکوٰۃ دو اور رکوع کرنے والوں کے ساتھ رکوع کرو|Establish prayer, give zakah and bow with those who bow
+2:45|صبر اور نماز کے ذریعے مدد مانگو|Seek help through patience and prayer
+2:48|اس دن سے ڈرو جب کوئی کسی کے کام نہ آئے گا|Fear the Day when no soul will avail another
+2:83|صرف اللہ کی عبادت کرو، والدین، رشتہ داروں، یتیموں اور مسکینوں سے بھلائی کرو، لوگوں سے اچھی بات کہو|Worship only Allah; be good to parents, relatives, orphans and the needy; speak well to people
+2:104|رسول ﷺ سے ادب والے الفاظ میں بات کرو اور غور سے سنو|Address the Messenger with respectful words and listen
+2:109|حسد کرنے والوں کو معاف کرو اور درگزر کرو|Pardon and overlook those who envy you
+2:110|نماز قائم کرو اور زکوٰۃ دو، ہر نیکی اللہ کے پاس ملے گی|Establish prayer and give zakah; every good you send ahead is with Allah
+2:123|اس دن سے ڈرو جب نہ کوئی بدلہ قبول ہوگا نہ سفارش|Fear the Day when no ransom or intercession is accepted
+2:125|مقامِ ابراہیم کو نماز کی جگہ بناؤ اور اللہ کے گھر کو پاک رکھو|Take Abraham's standing place for prayer and keep Allah's House pure
+2:148|نیکیوں میں ایک دوسرے سے آگے بڑھو|Race one another to good deeds
+2:149|نماز میں مسجد حرام کی طرف رخ کرو|Turn your face toward al-Masjid al-Haram in prayer
+2:150|جہاں بھی ہو قبلہ کی طرف رخ کرو اور صرف اللہ سے ڈرو|Wherever you are, face the Qiblah and fear only Allah
+2:152|اللہ کو یاد کرو، اس کا شکر ادا کرو اور ناشکری نہ کرو|Remember Allah, thank Him and do not be ungrateful
+2:153|صبر اور نماز سے مدد لو، اللہ صبر کرنے والوں کے ساتھ ہے|Seek help through patience and prayer; Allah is with the patient
+2:155|آزمائش میں صبر کرنے والوں کو خوشخبری دو|Give good news to those who are patient in trials
+2:168|حلال اور پاک چیزیں کھاؤ|Eat what is lawful and good
+2:172|اللہ کا دیا ہوا پاک رزق کھاؤ اور اس کا شکر کرو|Eat the good provision Allah gave you and be grateful to Him
+2:178|قتل کا قصاص فرض ہے، معاف کرنا اور خون بہا بھلے طریقے سے ادا کرنا|Legal retribution for murder is prescribed; pardon and settle blood money fairly
+2:180|موت قریب ہو تو والدین اور رشتہ داروں کے لیے مناسب وصیت کرو|Make a fair bequest for parents and relatives when death approaches
+2:183|روزے تم پر فرض کیے گئے تاکہ تم پرہیزگار بنو|Fasting is prescribed for you so that you become righteous
+2:185|رمضان کے روزے رکھو، بیمار اور مسافر بعد میں گنتی پوری کریں|Fast the month of Ramadan; the sick and the traveller make up the days later
+2:186|اللہ کا حکم مانو اور اس پر ایمان لاؤ، وہ دعا سنتا ہے|Respond to Allah and believe in Him; He answers prayer
+2:187|روزہ فجر سے رات تک پورا کرو|Complete the fast from dawn until night
+2:189|تقویٰ اختیار کرو اور گھروں میں دروازوں سے داخل ہو|Be God-conscious and enter houses through their doors
+2:190|اللہ کی راہ میں ان سے لڑو جو تم سے لڑیں، مگر زیادتی نہ کرو|Fight in Allah's way those who fight you, but do not transgress
+2:191|حملہ آوروں کا مقابلہ کرو، مسجد حرام کے پاس لڑائی میں پہل نہ کرو|Fight the aggressors; do not start fighting at al-Masjid al-Haram
+2:193|فتنہ ختم ہونے تک لڑو، وہ باز آ جائیں تو زیادتی نہیں|Fight until persecution ends; if they stop, there is no hostility
+2:194|زیادتی کا بدلہ برابر لو اور اللہ سے ڈرو|Respond to aggression only in equal measure and fear Allah
+2:195|اللہ کی راہ میں خرچ کرو اور نیکی کرو|Spend in Allah's way and do good
+2:196|حج اور عمرہ اللہ کے لیے پورا کرو|Complete the Hajj and Umrah for Allah
+2:197|حج میں زادِ راہ ساتھ لو، اور بہترین زادِ راہ تقویٰ ہے|Take provision for Hajj; the best provision is taqwa
+2:198|عرفات سے لوٹ کر مشعرِ حرام کے پاس اللہ کو یاد کرو|After Arafat, remember Allah at al-Mash'ar al-Haram
+2:199|جہاں سے سب لوگ لوٹیں وہیں سے لوٹو اور اللہ سے بخشش مانگو|Depart from where the people depart and ask Allah's forgiveness
+2:200|حج کے ارکان کے بعد اللہ کو باپ دادا سے بڑھ کر یاد کرو|After the rites, remember Allah more than you remember your forefathers
+2:203|گنتی کے دنوں میں اللہ کو یاد کرو اور اس سے ڈرو|Remember Allah during the appointed days and fear Him
+2:208|اسلام میں پورے کے پورے داخل ہو جاؤ|Enter Islam completely
+2:209|جان لو کہ اللہ غالب اور حکمت والا ہے|Know that Allah is Mighty and Wise
+2:215|خرچ والدین، رشتہ داروں، یتیموں، مسکینوں اور مسافروں پر کرو|Spend on parents, relatives, orphans, the needy and travellers
+2:219|ضرورت سے زائد مال اللہ کی راہ میں خرچ کرو|Spend what is beyond your needs
+2:220|یتیموں کی بھلائی کرو، وہ تمہارے بھائی ہیں|Do what is best for orphans; they are your brothers
+2:222|حیض کے دنوں میں بیویوں سے الگ رہو|Keep away from wives during menstruation
+2:223|اللہ سے ڈرو اور جان لو کہ تم اس سے ملنے والے ہو|Fear Allah and know that you will meet Him
+2:231|طلاق کے بعد عورت کو بھلے طریقے سے روکو یا بھلے طریقے سے رخصت کرو|After divorce, keep or release women in a fair manner
+2:233|ماں دو سال دودھ پلائے اور باپ دستور کے مطابق خرچ دے|Mothers nurse for two years and the father provides fairly
+2:235|عدت میں نکاح کی بات صرف بھلے انداز میں کرو|During the waiting period, speak of marriage only in a proper way
+2:236|مہر مقرر ہونے سے پہلے طلاق ہو تو عورت کو حیثیت کے مطابق سامان دو|When divorcing before the mahr is fixed, give a fair gift according to your means
+2:238|نمازوں کی حفاظت کرو، خاص کر درمیانی نماز کی|Guard the prayers, especially the middle prayer
+2:239|خوف میں پیدل یا سوار نماز پڑھو، امن ہو تو اللہ کو یاد کرو|In fear pray walking or riding; when safe, remember Allah
+2:244|اللہ کی راہ میں لڑو اور جان لو کہ اللہ سنتا جانتا ہے|Fight in Allah's cause and know that Allah hears and knows
+2:254|اس دن سے پہلے اللہ کے دیے ہوئے میں سے خرچ کرو|Spend from what Allah gave you before the Day comes
+2:267|اپنی پاک کمائی میں سے خرچ کرو، ردی چیز نہ دو|Spend from the good things you earned, not from the worthless
+2:278|اللہ سے ڈرو اور باقی سود چھوڑ دو|Fear Allah and give up what remains of interest
+2:279|سود سے توبہ کرو اور صرف اصل رقم لو|Repent from interest and take only your principal
+2:281|اس دن سے ڈرو جب تم اللہ کی طرف لوٹائے جاؤ گے|Fear the Day you will be returned to Allah
+2:282|قرض کا معاملہ لکھ لو اور گواہ بناؤ|Write down debts and take witnesses
+2:283|سفر میں رہن رکھو، امانت ادا کرو اور گواہی نہ چھپاؤ|On a journey take a pledge; return trusts and do not hide testimony
+3:31|اللہ سے محبت ہے تو رسول ﷺ کی پیروی کرو|If you love Allah, follow the Messenger
+3:32|اللہ اور رسول کی اطاعت کرو|Obey Allah and the Messenger
+3:64|اہلِ کتاب کو اس مشترک بات کی طرف بلاؤ کہ صرف اللہ کی عبادت ہو|Invite the People of the Book to the common word: worship Allah alone
+3:95|ابراہیم علیہ السلام کے دین کی پیروی کرو جو یکسو تھے|Follow the religion of Abraham, the upright
+3:102|اللہ سے ایسے ڈرو جیسا ڈرنے کا حق ہے، اور مسلمان ہی مرو|Fear Allah as He should be feared and die only as Muslims
+3:103|اللہ کی رسی کو مل کر مضبوطی سے تھامو اور فرقوں میں نہ بٹو|Hold firmly together to Allah's rope and do not divide
+3:104|تم میں ایک جماعت نیکی کی دعوت دے اور برائی سے روکے|Let a group among you invite to good and forbid evil
+3:122|مومن اللہ ہی پر بھروسہ کریں|Let the believers rely on Allah
+3:123|اللہ سے ڈرو تاکہ شکر گزار بنو|Fear Allah so that you may be grateful
+3:130|سود چھوڑ کر اللہ سے ڈرو تاکہ کامیاب ہو|Leave interest and fear Allah so that you succeed
+3:131|اس آگ سے بچو جو کافروں کے لیے تیار کی گئی ہے|Guard against the Fire prepared for the disbelievers
+3:132|اللہ اور رسول کی اطاعت کرو تاکہ تم پر رحم کیا جائے|Obey Allah and the Messenger so that you receive mercy
+3:133|اپنے رب کی بخشش اور جنت کی طرف دوڑو|Hasten to your Lord's forgiveness and to Paradise
+3:137|زمین میں چل پھر کر جھٹلانے والوں کا انجام دیکھو|Travel the earth and see the end of the deniers
+3:159|لوگوں کو معاف کرو، ان کے لیے بخشش مانگو، مشورہ کرو اور اللہ پر بھروسہ کرو|Pardon people, seek forgiveness for them, consult them and rely on Allah
+3:160|مومن صرف اللہ پر بھروسہ کریں|Believers should rely on Allah alone
+3:175|شیطان کے دوستوں سے نہ ڈرو، صرف اللہ سے ڈرو|Do not fear Satan's allies; fear only Allah
+3:179|اللہ اور اس کے رسولوں پر ایمان لاؤ اور تقویٰ اختیار کرو|Believe in Allah and His messengers and be God-conscious
+3:200|صبر کرو، ثابت قدم رہو، ڈٹے رہو اور اللہ سے ڈرو|Be patient, persevere, stand firm and fear Allah
+4:1|اپنے رب سے ڈرو اور رشتوں کا خیال رکھو|Fear your Lord and honour the ties of kinship
+4:2|یتیموں کا مال انہیں لوٹاؤ|Give orphans their property
+4:3|انصاف نہ کر سکو تو ایک ہی نکاح کرو|If you fear injustice, marry only one
+4:4|عورتوں کو ان کا مہر خوشی سے دو|Give women their mahr willingly
+4:5|ناسمجھوں کو مال نہ سونپو، انہیں کھلاؤ پہناؤ اور نرمی سے بات کرو|Do not hand wealth to the immature; feed, clothe and speak kindly to them
+4:6|یتیم سمجھدار ہو جائیں تو گواہوں کے سامنے ان کا مال ان کے حوالے کرو|Hand orphans their wealth when mature, before witnesses
+4:8|وراثت کی تقسیم پر آئے ہوئے رشتہ داروں، یتیموں اور مسکینوں کو بھی کچھ دو|Give something to relatives, orphans and the needy present at the division of inheritance
+4:9|یتیموں کے معاملے میں اللہ سے ڈرو اور سیدھی بات کہو|Fear Allah regarding orphans and speak justly
+4:15|بدکاری کے الزام پر چار گواہ لاؤ|Bring four witnesses for an accusation of immorality
+4:16|وہ توبہ کر لیں اور اصلاح کر لیں تو انہیں چھوڑ دو|If they repent and reform, leave them alone
+4:19|عورتوں کے ساتھ بھلے طریقے سے زندگی گزارو|Live with women in kindness
+4:24|نکاح مال (مہر) دے کر پاک دامنی کی نیت سے کرو، بدکاری کی نیت سے نہیں|Marry with a dowry, seeking chastity, not unlawful relations
+4:25|آزاد عورت سے نکاح کی طاقت نہ ہو تو مومن کنیز سے اس کے گھر والوں کی اجازت سے نکاح کرو|If unable to marry a free woman, marry a believing maid with her people's permission
+4:32|دوسروں کی فضیلت کی تمنا کے بجائے اللہ سے اس کا فضل مانگو|Instead of envying others, ask Allah of His bounty
+4:33|جن سے عہد ہوا ہو انہیں ان کا حصہ دو|Give those bound to you by oath their share
+4:34|نیک بیویاں فرمانبردار اور غیر موجودگی میں حفاظت کرنے والی ہوتی ہیں|Righteous wives are devout and guard in absence what Allah wants guarded
+4:35|میاں بیوی میں جھگڑے کا ڈر ہو تو دونوں طرف سے ایک ایک ثالث مقرر کرو|If you fear a rift between spouses, appoint an arbitrator from each family
+4:36|اللہ کی عبادت کرو، شرک نہ کرو، والدین، رشتہ داروں، یتیموں، مسکینوں، پڑوسیوں اور مسافروں سے بھلائی کرو|Worship Allah without partners; be good to parents, relatives, orphans, the needy, neighbours and travellers
+4:43|نماز سے پہلے غسل کرو، پانی نہ ملے تو تیمم کرو|Bathe before prayer when required; if there is no water, perform tayammum
+4:58|امانتیں ان کے حق داروں کو لوٹاؤ اور انصاف سے فیصلہ کرو|Return trusts to their owners and judge with justice
+4:59|اللہ، رسول اور اپنے حکمرانوں کی اطاعت کرو، اختلاف ہو تو اللہ اور رسول کی طرف لوٹاؤ|Obey Allah, the Messenger and those in authority; refer disputes to Allah and the Messenger
+4:63|منافقوں کو نصیحت کرو اور دل میں اترنے والی بات کہو|Admonish the hypocrites and speak to them a word that reaches the heart
+4:71|اپنی حفاظت کا سامان رکھو|Take your precautions
+4:74|جو آخرت کو دنیا پر ترجیح دیں وہ اللہ کی راہ میں لڑیں|Let those who prefer the Hereafter over this world fight in Allah's cause
+4:76|شیطان کے ساتھیوں سے لڑو، شیطان کی چال کمزور ہے|Fight the allies of Satan; Satan's plot is weak
+4:84|اللہ کی راہ میں لڑو اور مومنوں کو ترغیب دو|Fight in Allah's cause and encourage the believers
+4:86|سلام کا جواب اس سے بہتر یا کم از کم ویسا ہی دو|Return a greeting with a better one, or at least the same
+4:89|منافقوں کو دوست نہ بناؤ جب تک وہ اللہ کی راہ میں ہجرت نہ کریں|Do not take the hypocrites as allies until they emigrate for Allah's cause
+4:91|جو صلح نہ کریں اور ہاتھ نہ روکیں ان سے لڑو|Fight those who neither make peace nor hold back their hands
+4:94|اللہ کی راہ میں نکلو تو تحقیق کر لو، سلام کرنے والے کو کافر نہ کہو|When you go out in Allah's cause, verify; do not call one who greets you a disbeliever
+4:102|خوف کی حالت میں نماز باری باری پڑھو اور ہتھیار ساتھ رکھو|In danger, pray in turns and keep your arms with you
+4:103|نماز کے بعد کھڑے، بیٹھے اور لیٹے اللہ کو یاد کرو، نماز وقت پر فرض ہے|After prayer remember Allah standing, sitting and lying; prayer is due at fixed times
+4:106|اللہ سے بخشش مانگو|Ask Allah for forgiveness
+4:131|اللہ سے ڈرو، یہی پہلی امتوں کو بھی حکم تھا|Fear Allah; the earlier nations were commanded the same
+4:135|انصاف پر قائم رہو اور اللہ کے لیے سچی گواہی دو چاہے اپنے یا رشتہ داروں کے خلاف ہو|Stand firm for justice and testify truthfully for Allah, even against yourselves or relatives
+4:136|اللہ، اس کے رسول اور اس کی کتابوں پر ایمان لاؤ|Believe in Allah, His Messenger and His Books
+4:170|رسول حق لے کر آیا ہے، ایمان لاؤ یہ تمہارے لیے بہتر ہے|The Messenger has brought the truth; believe, it is better for you
+4:171|دین میں حد سے نہ بڑھو اور اللہ کے بارے میں صرف حق بات کہو|Do not go to extremes in religion and say only the truth about Allah
+5:1|اپنے عہد اور معاہدے پورے کرو|Fulfil your contracts and promises
+5:2|نیکی اور تقویٰ میں ایک دوسرے کی مدد کرو، گناہ اور زیادتی میں نہیں|Help one another in goodness and piety, not in sin and aggression
+5:3|اللہ سے ڈرو، حرام جانوروں سے بچو اور دین مکمل ہو چکا|Fear Allah and avoid the forbidden meats; the religion has been perfected
+5:4|پاک چیزیں کھاؤ اور شکار پر اللہ کا نام لو|Eat good things and mention Allah's name over the hunt
+5:6|نماز سے پہلے وضو کرو، ضرورت ہو تو غسل یا تیمم|Make wudu before prayer; ghusl or tayammum when needed
+5:7|اللہ کی نعمت اور اس سے کیا ہوا عہد یاد رکھو|Remember Allah's favour and the covenant you made with Him
+5:8|اللہ کے لیے انصاف کی گواہی دو، دشمنی میں بھی انصاف کرو|Bear witness to justice for Allah; be just even with enemies
+5:11|اللہ کا احسان یاد رکھو اور اسی پر بھروسہ کرو|Remember Allah's favour and rely on Him
+5:13|معاف کرو اور درگزر کرو، اللہ احسان کرنے والوں کو پسند کرتا ہے|Pardon and overlook; Allah loves those who do good
+5:34|جان لو کہ اللہ بخشنے والا مہربان ہے|Know that Allah is Forgiving and Merciful
+5:35|اللہ سے ڈرو، اس کا قرب تلاش کرو اور اس کی راہ میں جہاد کرو|Fear Allah, seek the means to Him and strive in His cause
+5:38|چوری کی سزا اللہ کی طرف سے مقرر ہے|The punishment for theft is set by Allah
+5:42|فیصلہ کرو تو انصاف سے کرو|When you judge, judge with justice
+5:44|لوگوں سے نہیں، اللہ سے ڈرو اور اللہ کے نازل کردہ کے مطابق فیصلہ کرو|Fear Allah, not people, and judge by what Allah revealed
+5:47|اللہ کے نازل کردہ کے مطابق فیصلہ کرو|Judge by what Allah has revealed
+5:48|اللہ کے نازل کردہ کے مطابق فیصلہ کرو اور نیکیوں میں آگے بڑھو|Judge by what Allah revealed and race to good deeds
+5:49|اللہ کے حکم کے مطابق فیصلہ کرو اور خواہشوں کے فتنے سے بچو|Judge by Allah's command and beware of being tempted away by desires
+5:57|دین کا مذاق اڑانے والوں کو دوست نہ بناؤ اور اللہ سے ڈرو|Do not befriend those who mock your religion; fear Allah
+5:88|اللہ کا دیا ہوا حلال اور پاک رزق کھاؤ اور اس سے ڈرو|Eat the lawful and good provision of Allah and fear Him
+5:89|قسم ٹوٹ جائے تو کفارہ دو اور اپنی قسموں کی حفاظت کرو|Pay the expiation for a broken oath and guard your oaths
+5:90|شراب، جوا، آستانے اور فال کے تیر شیطانی گندگی ہیں، ان سے بچو|Wine, gambling, idol altars and divining arrows are Satan's filth; avoid them
+5:92|اللہ اور رسول کی اطاعت کرو اور نافرمانی سے بچو|Obey Allah and the Messenger and beware of disobedience
+5:96|سمندر کا شکار حلال ہے، احرام میں خشکی کا شکار نہ کرو اور اللہ سے ڈرو|Sea game is lawful; avoid land game in ihram and fear Allah
+5:98|جان لو کہ اللہ سخت سزا والا بھی ہے اور بخشنے والا بھی|Know that Allah is severe in punishment and also Forgiving
+5:100|ناپاک اور پاک برابر نہیں، اے عقل والو اللہ سے ڈرو|The evil and the good are not equal; fear Allah, O people of understanding
+5:105|اپنی اصلاح کی فکر کرو، ہدایت پر رہو تو گمراہ تمہیں نقصان نہیں دے سکتے|Take care of your own selves; the misguided cannot harm you if you are guided
+5:108|اللہ سے ڈرو اور اس کی بات سنو|Fear Allah and listen
+6:11|زمین میں چل پھر کر جھٹلانے والوں کا انجام دیکھو|Travel the land and see the end of the deniers
+6:54|ایمان والوں کو سلام کہو اور اللہ کی رحمت کی خوشخبری دو|Greet the believers with peace and tell them of Allah's mercy
+6:68|اللہ کی آیات کا مذاق اڑانے والوں کی مجلس سے اٹھ جاؤ|Leave gatherings where Allah's verses are mocked
+6:70|دین کو کھیل بنانے والوں کو چھوڑو اور قرآن سے نصیحت کرو|Leave those who make religion a game and remind with the Quran
+6:72|نماز قائم کرو اور اللہ سے ڈرو|Establish prayer and fear Allah
+6:99|اللہ کی پیدا کی ہوئی چیزوں اور پھلوں میں غور کرو|Reflect on Allah's creation and the fruits He brings forth
+6:102|اللہ ہر چیز کا خالق ہے، اسی کی عبادت کرو|Allah is the Creator of all things; worship Him
+6:106|اپنے رب کی وحی کی پیروی کرو اور مشرکوں سے کنارہ کرو|Follow what your Lord revealed and turn away from the polytheists
+6:118|اس جانور کا گوشت کھاؤ جس پر اللہ کا نام لیا گیا ہو|Eat of that over which Allah's name has been mentioned
+6:120|ظاہر اور چھپا ہر گناہ چھوڑ دو|Leave sin, both open and hidden
+6:141|پھل کھاؤ، کٹائی کے دن اس کا حق (زکوٰۃ) دو اور فضول خرچی نہ کرو|Eat of the fruits, give their due on harvest day and do not be wasteful
+6:142|اللہ کا دیا رزق کھاؤ اور شیطان کے قدموں پر نہ چلو|Eat what Allah provides and do not follow Satan's footsteps
+6:151|والدین سے حسن سلوک کرو، اور اللہ کے حرام کردہ کاموں سے بچو|Treat parents well and keep away from what Allah has forbidden
+6:152|یتیم کے مال کی حفاظت کرو، ناپ تول پورا کرو، انصاف کی بات کہو اور اللہ کا عہد پورا کرو|Protect the orphan's wealth, give full measure, speak justly and fulfil Allah's covenant
+6:153|اللہ کے سیدھے راستے پر چلو اور دوسرے راستوں پر نہ چلو|Follow Allah's straight path and not other ways
+6:155|اس بابرکت کتاب کی پیروی کرو اور اللہ سے ڈرو|Follow this blessed Book and fear Allah
+7:3|اپنے رب کی نازل کردہ وحی کی پیروی کرو|Follow what has been revealed from your Lord
+7:29|انصاف کرو، ہر سجدے کے وقت اللہ کی طرف متوجہ ہو اور خالص اسی کو پکارو|Be just, turn to Allah at every prayer and call on Him sincerely
+7:31|ہر نماز کے وقت زینت (اچھا لباس) اختیار کرو، کھاؤ پیو مگر اسراف نہ کرو|Dress well for every prayer; eat and drink but do not waste
+7:55|اپنے رب کو عاجزی سے اور چپکے چپکے پکارو|Call upon your Lord humbly and in private
+7:56|اللہ کو خوف اور امید کے ساتھ پکارو|Call upon Allah with fear and hope
+7:74|اللہ کی نعمتیں یاد کرو اور زمین میں فساد نہ پھیلاؤ|Remember Allah's favours and do not spread corruption on earth
+7:85|اللہ کی عبادت کرو، ناپ تول پورا کرو اور لوگوں کو ان کی چیزیں کم نہ دو|Worship Allah, give full measure and weight, and do not cheat people
+7:86|یاد کرو کہ تم تھوڑے تھے، اللہ نے تمہیں بڑھایا|Remember when you were few and Allah increased you
+7:128|اللہ سے مدد مانگو اور صبر کرو، انجام پرہیزگاروں کا ہے|Seek Allah's help and be patient; the outcome belongs to the righteous
+7:180|اللہ کو اس کے اچھے ناموں سے پکارو|Call upon Allah by His beautiful names
+7:199|درگزر کرو، نیکی کا حکم دو اور جاہلوں سے کنارہ کرو|Forgive, enjoin what is good and turn away from the ignorant
+7:200|شیطان وسوسہ ڈالے تو اللہ کی پناہ مانگو|When Satan whispers, seek refuge in Allah
+7:204|قرآن پڑھا جائے تو غور سے سنو اور خاموش رہو|When the Quran is recited, listen and stay silent
+7:205|صبح و شام دل میں عاجزی اور خوف سے اپنے رب کو یاد کرو اور غافل نہ بنو|Remember your Lord in your heart, humbly and in awe, morning and evening; do not be heedless
+8:1|اللہ سے ڈرو، آپس کے تعلقات درست رکھو اور اللہ اور رسول کی اطاعت کرو|Fear Allah, set right your relations and obey Allah and His Messenger
+8:20|اللہ اور رسول کی اطاعت کرو اور سن کر منہ نہ پھیرو|Obey Allah and His Messenger and do not turn away after hearing
+8:24|اللہ اور رسول کی پکار پر لبیک کہو جو تمہیں زندگی بخشتی ہے|Respond to Allah and the Messenger when called to what gives you life
+8:25|اس فتنے سے بچو جو صرف ظالموں تک محدود نہیں رہے گا|Beware of a trial that will not strike the wrongdoers alone
+8:26|یاد کرو کہ تم کمزور تھے اور اللہ نے پناہ دی، اس کا شکر کرو|Remember you were weak and Allah sheltered you; be grateful
+8:28|جان لو کہ مال اور اولاد آزمائش ہیں|Know that wealth and children are a trial
+8:39|فتنہ ختم ہونے تک لڑو اور دین پورا اللہ کا ہو جائے|Fight until persecution ends and religion is wholly for Allah
+8:40|جان لو کہ اللہ ہی تمہارا مددگار ہے|Know that Allah is your Protector
+8:41|مالِ غنیمت کا پانچواں حصہ اللہ، رسول، رشتہ داروں، یتیموں، مسکینوں اور مسافروں کا ہے|A fifth of war gains is for Allah, the Messenger, relatives, orphans, the needy and travellers
+8:45|دشمن کے سامنے ثابت قدم رہو اور اللہ کو کثرت سے یاد کرو|Stand firm before the enemy and remember Allah much
+8:46|اللہ اور رسول کی اطاعت کرو، آپس میں نہ جھگڑو اور صبر کرو|Obey Allah and His Messenger, do not quarrel and be patient
+8:57|جنگ میں دشمن کو ایسا سبق دو کہ پیچھے والے عبرت لیں|In battle, deal with the enemy so that those behind them take heed
+8:58|خیانت کا ڈر ہو تو معاہدہ برابری کے ساتھ واپس کرو|If you fear treachery, openly return the treaty on equal terms
+8:60|دشمن کے مقابلے کے لیے جتنی طاقت ہو تیار رکھو|Prepare whatever strength you can against the enemy
+8:61|دشمن صلح کی طرف جھکے تو تم بھی جھکو اور اللہ پر بھروسہ کرو|If the enemy inclines to peace, incline to it and rely on Allah
+8:65|مومنوں کو جہاد پر ابھارو|Urge the believers to fight in Allah's cause
+8:69|غنیمت حلال طیب سمجھ کر کھاؤ اور اللہ سے ڈرو|Eat of the lawful war gains and fear Allah
+9:4|جو مشرک عہد پر قائم رہے ان کا عہد مدت تک پورا کرو|Fulfil the treaty until its term with polytheists who kept it
+9:5|توبہ کریں، نماز قائم کریں اور زکوٰۃ دیں تو ان کا راستہ چھوڑ دو|If they repent, pray and give zakah, let them go their way
+9:6|کوئی مشرک پناہ مانگے تو پناہ دو تاکہ وہ اللہ کا کلام سنے|If a polytheist seeks protection, grant it so he may hear Allah's words
+9:7|جب تک وہ عہد پر قائم رہیں تم بھی قائم رہو|As long as they keep the treaty, keep it too
+9:12|عہد توڑنے اور دین پر طعن کرنے والے سرداروں سے لڑو|Fight the leaders who break oaths and attack your religion
+9:14|ان سے لڑو، اللہ تمہارے ہاتھوں انہیں سزا دے گا|Fight them; Allah will punish them by your hands
+9:24|اللہ، رسول اور جہاد کو ہر چیز سے زیادہ محبوب رکھو|Love Allah, His Messenger and striving in His way more than anything
+9:29|جو اللہ اور آخرت پر ایمان نہیں رکھتے اور حملہ آور ہوں ان سے لڑو یہاں تک کہ جزیہ دیں|Fight those who reject Allah and the Last Day until they pay the jizyah
+9:34|سونا چاندی جمع کر کے نہ رکھو بلکہ اللہ کی راہ میں خرچ کرو|Do not hoard gold and silver; spend in Allah's way
+9:36|حرمت والے مہینوں میں اپنے اوپر ظلم نہ کرو|Do not wrong yourselves in the sacred months
+9:38|اللہ کی راہ میں نکلنے کا حکم ہو تو دنیا سے چمٹ کر نہ بیٹھو|When called to go forth in Allah's way, do not cling to this world
+9:41|ہلکے ہو یا بوجھل، نکلو اور مال و جان سے جہاد کرو|Go forth, light or heavy, and strive with your wealth and lives
+9:73|کافروں اور منافقوں کے مقابلے میں سختی سے جہاد کرو|Strive firmly against the disbelievers and hypocrites
+9:103|صدقہ لو جو انہیں پاک کرے اور ان کے لیے دعا کرو|Take charity that purifies them and pray for them
+9:105|عمل کرو، اللہ، رسول اور مومن تمہارے اعمال دیکھیں گے|Act, for Allah, His Messenger and the believers will see your deeds
+9:111|اللہ سے جان و مال کا سودا کرنے پر خوش ہو جاؤ|Rejoice in the bargain of your lives and wealth with Allah
+9:112|توبہ، عبادت، حمد، روزہ، رکوع، سجدہ، نیکی کا حکم اور اللہ کی حدود کی حفاظت|Repent, worship, praise, fast, bow, prostrate, enjoin good and guard Allah's limits
+9:119|اللہ سے ڈرو اور سچوں کے ساتھ رہو|Fear Allah and be with the truthful
+9:123|قریب کے حملہ آور کافروں سے لڑو اور جان لو اللہ متقیوں کے ساتھ ہے|Fight the hostile disbelievers near you; Allah is with the righteous
+10:3|اللہ ہی تمہارا رب ہے، اسی کی عبادت کرو|Allah is your Lord; worship Him
+10:58|اللہ کے فضل اور رحمت پر خوش ہو، یہ دولت سے بہتر ہے|Rejoice in Allah's bounty and mercy; it is better than wealth
+10:84|ایمان والے ہو تو اللہ پر بھروسہ کرو|If you believe, rely on Allah
+10:101|آسمانوں اور زمین میں جو ہے اس پر غور کرو|Reflect on what is in the heavens and the earth
+10:105|یکسو ہو کر دین پر قائم رہو اور شرک نہ کرو|Set your face to the religion, upright, and never associate partners
+10:109|وحی کی پیروی کرو اور اللہ کے فیصلے تک صبر کرو|Follow the revelation and be patient until Allah judges
+11:3|اپنے رب سے بخشش مانگو اور اس کی طرف توبہ کرو|Seek your Lord's forgiveness and repent to Him
+11:49|صبر کرو، انجام پرہیزگاروں کا ہے|Be patient; the outcome is for the righteous
+11:52|بخشش مانگو اور توبہ کرو، اللہ بارش اور طاقت دے گا|Seek forgiveness and repent; Allah will send rain and add strength
+11:84|اللہ کی عبادت کرو اور ناپ تول میں کمی نہ کرو|Worship Allah and do not cut the measure and weight
+11:85|ناپ تول انصاف سے پورا کرو اور لوگوں کو ان کی چیزیں کم نہ دو|Give full measure and weight justly and do not cheat people of their things
+11:90|اپنے رب سے بخشش مانگو اور توبہ کرو، وہ مہربان اور محبت کرنے والا ہے|Ask your Lord's forgiveness and repent; He is Merciful and Loving
+11:112|حکم کے مطابق سیدھے راستے پر قائم رہو اور حد سے نہ بڑھو|Stay on the right course as commanded and do not transgress
+11:114|دن کے دونوں کناروں اور رات کے حصوں میں نماز قائم کرو، نیکیاں برائیوں کو مٹاتی ہیں|Pray at both ends of the day and in the night; good deeds erase bad ones
+11:115|صبر کرو، اللہ نیکی کرنے والوں کا اجر ضائع نہیں کرتا|Be patient; Allah does not waste the reward of the good-doers
+11:123|اللہ کی عبادت کرو اور اسی پر بھروسہ کرو|Worship Allah and rely on Him
+12:87|اللہ کی رحمت سے کبھی مایوس نہ ہو|Never despair of Allah's mercy
+12:108|بصیرت کے ساتھ اللہ کی طرف بلاؤ|Invite to Allah with clear insight
+14:12|اللہ پر بھروسہ کرو اور تکلیف پر صبر کرو|Rely on Allah and be patient in hardship
+14:31|نماز قائم کرو اور اللہ کے دیے میں سے چھپ کر اور کھلے خرچ کرو|Establish prayer and spend from what Allah gave, secretly and openly
+15:85|خوبصورتی کے ساتھ درگزر کرو|Forgive with gracious forgiveness
+15:88|دنیا والوں کی چیزوں پر نظر نہ جماؤ اور مومنوں کے لیے نرم رہو|Do not covet worldly riches of others; be gentle with the believers
+15:94|اللہ کا حکم کھل کر سناؤ اور مشرکوں کی پروا نہ کرو|Proclaim what you are commanded and turn away from the polytheists
+15:98|اپنے رب کی حمد کے ساتھ تسبیح کرو اور سجدہ کرنے والوں میں رہو|Glorify your Lord with praise and be among those who prostrate
+15:99|موت آنے تک اپنے رب کی عبادت کرتے رہو|Worship your Lord until death comes to you
+16:2|اللہ کے سوا کوئی معبود نہیں، اسی سے ڈرو|There is no god but Allah; fear Him
+16:36|اللہ کی عبادت کرو اور طاغوت سے بچو|Worship Allah and avoid false gods
+16:43|نہ جانتے ہو تو علم والوں سے پوچھو|Ask the people of knowledge if you do not know
+16:51|دو معبود نہ بناؤ، صرف ایک اللہ سے ڈرو|Do not take two gods; fear only the One God
+16:90|اللہ عدل، احسان اور رشتہ داروں کو دینے کا حکم دیتا ہے|Allah commands justice, kindness and giving to relatives
+16:91|اللہ کا عہد پورا کرو اور پکی قسمیں نہ توڑو|Fulfil Allah's covenant and do not break firm oaths
+16:98|قرآن پڑھنے سے پہلے شیطان مردود سے اللہ کی پناہ مانگو|Seek refuge in Allah from the accursed Satan before reciting the Quran
+16:114|اللہ کا دیا حلال اور پاک رزق کھاؤ اور اس کی نعمت کا شکر کرو|Eat the lawful, good provision of Allah and thank Him for His favour
+16:123|ابراہیم علیہ السلام کے یکسو دین کی پیروی کرو|Follow the upright religion of Abraham
+16:125|حکمت اور اچھی نصیحت سے اپنے رب کی طرف بلاؤ اور بہترین طریقے سے بحث کرو|Invite to your Lord with wisdom and good counsel, and argue in the best way
+16:126|بدلہ لو تو برابر لو، مگر صبر بہتر ہے|If you retaliate, do so equally; but patience is better
+16:127|صبر کرو، تمہارا صبر اللہ کی توفیق سے ہے|Be patient; your patience is only through Allah
+17:23|صرف اللہ کی عبادت کرو اور والدین سے حسن سلوک کرو، انہیں اف تک نہ کہو|Worship only Allah and be good to parents; do not even say 'uff' to them
+17:24|والدین کے سامنے عاجزی سے جھکو اور ان کے لیے رحمت کی دعا کرو|Lower to parents the wing of humility and pray for mercy on them
+17:26|رشتہ دار، مسکین اور مسافر کو اس کا حق دو|Give relatives, the poor and travellers their due
+17:28|کسی کو دے نہ سکو تو نرمی سے بات کرو|If you cannot give, speak a gentle word
+17:34|یتیم کے مال کی حفاظت کرو اور عہد پورا کرو|Protect the orphan's wealth and fulfil promises
+17:35|ناپو تو پورا ناپو اور سیدھے ترازو سے تولو|Give full measure and weigh with an even balance
+17:53|ہمیشہ بہترین بات کہو|Always say what is best
+17:78|سورج ڈھلنے سے رات کے اندھیرے تک نماز قائم کرو اور فجر میں قرآن پڑھو|Pray from the sun's decline to the dark of night, and recite at dawn
+17:79|رات کو تہجد پڑھو|Pray tahajjud at night
+17:110|اللہ کو اچھے ناموں سے پکارو اور نماز میں درمیانی آواز سے پڑھو|Call on Allah by His beautiful names and recite in prayer in a middle voice
+17:111|اللہ کی حمد کرو اور اس کی بڑائی بیان کرو|Praise Allah and proclaim His greatness
+18:24|ان شاء اللہ کہو اور بھول جاؤ تو اپنے رب کو یاد کرو|Say 'if Allah wills', and remember your Lord when you forget
+18:27|اپنے رب کی کتاب کی تلاوت کرو|Recite the Book of your Lord
+18:28|صبح شام رب کو پکارنے والوں کے ساتھ جمے رہو|Stay patiently with those who call on their Lord morning and evening
+18:29|حق تمہارے رب کی طرف سے ہے، کھل کر کہو|Say plainly: the truth is from your Lord
+18:110|رب سے ملنے کی امید ہو تو نیک عمل کرو اور عبادت میں کسی کو شریک نہ کرو|If you hope to meet your Lord, do good deeds and associate no one in His worship
+19:65|اللہ کی عبادت کرو اور اس پر ثابت قدم رہو|Worship Allah and be steadfast in His worship
+20:14|اللہ کی عبادت کرو اور اس کی یاد کے لیے نماز قائم کرو|Worship Allah and establish prayer for His remembrance
+20:44|دعوت دیتے وقت نرم بات کرو|Speak gently when inviting others
+20:81|پاک رزق کھاؤ اور اس میں حد سے نہ بڑھو|Eat the good provision and do not transgress in it
+20:130|لوگوں کی باتوں پر صبر کرو اور صبح شام اپنے رب کی تسبیح کرو|Be patient with what people say and glorify your Lord morning and evening
+20:132|اپنے گھر والوں کو نماز کا حکم دو اور خود بھی پابند رہو|Order your family to pray and be steadfast in it yourself
+21:7|نہ جانتے ہو تو علم والوں سے پوچھو|Ask the people of knowledge if you do not know
+21:25|اللہ کے سوا کوئی معبود نہیں، اسی کی عبادت کرو|There is no god but Allah; worship Him
+21:92|تمہارا دین ایک ہے، اپنے رب کی عبادت کرو|Your religion is one; worship your Lord
+22:1|اپنے رب سے ڈرو، قیامت کا زلزلہ بہت بڑا ہے|Fear your Lord; the quake of the Hour is terrible
+22:26|اللہ کے ساتھ شرک نہ کرو اور اس کے گھر کو عبادت کرنے والوں کے لیے پاک رکھو|Associate nothing with Allah and keep His House pure for the worshippers
+22:28|قربانی پر اللہ کا نام لو، خود کھاؤ اور محتاجوں کو کھلاؤ|Mention Allah's name over the sacrifice, eat and feed the needy
+22:29|حج میں منتیں پوری کرو اور بیت اللہ کا طواف کرو|Fulfil vows in Hajj and circle the Ancient House
+22:30|اللہ کی حرمتوں کا احترام کرو، بتوں کی گندگی اور جھوٹی بات سے بچو|Honour Allah's sacred rites; avoid the filth of idols and false speech
+22:34|ایک اللہ کے فرمانبردار بنو اور عاجزی کرنے والوں کو خوشخبری دو|Submit to the One God and give good news to the humble
+22:36|قربانی کے جانور پر اللہ کا نام لو اور سوالی اور غیر سوالی دونوں کو کھلاؤ|Mention Allah's name over the sacrificial animals and feed both the asking and the shy
+22:37|اللہ تک گوشت نہیں تقویٰ پہنچتا ہے، اس کی بڑائی بیان کرو|Piety, not meat, reaches Allah; proclaim His greatness
+22:67|اپنے رب کی طرف بلاتے رہو|Keep inviting to your Lord
+22:73|مثال کو غور سے سنو: اللہ کے سوا کوئی ایک مکھی بھی پیدا نہیں کر سکتا|Listen to the parable: none besides Allah can create even a fly
+22:77|رکوع اور سجدہ کرو، اپنے رب کی عبادت کرو اور نیکی کرو|Bow, prostrate, worship your Lord and do good
+22:78|اللہ کی راہ میں پوری کوشش کرو، نماز قائم کرو، زکوٰۃ دو اور اللہ کو مضبوط پکڑو|Strive for Allah as is due, pray, give zakah and hold fast to Allah
+23:51|پاک چیزیں کھاؤ اور نیک عمل کرو|Eat good things and do righteous deeds
+23:52|تمہارا دین ایک ہے، اپنے رب سے ڈرو|Your religion is one; fear your Lord
+23:96|برائی کو بہترین طریقے سے دور کرو|Repel evil with what is best
+24:2|بدکاری کی سزا اللہ کے دین کے مطابق دو، ترس نہ کھاؤ|Apply the punishment for zina by Allah's law without misplaced pity
+24:4|پاک دامن عورتوں پر تہمت لگانے والوں کی گواہی کبھی قبول نہ کرو|Never accept the testimony of those who slander chaste women
+24:22|اہلِ فضل رشتہ داروں کی مدد نہ روکیں، معاف کریں اور درگزر کریں|The well-off should not stop helping relatives; let them pardon and overlook
+24:28|گھر والے اجازت نہ دیں یا لوٹ جانے کو کہیں تو لوٹ جاؤ|If not permitted or told to go back, go back
+24:30|مومن مرد اپنی نگاہیں نیچی رکھیں اور شرمگاہوں کی حفاظت کریں|Believing men should lower their gaze and guard their chastity
+24:31|مومن عورتیں نگاہیں نیچی رکھیں، پردہ کریں اور اپنی زینت ظاہر نہ کریں|Believing women should lower their gaze, cover themselves and not display their adornment
+24:32|بے نکاح لوگوں کا نکاح کرا دو، اللہ غنی کر دے گا|Marry off the unmarried; Allah will enrich them
+24:33|نکاح کی طاقت نہ ہو تو پاک دامن رہو|If you cannot marry, stay chaste
+24:54|اللہ اور رسول کی اطاعت کرو|Obey Allah and the Messenger
+24:56|نماز قائم کرو، زکوٰۃ دو اور رسول کی اطاعت کرو|Establish prayer, give zakah and obey the Messenger
+24:58|خادم اور نابالغ بچے تین اوقات میں اجازت لے کر آئیں|Servants and young children should ask permission at three times
+24:59|بالغ بچے ہر وقت اجازت لے کر آئیں|Children who reach puberty should always ask permission
+24:61|گھروں میں داخل ہو تو ایک دوسرے کو سلام کرو|When you enter houses, greet one another with peace
+24:62|اجتماعی کام سے جانا ہو تو اجازت لے کر جاؤ|Ask permission before leaving a collective matter
+24:63|رسول ﷺ کو عام آدمی کی طرح نہ پکارو اور ان کے حکم کی مخالفت سے ڈرو|Do not call the Messenger as you call one another; fear opposing his command
+25:52|قرآن کے ذریعے کافروں کے مقابلے میں بڑی کوشش کرو|Strive hard against the disbelievers with the Quran
+25:58|ہمیشہ زندہ رہنے والے اللہ پر بھروسہ کرو اور اس کی تسبیح کرو|Rely on the Ever-Living who never dies and glorify Him
+25:59|رحمٰن کے بارے میں باخبر سے پوچھو|Ask about the Most Merciful from one who knows
+26:132|اس سے ڈرو جس نے تمہیں نعمتیں دیں|Fear the One who provided you with what you know
+26:181|پورا ناپو اور کم دینے والوں میں نہ ہو|Give full measure and do not give less
+26:182|سیدھے ترازو سے تولو|Weigh with an even balance
+26:184|اس سے ڈرو جس نے تمہیں اور پہلی نسلوں کو پیدا کیا|Fear the One who created you and the generations before
+26:214|اپنے قریبی رشتہ داروں کو اللہ سے ڈراؤ|Warn your closest relatives
+26:215|ایمان والوں کے لیے نرمی سے جھکو|Lower your wing to the believers who follow you
+26:217|غالب اور مہربان اللہ پر بھروسہ کرو|Rely on the Mighty, the Merciful
+27:69|زمین میں چل کر مجرموں کا انجام دیکھو|Travel the land and see the end of the criminals
+27:79|اللہ پر بھروسہ کرو، تم حق پر ہو|Rely on Allah; you are on the clear truth
+28:77|اللہ کے دیے سے آخرت بناؤ، دنیا کا حصہ نہ بھولو اور احسان کرو|Seek the Hereafter with what Allah gave you, do not forget your share of this world, and do good
+28:87|اپنے رب کی طرف بلاؤ اور شرک کرنے والوں میں نہ ہو|Invite to your Lord and never be among the polytheists
+29:16|اللہ کی عبادت کرو اور اس سے ڈرو|Worship Allah and fear Him
+29:20|زمین میں چل کر دیکھو اللہ نے کیسے پیدا کیا|Travel the land and see how Allah began creation
+29:45|قرآن کی تلاوت کرو اور نماز قائم کرو، نماز بے حیائی سے روکتی ہے|Recite the Quran and establish prayer; prayer restrains from indecency
+29:56|اللہ کی زمین وسیع ہے، صرف اسی کی عبادت کرو|Allah's earth is spacious; worship Him alone
+30:30|یکسو ہو کر اللہ کے دین پر قائم رہو، یہی فطرت ہے|Set your face upright to the religion; it is the natural way Allah made
+30:31|اللہ کی طرف رجوع کرو، اس سے ڈرو اور نماز قائم کرو|Turn to Allah, fear Him and establish prayer
+30:38|رشتہ دار، مسکین اور مسافر کو ان کا حق دو|Give relatives, the needy and travellers their right
+30:42|زمین میں چل کر پہلی قوموں کا انجام دیکھو|Travel the land and see the end of earlier peoples
+30:43|اس دن سے پہلے سیدھے دین پر قائم ہو جاؤ|Set yourself to the right religion before that Day comes
+30:50|اللہ کی رحمت کے آثار دیکھو، وہ مردہ زمین کو زندہ کرتا ہے|See the signs of Allah's mercy: He revives the dead earth
+30:60|صبر کرو، اللہ کا وعدہ سچا ہے|Be patient; Allah's promise is true
+31:12|اللہ کا شکر ادا کرو|Be grateful to Allah
+31:14|اللہ کا اور اپنے والدین کا شکر ادا کرو|Be grateful to Allah and to your parents
+31:15|والدین شرک کا حکم دیں تو نہ مانو، مگر دنیا میں ان سے بھلائی کرو|If parents urge shirk, do not obey, but treat them kindly in this world
+31:17|نماز قائم کرو، نیکی کا حکم دو، برائی سے روکو اور مصیبت پر صبر کرو|Pray, enjoin good, forbid evil and be patient in trials
+31:19|چال میں میانہ روی رکھو اور آواز پست رکھو|Walk moderately and lower your voice
+31:33|اپنے رب سے اور اس دن سے ڈرو جب باپ بیٹے کے کام نہ آئے گا|Fear your Lord and a Day when no father will avail his son
+33:1|اللہ سے ڈرو اور کافروں اور منافقوں کی بات نہ مانو|Fear Allah and do not obey the disbelievers and hypocrites
+33:2|اپنے رب کی وحی کی پیروی کرو|Follow what your Lord reveals
+33:3|اللہ پر بھروسہ کرو، وہی کافی ہے|Rely on Allah; He is sufficient
+33:5|لے پالکوں کو ان کے اصل باپ کے نام سے پکارو|Call adopted children by their real fathers' names
+33:33|گھروں میں وقار سے رہو، نماز قائم کرو، زکوٰۃ دو اور اللہ اور رسول کی اطاعت کرو|Stay in your homes with dignity, pray, give zakah and obey Allah and His Messenger
+33:34|گھروں میں پڑھی جانے والی آیات اور حکمت کو یاد رکھو|Remember the verses and wisdom recited in your homes
+33:41|اللہ کو کثرت سے یاد کرو|Remember Allah abundantly
+33:42|صبح و شام اس کی تسبیح کرو|Glorify Him morning and evening
+33:48|کافروں کی تکلیف دہ باتوں کی پروا نہ کرو اور اللہ پر بھروسہ کرو|Ignore the disbelievers' harm and rely on Allah
+33:49|رخصتی سے پہلے طلاق ہو تو عورت کو کچھ سامان دے کر بھلے طریقے سے رخصت کرو|If divorced before consummation, give her a gift and release her kindly
+33:53|نبی ﷺ کے گھر اجازت سے جاؤ، کھا کر چلے جاؤ اور پردے کے پیچھے سے مانگو|Enter the Prophet's houses with permission, leave after eating, and ask from behind a screen
+33:55|اللہ سے ڈرو، وہ ہر چیز پر گواہ ہے|Fear Allah; He witnesses everything
+33:56|نبی ﷺ پر درود اور سلام بھیجو|Send blessings and peace upon the Prophet
+33:59|مومن عورتیں باہر نکلتے وقت اپنی چادریں اوڑھ لیں|Believing women should draw their outer garments over themselves
+33:70|اللہ سے ڈرو اور سیدھی سچی بات کہو|Fear Allah and speak words of justice
+35:3|اللہ کی نعمتیں یاد کرو، وہی رزق دینے والا ہے|Remember Allah's favours; He alone provides
+35:6|شیطان تمہارا دشمن ہے، اسے دشمن ہی سمجھو|Satan is your enemy; treat him as an enemy
+38:17|لوگوں کی باتوں پر صبر کرو اور داؤد علیہ السلام کی طرح رجوع کرنے والے بنو|Be patient with what people say and turn often to Allah like David
+38:26|لوگوں کے درمیان حق کے ساتھ فیصلہ کرو اور خواہش کی پیروی نہ کرو|Judge between people with truth and do not follow desire
+39:2|اللہ کی عبادت خالص اسی کے لیے کرو|Worship Allah, sincere in religion to Him
+39:10|اپنے رب سے ڈرو، صبر کرنے والوں کو بے حساب اجر ملے گا|Fear your Lord; the patient will be rewarded without measure
+39:17|طاغوت سے بچو اور اللہ کی طرف رجوع کرو|Avoid false gods and turn back to Allah
+39:54|عذاب آنے سے پہلے اپنے رب کی طرف لوٹ آؤ اور فرمانبردار بن جاؤ|Return to your Lord and submit before the punishment comes
+39:55|جو بہترین وحی تمہاری طرف اتری اس کی پیروی کرو|Follow the best of what has been revealed to you
+39:66|صرف اللہ کی عبادت کرو اور شکر گزار بنو|Worship Allah alone and be among the grateful
+40:14|اللہ کو خالص اسی کے لیے پکارو چاہے کافر برا مانیں|Call upon Allah sincerely, even if the disbelievers dislike it
+40:55|صبر کرو، اپنے گناہ کی معافی مانگو اور صبح شام رب کی تسبیح کرو|Be patient, seek forgiveness for your sins and glorify your Lord morning and evening
+40:60|اللہ کو پکارو، وہ دعا قبول کرتا ہے|Call upon Allah; He answers
+40:65|اسی زندہ اللہ کو خالص دل سے پکارو|Call upon the Ever-Living with sincere devotion
+40:77|صبر کرو، اللہ کا وعدہ سچا ہے|Be patient; Allah's promise is true
+41:6|سیدھے اللہ کی طرف متوجہ رہو اور اس سے بخشش مانگو|Go straight to Allah and seek His forgiveness
+41:34|برائی کو بہترین بھلائی سے دور کرو، دشمن بھی دوست بن جائے گا|Repel evil with what is better; an enemy may become a close friend
+41:36|شیطان وسوسہ ڈالے تو اللہ کی پناہ مانگو|When Satan whispers, seek refuge in Allah
+41:37|سورج اور چاند کو نہیں، ان کے خالق اللہ کو سجدہ کرو|Prostrate to Allah who created them, not to the sun or the moon
+42:13|دین قائم کرو اور اس میں تفرقہ نہ ڈالو|Establish the religion and do not split into factions
+42:15|اللہ کی طرف بلاؤ، حکم کے مطابق سیدھے رہو اور انصاف کرو|Invite to Allah, stay upright as commanded and be just
+42:47|اس دن سے پہلے اپنے رب کی بات مانو|Respond to your Lord before that Day comes
+43:43|وحی کو مضبوطی سے تھامے رہو|Hold fast to what has been revealed to you
+43:89|جاہلوں سے کنارہ کرو اور سلام کہو|Turn aside from the ignorant and say 'Peace'
+45:14|ایمان والے ان لوگوں کو معاف کریں جو اللہ کے دنوں کی امید نہیں رکھتے|Believers should forgive those who do not expect the days of Allah
+45:18|اللہ کی شریعت کی پیروی کرو اور بے علموں کی خواہشوں کی نہیں|Follow Allah's way, not the desires of those who do not know
+46:15|والدین سے حسن سلوک کرو، ماں نے تکلیف سے اٹھایا اور جنا|Be good to your parents; your mother carried and bore you in hardship
+46:35|اولو العزم رسولوں کی طرح صبر کرو اور جلدی نہ کرو|Be patient like the messengers of firm resolve and do not be hasty
+47:4|جنگ کے بعد قیدیوں پر احسان کرو یا فدیہ لو|After battle, free captives as a favour or for ransom
+47:19|جان لو کہ اللہ کے سوا کوئی معبود نہیں اور اپنے اور مومنوں کے لیے بخشش مانگو|Know there is no god but Allah, and seek forgiveness for yourself and the believers
+47:33|اللہ اور رسول کی اطاعت کرو اور اپنے اعمال ضائع نہ کرو|Obey Allah and the Messenger and do not ruin your deeds
+49:1|اللہ اور رسول سے آگے نہ بڑھو اور اللہ سے ڈرو|Do not put yourselves before Allah and His Messenger; fear Allah
+49:6|فاسق کوئی خبر لائے تو تحقیق کر لو|Verify the news a wrongdoer brings
+49:7|جان لو کہ تم میں اللہ کے رسول موجود ہیں|Know that the Messenger of Allah is among you
+49:9|مومنوں کی دو جماعتیں لڑیں تو صلح کراؤ اور انصاف کرو|When two groups of believers fight, make peace between them and be just
+49:10|مومن بھائی بھائی ہیں، ان میں صلح کراؤ|Believers are brothers; make peace between them
+49:12|بہت زیادہ گمان سے بچو|Avoid much suspicion
+50:39|لوگوں کی باتوں پر صبر کرو اور سورج نکلنے اور ڈوبنے سے پہلے تسبیح کرو|Be patient and glorify your Lord before sunrise and sunset
+50:40|رات کو اور سجدوں کے بعد بھی اس کی تسبیح کرو|Glorify Him in the night and after prostrations
+50:45|اللہ کی وعید سے ڈرنے والوں کو قرآن سے نصیحت کرو|Remind with the Quran those who fear Allah's warning
+51:50|اللہ کی طرف دوڑو|Flee to Allah
+51:55|نصیحت کرتے رہو، نصیحت مومنوں کو فائدہ دیتی ہے|Keep reminding; reminders benefit the believers
+52:29|نصیحت کرتے رہو|Keep reminding
+52:48|رب کے فیصلے پر صبر کرو اور اٹھتے وقت اس کی حمد کرو|Be patient for your Lord's decision and praise Him when you rise
+52:49|رات کو اور ستاروں کے ڈوبنے کے وقت تسبیح کرو|Glorify Him at night and as the stars fade
+53:29|جو اللہ کے ذکر سے منہ موڑے اور صرف دنیا چاہے اس سے کنارہ کرو|Turn away from whoever turns from Allah's reminder and wants only this world
+53:62|اللہ کو سجدہ کرو اور اس کی عبادت کرو|Prostrate to Allah and worship Him
+55:9|انصاف سے تولو اور تول میں کمی نہ کرو|Weigh with justice and do not short the balance
+56:74|اپنے عظیم رب کے نام کی تسبیح کرو|Glorify the name of your Lord, the Most Great
+56:96|اپنے عظیم رب کے نام کی تسبیح کرو|Glorify the name of your Lord, the Most Great
+57:7|اللہ اور رسول پر ایمان لاؤ اور اللہ کے دیے میں سے خرچ کرو|Believe in Allah and His Messenger and spend from what He entrusted to you
+57:17|جان لو کہ اللہ مردہ زمین کو زندہ کرتا ہے|Know that Allah revives the earth after its death
+57:20|جان لو کہ دنیا کی زندگی کھیل تماشا اور دھوکے کا سامان ہے|Know that worldly life is play, amusement and delusion
+57:21|اپنے رب کی بخشش اور جنت کی طرف ایک دوسرے سے آگے بڑھو|Race to your Lord's forgiveness and Paradise
+57:28|اللہ سے ڈرو اور اس کے رسول پر ایمان لاؤ|Fear Allah and believe in His Messenger
+58:9|سرگوشی کرو تو نیکی اور تقویٰ کی کرو|When you talk privately, talk of righteousness and piety
+58:10|مومن اللہ پر بھروسہ کریں|Let the believers rely on Allah
+58:11|مجلس میں جگہ کشادہ کرو اور اٹھنے کو کہا جائے تو اٹھ جاؤ|Make room in gatherings, and rise when asked to
+58:12|رسول ﷺ سے سرگوشی سے پہلے صدقہ دو|Give charity before consulting the Messenger privately
+59:7|رسول جو دیں وہ لے لو اور جس سے روکیں اس سے رک جاؤ|Take what the Messenger gives you and refrain from what he forbids
+59:9|دوسروں کو اپنے اوپر ترجیح دو اور دل کی تنگی سے بچو|Prefer others over yourself and be saved from greed
+59:18|اللہ سے ڈرو اور دیکھو کل کے لیے کیا آگے بھیجا|Fear Allah and look at what you have sent ahead for tomorrow
+60:10|ہجرت کرنے والی مومن عورتوں کو جانچ لو اور ان کا حق ادا کرو|Examine believing women who emigrate and give them their rights
+60:11|جن کی بیویاں چلی گئیں انہیں ان کا خرچ لوٹاؤ اور اللہ سے ڈرو|Repay those whose wives left what they spent, and fear Allah
+60:12|بیعت کرنے والی عورتوں سے بیعت لو اور ان کے لیے بخشش مانگو|Accept the pledge of believing women and seek forgiveness for them
+61:14|اللہ کے (دین کے) مددگار بنو|Be helpers of Allah's cause
+62:9|جمعہ کی اذان ہو تو کاروبار چھوڑ کر اللہ کے ذکر کی طرف دوڑو|When called to Friday prayer, hasten to Allah's remembrance and leave trade
+62:10|نماز کے بعد زمین میں پھیل جاؤ، اللہ کا فضل تلاش کرو اور اسے کثرت سے یاد کرو|After prayer, spread in the land, seek Allah's bounty and remember Him much
+63:10|موت آنے سے پہلے اللہ کے دیے میں سے خرچ کرو|Spend from what Allah gave you before death comes
+64:8|اللہ، اس کے رسول اور قرآن کے نور پر ایمان لاؤ|Believe in Allah, His Messenger and the Light He sent down
+64:12|اللہ اور رسول کی اطاعت کرو|Obey Allah and the Messenger
+64:13|مومن اللہ ہی پر بھروسہ کریں|Let the believers rely on Allah alone
+64:14|بیوی بچوں کے فتنے سے ہوشیار رہو، مگر معاف اور درگزر کرو|Beware of trials through spouses and children, yet pardon and forgive
+64:16|جتنا ہو سکے اللہ سے ڈرو، سنو، مانو اور خرچ کرو|Fear Allah as much as you can, listen, obey and spend
+65:1|طلاق عدت کے لیے دو، عدت گنو اور عورتوں کو گھروں سے نہ نکالو|Divorce for the waiting period, count it, and do not turn women out of their homes
+65:2|عدت پوری ہو تو بھلے طریقے سے روکو یا چھوڑو اور دو عادل گواہ بناؤ|At the end of the term keep or part kindly, and take two just witnesses
+65:6|طلاق والی عورتوں کو اپنی حیثیت کے مطابق رہائش دو اور تنگ نہ کرو|House divorced women by your means and do not harass them
+65:7|ہر کوئی اپنی حیثیت کے مطابق خرچ کرے|Let everyone spend according to their means
+65:10|اے عقل والے مومنو، اللہ سے ڈرو|Fear Allah, O believers of understanding
+66:2|اللہ نے قسموں کا کفارہ مقرر کیا ہے|Allah has ordained the expiation of oaths
+66:6|اپنے آپ کو اور اپنے گھر والوں کو آگ سے بچاؤ|Protect yourselves and your families from the Fire
+66:8|اللہ کی طرف سچی توبہ کرو|Turn to Allah in sincere repentance
+66:9|کافروں اور منافقوں کے مقابلے میں جہاد کرو|Strive against the disbelievers and hypocrites
+67:15|زمین میں چلو پھرو اور اللہ کا رزق کھاؤ|Walk the earth and eat of Allah's provision
+68:48|رب کے فیصلے پر صبر کرو اور بے صبری نہ کرو|Be patient for your Lord's decision and do not be impatient
+69:52|اپنے عظیم رب کے نام کی تسبیح کرو|Glorify the name of your Lord, the Most Great
+70:5|خوبصورت صبر کرو|Be patient with a beautiful patience
+73:2|رات کو قیام کرو مگر تھوڑا|Stand in prayer at night, except a little
+73:3|آدھی رات یا اس سے کچھ کم|Half of the night, or a little less
+73:4|یا کچھ زیادہ، اور قرآن ٹھہر ٹھہر کر پڑھو|Or a little more, and recite the Quran slowly and clearly
+73:8|اپنے رب کا نام یاد کرو اور سب سے کٹ کر اسی کے ہو جاؤ|Remember your Lord's name and devote yourself to Him completely
+73:9|اللہ ہی کو اپنا کارساز بناؤ|Take Allah as your Guardian
+73:10|لوگوں کی باتوں پر صبر کرو اور خوبصورتی سے الگ ہو جاؤ|Be patient with what people say and part from them gracefully
+73:20|جتنا آسان ہو قرآن پڑھو، نماز، زکوٰۃ، اللہ کو قرض حسنہ اور استغفار|Recite what is easy of the Quran; pray, give zakah, lend Allah a good loan and seek forgiveness
+74:2|اٹھو اور لوگوں کو خبردار کرو|Arise and warn
+74:3|اپنے رب کی بڑائی بیان کرو|Proclaim the greatness of your Lord
+74:4|اپنے کپڑے پاک رکھو|Keep your clothing pure
+74:5|گندگی سے دور رہو|Keep away from filth
+74:7|اپنے رب کے لیے صبر کرو|Be patient for your Lord
+75:18|قرآن پڑھا جائے تو اس کی پیروی کرو|When the Quran is recited, follow its recitation
+76:24|اپنے رب کے فیصلے پر صبر کرو|Be patient for your Lord's decision
+76:25|صبح شام اپنے رب کا نام یاد کرو|Remember the name of your Lord morning and evening
+76:26|رات کو اسے سجدہ کرو اور دیر تک اس کی تسبیح کرو|Prostrate to Him at night and glorify Him through the long night
+77:48|اللہ کے آگے جھکو (نماز پڑھو)، انکار کرنے والے نہ بنو|Bow to Allah in prayer; do not be among those who refuse

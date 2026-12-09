@@ -54,5 +54,52 @@ test('the three quran courses are seeded hidden with a pdf and quiz per lesson',
     Course::where('slug', 'adab-e-quran')->update(['thumbnail' => 'courses/thumbnails/admin-upload.webp']);
     $this->seed(QuranCoursesSeeder::class);
     expect(Course::where('slug', 'adab-e-quran')->value('thumbnail'))->toBe('courses/thumbnails/admin-upload.webp');
-    expect(Course::count())->toBe(3)->and(Lesson::count())->toBe(20);
+    expect(Course::count())->toBe(5)->and(Lesson::count())->toBe(59);
+});
+
+// Owner (9 Dec 2026): two para-by-para courses with every command (451
+// verses, 29 lessons) and every prohibition (229 verses, 10 lessons).
+test('the para by para do and dont courses are seeded hidden with every verse', function () {
+    Storage::fake('public');
+    User::factory()->create();
+
+    $this->seed(QuranCoursesSeeder::class);
+
+    $ayat = json_decode(file_get_contents(database_path('data/courses/_source/ayat_dosdonts.json')), true);
+    $list = json_decode(file_get_contents(database_path('data/courses/_source/dosdonts_list.json')), true);
+    $expected = [
+        'quran-ke-ahkam-kya-karein-para-ba-para' => ['lessons' => 29, 'verses' => $list['do'], 'final' => 29],
+        'quran-ki-mamnuat-kya-na-karein-para-ba-para' => ['lessons' => 10, 'verses' => $list['dont'], 'final' => 30],
+    ];
+    expect(count($list['do']))->toBe(451)->and(count($list['dont']))->toBe(229);
+
+    foreach ($expected as $slug => $e) {
+        $course = Course::where('slug', $slug)->firstOrFail();
+        expect($course->is_published)->toBeFalse()
+            ->and($course->completion_approved_at)->toBeNull()
+            ->and($course->category)->toBe('Quran Ahkam')
+            ->and($course->lessons()->count())->toBe($e['lessons'])
+            ->and($course->thumbnail)->toBe("courses/thumbnails/{$slug}-v2.png");
+        Storage::disk('public')->assertExists($course->thumbnail);
+
+        $html = '';
+        foreach ($course->lessons as $lesson) {
+            Storage::disk('public')->assertExists($lesson->file_path);
+            $html .= $lesson->content;
+            $questions = Quiz::where('lesson_id', $lesson->id)->first()->questions;
+            expect($questions)->toHaveCount(3);
+            foreach ($questions as $q) {
+                expect($q->options)->toHaveCount(4)->and(count(array_unique($q->options)))->toBe(4);
+            }
+        }
+
+        // Every listed verse is in the lessons, with its quran.com text.
+        foreach ($e['verses'] as [$key]) {
+            [$s, $v] = explode(':', $key);
+            expect($html)->toContain("https://quran.com/{$s}/{$v}\"")
+                ->toContain(htmlspecialchars($ayat[$key]['arabic'], ENT_QUOTES));
+        }
+
+        expect(Quiz::where('course_id', $course->id)->whereNull('lesson_id')->firstOrFail()->questions()->count())->toBe($e['final']);
+    }
 });
