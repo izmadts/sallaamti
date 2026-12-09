@@ -24,7 +24,7 @@ class BlogController extends Controller
             'slug' => $post->slug,
             'category' => $post->category,
             'excerpt' => $post->excerpt,
-            'cover_image_url' => $post->cover_image ? Storage::url($post->cover_image) : null,
+            'cover_image_url' => $post->cover_image ? Storage::disk('public')->url($post->cover_image) : null,
             'published_at' => $post->published_at?->toIso8601String(),
             'author' => $post->author ? ['id' => $post->author->id, 'name' => $post->author->name] : null,
             // Only ever populated for an already-published post (index()

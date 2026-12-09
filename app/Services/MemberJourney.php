@@ -90,6 +90,35 @@ class MemberJourney
         }
     }
 
+    /**
+     * Keeps the highest level reached in users.journey_level, which the Wall,
+     * comments and member lists show on the picture without working out the
+     * whole journey for every author. It never goes down.
+     */
+    public static function rememberLevel(User $user, int $level): void
+    {
+        if ($level <= (int) $user->journey_level || ! self::hasLevelColumn()) {
+            return;
+        }
+        $user->forceFill(['journey_level' => $level])->saveQuietly();
+    }
+
+    /** The level to show on a member's picture; 1 until it has been worked out. */
+    public static function shownLevel(User $user): int
+    {
+        return max(1, min(self::MAX_LEVEL, (int) $user->journey_level));
+    }
+
+    /** journey:sync-levels sets this so a bulk run posts no level milestones. */
+    public static bool $quiet = false;
+
+    private static ?bool $levelColumn = null;
+
+    private static function hasLevelColumn(): bool
+    {
+        return self::$levelColumn ??= Schema::hasColumn('users', 'journey_level');
+    }
+
     public static function levelFor(int $stars): array
     {
         $levels = self::levels();
@@ -213,7 +242,10 @@ class MemberJourney
         }
 
         // Every fifth level goes on the Wall once (automatic posts).
-        Badges::announceLevel($user, self::levelFor($stars)['number']);
+        if (! self::$quiet) {
+            Badges::announceLevel($user, self::levelFor($stars)['number']);
+        }
+        self::rememberLevel($user, self::levelFor($stars)['number']);
 
         $journey = [
             'stars' => $stars,

@@ -27,7 +27,7 @@ class TestimonialController extends Controller
             'location' => $testimonial->location,
             'content' => $testimonial->content,
             'rating' => $testimonial->rating,
-            'photo_url' => $testimonial->photo ? Storage::url($testimonial->photo) : null,
+            'photo_url' => $testimonial->photo ? Storage::disk('public')->url($testimonial->photo) : null,
             'status' => $testimonial->status,
             'rejection_reason' => $testimonial->rejection_reason,
             'created_at' => $testimonial->created_at?->toIso8601String(),

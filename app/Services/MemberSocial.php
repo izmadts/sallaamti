@@ -115,6 +115,20 @@ class MemberSocial
         return ! self::blockedBetween($viewer, $target) && self::allows(self::privacy($target)['photo_visibility'], $viewer, $target);
     }
 
+    /**
+     * The level shown on a member's picture (owner, 9 Dec 2026), or null when
+     * they hide their achievements. Read from users.journey_level, so it costs
+     * no queries in a feed.
+     */
+    public static function levelFor(?User $viewer, User $target): ?int
+    {
+        if (! ($viewer && $viewer->id === $target->id) && ! self::privacy($target)['show_achievements']) {
+            return null;
+        }
+
+        return MemberJourney::shownLevel($target);
+    }
+
     /** The picture other members see: the real one, or initials when hidden. */
     public static function avatarFor(?User $viewer, User $target, bool $api = true): string
     {
@@ -226,7 +240,7 @@ class MemberSocial
     /** A member in a list (followers, requests). */
     public static function card(User $u, ?User $viewer, bool $api = true): array
     {
-        return ['id' => $u->id, 'name' => $u->name, 'avatar' => self::avatarFor($viewer, $u, $api)];
+        return ['id' => $u->id, 'name' => $u->name, 'avatar' => self::avatarFor($viewer, $u, $api), 'level' => self::levelFor($viewer, $u)];
     }
 
     /**

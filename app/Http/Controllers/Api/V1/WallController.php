@@ -54,6 +54,8 @@ class WallController extends Controller
                 'id' => $isDua ? $author->id : null, // members only: their public profile
                 'name' => $author->name,
                 'avatar' => $isDua ? \App\Services\MemberSocial::avatarFor(request()->user(), $author) : $author->apiAvatarUrl(),
+                // Shown on the picture; members only (admin posts carry no level).
+                'level' => $isDua ? \App\Services\MemberSocial::levelFor(request()->user(), $author) : null,
             ],
             'kind' => $isDua ? ($item->kind ?? 'dua') : null,
             'is_anonymous' => $isDua ? (bool) $item->is_anonymous : false,
@@ -106,7 +108,7 @@ class WallController extends Controller
     {
         return [
             'id' => $comment->id,
-            'author' => $comment->user ? ['id' => $comment->user->id, 'name' => $comment->user->name, 'avatar' => \App\Services\MemberSocial::avatarFor(request()->user(), $comment->user)] : null,
+            'author' => $comment->user ? ['id' => $comment->user->id, 'name' => $comment->user->name, 'avatar' => \App\Services\MemberSocial::avatarFor(request()->user(), $comment->user), 'level' => \App\Services\MemberSocial::levelFor(request()->user(), $comment->user)] : null,
             'body' => $comment->body,
             'parent_id' => $comment->parent_id,
             'created_at' => $comment->created_at,

@@ -32,7 +32,7 @@ class PostController extends Controller
             'slug' => $post->slug,
             'excerpt' => $post->excerpt,
             'language' => $post->language,
-            'cover_image_url' => $post->cover_image ? Storage::url($post->cover_image) : null,
+            'cover_image_url' => $post->cover_image ? Storage::disk('public')->url($post->cover_image) : null,
             'status' => $post->status,
             'rejection_reason' => $post->rejection_reason,
             'views_count' => $post->views_count,
@@ -42,6 +42,7 @@ class PostController extends Controller
                 'id' => $post->author->id,
                 'name' => $post->author->name,
                 'avatar' => $post->author->apiAvatarUrl(),
+                'level' => \App\Services\MemberSocial::levelFor(request()->user(), $post->author),
             ] : null,
             // The public URL, so the app can offer a real "share this" rather
             // than only being readable inside the app.
