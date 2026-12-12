@@ -44,6 +44,10 @@ class LearningController extends Controller
             ->whereIn('lesson_id', $lessons->pluck('id'))
             ->whereNotNull('completed_at')
             ->pluck('lesson_id')
+            // Production MySQL returns these as strings ("12"); callers compare
+            // them strictly against int model ids, so without the cast every
+            // lesson looked unfinished and the final quiz never unlocked.
+            ->map(fn ($id) => (int) $id)
             ->all();
     }
 
@@ -58,7 +62,9 @@ class LearningController extends Controller
             ->whereIn('quiz_id', $quizIds)
             ->where('passed', true)
             ->pluck('quiz_id')
+            ->map(fn ($id) => (int) $id)
             ->unique()
+            ->values()
             ->all();
     }
 
@@ -143,6 +149,7 @@ class LearningController extends Controller
         $enrolledIds = Enrollment::where('user_id', $user->id)
             ->whereIn('course_id', $courses->pluck('id'))
             ->pluck('course_id')
+            ->map(fn ($id) => (int) $id) // strings on production MySQL
             ->all();
 
         $completedCounts = $this->completedCountsByCourse($user, $courses->pluck('id')->all());

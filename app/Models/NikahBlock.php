@@ -43,7 +43,9 @@ class NikahBlock extends Model
         return static::where('blocker_profile_id', $profileId)
             ->orWhere('blocked_profile_id', $profileId)
             ->get(['blocker_profile_id', 'blocked_profile_id'])
-            ->flatMap(fn ($block) => [$block->blocker_profile_id, $block->blocked_profile_id])
+            // Cast: production MySQL returns these columns as strings, which made
+            // the strict comparisons here and in callers silently never match.
+            ->flatMap(fn ($block) => [(int) $block->blocker_profile_id, (int) $block->blocked_profile_id])
             ->unique()
             ->reject(fn ($id) => $id === $profileId)
             ->values()
