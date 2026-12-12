@@ -88,6 +88,7 @@
  <div class="min-h-screen bg-gray-100 pb-20 sm:pb-0">
  @include('layouts.navigation')
  @auth
+ @include('components.family-switch-banner')
  @include('components.profile-completion-banner')
  @include('components.email-binding-reminder')
  @endauth

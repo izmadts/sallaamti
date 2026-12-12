@@ -11,6 +11,13 @@
 
                 <x-wizard-progress :steps="$steps" :titles="$stepTitles" :current="$step" />
 
+                @unless (auth()->user()->guardian_user_id)
+                <a href="{{ route('family.index') }}" class="mb-4 flex items-center justify-between gap-3 rounded-xl p-3 text-sm bg-amber-50 border border-amber-200 text-amber-900 transition hover:-translate-y-0.5">
+                    <span>👨‍👩‍👧 {{ __('db.Making this profile for your son or daughter? Give them their own account.') }}</span>
+                    <span class="font-semibold whitespace-nowrap">{{ __('db.Son / Daughter Profiles') }} →</span>
+                </a>
+                @endunless
+
                 @if ($errors->any())
                 <div class="mb-4 p-4 bg-red-50 text-red-700 rounded">
                     <ul class="list-disc list-inside text-sm">

@@ -30,6 +30,23 @@ class PushNotificationService
      */
     public function sendToUser(User $user, string $title, string $body, array $data = [], ?string $app = null): void
     {
+        $this->deliver($user, $title, $body, $data, $app);
+
+        // "Profile for my son/daughter" (owner, 12 Dec 2026): the parent who
+        // manages this account gets a copy, named after the child. The
+        // routing data is left out on purpose: on the parent's phone the app
+        // is signed in as the parent, so the child's screen link would open
+        // the parent's own data instead.
+        if ($user->guardian_user_id && ($app === null || $app === 'sallaamti_app')) {
+            $guardian = $user->guardian;
+            if ($guardian) {
+                $this->deliver($guardian, $user->name . ': ' . $title, $body, ['type' => 'child_account', 'child_user_id' => (string) $user->id], 'sallaamti_app');
+            }
+        }
+    }
+
+    private function deliver(User $user, string $title, string $body, array $data, ?string $app): void
+    {
         $tokens = DeviceToken::where('user_id', $user->id)
             ->when($app, fn ($query) => $query->where('app', $app))
             ->pluck('token', 'id');

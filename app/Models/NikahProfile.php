@@ -252,6 +252,20 @@ class NikahProfile extends Model
     // birth date instead of a self-reported number.
     protected static function booted(): void
     {
+        // A son/daughter account's profile starts with the parent as the
+        // guardian (name, phone, Father/Mother), editable in the wizard.
+        static::creating(function (NikahProfile $profile) {
+            $user = $profile->user_id ? User::find($profile->user_id) : null;
+            if (! $user?->guardian_user_id) {
+                return;
+            }
+            foreach (app(\App\Services\FamilyAccounts::class)->guardianDefaults($user) as $field => $value) {
+                if (blank($profile->{$field})) {
+                    $profile->{$field} = $value;
+                }
+            }
+        });
+
         static::saving(function (NikahProfile $profile) {
             if ($profile->isDirty('date_of_birth') && $profile->date_of_birth) {
                 $profile->age = $profile->date_of_birth->age;

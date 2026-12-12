@@ -65,6 +65,15 @@ class NikahProfileWizardController extends Controller
             $data['city'] = Auth::user()->city;
         }
 
+        // A son/daughter account: the parent is the guardian by default.
+        if ($step === 'family' && Auth::user()->guardian_user_id) {
+            foreach (app(\App\Services\FamilyAccounts::class)->guardianDefaults(Auth::user()) as $field => $value) {
+                if (empty($data[$field])) {
+                    $data[$field] = $value;
+                }
+            }
+        }
+
         return view("nikah.wizard.step-{$step}", [
             'step' => $step,
             'steps' => $this->wizardSteps(),

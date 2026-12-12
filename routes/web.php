@@ -283,6 +283,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/members/{user}/block', [\App\Http\Controllers\MemberProfileController::class, 'block'])->whereNumber('user')->name('members.block');
     Route::post('/members/{user}/mute', [\App\Http\Controllers\MemberProfileController::class, 'mute'])->whereNumber('user')->name('members.mute');
 
+    // "Make a profile for my son/daughter" (owner, 12 Dec 2026).
+    Route::get('/family', [\App\Http\Controllers\FamilyController::class, 'index'])->name('family.index');
+    Route::post('/family/children', [\App\Http\Controllers\FamilyController::class, 'store'])->middleware('throttle:10,1')->name('family.children.store');
+    Route::post('/family/children/{child}/switch', [\App\Http\Controllers\FamilyController::class, 'switch'])->whereNumber('child')->name('family.children.switch');
+    Route::post('/family/switch-back', [\App\Http\Controllers\FamilyController::class, 'switchBack'])->name('family.switch-back');
+
     // Avatar
     Route::get('/user/avatar/{user}', [UserAvatarController::class, 'show'])->name('user.avatar');
 

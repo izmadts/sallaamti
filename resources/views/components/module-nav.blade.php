@@ -24,6 +24,7 @@ $allLinks = [
         ['route' => 'nikah.interests', 'icon' => '💌', 'label' => __('db.Interests & Messages')],
         ['route' => 'nikah.payment', 'icon' => '💳', 'label' => __('db.Payment')],
         ['route' => 'nikah.blocked', 'icon' => '🚫', 'label' => __('db.Blocked Users')],
+        ['route' => 'family.index', 'icon' => '👨‍👩‍👧', 'label' => __('db.Son / Daughter Profiles')],
     ],
     'quran' => [
         ['route' => 'courses.index', 'icon' => '📖', 'label' => __('db.Self-Paced Courses')],

@@ -126,6 +126,11 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::post('password', [ProfileController::class, 'updatePassword'])->name('password.update');
         });
 
+        // "Make a profile for my son/daughter" (owner, 12 Dec 2026).
+        Route::get('family/children', [\App\Http\Controllers\Api\V1\FamilyController::class, 'index'])->name('family.children.index');
+        Route::post('family/children', [\App\Http\Controllers\Api\V1\FamilyController::class, 'store'])->middleware('throttle:10,1')->name('family.children.store');
+        Route::post('family/children/{child}/switch', [\App\Http\Controllers\Api\V1\FamilyController::class, 'switch'])->whereNumber('child')->middleware('throttle:30,1')->name('family.children.switch');
+
         Route::post('device-token', [DeviceTokenController::class, 'store'])->name('device-token.store');
         Route::delete('device-token', [DeviceTokenController::class, 'destroy'])->name('device-token.destroy');
 

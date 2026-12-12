@@ -28,6 +28,13 @@ class UserResource extends JsonResource
                 'skills' => (bool) $this->skills_module_enabled,
             ],
             'has_nikah_profile' => $this->nikahProfile()->exists(),
+            // "Profile for my son/daughter" (12 Dec 2026): set on a child's
+            // account, so the app can show "managed by" and hide "add child".
+            'guardian' => $this->guardian_user_id ? [
+                'id' => $this->guardian?->id,
+                'name' => $this->guardian?->name,
+            ] : null,
+            'children_count' => $this->guardian_user_id ? 0 : $this->wards()->count(),
             // "Silent" mode — see the notification_sound_enabled migration's
             // own comment. Read on app startup to pick which Android
             // notification channel (sound vs. silent) a locally-shown

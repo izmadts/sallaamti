@@ -122,6 +122,18 @@ class User extends Authenticatable
         return $this->hasOne(NikahProfile::class);
     }
 
+    /** The parent who made and manages this account ("profile for my son/daughter"). */
+    public function guardian()
+    {
+        return $this->belongsTo(User::class, 'guardian_user_id');
+    }
+
+    /** Son/daughter accounts this person made and manages. */
+    public function wards()
+    {
+        return $this->hasMany(User::class, 'guardian_user_id');
+    }
+
     public function pushSubscriptions()
     {
         return $this->hasMany(PushSubscription::class);
