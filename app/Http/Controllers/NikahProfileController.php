@@ -37,7 +37,6 @@ class NikahProfileController extends Controller
         }
 
         $validated['allow_photo_sharing'] = $request->has('allow_photo_sharing');
-        $validated['open_to_polygamy'] = $request->has('open_to_polygamy');
         $validated['payment_amount'] = NikahProfile::feeForMaritalStatus($validated['marital_status'] ?? null, Auth::user()->gender, $validated['city'] ?? null);
         $validated['public_token'] = Str::random(32);
         $validated['registration_conversion_sent_at'] = now();
@@ -102,18 +101,20 @@ class NikahProfileController extends Controller
     public function update(Request $request)
     {
         $profile = Auth::user()->nikahProfile;
-        $validated = $this->validateProfile($request, $profile);
+        $validated = $this->normalizeNikahInput($this->validateProfile($request, $profile));
         $validated['sect'] = $this->resolveSect($request);
         $validated['language'] = $this->resolveLanguage($request);
         $validated['height'] = $this->resolveHeight($request);
         $validated['allow_photo_sharing'] = $request->has('allow_photo_sharing');
-        $validated['open_to_polygamy'] = $request->has('open_to_polygamy');
+        // open_to_polygamy is no longer on the form (owner, 12 Dec 2026) and
+        // is left as it was stored.
+        unset($validated['open_to_polygamy'], $validated['ethnicity']);
 
         // Gender isn't a NikahProfile column — it lives on the account and
-        // is never duplicated — but this form shows it too since matching
-        // depends on it. Write it straight through to the account instead.
-        $gender = $request->validate(['gender' => ['required', 'in:male,female']])['gender'];
-        if ($gender !== Auth::user()->gender) {
+        // is never duplicated. Shown read-only once the account has it; asked
+        // here only if it is still missing.
+        if (!Auth::user()->gender) {
+            $gender = $request->validate(['gender' => ['required', 'in:male,female']])['gender'];
             Auth::user()->update(['gender' => $gender]);
         }
 
@@ -244,9 +245,6 @@ class NikahProfileController extends Controller
         if ($request->filled('education')) {
             $query->where('education', 'like', '%' . $request->education . '%');
         }
-        if ($request->filled('ethnicity')) {
-            $query->where('ethnicity', 'like', '%' . $request->ethnicity . '%');
-        }
         if ($request->filled('language')) {
             $query->where('language', 'like', '%' . $request->language . '%');
         }
@@ -274,9 +272,6 @@ class NikahProfileController extends Controller
         }
         if ($request->filled('prayer_frequency')) {
             $query->where('prayer_frequency', $request->prayer_frequency);
-        }
-        if ($request->boolean('open_to_polygamy')) {
-            $query->where('open_to_polygamy', true);
         }
 
         // Match % depends on comparing every candidate against the viewer's

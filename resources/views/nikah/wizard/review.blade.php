@@ -25,9 +25,10 @@
 
                 @php
                 $sections = [
-                    'basic' => ['Age' => 'date_of_birth', 'Height' => 'height', 'Marital Status' => 'marital_status', 'Education' => 'education', 'Profession' => 'profession', 'City' => 'city', 'Address' => 'address', 'Country' => 'country'],
-                    'family' => ['Caste' => 'caste', 'Family Type' => 'family_type', 'Ethnicity' => 'ethnicity', 'Language' => 'languages', 'Guardian Name (Sarparast Family)' => 'guardian_name', 'Guardian Contact (Sarparast Family)' => 'guardian_contact', 'Guardian Relation (Sarparast Family)' => 'guardian_relation'],
-                    'deen' => ['Sect' => 'sect', 'Prayer Frequency' => 'prayer_frequency', 'Hijab/Beard' => 'hijab_or_beard', 'Smokes' => 'smokes', 'Diet' => 'diet', 'Open to Polygamy' => 'open_to_polygamy'],
+                    // Same order as the steps (owner, 12 Dec 2026).
+                    'basic' => ['Age' => 'date_of_birth', 'Height' => 'height', 'Marital Status' => 'marital_status', 'City' => 'city', 'Address' => 'address', 'Country' => 'country'],
+                    'deen' => ['Sect' => 'sect', 'Prayer Frequency' => 'prayer_frequency', 'Hijab/Beard' => 'hijab_or_beard', 'Smokes' => 'smokes', 'Diet' => 'diet', 'Education' => 'education', 'Profession' => 'profession'],
+                    'family' => ['Guardian Name (Sarparast Family)' => 'guardian_name', 'Guardian Contact (Sarparast Family)' => 'guardian_contact', "Guardian's relation to you" => 'guardian_relation', 'Caste' => 'caste', 'Family Type' => 'family_type', 'Language' => 'languages'],
                     'about' => ['About' => 'about', 'Expectations' => 'expectations', 'Preferred Age Range' => null, 'Preferred City' => 'pref_city', 'Preferred Sect' => 'pref_sect', 'Preferred Education' => 'pref_education', 'Preferred Marital Status' => 'pref_marital_status', 'Preferred Income / Business Worth' => 'pref_income', 'Other Preferences' => 'pref_other'],
                     'verification' => ['CNIC Number' => 'cnic_number', 'Visibility' => 'visibility'],
                 ];
@@ -51,8 +52,14 @@
                                         {{ !empty($data['date_of_birth']) ? \Illuminate\Support\Carbon::parse($data['date_of_birth'])->age : '—' }}
                                     @elseif ($label === 'Language')
                                         {{ collect($data['languages'] ?? [])->push($data['language_other'] ?? null)->filter()->implode(', ') ?: '—' }}
-                                    @elseif ($key === 'open_to_polygamy')
-                                        {{ !empty($data[$key]) ? __('db.Yes') : __('db.No') }}
+                                    @elseif ($key === 'height')
+                                        {{ \App\Support\NikahOptions::heightLabel($data['height'] ?? null) ?: '—' }}
+                                    @elseif ($key === 'marital_status')
+                                        {{ \App\Support\NikahOptions::maritalStatusLabel($data['marital_status'] ?? null) ?? '—' }}
+                                    @elseif ($key === 'pref_sect')
+                                        {{ \App\Support\NikahOptions::prefLabel($data['pref_sect'] ?? null) }}
+                                    @elseif ($key === 'pref_marital_status')
+                                        {{ \App\Support\NikahOptions::prefLabel($data['pref_marital_status'] ?? null, true) }}
                                     @elseif ($key === 'visibility')
                                         {{ match($data['visibility'] ?? null) {
                                             'public' => __('db.Public'),
@@ -72,7 +79,7 @@
                     @endforeach
 
                     <div class="border rounded-lg p-4">
-                        <h3 class="font-semibold text-gray-700 mb-2">{{ __('db.Photos & Verification') }}</h3>
+                        <h3 class="font-semibold text-gray-700 mb-2">{{ __('db.Photo & Visibility') }}</h3>
                         <div class="flex gap-4 text-sm text-gray-600">
                             <span>{{ !empty($data['photo']) ? '✓' : '✗' }} {{ __('db.Profile Photo') }}</span>
                         </div>

@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Rules\ValidPhoneNumber;
 use App\Services\ImageOptimizer;
 use App\Support\CountryStates;
+use App\Support\NikahOptions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -43,9 +44,12 @@ class NikahProfileWizardController extends Controller
     // for how they get a real login to do that with).
     protected array $wizardStepFields = [
         'account' => ['name', 'identifier', 'gender'],
-        'basic' => ['date_of_birth', 'height', 'height_other', 'marital_status', 'has_children', 'children_count', 'living_situation', 'education', 'profession', 'city', 'address', 'state', 'country'],
-        'family' => ['caste', 'family_type', 'guardian_name', 'guardian_contact', 'guardian_relation', 'ethnicity', 'languages', 'language_other'],
-        'deen' => ['sect', 'sect_other', 'prayer_frequency', 'hijab_or_beard', 'smokes', 'diet', 'open_to_polygamy'],
+        // basic → deen → family → about: the shared wizard order (owner,
+        // 12 Dec 2026), same as the member wizard and both apps. Open to
+        // polygamy and ethnicity are no longer asked.
+        'basic' => ['date_of_birth', 'height', 'height_other', 'marital_status', 'has_children', 'children_count', 'living_situation', 'city', 'address', 'state', 'country'],
+        'deen' => ['sect', 'sect_other', 'prayer_frequency', 'hijab_or_beard', 'smokes', 'diet', 'education', 'education_other', 'profession'],
+        'family' => ['guardian_name', 'guardian_contact', 'guardian_relation', 'caste', 'family_type', 'languages', 'language_other'],
         'about' => ['about', 'expectations', 'visibility', 'pref_min_age', 'pref_max_age', 'pref_city', 'pref_sect', 'pref_education', 'pref_marital_status', 'pref_income', 'pref_other'],
         // Optional — a matchmaker collecting payment on the spot can submit
         // it right here; skippable if the client isn't paying today (they
@@ -64,14 +68,12 @@ class NikahProfileWizardController extends Controller
     // walk-in/phone intake, unlike the member's own self-service wizard.
     private const GENUINELY_REQUIRED = ['identifier', 'name', 'gender', 'date_of_birth', 'height', 'profession', 'city', 'state', 'country', 'education', 'sect', 'guardian_name'];
 
-    protected array $stepTitles = [
-        'account' => 'Login Account',
-        'basic' => 'Basic Info',
-        'family' => 'Family & Guardian',
-        'deen' => 'Deen & Lifestyle',
-        'about' => 'About',
-        'payment' => 'Payment',
-    ];
+    private function stepTitles(): array
+    {
+        return ['account' => 'Login Account']
+            + array_intersect_key(NikahOptions::STEPS, array_flip(['basic', 'deen', 'family', 'about']))
+            + ['payment' => 'Payment'];
+    }
 
     // Deliberately checked in-controller rather than route middleware —
     // nikah.create-profile is narrower than nikah.manage (matchmaker has
@@ -175,7 +177,7 @@ class NikahProfileWizardController extends Controller
         return view("admin.nikah.wizard.step-{$step}", [
             'step' => $step,
             'steps' => $this->wizardSteps(),
-            'stepTitles' => $this->stepTitles,
+            'stepTitles' => $this->stepTitles(),
             'data' => $this->wizardStepData($step),
             'countries' => $step === 'basic' ? CountryStates::countries() : [],
             'countryStates' => $step === 'basic' ? CountryStates::map() : [],
@@ -263,7 +265,7 @@ class NikahProfileWizardController extends Controller
             $rules['expectations'] = ['nullable', 'string', 'max:2000'];
         }
 
-        $validated = $request->validate($rules, $this->nikahProfileMessages());
+        $validated = $this->normalizeNikahInput($request->validate($rules, $this->nikahProfileMessages()));
 
         if ($step === 'basic') {
             $validated['height'] = $this->resolveHeight($request);
@@ -275,7 +277,6 @@ class NikahProfileWizardController extends Controller
 
         if ($step === 'deen') {
             $validated['sect'] = $this->resolveSect($request);
-            $validated['open_to_polygamy'] = $request->boolean('open_to_polygamy');
         }
 
         $this->saveWizardStep($step, $validated);
@@ -343,7 +344,7 @@ class NikahProfileWizardController extends Controller
 
         return view('admin.nikah.wizard.review', [
             'steps' => $this->wizardSteps(),
-            'stepTitles' => $this->stepTitles,
+            'stepTitles' => $this->stepTitles(),
             'data' => $this->wizardAllData(),
             'routePrefix' => $prefix,
         ]);

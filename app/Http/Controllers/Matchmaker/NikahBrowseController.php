@@ -78,7 +78,7 @@ class NikahBrowseController extends Controller
         $profiles = $query->orderByDesc('created_at')->paginate(15)->withQueryString();
 
         $countries = CountryStates::countries();
-        $educationLevels = ['Matric / O-Levels', 'Intermediate / A-Levels', "Bachelor's", "Master's", 'MPhil / MS', 'PhD', 'Madrassah / Islamic Education'];
+        $educationLevels = array_values(array_diff(\App\Support\NikahOptions::EDUCATION_LEVELS, ['Other']));
 
         return view('matchmaker.nikah.index', compact('profiles', 'countries', 'educationLevels'));
     }

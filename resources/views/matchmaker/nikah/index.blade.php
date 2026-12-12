@@ -72,7 +72,7 @@
                     <label class="text-xs font-semibold text-gray-500 block mb-1">{{ __('db.Marital Status') }}</label>
                     <select name="marital_status" class="border-gray-200 rounded-lg text-sm">
                         <option value="">{{ __('db.Any') }}</option>
-                        @foreach (['never_married' => __('db.Never Married'), 'divorced' => __('db.Divorced'), 'widowed' => __('db.Widowed'), 'separated' => __('db.Separated'), 'married' => __('db.Married')] as $val => $label)
+                        @foreach (collect(\App\Support\NikahOptions::MARITAL_STATUSES)->map(fn ($l) => __('db.' . $l)) as $val => $label)
                         <option value="{{ $val }}" {{ request('marital_status') === $val ? 'selected' : '' }}>{{ $label }}</option>
                         @endforeach
                     </select>
@@ -125,7 +125,7 @@
                             <td class="px-4 py-3 text-gray-600">{{ $profile->age }} / {{ ucfirst($profile->user?->gender ?? '—') }}</td>
                             <td class="px-4 py-3 text-gray-600">{{ $profile->city ?: '—' }}{{ $profile->country ? ', ' . $profile->country : '' }}</td>
                             <td class="px-4 py-3 text-gray-600">{{ $profile->sect ?: '—' }}</td>
-                            <td class="px-4 py-3 text-gray-600">{{ ucfirst(str_replace('_', ' ', $profile->marital_status ?? '—')) }}</td>
+                            <td class="px-4 py-3 text-gray-600">{{ \App\Support\NikahOptions::maritalStatusLabel($profile->marital_status) ?? '—' }}</td>
                             <td class="px-4 py-3 text-gray-600">{{ $profile->education ?: '—' }}</td>
                             <td class="px-4 py-3">
                                 <span class="text-xs px-2 py-1 rounded-full

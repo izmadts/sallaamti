@@ -39,11 +39,8 @@
                     <div class="border rounded-lg p-4 flex justify-between items-start">
                         <div>
                             <p class="text-xs text-gray-400">Basic Info</p>
-                            <p class="text-sm text-gray-800">Age: {{ !empty($data['date_of_birth']) ? \Illuminate\Support\Carbon::parse($data['date_of_birth'])->age : '—' }} @if (!empty($data['height'])) &middot; Height: {{ $data['height'] }} @endif</p>
-                            <p class="text-sm text-gray-800">{{ ucfirst(str_replace('_', ' ', $data['marital_status'])) }}</p>
-                            @if (!empty($data['education']) || !empty($data['profession']))
-                            <p class="text-sm text-gray-600">{{ $data['education'] ?? '' }}{{ !empty($data['education']) && !empty($data['profession']) ? ' — ' : '' }}{{ $data['profession'] ?? '' }}</p>
-                            @endif
+                            <p class="text-sm text-gray-800">Age: {{ !empty($data['date_of_birth']) ? \Illuminate\Support\Carbon::parse($data['date_of_birth'])->age : '—' }} @if (!empty($data['height'])) &middot; Height: {{ \App\Support\NikahOptions::heightLabel($data['height']) }} @endif</p>
+                            <p class="text-sm text-gray-800">{{ \App\Support\NikahOptions::MARITAL_STATUSES[$data['marital_status']] ?? ucfirst(str_replace('_', ' ', $data['marital_status'])) }}</p>
                             <p class="text-sm text-gray-600">{{ $data['city'] ?? '' }}, {{ !empty($data['state']) ? $data['state'] . ', ' : '' }}{{ $data['country'] ?? '' }}</p>
                             @if (!empty($data['address']))
                             <p class="text-sm text-gray-600">{{ $data['address'] }}</p>
@@ -54,27 +51,7 @@
 
                     <div class="border rounded-lg p-4 flex justify-between items-start">
                         <div>
-                            <p class="text-xs text-gray-400">Family & Guardian (Sarparast Family)</p>
-                            <p class="text-sm text-gray-800">Guardian (Sarparast Family): {{ $data['guardian_name'] }}{{ !empty($data['guardian_contact']) ? ' (' . $data['guardian_contact'] . ')' : '' }}</p>
-                            @if (empty($data['guardian_contact']))
-                            <p class="text-xs text-amber-600">⚠ No guardian contact number yet — add it later from the profile's Edit action.</p>
-                            @endif
-                            @if (!empty($data['guardian_relation']))
-                            <p class="text-sm text-gray-600">Relation: {{ $data['guardian_relation'] }}</p>
-                            @endif
-                            @if (!empty($data['family_type']) || !empty($data['caste']) || !empty($data['ethnicity']))
-                            <p class="text-sm text-gray-600">{{ collect([$data['family_type'] ?? null, $data['caste'] ?? null, $data['ethnicity'] ?? null])->filter()->implode(' · ') }}</p>
-                            @endif
-                            @if (!empty($data['language']))
-                            <p class="text-sm text-gray-600">Languages: {{ $data['language'] }}</p>
-                            @endif
-                        </div>
-                        <a href="{{ route($routePrefix . '.nikah.profiles.create.step', 'family') }}" class="text-xs text-teal-700 hover:underline">Edit</a>
-                    </div>
-
-                    <div class="border rounded-lg p-4 flex justify-between items-start">
-                        <div>
-                            <p class="text-xs text-gray-400">Deen & Lifestyle</p>
+                            <p class="text-xs text-gray-400">Deen & Education</p>
                             <p class="text-sm text-gray-800">{{ $data['sect'] ?? 'Sect not specified' }}</p>
                             <p class="text-sm text-gray-600">{{ collect([
                                 !empty($data['prayer_frequency']) ? 'Prayer: ' . ucfirst($data['prayer_frequency']) : null,
@@ -82,9 +59,31 @@
                                 !empty($data['smokes']) ? 'Smokes: ' . ucfirst($data['smokes']) : null,
                                 !empty($data['diet']) ? 'Diet: ' . ucfirst(str_replace('_', ' ', $data['diet'])) : null,
                             ])->filter()->implode(' · ') }}</p>
-                            <p class="text-sm text-gray-600">{{ !empty($data['open_to_polygamy']) ? 'Open to polygamous marriage' : '' }}</p>
+                            @if (!empty($data['education']) || !empty($data['profession']))
+                            <p class="text-sm text-gray-600">{{ $data['education'] ?? '' }}{{ !empty($data['education']) && !empty($data['profession']) ? ' — ' : '' }}{{ $data['profession'] ?? '' }}</p>
+                            @endif
                         </div>
                         <a href="{{ route($routePrefix . '.nikah.profiles.create.step', 'deen') }}" class="text-xs text-teal-700 hover:underline">Edit</a>
+                    </div>
+
+                    <div class="border rounded-lg p-4 flex justify-between items-start">
+                        <div>
+                            <p class="text-xs text-gray-400">Family & Guardian (Sarparast Family)</p>
+                            <p class="text-sm text-gray-800">Guardian (Sarparast Family): {{ $data['guardian_name'] }}{{ !empty($data['guardian_contact']) ? ' (' . $data['guardian_contact'] . ')' : '' }}</p>
+                            @if (empty($data['guardian_contact']))
+                            <p class="text-xs text-amber-600">⚠ No guardian contact number yet — add it later from the profile's Edit action.</p>
+                            @endif
+                            @if (!empty($data['guardian_relation']))
+                            <p class="text-sm text-gray-600">Guardian's relation to client: {{ $data['guardian_relation'] }}</p>
+                            @endif
+                            @if (!empty($data['family_type']) || !empty($data['caste']))
+                            <p class="text-sm text-gray-600">{{ collect([$data['family_type'] ?? null, $data['caste'] ?? null])->filter()->implode(' · ') }}</p>
+                            @endif
+                            @if (!empty($data['language']))
+                            <p class="text-sm text-gray-600">Languages: {{ $data['language'] }}</p>
+                            @endif
+                        </div>
+                        <a href="{{ route($routePrefix . '.nikah.profiles.create.step', 'family') }}" class="text-xs text-teal-700 hover:underline">Edit</a>
                     </div>
 
                     <div class="border rounded-lg p-4 flex justify-between items-start">
@@ -100,9 +99,9 @@
                                 $prefSummary = collect([
                                     (!empty($data['pref_min_age']) || !empty($data['pref_max_age'])) ? 'Age: ' . ($data['pref_min_age'] ?? '—') . '–' . ($data['pref_max_age'] ?? '—') : null,
                                     !empty($data['pref_city']) ? 'City: ' . $data['pref_city'] : null,
-                                    !empty($data['pref_sect']) ? 'Sect: ' . $data['pref_sect'] : null,
+                                    !empty($data['pref_sect']) ? 'Sect: ' . \App\Support\NikahOptions::prefLabel($data['pref_sect']) : null,
                                     !empty($data['pref_education']) ? 'Education: ' . $data['pref_education'] : null,
-                                    !empty($data['pref_marital_status']) ? 'Marital status: ' . $data['pref_marital_status'] : null,
+                                    !empty($data['pref_marital_status']) ? 'Marital status: ' . \App\Support\NikahOptions::prefLabel($data['pref_marital_status'], true) : null,
                                     !empty($data['pref_income']) ? 'Income: ' . $data['pref_income'] : null,
                                     !empty($data['pref_other']) ? 'Other: ' . $data['pref_other'] : null,
                                 ])->filter();

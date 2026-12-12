@@ -64,8 +64,8 @@
                                 @if ($profile->country !== 'Pakistan') · {{ $profile->country }} @endif
                             </h3>
                             <p class="text-gray-500 mt-1">
-                                {{ ucfirst(str_replace('_', ' ', $profile->marital_status)) }}
-                                @if (in_array($profile->marital_status, ['divorced', 'widowed', 'separated', 'married']) && !is_null($profile->has_children))
+                                {{ \App\Support\NikahOptions::maritalStatusLabel($profile->marital_status) }}
+                                @if (in_array($profile->marital_status, \App\Support\NikahOptions::FAMILY_DETAIL_STATUSES) && !is_null($profile->has_children))
                                 · {{ $profile->has_children ? __('db.Has children') . ($profile->children_count ? " ({$profile->children_count})" : '') : __('db.No children') }}
                                 @endif
                                 @if ($profile->sect) · {{ $profile->sect }} @endif
@@ -221,20 +221,20 @@
                             @if ($profile->height)
                             <div class="flex justify-between">
                                 <dt class="text-gray-500">{{ __('db.Height') }}</dt>
-                                <dd>{{ $profile->height }}</dd>
+                                <dd>{{ \App\Support\NikahOptions::heightLabel($profile->height) }}</dd>
                             </div>
                             @endif
                             <div class="flex justify-between">
                                 <dt class="text-gray-500">{{ __('db.Status') }}</dt>
-                                <dd>{{ ucfirst(str_replace('_', ' ', $profile->marital_status)) }}</dd>
+                                <dd>{{ \App\Support\NikahOptions::maritalStatusLabel($profile->marital_status) }}</dd>
                             </div>
-                            @if (in_array($profile->marital_status, ['divorced', 'widowed', 'separated', 'married']) && !is_null($profile->has_children))
+                            @if (in_array($profile->marital_status, \App\Support\NikahOptions::FAMILY_DETAIL_STATUSES) && !is_null($profile->has_children))
                             <div class="flex justify-between">
                                 <dt class="text-gray-500">{{ __('db.Children') }}</dt>
                                 <dd>{{ $profile->has_children ? __('db.Yes') . ($profile->children_count ? " ({$profile->children_count})" : '') : __('db.No') }}</dd>
                             </div>
                             @endif
-                            @if (in_array($profile->marital_status, ['divorced', 'widowed', 'separated', 'married']) && $profile->living_situation)
+                            @if (in_array($profile->marital_status, \App\Support\NikahOptions::FAMILY_DETAIL_STATUSES) && $profile->living_situation)
                             <div class="flex justify-between">
                                 <dt class="text-gray-500">{{ __('db.Lives With') }}</dt>
                                 <dd>{{ ['alone' => __('db.Alone'), 'with_mother' => __('db.Mother'), 'with_father' => __('db.Father'), 'with_maternal_grandparents' => __('db.Maternal Grandparents'), 'with_paternal_grandparents' => __('db.Paternal Grandparents'), 'with_children' => __('db.Their Children'), 'other' => __('db.Other')][$profile->living_situation] ?? ucfirst(str_replace('_', ' ', $profile->living_situation)) }}</dd>
@@ -274,22 +274,10 @@
                                 <dd>{{ $profile->family_type }}</dd>
                             </div>
                             @endif
-                            @if ($profile->ethnicity)
-                            <div class="flex justify-between">
-                                <dt class="text-gray-500">{{ __('db.Ethnicity') }}</dt>
-                                <dd>{{ $profile->ethnicity }}</dd>
-                            </div>
-                            @endif
                             @if ($profile->language)
                             <div class="flex justify-between">
                                 <dt class="text-gray-500">{{ __('db.Language') }}</dt>
                                 <dd>{{ $profile->language }}</dd>
-                            </div>
-                            @endif
-                            @if ($profile->open_to_polygamy)
-                            <div class="flex justify-between">
-                                <dt class="text-gray-500">{{ __('db.Polygamy') }}</dt>
-                                <dd>{{ __('db.Open to it') }}</dd>
                             </div>
                             @endif
                         </dl>

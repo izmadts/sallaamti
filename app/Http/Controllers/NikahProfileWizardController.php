@@ -8,6 +8,7 @@ use App\Models\NikahProfile;
 use App\Services\ImageOptimizer;
 use App\Services\MetaConversionsApi;
 use App\Support\CountryStates;
+use App\Support\NikahOptions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -18,21 +19,21 @@ class NikahProfileWizardController extends Controller
 
     protected string $wizardKey = 'nikah_profile';
 
+    // The shared wizard order (owner, 12 Dec 2026) — the same steps, in the
+    // same order, as the admin wizard and both apps. See NikahOptions::STEPS.
+    // Open to polygamy and ethnicity are no longer asked anywhere.
     protected array $wizardStepFields = [
-        'basic' => ['date_of_birth', 'height', 'height_other', 'marital_status', 'has_children', 'children_count', 'living_situation', 'education', 'profession', 'city', 'address', 'state', 'country'],
-        'family' => ['caste', 'family_type', 'guardian_name', 'guardian_contact', 'guardian_relation', 'ethnicity', 'languages', 'languages.*', 'language_other'],
-        'deen' => ['sect', 'sect_other', 'prayer_frequency', 'hijab_or_beard', 'smokes', 'diet', 'open_to_polygamy'],
+        'basic' => ['date_of_birth', 'height', 'height_other', 'marital_status', 'has_children', 'children_count', 'living_situation', 'city', 'address', 'state', 'country'],
+        'deen' => ['sect', 'sect_other', 'prayer_frequency', 'hijab_or_beard', 'smokes', 'diet', 'education', 'education_other', 'profession'],
+        'family' => ['guardian_name', 'guardian_contact', 'guardian_relation', 'caste', 'family_type', 'languages', 'languages.*', 'language_other'],
         'about' => ['about', 'expectations', 'pref_min_age', 'pref_max_age', 'pref_city', 'pref_sect', 'pref_education', 'pref_marital_status', 'pref_income', 'pref_other'],
         'verification' => ['cnic_number', 'photo', 'allow_photo_sharing', 'visibility'],
     ];
 
-    protected array $stepTitles = [
-        'basic' => 'Basic Info',
-        'family' => 'Family & Background',
-        'deen' => 'Deen & Lifestyle',
-        'about' => 'About & Preferences',
-        'verification' => 'Photos & Verification',
-    ];
+    private function stepTitles(): array
+    {
+        return array_map(fn ($t) => __('db.' . $t), NikahOptions::STEPS);
+    }
 
     public function start()
     {
@@ -67,7 +68,7 @@ class NikahProfileWizardController extends Controller
         return view("nikah.wizard.step-{$step}", [
             'step' => $step,
             'steps' => $this->wizardSteps(),
-            'stepTitles' => $this->stepTitles,
+            'stepTitles' => $this->stepTitles(),
             'data' => $data,
             'accountGender' => Auth::user()->gender,
             'countries' => $step === 'basic' ? CountryStates::countries() : [],
@@ -88,19 +89,21 @@ class NikahProfileWizardController extends Controller
 
         // Gender isn't a NikahProfile column — it lives on the account and
         // is never duplicated — but matching is opposite-gender, so it must
-        // be set before a profile can be created. Collect it here instead
-        // of bouncing the member to a separate page.
-        if ($step === 'basic') {
+        // be set before a profile can be created. Asked here only when the
+        // account doesn't have it yet (owner, 12 Dec 2026: don't ask twice).
+        $askGender = $step === 'basic' && !Auth::user()->gender;
+        if ($askGender) {
             $rules['gender'] = ['required', 'in:male,female'];
         }
 
-        $validated = $request->validate($rules, $this->nikahProfileMessages());
+        $validated = $this->normalizeNikahInput($request->validate($rules, $this->nikahProfileMessages()));
+
+        if ($askGender) {
+            Auth::user()->update(['gender' => $validated['gender']]);
+        }
+        unset($validated['gender']);
 
         if ($step === 'basic') {
-            if ($validated['gender'] !== Auth::user()->gender) {
-                Auth::user()->update(['gender' => $validated['gender']]);
-            }
-            unset($validated['gender']);
             $validated['height'] = $this->resolveHeight($request);
         }
 
@@ -110,7 +113,6 @@ class NikahProfileWizardController extends Controller
 
         if ($step === 'deen') {
             $validated['sect'] = $this->resolveSect($request);
-            $validated['open_to_polygamy'] = $request->boolean('open_to_polygamy');
         }
 
         if ($step === 'verification') {
@@ -166,7 +168,7 @@ class NikahProfileWizardController extends Controller
 
         return view('nikah.wizard.review', [
             'steps' => $this->wizardSteps(),
-            'stepTitles' => $this->stepTitles,
+            'stepTitles' => $this->stepTitles(),
             'data' => $this->wizardAllData(),
         ]);
     }

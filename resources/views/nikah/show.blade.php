@@ -100,11 +100,11 @@
                             </div>
                             <div class="flex justify-between">
                                 <dt class="text-gray-500">{{ __('db.Height') }}</dt>
-                                <dd>{{ $profile->height ?: '—' }}</dd>
+                                <dd>{{ \App\Support\NikahOptions::heightLabel($profile->height) ?: '—' }}</dd>
                             </div>
                             <div class="flex justify-between">
                                 <dt class="text-gray-500">{{ __('db.Marital Status') }}</dt>
-                                <dd>{{ ucfirst(str_replace('_', ' ', $profile->marital_status)) }}</dd>
+                                <dd>{{ \App\Support\NikahOptions::maritalStatusLabel($profile->marital_status) }}</dd>
                             </div>
                             <div class="flex justify-between">
                                 <dt class="text-gray-500">{{ __('db.Sect') }}</dt>
@@ -139,16 +139,8 @@
                                 <dd>{{ $profile->country }}</dd>
                             </div>
                             <div class="flex justify-between">
-                                <dt class="text-gray-500">{{ __('db.Ethnicity') }}</dt>
-                                <dd>{{ $profile->ethnicity ?: '—' }}</dd>
-                            </div>
-                            <div class="flex justify-between">
                                 <dt class="text-gray-500">{{ __('db.Language') }}</dt>
                                 <dd>{{ $profile->language ?: '—' }}</dd>
-                            </div>
-                            <div class="flex justify-between">
-                                <dt class="text-gray-500">{{ __('db.Open to Polygamy') }}</dt>
-                                <dd>{{ $profile->open_to_polygamy ? __('db.Yes') : __('db.No') }}</dd>
                             </div>
                         </dl>
                     </div>

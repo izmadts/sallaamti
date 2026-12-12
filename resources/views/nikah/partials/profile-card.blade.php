@@ -111,10 +111,9 @@
                 @if ($profile->profession)<span class="text-xs text-gray-600 flex items-center gap-1">💼 {{ $profile->profession }}</span>@endif
                 @if ($profile->education)<span class="text-xs text-gray-600 flex items-center gap-1">🎓 {{ $profile->education }}</span>@endif
                 @if ($profile->sect)<span class="text-xs text-gray-600 flex items-center gap-1">☪️ {{ $profile->sect }}</span>@endif
-                @if ($profile->ethnicity)<span class="text-xs text-gray-600 flex items-center gap-1">🌍 {{ $profile->ethnicity }}</span>@endif
             </div>
             <div class="mt-2 pt-2 border-t border-gray-100 flex items-center justify-between">
-                <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">{{ ucfirst(str_replace('_', ' ', $profile->marital_status)) }}</span>
+                <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">{{ \App\Support\NikahOptions::maritalStatusLabel($profile->marital_status) }}</span>
                 <span class="text-xs text-gray-400">
                     @if ($profile->last_active_at && $profile->last_active_at->gt(now()->subDays(7)))
                     <span class="text-emerald-600 font-medium">● {{ __('db.Active :time ago', ['time' => $profile->last_active_at->diffForHumans(null, true)]) }}</span>

@@ -122,7 +122,7 @@
                         <label class="text-xs text-gray-500">Marital Status</label>
                         <select name="marital_status" class="border-gray-300 rounded text-sm block w-full">
                             <option value="">Any</option>
-                            @foreach (['never_married' => 'Never Married', 'divorced' => 'Divorced', 'widowed' => 'Widowed', 'separated' => 'Separated', 'married' => 'Married'] as $val => $label)
+                            @foreach (\App\Support\NikahOptions::MARITAL_STATUSES as $val => $label)
                             <option value="{{ $val }}" {{ request('marital_status') === $val ? 'selected' : '' }}>{{ $label }}</option>
                             @endforeach
                         </select>
@@ -178,7 +178,7 @@
                             </td>
                             <td class="px-4 py-3 text-gray-600">{{ $profile->age }} / {{ ucfirst($profile->user?->gender ?? '—') }}</td>
                             <td class="px-4 py-3 text-gray-600">{{ $profile->city ?: '—' }}</td>
-                            <td class="px-4 py-3 text-gray-600">{{ $profile->marital_status ? ucfirst(str_replace('_', ' ', $profile->marital_status)) : '—' }}</td>
+                            <td class="px-4 py-3 text-gray-600">{{ \App\Support\NikahOptions::maritalStatusLabel($profile->marital_status) ?? '—' }}</td>
                             <td class="px-4 py-3">
                                 <span class="text-xs px-2 py-1 rounded-full
                                         {{ $profile->verification_status === 'verified' ? 'bg-green-100 text-green-800' :

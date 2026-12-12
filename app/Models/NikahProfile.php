@@ -444,11 +444,14 @@ class NikahProfile extends Model
         }
 
         // Sect match
-        if ($viewer->pref_sect) {
+        // pref_sect / pref_marital_status may list several values, or "Any"
+        // (see NikahOptions::prefList) — "Any" adds no criterion.
+        $prefSects = \App\Support\NikahOptions::prefList($viewer->pref_sect);
+        if ($prefSects) {
             $criteria[] = [
-                'label' => 'Sect (' . $viewer->pref_sect . ')',
+                'label' => 'Sect (' . implode(', ', $prefSects) . ')',
                 'weight' => 15,
-                'matched' => strtolower($this->sect ?? '') === strtolower($viewer->pref_sect),
+                'matched' => in_array(strtolower($this->sect ?? ''), array_map('strtolower', $prefSects), true),
             ];
         }
 
@@ -462,11 +465,12 @@ class NikahProfile extends Model
         }
 
         // Marital status match
-        if ($viewer->pref_marital_status) {
+        $prefMarital = \App\Support\NikahOptions::prefList($viewer->pref_marital_status);
+        if ($prefMarital) {
             $criteria[] = [
                 'label' => 'Marital status',
                 'weight' => 15,
-                'matched' => $this->marital_status === $viewer->pref_marital_status,
+                'matched' => in_array($this->marital_status, $prefMarital, true),
             ];
         }
 
@@ -505,13 +509,7 @@ class NikahProfile extends Model
             ];
         }
 
-        if ($viewer->ethnicity) {
-            $criteria[] = [
-                'label' => 'Ethnicity',
-                'weight' => 5,
-                'matched' => strtolower($this->ethnicity ?? '') === strtolower($viewer->ethnicity),
-            ];
-        }
+        // Ethnicity is no longer asked or matched on (owner, 12 Dec 2026).
 
         $total = array_sum(array_column($criteria, 'weight'));
         $score = array_sum(array_map(fn($c) => $c['matched'] ? $c['weight'] : 0, $criteria));
@@ -580,20 +578,18 @@ class NikahProfile extends Model
             '⚧ Gender: ' . $field($this->user?->gender ? ucfirst($this->user->gender) : null),
             '👤 Age: ' . $field($this->age),
             '📏 Height: ' . $field($this->height),
-            '💑 Marital Status: ' . $field($this->marital_status ? ucfirst(str_replace('_', ' ', $this->marital_status)) : null),
+            '💑 Marital Status: ' . $field(\App\Support\NikahOptions::MARITAL_STATUSES[$this->marital_status] ?? ($this->marital_status ? ucfirst(str_replace('_', ' ', $this->marital_status)) : null)),
             '🕌 Sect: ' . $field($this->sect),
             '🎓 Education: ' . $field($this->education),
             '💼 Profession: ' . $field($this->profession),
             '🏙️ City: ' . $field($this->city) . ($this->state ? ', ' . $this->state : '') . ($this->country ? ', ' . $this->country : ''),
             '👪 Family Type: ' . $field($this->family_type),
-            '🌍 Ethnicity: ' . $field($this->ethnicity),
             '🪪 Caste: ' . $field($this->caste),
             '🗣️ Languages: ' . $field($this->language),
             '🙏 Prayer: ' . $field($this->prayer_frequency ? ucfirst($this->prayer_frequency) : null),
             '🧕 Hijab/Beard: ' . $field($this->hijab_or_beard ? ucfirst($this->hijab_or_beard) : null),
             '🚭 Smoking: ' . $field($this->smokes ? ucfirst($this->smokes) : null),
             '🍽️ Diet: ' . $field($this->diet ? ucfirst(str_replace('_', ' ', $this->diet)) : null),
-            '💍 Open to Polygamy: ' . ($this->open_to_polygamy ? 'Yes' : 'No'),
             '',
             '📝 *About:*',
             $field($this->about),
@@ -608,9 +604,9 @@ class NikahProfile extends Model
         $preferences = array_filter([
             $this->pref_min_age || $this->pref_max_age ? 'Age: ' . ($this->pref_min_age ?: 'any') . '–' . ($this->pref_max_age ?: 'any') : null,
             $this->pref_city ? 'City: ' . $this->pref_city : null,
-            $this->pref_sect ? 'Sect: ' . $this->pref_sect : null,
+            $this->pref_sect ? 'Sect: ' . implode(', ', \App\Support\NikahOptions::prefList($this->pref_sect) ?: ['Any']) : null,
             $this->pref_education ? 'Education: ' . $this->pref_education : null,
-            $this->pref_marital_status ? 'Marital Status: ' . ucfirst(str_replace('_', ' ', $this->pref_marital_status)) : null,
+            $this->pref_marital_status ? 'Marital Status: ' . implode(', ', array_map(fn ($v) => \App\Support\NikahOptions::MARITAL_STATUSES[$v] ?? $v, \App\Support\NikahOptions::prefList($this->pref_marital_status)) ?: ['Any']) : null,
             $this->pref_income ? 'Income: ' . $this->pref_income : null,
             $this->pref_other ? 'Other: ' . $this->pref_other : null,
         ]);
@@ -667,7 +663,7 @@ class NikahProfile extends Model
             'Education' => ['value' => $this->education, 'anchor' => 'education'],
             'Profession' => ['value' => $this->profession, 'anchor' => 'profession'],
             'Family Type' => ['value' => $this->family_type, 'anchor' => 'family_type'],
-            'Guardian Relation' => ['value' => $this->guardian_relation, 'anchor' => 'guardian_relation'],
+            'Guardian Relation' => ['value' => $this->guardian_relation, 'anchor' => 'guardian_relation_choice'],
             'About Yourself' => ['value' => $this->about, 'anchor' => 'about'],
             'Looking For' => ['value' => $this->expectations, 'anchor' => 'expectations'],
             'Partner Age Preference' => ['value' => $this->pref_min_age && $this->pref_max_age, 'anchor' => 'pref_min_age'],

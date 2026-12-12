@@ -1,4 +1,4 @@
-<x-guest-layout :title="__('db.:age years, :city: Sallaamti Nikah', ['age' => $profile->age, 'city' => $profile->city])" :description="__('db.Nikah profile on Sallaamti: :age years old, :city, :status. Sign up to view the full profile.', ['age' => $profile->age, 'city' => $profile->city, 'status' => ucfirst(str_replace('_', ' ', $profile->marital_status))])" :image="asset($profile->user?->gender === 'female' ? 'images/nikah-og-female.png' : 'images/nikah-og-male.png')">
+<x-guest-layout :title="__('db.:age years, :city: Sallaamti Nikah', ['age' => $profile->age, 'city' => $profile->city])" :description="__('db.Nikah profile on Sallaamti: :age years old, :city, :status. Sign up to view the full profile.', ['age' => $profile->age, 'city' => $profile->city, 'status' => \App\Support\NikahOptions::maritalStatusLabel($profile->marital_status)])" :image="asset($profile->user?->gender === 'female' ? 'images/nikah-og-female.png' : 'images/nikah-og-male.png')">
     @section('robots', 'noindex, nofollow')
 
     <div class="py-12 bg-cream">
@@ -28,7 +28,7 @@
                         @if ($profile->country && $profile->country !== 'Pakistan') · {{ $profile->country }} @endif
                     </h3>
                     <p class="text-gray-500 mt-1">
-                        {{ ucfirst(str_replace('_', ' ', $profile->marital_status)) }}
+                        {{ \App\Support\NikahOptions::maritalStatusLabel($profile->marital_status) }}
                         @if ($profile->sect) · {{ $profile->sect }} @endif
                     </p>
                 </div>
@@ -38,7 +38,7 @@
                 <h4 class="font-semibold text-gray-700 mb-3 border-b pb-2">{{ __('db.Details') }}</h4>
                 <dl class="text-sm space-y-2">
                     @if ($profile->height)
-                    <div class="flex justify-between"><dt class="text-gray-500">{{ __('db.Height') }}</dt><dd>{{ $profile->height }}</dd></div>
+                    <div class="flex justify-between"><dt class="text-gray-500">{{ __('db.Height') }}</dt><dd>{{ \App\Support\NikahOptions::heightLabel($profile->height) }}</dd></div>
                     @endif
                     @if ($profile->sect)
                     <div class="flex justify-between"><dt class="text-gray-500">{{ __('db.Sect') }}</dt><dd>{{ $profile->sect }}</dd></div>
@@ -55,9 +55,6 @@
                     @if ($profile->caste)
                     <div class="flex justify-between"><dt class="text-gray-500">{{ __('db.Caste') }}</dt><dd>{{ $profile->caste }}</dd></div>
                     @endif
-                    @if ($profile->ethnicity)
-                    <div class="flex justify-between"><dt class="text-gray-500">{{ __('db.Ethnicity') }}</dt><dd>{{ $profile->ethnicity }}</dd></div>
-                    @endif
                     @if ($profile->language)
                     <div class="flex justify-between"><dt class="text-gray-500">{{ __('db.Languages') }}</dt><dd>{{ $profile->language }}</dd></div>
                     @endif
@@ -72,9 +69,6 @@
                     @endif
                     @if ($profile->diet)
                     <div class="flex justify-between"><dt class="text-gray-500">{{ __('db.Diet') }}</dt><dd>{{ ucfirst(str_replace('_', ' ', $profile->diet)) }}</dd></div>
-                    @endif
-                    @if ($profile->open_to_polygamy)
-                    <div class="flex justify-between"><dt class="text-gray-500">{{ __('db.Open to Polygamy') }}</dt><dd>{{ __('db.Yes') }}</dd></div>
                     @endif
                 </dl>
 
@@ -96,9 +90,9 @@
                     $prefLines = array_filter([
                         ($profile->pref_min_age || $profile->pref_max_age) ? __('db.Age') . ': ' . ($profile->pref_min_age ?: __('db.any')) . '–' . ($profile->pref_max_age ?: __('db.any')) : null,
                         $profile->pref_city ? __('db.City') . ': ' . $profile->pref_city : null,
-                        $profile->pref_sect ? __('db.Sect') . ': ' . $profile->pref_sect : null,
+                        $profile->pref_sect ? __('db.Sect') . ': ' . \App\Support\NikahOptions::prefLabel($profile->pref_sect) : null,
                         $profile->pref_education ? __('db.Education') . ': ' . $profile->pref_education : null,
-                        $profile->pref_marital_status ? __('db.Marital Status') . ': ' . ucfirst(str_replace('_', ' ', $profile->pref_marital_status)) : null,
+                        $profile->pref_marital_status ? __('db.Marital Status') . ': ' . \App\Support\NikahOptions::prefLabel($profile->pref_marital_status, true) : null,
                         $profile->pref_income ? __('db.Income') . ': ' . $profile->pref_income : null,
                         $profile->pref_other ? __('db.Other') . ': ' . $profile->pref_other : null,
                     ]);

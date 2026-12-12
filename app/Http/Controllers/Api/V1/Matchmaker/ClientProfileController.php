@@ -25,7 +25,16 @@ class ClientProfileController extends Controller
 {
     use ValidatesNikahProfile, RegistersMinimalUsers, SubmitsNikahPayment;
 
-    private const CREATION_REQUIRED = ['date_of_birth', 'city', 'guardian_name', 'guardian_contact'];
+    // Guardian moved to step 3 of the shared wizard (12 Dec 2026).
+    private const CREATION_REQUIRED = ['date_of_birth', 'city'];
+
+    // NC app builds from here send X-App-Build and show the shared wizard.
+    public const SHARED_WIZARD_FROM_BUILD = 22;
+
+    private function sharedWizard(): bool
+    {
+        return (int) request()->header('X-App-Build', 0) >= self::SHARED_WIZARD_FROM_BUILD;
+    }
 
     // Hard security boundary, not just a client-side omission: a Nikah
     // Counselor must never be able to submit a client's CNIC or photo
@@ -122,13 +131,17 @@ class ClientProfileController extends Controller
             $submittedKeys[] = 'language_other';
         }
 
-        $rules = collect($this->nikahProfileRules($profile))->only(array_unique($submittedKeys))->toArray();
+        if ($request->has('education')) {
+            $submittedKeys[] = 'education_other';
+        }
+
+        $rules = collect($this->nikahProfileRules($profile, $this->sharedWizard()))->only(array_unique($submittedKeys))->toArray();
 
         if ($request->has('gender')) {
             $rules['gender'] = ['required', 'in:male,female'];
         }
 
-        $validated = $request->validate($rules, $this->nikahProfileMessages());
+        $validated = $this->normalizeNikahInput($request->validate($rules, $this->nikahProfileMessages()));
 
         $gender = $validated['gender'] ?? null;
         unset($validated['gender']);
@@ -231,6 +244,6 @@ class ClientProfileController extends Controller
 
     private function profilePayload(NikahProfile $profile): array
     {
-        return app(\App\Http\Controllers\Api\V1\NikahProfileController::class)->profilePayload($profile);
+        return app(\App\Http\Controllers\Api\V1\NikahProfileController::class)->profilePayload($profile, $this->sharedWizard());
     }
 }

@@ -42,33 +42,29 @@
                         </div>
                     </x-nikah-section>
 
-                    <x-nikah-section title="Partner Preferences (optional)" icon="🎯" color="sky">
+                    <x-nikah-section title="Partner Preferences" icon="🎯" color="sky" description="Age range, sect and marital status are required (owner, 12 Dec 2026). Tick Any if it doesn't matter to the client.">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <x-input-label for="pref_min_age" value="Minimum Age (optional)" />
-                                <x-text-input id="pref_min_age" name="pref_min_age" type="number" class="w-full mt-1" :value="old('pref_min_age', $data['pref_min_age'] ?? '')" placeholder="e.g. 22" />
+                                <x-input-label for="pref_min_age" value="Minimum Age *" />
+                                <x-text-input id="pref_min_age" name="pref_min_age" type="number" min="18" max="100" required class="w-full mt-1" :value="old('pref_min_age', $data['pref_min_age'] ?? '')" placeholder="e.g. 22" />
                             </div>
                             <div>
-                                <x-input-label for="pref_max_age" value="Maximum Age (optional)" />
-                                <x-text-input id="pref_max_age" name="pref_max_age" type="number" class="w-full mt-1" :value="old('pref_max_age', $data['pref_max_age'] ?? '')" placeholder="e.g. 30" />
+                                <x-input-label for="pref_max_age" value="Maximum Age *" />
+                                <x-text-input id="pref_max_age" name="pref_max_age" type="number" min="18" max="100" required class="w-full mt-1" :value="old('pref_max_age', $data['pref_max_age'] ?? '')" placeholder="e.g. 30" />
                             </div>
                             <div>
                                 <x-input-label for="pref_city" value="Preferred City (optional)" />
                                 <x-text-input id="pref_city" name="pref_city" type="text" class="w-full mt-1" :value="old('pref_city', $data['pref_city'] ?? '')" placeholder="e.g. Karachi (leave blank for any city)" />
                             </div>
-                            @php $prefSect = old('pref_sect', $data['pref_sect'] ?? ''); @endphp
-                            <div>
-                                <x-input-label for="pref_sect" value="Preferred Sect (optional)" />
-                                <select id="pref_sect" name="pref_sect" class="border-gray-300 rounded-md shadow-sm w-full mt-1">
-                                    <option value="">Any</option>
-                                    @foreach (['Sunni', 'Shia', 'Ahle Hadith', 'Deobandi', 'Other'] as $sect)
-                                    <option value="{{ $sect }}" {{ $prefSect === $sect ? 'selected' : '' }}>{{ $sect }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
+                            @include('nikah.wizard.partials.pref-multi', [
+                                'name' => 'pref_sect',
+                                'label' => 'Preferred Sect',
+                                'choices' => array_combine(\App\Support\NikahOptions::SECTS, \App\Support\NikahOptions::SECTS),
+                                'stored' => old('pref_sect', $data['pref_sect'] ?? ''),
+                            ])
                             @php
                                 $prefEducation = old('pref_education', $data['pref_education'] ?? '');
-                                $educationLevels = ['Matric / O-Levels', 'Intermediate / A-Levels', "Bachelor's", "Master's", 'MPhil / MS', 'PhD', 'Madrassah / Islamic Education'];
+                                $educationLevels = array_diff(\App\Support\NikahOptions::EDUCATION_LEVELS, ['N/A', 'Other']);
                             @endphp
                             <div>
                                 <x-input-label for="pref_education" value="Preferred Education (optional)" />
@@ -79,16 +75,12 @@
                                     @endforeach
                                 </select>
                             </div>
-                            @php $prefMs = old('pref_marital_status', $data['pref_marital_status'] ?? ''); @endphp
-                            <div>
-                                <x-input-label for="pref_marital_status" value="Preferred Marital Status (optional)" />
-                                <select id="pref_marital_status" name="pref_marital_status" class="border-gray-300 rounded-md shadow-sm w-full mt-1">
-                                    <option value="" {{ $prefMs === '' ? 'selected' : '' }}>Any</option>
-                                    @foreach (['never_married' => 'Never Married', 'divorced' => 'Divorced', 'widowed' => 'Widowed', 'separated' => 'Separated', 'married' => 'Married'] as $val => $label)
-                                    <option value="{{ $val }}" {{ $prefMs === $val ? 'selected' : '' }}>{{ $label }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
+                            @include('nikah.wizard.partials.pref-multi', [
+                                'name' => 'pref_marital_status',
+                                'label' => 'Preferred Marital Status',
+                                'choices' => \App\Support\NikahOptions::MARITAL_STATUSES,
+                                'stored' => old('pref_marital_status', $data['pref_marital_status'] ?? ''),
+                            ])
                             <div>
                                 <x-input-label for="pref_income" value="Preferred Income / Business Worth (optional)" />
                                 <x-text-input id="pref_income" name="pref_income" type="text" class="w-full mt-1" :value="old('pref_income', $data['pref_income'] ?? '')" placeholder="e.g. PKR 150,000+ monthly (leave blank for any)" />
@@ -115,7 +107,7 @@
                     </div>
 
                     <div class="flex justify-between pt-2">
-                        <a href="{{ route($routePrefix . '.nikah.profiles.create.step', 'deen') }}" class="btn-base text-gray-600 border border-gray-300 px-4 py-2 rounded-md hover:bg-gray-50">← Back</a>
+                        <a href="{{ route($routePrefix . '.nikah.profiles.create.step', 'family') }}" class="btn-base text-gray-600 border border-gray-300 px-4 py-2 rounded-md hover:bg-gray-50">← Back</a>
                         <x-primary-button>Next: Payment →</x-primary-button>
                     </div>
                 </form>

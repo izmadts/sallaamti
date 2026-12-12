@@ -219,9 +219,9 @@
                     <div class="bg-white rounded-xl shadow-sm p-6">
                         <h4 class="font-semibold text-gray-700 mb-3 border-b pb-2">Basic & Family Background</h4>
                         <dl class="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
-                            <div><dt class="text-gray-400">Height</dt><dd>{{ $profile->height ?: '—' }}</dd></div>
-                            <div><dt class="text-gray-400">Marital Status</dt><dd>{{ ucfirst(str_replace('_', ' ', $profile->marital_status ?? '—')) }}</dd></div>
-                            @if (in_array($profile->marital_status, ['divorced', 'widowed', 'separated', 'married']))
+                            <div><dt class="text-gray-400">Height</dt><dd>{{ \App\Support\NikahOptions::heightLabel($profile->height) ?: '—' }}</dd></div>
+                            <div><dt class="text-gray-400">Marital Status</dt><dd>{{ \App\Support\NikahOptions::maritalStatusLabel($profile->marital_status) ?? '—' }}</dd></div>
+                            @if (in_array($profile->marital_status, \App\Support\NikahOptions::FAMILY_DETAIL_STATUSES))
                             <div><dt class="text-gray-400">Children</dt><dd>{{ is_null($profile->has_children) ? '—' : ($profile->has_children ? 'Yes' . ($profile->children_count ? " ({$profile->children_count})" : '') : 'No') }}</dd></div>
                             <div><dt class="text-gray-400">Lives With</dt><dd>{{ $profile->living_situation ? (['alone' => 'Alone', 'with_mother' => 'Mother', 'with_father' => 'Father', 'with_maternal_grandparents' => 'Maternal Grandparents', 'with_paternal_grandparents' => 'Paternal Grandparents', 'with_children' => 'Their Children', 'other' => 'Other'][$profile->living_situation] ?? ucfirst(str_replace('_', ' ', $profile->living_situation))) : '—' }}</dd></div>
                             @endif
@@ -230,9 +230,7 @@
                             <div><dt class="text-gray-400">Education</dt><dd>{{ $profile->education ?: '—' }}</dd></div>
                             <div><dt class="text-gray-400">Profession</dt><dd>{{ $profile->profession ?: '—' }}</dd></div>
                             <div><dt class="text-gray-400">Family Type</dt><dd>{{ $profile->family_type ?: '—' }}</dd></div>
-                            <div><dt class="text-gray-400">Ethnicity</dt><dd>{{ $profile->ethnicity ?: '—' }}</dd></div>
                             <div><dt class="text-gray-400">Language</dt><dd>{{ $profile->language ?: '—' }}</dd></div>
-                            <div><dt class="text-gray-400">Open to Polygamy</dt><dd>{{ $profile->open_to_polygamy ? 'Yes' : 'No' }}</dd></div>
                         </dl>
                     </div>
 
@@ -263,9 +261,9 @@
                         <dl class="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
                             <div><dt class="text-gray-400">Age Range</dt><dd>{{ $profile->pref_min_age ?: '—' }} – {{ $profile->pref_max_age ?: '—' }}</dd></div>
                             <div><dt class="text-gray-400">City</dt><dd>{{ $profile->pref_city ?: 'Any' }}</dd></div>
-                            <div><dt class="text-gray-400">Sect</dt><dd>{{ $profile->pref_sect ?: 'Any' }}</dd></div>
+                            <div><dt class="text-gray-400">Sect</dt><dd>{{ \App\Support\NikahOptions::prefLabel($profile->pref_sect) }}</dd></div>
                             <div><dt class="text-gray-400">Education</dt><dd>{{ $profile->pref_education ?: 'Any' }}</dd></div>
-                            <div><dt class="text-gray-400">Marital Status</dt><dd>{{ $profile->pref_marital_status ?: 'Any' }}</dd></div>
+                            <div><dt class="text-gray-400">Marital Status</dt><dd>{{ \App\Support\NikahOptions::prefLabel($profile->pref_marital_status, true) }}</dd></div>
                         </dl>
                     </div>
 

@@ -41,44 +41,31 @@
                                     :value="old('date_of_birth', $data['date_of_birth'] ?? '')" required
                                     max="{{ now()->subYears(18)->toDateString() }}" min="{{ now()->subYears(100)->toDateString() }}" />
                             </div>
-                            @php
-                                $heightOptions = [];
-                                for ($ft = 4; $ft <= 7; $ft++) {
-                                    for ($in = 0; $in <= 11; $in++) {
-                                        if ($ft === 7 && $in > 0) break;
-                                        $heightOptions[] = $ft . "'" . $in . '"';
-                                    }
-                                }
-                            @endphp
-                            <div>
-                                <x-input-label for="height" value="Height" />
-                                <x-searchable-select name="height" :options="$heightOptions" :value="old('height', $data['height'] ?? '')" :required="true" placeholder="Type to search or pick" />
-                            </div>
+                            @include('nikah.wizard.partials.height-field', ['heightValue' => old('height', $data['height'] ?? ''), 'heightOther' => old('height_other', '')])
                             <div>
                                 <x-input-label for="marital_status" value="Marital Status" />
                                 <select id="marital_status" name="marital_status" required x-model="maritalStatus" class="border-gray-300 rounded-md shadow-sm w-full mt-1">
-                                    <option value="">Select</option>
-                                    @foreach (['never_married' => 'Never Married', 'divorced' => 'Divorced', 'widowed' => 'Widowed', 'separated' => 'Separated', 'married' => 'Married (Second Wife)'] as $val => $label)
+                                    @foreach (\App\Support\NikahOptions::MARITAL_STATUSES as $val => $label)
                                     <option value="{{ $val }}" {{ $ms === $val ? 'selected' : '' }}>{{ $label }}</option>
                                     @endforeach
                                 </select>
                             </div>
-                            <div x-show="['divorced','widowed','separated','married'].includes(maritalStatus)" x-cloak>
+                            <div x-show="@js(\App\Support\NikahOptions::FAMILY_DETAIL_STATUSES).includes(maritalStatus)" x-cloak>
                                 <x-input-label for="has_children" value="Do They Have Children?" />
-                                <select id="has_children" name="has_children" x-model="hasChildren" x-bind:required="['divorced','widowed','separated','married'].includes(maritalStatus)" class="border-gray-300 rounded-md shadow-sm w-full mt-1">
+                                <select id="has_children" name="has_children" x-model="hasChildren" x-bind:required="@js(\App\Support\NikahOptions::FAMILY_DETAIL_STATUSES).includes(maritalStatus)" class="border-gray-300 rounded-md shadow-sm w-full mt-1">
                                     <option value="">Select</option>
                                     <option value="1" {{ $hasKids === '1' ? 'selected' : '' }}>Yes</option>
                                     <option value="0" {{ $hasKids === '0' ? 'selected' : '' }}>No</option>
                                 </select>
                             </div>
-                            <div x-show="['divorced','widowed','separated','married'].includes(maritalStatus) && hasChildren === '1'" x-cloak>
+                            <div x-show="@js(\App\Support\NikahOptions::FAMILY_DETAIL_STATUSES).includes(maritalStatus) && hasChildren === '1'" x-cloak>
                                 <x-input-label for="children_count" value="Number of Children" />
                                 <x-text-input id="children_count" name="children_count" type="number" min="1" max="20" class="w-full mt-1"
                                     :value="old('children_count', $data['children_count'] ?? '')" />
                             </div>
-                            <div x-show="['divorced','widowed','separated','married'].includes(maritalStatus)" x-cloak>
+                            <div x-show="@js(\App\Support\NikahOptions::FAMILY_DETAIL_STATUSES).includes(maritalStatus)" x-cloak>
                                 <x-input-label for="living_situation" value="Who Do They Currently Live With?" />
-                                <select id="living_situation" name="living_situation" x-bind:required="['divorced','widowed','separated','married'].includes(maritalStatus)" class="border-gray-300 rounded-md shadow-sm w-full mt-1">
+                                <select id="living_situation" name="living_situation" x-bind:required="@js(\App\Support\NikahOptions::FAMILY_DETAIL_STATUSES).includes(maritalStatus)" class="border-gray-300 rounded-md shadow-sm w-full mt-1">
                                     <option value="">Select</option>
                                     <option value="alone" {{ $livingVal === 'alone' ? 'selected' : '' }}>Alone</option>
                                     <option value="with_mother" {{ $livingVal === 'with_mother' ? 'selected' : '' }}>With Mother</option>
@@ -88,16 +75,6 @@
                                     <option value="with_children" {{ $livingVal === 'with_children' ? 'selected' : '' }}>With Their Children</option>
                                     <option value="other" {{ $livingVal === 'other' ? 'selected' : '' }}>Other</option>
                                 </select>
-                            </div>
-                            @php $educationLevels = ['Matric / O-Levels', 'Intermediate / A-Levels', "Bachelor's", "Master's", 'MPhil / MS', 'PhD', 'Madrassah / Islamic Education']; @endphp
-                            <div>
-                                <x-input-label for="education" value="Education" />
-                                <x-searchable-select name="education" :options="$educationLevels" :value="old('education', $data['education'] ?? '')" :required="true" placeholder="Type to search or pick" />
-                            </div>
-                            <div>
-                                <x-input-label for="profession" value="Profession" />
-                                <x-text-input id="profession" name="profession" type="text" class="w-full mt-1" :value="old('profession', $data['profession'] ?? '')" required
-                                    placeholder="e.g. Software Engineer, Teacher, Doctor" />
                             </div>
                             <x-country-state-city-fields
                                 :country-value="old('country', $data['country'] ?? 'Pakistan')"
@@ -116,7 +93,7 @@
 
                     <div class="flex justify-between pt-2">
                         <a href="{{ route($routePrefix . '.nikah.profiles.create.step', 'account') }}" class="btn-base text-gray-600 border border-gray-300 px-4 py-2 rounded-md hover:bg-gray-50">← Back</a>
-                        <x-primary-button>Next: Family & Guardian →</x-primary-button>
+                        <x-primary-button>Next: Deen & Education →</x-primary-button>
                     </div>
                 </form>
 

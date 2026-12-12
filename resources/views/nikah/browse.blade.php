@@ -68,21 +68,15 @@
                         <label class="text-xs text-gray-500">{{ __('db.Marital Status') }}</label>
                         <select name="marital_status" class="border-gray-300 focus:border-[--teal] focus:ring-[--teal] rounded-lg text-sm block">
                             <option value="">{{ __('db.Any') }}</option>
-                            <option value="never_married" {{ request('marital_status') === 'never_married' ? 'selected' : '' }}>{{ __('db.Never Married') }}</option>
-                            <option value="divorced" {{ request('marital_status') === 'divorced' ? 'selected' : '' }}>{{ __('db.Divorced') }}</option>
-                            <option value="widowed" {{ request('marital_status') === 'widowed' ? 'selected' : '' }}>{{ __('db.Widowed') }}</option>
-                            <option value="separated" {{ request('marital_status') === 'separated' ? 'selected' : '' }}>{{ __('db.Separated') }}</option>
-                            <option value="married" {{ request('marital_status') === 'married' ? 'selected' : '' }}>{{ __('db.Married (Second Wife)') }}</option>
+                            @foreach (\App\Support\NikahOptions::MARITAL_STATUSES as $val => $label)
+                            <option value="{{ $val }}" {{ request('marital_status') === $val ? 'selected' : '' }}>{{ $val === 'married' ? __('db.Married (Second Wife)') : __('db.' . $label) }}</option>
+                            @endforeach
                         </select>
                     </div>
-                    @php $educationFilterOptions = ['Matric / O-Levels', 'Intermediate / A-Levels', "Bachelor's", "Master's", 'MPhil / MS', 'PhD', 'Madrassah / Islamic Education']; @endphp
+                    @php $educationFilterOptions = array_values(array_diff(\App\Support\NikahOptions::EDUCATION_LEVELS, ['Other'])); @endphp
                     <div class="w-32">
                         <label class="text-xs text-gray-500">{{ __('db.Education') }}</label>
                         <x-searchable-select name="education" :options="$educationFilterOptions" :value="request('education')" class="text-sm" placeholder="Any" />
-                    </div>
-                    <div>
-                        <label class="text-xs text-gray-500">{{ __('db.Ethnicity') }}</label>
-                        <input type="text" name="ethnicity" value="{{ request('ethnicity') }}" class="border-gray-300 focus:border-[--teal] focus:ring-[--teal] rounded-lg text-sm block w-24">
                     </div>
                     @php $languageFilterOptions = ['Urdu', 'English', 'Punjabi', 'Pashto', 'Sindhi', 'Saraiki', 'Balochi']; @endphp
                     <div class="w-28">
@@ -121,10 +115,6 @@
                             <option value="sometimes" {{ request('prayer_frequency') === 'sometimes' ? 'selected' : '' }}>{{ __('db.Sometimes') }}</option>
                             <option value="rarely" {{ request('prayer_frequency') === 'rarely' ? 'selected' : '' }}>{{ __('db.Rarely') }}</option>
                         </select>
-                    </div>
-                    <div class="flex items-center gap-1.5 pb-2">
-                        <input type="checkbox" id="open_to_polygamy" name="open_to_polygamy" value="1" {{ request()->boolean('open_to_polygamy') ? 'checked' : '' }} class="rounded text-[--teal] focus:ring-[--teal]">
-                        <label for="open_to_polygamy" class="text-xs text-gray-500">{{ __('db.Open to polygamy') }}</label>
                     </div>
                     <button class="text-white text-sm font-semibold px-5 py-2 rounded-lg shadow-sm hover:brightness-110 transition" style="background: var(--teal)">🔍 {{ __('db.Search') }}</button>
                     <a href="{{ route('nikah.browse') }}" class="text-sm text-gray-400 hover:text-gray-600">{{ __('db.Reset') }}</a>

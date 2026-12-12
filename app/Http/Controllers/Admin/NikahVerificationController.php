@@ -301,7 +301,7 @@ class NikahVerificationController extends Controller
         ];
 
         $countries = CountryStates::countries();
-        $educationLevels = ['Matric / O-Levels', 'Intermediate / A-Levels', "Bachelor's", "Master's", 'MPhil / MS', 'PhD', 'Madrassah / Islamic Education'];
+        $educationLevels = array_values(array_diff(\App\Support\NikahOptions::EDUCATION_LEVELS, ['Other']));
 
         return view('admin.nikah.all-profiles', compact('profiles', 'stats', 'countries', 'educationLevels', 'perPage'));
     }
@@ -565,12 +565,13 @@ class NikahVerificationController extends Controller
 
     public function update(Request $request, NikahProfile $profile)
     {
-        $validated = $this->validateProfile($request, $profile);
+        $validated = $this->normalizeNikahInput($this->validateProfile($request, $profile));
         $validated['sect'] = $this->resolveSect($request);
         $validated['language'] = $this->resolveLanguage($request);
         $validated['height'] = $this->resolveHeight($request);
         $validated['allow_photo_sharing'] = $request->has('allow_photo_sharing');
-        $validated['open_to_polygamy'] = $request->has('open_to_polygamy');
+        // Polygamy and ethnicity are no longer on the form (owner, 12 Dec 2026); keep what was stored.
+        unset($validated['open_to_polygamy'], $validated['ethnicity']);
 
         // Gender isn't a NikahProfile column — it lives on the client's
         // account — so this writes it there instead, same as the member's

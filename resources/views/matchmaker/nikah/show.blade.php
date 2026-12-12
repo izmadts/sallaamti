@@ -26,16 +26,14 @@
                 @endif
 
                 <dl class="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
-                    <div><dt class="text-gray-400">{{ __('db.Height') }}</dt><dd>{{ $profile->height ?: '—' }}</dd></div>
-                    <div><dt class="text-gray-400">{{ __('db.Marital Status') }}</dt><dd>{{ ucfirst(str_replace('_', ' ', $profile->marital_status ?? '—')) }}</dd></div>
+                    <div><dt class="text-gray-400">{{ __('db.Height') }}</dt><dd>{{ \App\Support\NikahOptions::heightLabel($profile->height) ?: '—' }}</dd></div>
+                    <div><dt class="text-gray-400">{{ __('db.Marital Status') }}</dt><dd>{{ \App\Support\NikahOptions::maritalStatusLabel($profile->marital_status) ?? '—' }}</dd></div>
                     <div><dt class="text-gray-400">{{ __('db.Sect') }}</dt><dd>{{ $profile->sect ?: '—' }}</dd></div>
                     <div><dt class="text-gray-400">{{ __('db.Caste') }}</dt><dd>{{ $profile->caste ?: '—' }}</dd></div>
                     <div><dt class="text-gray-400">{{ __('db.Education') }}</dt><dd>{{ $profile->education ?: '—' }}</dd></div>
                     <div><dt class="text-gray-400">{{ __('db.Profession') }}</dt><dd>{{ $profile->profession ?: '—' }}</dd></div>
                     <div><dt class="text-gray-400">{{ __('db.Family Type') }}</dt><dd>{{ $profile->family_type ?: '—' }}</dd></div>
-                    <div><dt class="text-gray-400">{{ __('db.Ethnicity') }}</dt><dd>{{ $profile->ethnicity ?: '—' }}</dd></div>
                     <div><dt class="text-gray-400">{{ __('db.Language') }}</dt><dd>{{ $profile->language ?: '—' }}</dd></div>
-                    <div><dt class="text-gray-400">{{ __('db.Open to Polygamy') }}</dt><dd>{{ $profile->open_to_polygamy ? __('db.Yes') : __('db.No') }}</dd></div>
                     <div><dt class="text-gray-400">{{ __('db.Prayer Regularity') }}</dt><dd>{{ $profile->prayer_frequency ? ucfirst($profile->prayer_frequency) : '—' }}</dd></div>
                     <div><dt class="text-gray-400">{{ __('db.Hijab/Beard') }}</dt><dd>{{ $profile->hijab_or_beard ? ucfirst($profile->hijab_or_beard) : '—' }}</dd></div>
                     <div><dt class="text-gray-400">{{ __('db.Smoking') }}</dt><dd>{{ $profile->smokes ? ucfirst($profile->smokes) : '—' }}</dd></div>
@@ -76,9 +74,9 @@
                 <dl class="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
                     <div><dt class="text-gray-400">{{ __('db.Age Range') }}</dt><dd>{{ $profile->pref_min_age ?: '—' }} – {{ $profile->pref_max_age ?: '—' }}</dd></div>
                     <div><dt class="text-gray-400">{{ __('db.City') }}</dt><dd>{{ $profile->pref_city ?: __('db.Any') }}</dd></div>
-                    <div><dt class="text-gray-400">{{ __('db.Sect') }}</dt><dd>{{ $profile->pref_sect ?: __('db.Any') }}</dd></div>
+                    <div><dt class="text-gray-400">{{ __('db.Sect') }}</dt><dd>{{ \App\Support\NikahOptions::prefLabel($profile->pref_sect) }}</dd></div>
                     <div><dt class="text-gray-400">{{ __('db.Education') }}</dt><dd>{{ $profile->pref_education ?: __('db.Any') }}</dd></div>
-                    <div><dt class="text-gray-400">{{ __('db.Marital Status') }}</dt><dd>{{ $profile->pref_marital_status ?: __('db.Any') }}</dd></div>
+                    <div><dt class="text-gray-400">{{ __('db.Marital Status') }}</dt><dd>{{ \App\Support\NikahOptions::prefLabel($profile->pref_marital_status, true) }}</dd></div>
                 </dl>
             </div>
 

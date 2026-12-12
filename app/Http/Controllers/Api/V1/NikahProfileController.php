@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\NikahProfile;
 use App\Services\ImageOptimizer;
 use App\Services\MetaConversionsApi;
+use App\Support\NikahOptions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -25,7 +26,14 @@ class NikahProfileController extends Controller
     // The DB columns with no ->nullable()/->default() — a row literally
     // cannot be INSERTed without these, so the app's first wizard screen
     // must collect all four together before the very first store() call.
-    private const CREATION_REQUIRED = ['date_of_birth', 'city', 'guardian_name', 'guardian_contact'];
+    // Guardian name/contact were in this list until the shared wizard moved
+    // the guardian to step 3 (12 Dec 2026); those columns are nullable now.
+    private const CREATION_REQUIRED = ['date_of_birth', 'city'];
+
+    // Builds from here show the shared wizard (Khula, required partner
+    // preferences and guardian relation, no polygamy/ethnicity) and get its
+    // stricter rules. Older builds keep the old ones so nobody gets stuck.
+    public const SHARED_WIZARD_FROM_BUILD = 67;
 
     // Human labels for field-name-interpolated messages below — translated
     // via __('db.') same as the message templates themselves, so e.g. a
@@ -106,13 +114,18 @@ class NikahProfileController extends Controller
             $submittedKeys[] = 'language_other';
         }
 
-        $rules = collect($this->nikahProfileRules($profile))->only(array_unique($submittedKeys))->toArray();
+        if ($request->has('education')) {
+            $submittedKeys[] = 'education_other';
+        }
+
+        $strict = (int) $request->header('X-App-Build', 0) >= self::SHARED_WIZARD_FROM_BUILD;
+        $rules = collect($this->nikahProfileRules($profile, $strict))->only(array_unique($submittedKeys))->toArray();
 
         if ($request->has('gender')) {
             $rules['gender'] = ['required', 'in:male,female'];
         }
 
-        $validated = $request->validate($rules, $this->nikahProfileMessages());
+        $validated = $this->normalizeNikahInput($request->validate($rules, $this->nikahProfileMessages()));
 
         if (array_key_exists('gender', $validated)) {
             if ($validated['gender'] !== $user->gender) {
@@ -227,9 +240,31 @@ class NikahProfileController extends Controller
         return response()->json(['profile' => $this->profilePayload($profile->fresh())]);
     }
 
-    public function profilePayload(NikahProfile $profile): array
+    /**
+     * @param bool|null $sharedWizard Whether the calling app shows the shared
+     *        wizard; null reads it from this request's X-App-Build. Older
+     *        builds' dropdowns break on a value they don't list, so they get
+     *        Khula as Divorced and a single preferred marital status.
+     */
+    public function profilePayload(NikahProfile $profile, ?bool $sharedWizard = null): array
     {
+        $sharedWizard ??= (int) request()->header('X-App-Build', 0) >= self::SHARED_WIZARD_FROM_BUILD;
+        $prefMarital = NikahOptions::prefList($profile->pref_marital_status);
+
         return [
+            ...($sharedWizard ? [] : [
+                'marital_status' => $profile->marital_status === 'khula' ? 'divorced' : $profile->marital_status,
+                'pref_marital_status' => count($prefMarital) === 1 ? str_replace('khula', 'divorced', $prefMarital[0]) : null,
+            ]),
+            ...($sharedWizard ? [
+                'height_label' => NikahOptions::heightLabel($profile->height),
+                'pref_sect_list' => NikahOptions::prefList($profile->pref_sect),
+                'pref_marital_status_list' => $prefMarital,
+                // "Any" was chosen explicitly (as opposed to never answered).
+                'pref_sect_any' => $profile->pref_sect === NikahOptions::ANY,
+                'pref_marital_status_any' => $profile->pref_marital_status === NikahOptions::ANY,
+            ] : []),
+        ] + [
             'id' => $profile->id,
             'public_token' => $profile->public_token,
             'gender' => $profile->user?->gender,

@@ -20,11 +20,11 @@
 <h3>💍 Nikah Counseling</h3>
 <p>Creating a profile is a 5-step guided wizard — you can save progress and finish later:</p>
 <ol>
-    <li><strong>Basic Info</strong> — age, height, marital status, education, profession, city, country/state.</li>
-    <li><strong>Family & Background</strong> — caste, family type, guardian name/contact/relation, ethnicity, languages spoken.</li>
-    <li><strong>Deen & Lifestyle</strong> — sect, prayer regularity, hijab/beard, smoking, diet, openness to polygamy.</li>
-    <li><strong>About & Preferences</strong> — about you, what you're looking for, and preferences for a match (age range, city, sect, education, marital status).</li>
-    <li><strong>Photos & Verification</strong> — CNIC number (optional), your profile photo, whether to allow your photo to be shared after mutual interest, and profile visibility (four levels — see below).</li>
+    <li><strong>Basic Info</strong> — age, height, marital status (including Khula), children, city, country/state. Gender comes from your account.</li>
+    <li><strong>Deen & Education</strong> — sect, prayer regularity, hijab/beard, smoking, diet, education and profession.</li>
+    <li><strong>Family & Guardian</strong> — guardian name, phone and their relation to you, caste, family type, languages spoken.</li>
+    <li><strong>About & Partner Preferences</strong> — about you, what you're looking for, and preferences for a match. Age range, sect and marital status are required (pick one or more, or Any); city, education and income are optional.</li>
+    <li><strong>Photo & Visibility</strong> — CNIC number (optional), your profile photo (optional), whether to allow your photo to be shared after mutual interest, and profile visibility (four levels — see below).</li>
 </ol>
 <ul>
     <li><strong>Verification is mandatory</strong> — your profile isn't visible to anyone until an admin confirms your one-time verification fee payment (submit via JazzCash/Easypaisa/bank transfer + screenshot). CNIC is optional and never required for verification.</li>

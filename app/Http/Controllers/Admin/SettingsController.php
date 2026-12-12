@@ -67,7 +67,7 @@ class SettingsController extends Controller
             'nikah_verification_fee' => ['required', 'numeric', 'min:0'],
             'nikah_payment_required' => ['nullable', 'boolean'],
             'nikah_discount_marital_statuses' => ['nullable', 'array'],
-            'nikah_discount_marital_statuses.*' => ['in:never_married,divorced,widowed,separated,married'],
+            'nikah_discount_marital_statuses.*' => [\App\Support\NikahOptions::maritalStatusRule()],
             'nikah_discount_genders' => ['nullable', 'array'],
             'nikah_discount_genders.*' => ['in:male,female'],
             'nikah_discount_cities' => ['nullable', 'string', 'max:500'],

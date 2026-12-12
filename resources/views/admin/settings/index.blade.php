@@ -153,7 +153,7 @@
                     <p class="text-xs text-gray-500 mb-2">Give a reduced (or fully waived) verification fee to applicants with a chosen marital status — e.g. free for widows and divorcees. Set the percentage to 100 for a complete waiver, or lower for a partial discount.</p>
                     @php $discountStatuses = explode(',', $settings['nikah_discount_marital_statuses'] ?? ''); @endphp
                     <div class="flex flex-wrap gap-3 mb-3">
-                        @foreach (['never_married' => 'Never Married', 'divorced' => 'Divorced', 'widowed' => 'Widowed', 'separated' => 'Separated', 'married' => 'Married'] as $val => $label)
+                        @foreach (\App\Support\NikahOptions::MARITAL_STATUSES as $val => $label)
                         <label class="flex items-center gap-1.5 text-sm text-gray-700">
                             <input type="checkbox" name="nikah_discount_marital_statuses[]" value="{{ $val }}" {{ in_array($val, $discountStatuses) ? 'checked' : '' }} class="rounded border-gray-300 text-green-600">
                             {{ $label }}

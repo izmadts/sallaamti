@@ -84,15 +84,18 @@
                                 </select>
                             </div>
                         </div>
-                        <div class="mt-4 flex items-center gap-2">
-                            <input type="checkbox" id="open_to_polygamy" name="open_to_polygamy" value="1" {{ old('open_to_polygamy', $data['open_to_polygamy'] ?? false) ? 'checked' : '' }} class="rounded">
-                            <x-input-label for="open_to_polygamy" value="Open to a polygamous marriage" />
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+                            @include('nikah.wizard.partials.education-field', ['educationValue' => old('education', $data['education'] ?? ''), 'educationOther' => old('education_other', '')])
+                            <div>
+                                <x-input-label for="profession" value="Profession" />
+                                <x-text-input id="profession" name="profession" type="text" class="w-full mt-1" :value="old('profession', $data['profession'] ?? '')" required placeholder="e.g. Teacher" />
+                            </div>
                         </div>
                     </x-nikah-section>
 
                     <div class="flex justify-between pt-2">
-                        <a href="{{ route($routePrefix . '.nikah.profiles.create.step', 'family') }}" class="btn-base text-gray-600 border border-gray-300 px-4 py-2 rounded-md hover:bg-gray-50">← Back</a>
-                        <x-primary-button>Next: About →</x-primary-button>
+                        <a href="{{ route($routePrefix . '.nikah.profiles.create.step', 'basic') }}" class="btn-base text-gray-600 border border-gray-300 px-4 py-2 rounded-md hover:bg-gray-50">← Back</a>
+                        <x-primary-button>Next: Family & Guardian →</x-primary-button>
                     </div>
                 </form>
 

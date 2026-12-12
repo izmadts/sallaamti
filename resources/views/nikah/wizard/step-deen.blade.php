@@ -24,7 +24,7 @@
                 <form method="POST" action="{{ route('nikah.create.step.save', 'deen') }}" class="space-y-6">
                     @csrf
 
-                    <x-nikah-section :title="__('db.Deen & Lifestyle')" icon="🕌" color="emerald" :description="__('db.These help us match you with someone at a similar stage of practice: Sect is required, the rest are optional, but the more you share, the better your matches.')">
+                    <x-nikah-section :title="__('db.Deen & Education')" icon="🕌" color="emerald" :description="__('db.These help us match you with someone at a similar stage of practice: Sect, education and profession are required, the rest are optional, but the more you share, the better your matches.')">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div x-data="{ sect: '{{ old('sect', $data['sect'] ?? '') }}' }">
                                 <x-input-label for="sect" :value="__('db.Sect')" />
@@ -87,16 +87,19 @@
                                 </select>
                             </div>
                         </div>
-                        <div class="mt-4 flex items-center gap-2">
-                            <input type="checkbox" id="open_to_polygamy" name="open_to_polygamy" value="1" {{ old('open_to_polygamy', $data['open_to_polygamy'] ?? false) ? 'checked' : '' }} class="rounded"
-                                title="{{ __('db.Only check this if it genuinely applies to you, visible to everyone who views your profile.') }}">
-                            <x-input-label for="open_to_polygamy" :value="__('db.I am open to a polygamous marriage (e.g. as/marrying a second wife)')" />
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+                            @include('nikah.wizard.partials.education-field', ['educationValue' => old('education', $data['education'] ?? ''), 'educationOther' => old('education_other', '')])
+                            <div>
+                                <x-input-label for="profession" :value="__('db.Profession')" />
+                                <x-text-input id="profession" name="profession" type="text" class="w-full mt-1" :value="old('profession', $data['profession'] ?? '')" required
+                                    placeholder="{{ __('db.e.g. Software Engineer, Teacher, Doctor') }}" title="{{ __('db.What you currently do for work.') }}" />
+                            </div>
                         </div>
                     </x-nikah-section>
 
                     <div class="flex justify-between">
-                        <a href="{{ route('nikah.create.step', 'family') }}" class="btn-base text-gray-600 border border-gray-300 px-4 py-2 rounded-md hover:bg-gray-50">← {{ __('db.Back') }}</a>
-                        <x-primary-button>{{ __('db.Next: About You') }} →</x-primary-button>
+                        <a href="{{ route('nikah.create.step', 'basic') }}" class="btn-base text-gray-600 border border-gray-300 px-4 py-2 rounded-md hover:bg-gray-50">← {{ __('db.Back') }}</a>
+                        <x-primary-button>{{ __('db.Next: Family & Guardian') }} →</x-primary-button>
                     </div>
                 </form>
 

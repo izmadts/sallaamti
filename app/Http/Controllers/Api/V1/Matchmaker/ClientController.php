@@ -781,6 +781,7 @@ class ClientController extends Controller
         $marital = [
             'never_married' => ['Never married', 'غیر شادی شدہ'],
             'divorced' => ['Divorced', 'طلاق یافتہ'],
+            'khula' => ['Khula', 'خلع یافتہ'],
             'widowed' => ['Widowed', 'بیوہ / رنڈوا'],
             'separated' => ['Separated', 'علیحدگی'],
             'married' => ['Married', 'شادی شدہ'],
