@@ -90,22 +90,20 @@
                         <x-searchable-select name="family_type" :options="$familyTypeFilterOptions" :value="request('family_type')" class="text-sm" placeholder="Any" />
                     </div>
                     @php
-                        $heightFilterOptions = [];
-                        for ($ft = 4; $ft <= 7; $ft++) {
-                            for ($in = 0; $in <= 11; $in++) {
-                                if ($ft === 7 && $in > 0) break;
-                                $heightFilterOptions[] = $ft . "'" . $in . '"';
-                            }
-                        }
+                        // Value stays 5'9" (what the filter compares); the label reads "5 ft 9 in".
+                        $heightFilterChoices = \App\Support\NikahOptions::heightChoices();
                     @endphp
-                    <div class="w-24">
-                        <label class="text-xs text-gray-500">{{ __('db.Min Height') }}</label>
-                        <x-searchable-select name="min_height" :options="$heightFilterOptions" :value="request('min_height')" class="text-sm" placeholder="Any" />
-                    </div>
-                    <div class="w-24">
-                        <label class="text-xs text-gray-500">{{ __('db.Max Height') }}</label>
-                        <x-searchable-select name="max_height" :options="$heightFilterOptions" :value="request('max_height')" class="text-sm" placeholder="Any" />
-                    </div>
+                    @foreach (['min_height' => 'db.Min Height', 'max_height' => 'db.Max Height'] as $heightParam => $heightTitle)
+                        <div class="w-28">
+                            <label class="text-xs text-gray-500">{{ __($heightTitle) }}</label>
+                            <select name="{{ $heightParam }}" class="border-gray-300 rounded-md shadow-sm w-full text-sm">
+                                <option value="">{{ __('db.Any') }}</option>
+                                @foreach ($heightFilterChoices as $hVal => $hLabel)
+                                    <option value="{{ $hVal }}" @selected(request($heightParam) === $hVal)>{{ $hLabel }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endforeach
                     <div>
                         <label class="text-xs text-gray-500">{{ __('db.Prayer Regularity') }}</label>
                         <select name="prayer_frequency" class="border-gray-300 focus:border-[--teal] focus:ring-[--teal] rounded-lg text-sm block">
