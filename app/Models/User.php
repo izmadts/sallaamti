@@ -143,10 +143,15 @@ class User extends Authenticatable
     {
         return $this->hasMany(DuaRequest::class);
     }
+    // Web pages show other members' pictures too (Wall comments, post
+    // authors, counselor picker). The picture route needs a login, so a
+    // visitor who isn't logged in gets the initials picture instead of a
+    // login redirect. ?v= changes with the file, so browsers can keep it
+    // (13 Dec 2026: one member's picture was requested ~1,300 times a day).
     public function avatarUrl(): string
     {
-        return $this->avatar
-            ? route('user.avatar', $this)
+        return $this->avatar && auth()->check()
+            ? route('user.avatar', ['user' => $this, 'v' => substr(md5($this->avatar), 0, 8)])
             : 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&background=0D8ABC&color=fff';
     }
 
@@ -157,7 +162,7 @@ class User extends Authenticatable
     public function apiAvatarUrl(): string
     {
         return $this->apiAvatarPath()
-            ? route('api.v1.avatar', $this)
+            ? route('api.v1.avatar', ['user' => $this, 'v' => substr(md5($this->apiAvatarPath()), 0, 8)])
             : 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&background=0D8ABC&color=fff';
     }
 

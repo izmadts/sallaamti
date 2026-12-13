@@ -22,6 +22,11 @@ class AvatarController extends Controller
         $path = $user->apiAvatarPath();
         abort_unless($path && Storage::disk('private')->exists($path), 404);
 
-        return Storage::disk('private')->response($path);
+        $response = Storage::disk('private')->response($path);
+        // The URL carries ?v=<file hash> (User::apiAvatarUrl), so a new
+        // picture gets a new URL and the app can keep this one for a week.
+        $response->headers->set('Cache-Control', 'private, max-age=604800');
+
+        return $response;
     }
 }
