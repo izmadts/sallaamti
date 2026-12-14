@@ -10,7 +10,14 @@ class NikahProfileView extends Model
 
     protected function casts(): array
     {
-        return ['last_viewed_at' => 'datetime'];
+        // Integer casts: production PDO returns uncast integer columns as
+        // strings, and the member app's "Who viewed my profile" failed on "3".
+        return [
+            'last_viewed_at' => 'datetime',
+            'view_count' => 'integer',
+            'viewer_profile_id' => 'integer',
+            'viewed_profile_id' => 'integer',
+        ];
     }
 
     public function viewer()
