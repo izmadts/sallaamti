@@ -11,6 +11,7 @@ use App\Services\ImageOptimizer;
 use App\Services\VideoDuration;
 use App\Support\HtmlSanitizer;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -18,15 +19,13 @@ use Illuminate\Support\Str;
 
 class CommunityPostController extends Controller
 {
-    public function __construct(private CommunityPostPublisher $publisher)
-    {
-    }
+    public function __construct(private CommunityPostPublisher $publisher) {}
 
     public function index(Request $request)
     {
         $tag = $request->get('tag');
 
-        $query = CommunityPost::with(['author', 'socialDispatches'])->orderByDesc('is_pinned')->latest();
+        $query = CommunityPost::with(['author', 'socialDispatches'])->withCount('pollVotes')->orderByDesc('is_pinned')->latest();
         if ($tag) {
             $query->withTag($tag);
         }
@@ -36,6 +35,50 @@ class CommunityPostController extends Controller
         $scheduledCount = CommunityPost::where('status', 'scheduled')->count();
 
         return view('admin.community-posts.index', ['posts' => $posts, 'tags' => $tags, 'activeTag' => $tag, 'scheduledCount' => $scheduledCount]);
+    }
+
+    // Owner, 14 Dec 2026: admin sees each option's votes and who voted for
+    // what; ?format=csv downloads the same list.
+    public function pollResults(Request $request, CommunityPost $community_post)
+    {
+        abort_unless($community_post->isPoll(), 404);
+
+        $community_post->load(['pollVotes' => fn ($q) => $q->with('user:id,name,email,phone')->latest('updated_at')]);
+        $results = $community_post->pollResults();
+        $options = collect($community_post->poll_options)->values();
+
+        if ($request->query('format') === 'csv') {
+            $filename = 'poll-'.$community_post->id.'-results.csv';
+
+            return response()->streamDownload(function () use ($community_post, $options, $results) {
+                $out = fopen('php://output', 'w');
+                fwrite($out, "\xEF\xBB\xBF"); // UTF-8 BOM so Excel shows Urdu
+                fputcsv($out, ['Option', 'Votes', 'Percent']);
+                foreach ($results as $row) {
+                    fputcsv($out, [$row['label'], $row['votes'], $row['percentage'].'%']);
+                }
+                fputcsv($out, []);
+                fputcsv($out, ['Member', 'Email', 'Phone', 'Voted for', 'Voted at']);
+                foreach ($community_post->pollVotes as $vote) {
+                    fputcsv($out, [
+                        $vote->user?->name ?? 'Deleted member',
+                        $vote->user?->email,
+                        $vote->user?->phone,
+                        $options->get($vote->option_index, '?'),
+                        $vote->updated_at?->timezone('Asia/Karachi')->format('Y-m-d H:i'),
+                    ]);
+                }
+                fclose($out);
+            }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+        }
+
+        return view('admin.community-posts.poll-results', [
+            'post' => $community_post,
+            'results' => $results,
+            'options' => $options,
+            'votes' => $community_post->pollVotes,
+            'filter' => $request->filled('option') ? (int) $request->query('option') : null,
+        ]);
     }
 
     public function create()
@@ -96,7 +139,7 @@ class CommunityPostController extends Controller
         // A scheduled post's status/queue position is only ever changed by
         // the dedicated Queue actions (Post Now / reorder / delete) — a
         // normal caption edit shouldn't silently knock it out of the queue.
-        if (!$isScheduled) {
+        if (! $isScheduled) {
             $validated['status'] = $request->boolean('publish') ? 'published' : 'draft';
             $validated['published_at'] = $validated['status'] === 'published'
                 ? ($community_post->published_at ?? now())
@@ -110,7 +153,7 @@ class CommunityPostController extends Controller
 
         $community_post->update($validated);
 
-        if (!$wasPublished && $community_post->status === 'published') {
+        if (! $wasPublished && $community_post->status === 'published') {
             $this->publisher->dispatchSocialPosts($community_post);
         }
 
@@ -121,6 +164,7 @@ class CommunityPostController extends Controller
     {
         $this->deleteMediaFiles($community_post->mediaItems());
         $community_post->delete();
+
         return back()->with('status', 'Post deleted.');
     }
 
@@ -135,7 +179,7 @@ class CommunityPostController extends Controller
             'published_at' => $wasPublished ? null : ($community_post->published_at ?? now()),
         ]);
 
-        if (!$wasPublished) {
+        if (! $wasPublished) {
             $this->publisher->dispatchSocialPosts($community_post);
         }
 
@@ -147,7 +191,7 @@ class CommunityPostController extends Controller
         $pinned = $community_post->is_pinned;
 
         $community_post->update([
-            'is_pinned' => !$pinned,
+            'is_pinned' => ! $pinned,
             'pinned_at' => $pinned ? null : now(),
         ]);
 
@@ -203,10 +247,10 @@ class CommunityPostController extends Controller
                 $this->publisher->dispatchSocialPosts($post);
             }
 
-            return redirect()->route('admin.community-posts.index')->with('status', "{$count} " . Str::plural('item', $count) . ' published to the Wall.');
+            return redirect()->route('admin.community-posts.index')->with('status', "{$count} ".Str::plural('item', $count).' published to the Wall.');
         }
 
-        return redirect()->route('admin.community-posts.queue')->with('status', "{$count} " . Str::plural('item', $count) . ' added to the queue — edit captions before they go out.');
+        return redirect()->route('admin.community-posts.queue')->with('status', "{$count} ".Str::plural('item', $count).' added to the queue — edit captions before they go out.');
     }
 
     // ===== Queue — drag-and-drop ordering + manual "post now" =====
@@ -284,7 +328,7 @@ class CommunityPostController extends Controller
                 'mimes:jpg,jpeg,png,webp,gif,mp4,mov,webm',
                 'max:51200',
                 function (string $attribute, mixed $value, \Closure $fail) {
-                    if (!str_starts_with($value->getMimeType(), 'video/')) {
+                    if (! str_starts_with($value->getMimeType(), 'video/')) {
                         return;
                     }
 
@@ -294,7 +338,7 @@ class CommunityPostController extends Controller
                     // than blocked — an unreadable-but-genuinely-short clip
                     // shouldn't fail uploads just because this check failed.
                     if ($seconds !== null && $seconds > self::MAX_VIDEO_SECONDS) {
-                        $fail('This video is too long — please keep it under ' . self::MAX_VIDEO_SECONDS . ' seconds (Reel/Shorts length). Trim it and try again.');
+                        $fail('This video is too long — please keep it under '.self::MAX_VIDEO_SECONDS.' seconds (Reel/Shorts length). Trim it and try again.');
                     }
                 },
             ],
@@ -302,7 +346,7 @@ class CommunityPostController extends Controller
     }
 
     /**
-     * @param  \Illuminate\Http\UploadedFile[]  $files
+     * @param  UploadedFile[]  $files
      * @return array<int, array{type: string, path: string}>
      */
     private function storeMediaFiles(array $files): array
@@ -328,7 +372,7 @@ class CommunityPostController extends Controller
 
     private function parseTags(?string $raw): array
     {
-        if (!$raw) {
+        if (! $raw) {
             return [];
         }
 

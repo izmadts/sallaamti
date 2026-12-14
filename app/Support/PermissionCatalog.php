@@ -23,6 +23,7 @@ class PermissionCatalog
     public const RESOURCES = [
         'posts' => 'Public Posts (member/staff submissions, need approval)',
         'community-posts' => 'Community Posts (Wall content admin publishes)',
+        'challenges' => 'Trends & Challenges',
         'nikah' => 'Nikah Verifications & Moderation',
         'donations' => 'Donations',
         'volunteers' => 'Volunteer Applications',

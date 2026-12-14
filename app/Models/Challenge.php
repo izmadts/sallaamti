@@ -30,12 +30,12 @@ class Challenge extends Model
 
     public static function isEnglish(): bool
     {
-        return !self::$forceUrdu && app()->getLocale() !== 'ur';
+        return ! self::$forceUrdu && app()->getLocale() !== 'ur';
     }
 
     public function localized(string $field): ?string
     {
-        $en = $this->{$field . '_en'} ?? null;
+        $en = $this->{$field.'_en'} ?? null;
 
         return (self::isEnglish() && filled($en)) ? $en : $this->{$field};
     }
@@ -48,6 +48,9 @@ class Challenge extends Model
             'is_worship' => 'boolean',
             'is_published' => 'boolean',
             'published_at' => 'datetime',
+            // Production PDO returns uncast integer columns as strings.
+            'target_days' => 'integer',
+            'sort_order' => 'integer',
         ];
     }
 
@@ -95,7 +98,7 @@ class Challenge extends Model
             return null;
         }
 
-        return str_starts_with($this->cover_path, 'images/') ? asset($this->cover_path) : asset('storage/' . $this->cover_path);
+        return str_starts_with($this->cover_path, 'images/') ? asset($this->cover_path) : asset('storage/'.$this->cover_path);
     }
 
     /** @return array{0: string, 1: string}|null  [start, end] as H:i, or null for "any time of day" */
@@ -142,10 +145,10 @@ class Challenge extends Model
         }
         $fmt = fn (string $t) => Carbon::createFromFormat('H:i', $t, self::TZ)->format('g:i');
         if (self::isEnglish()) {
-            return $fmt($w[0]) . ' to ' . $fmt($w[1]) . ' in the morning';
+            return $fmt($w[0]).' to '.$fmt($w[1]).' in the morning';
         }
 
-        return 'صبح ' . $fmt($w[0]) . ' سے ' . $fmt($w[1]) . ' بجے تک';
+        return 'صبح '.$fmt($w[0]).' سے '.$fmt($w[1]).' بجے تک';
     }
 
     /** One rule per line; both languages are shown together (owner, 5 Dec 2026). */
@@ -193,7 +196,7 @@ class Challenge extends Model
     /** Community totals only: never any one member's data. Cached for a minute. */
     public function counters(): array
     {
-        return Cache::remember("challenge:{$this->id}:counters:" . static::today()->toDateString(), 60, fn () => [
+        return Cache::remember("challenge:{$this->id}:counters:".static::today()->toDateString(), 60, fn () => [
             'joined' => $this->participants()->count(),
             'today' => $this->checkins()->whereDate('day', static::today()->toDateString())->count(),
             'completed' => $this->participants()->whereNotNull('completed_at')->count(),
@@ -202,7 +205,7 @@ class Challenge extends Model
 
     public function forgetCounters(): void
     {
-        Cache::forget("challenge:{$this->id}:counters:" . static::today()->toDateString());
+        Cache::forget("challenge:{$this->id}:counters:".static::today()->toDateString());
     }
 
     public function participantFor(?User $user): ?ChallengeParticipant
@@ -218,6 +221,6 @@ class Challenge extends Model
     public static function playUrl(string $source = 'challenge'): string
     {
         return 'https://play.google.com/store/apps/details?id=com.sallaamti.app&referrer='
-            . rawurlencode("utm_source={$source}&utm_campaign=challenges");
+            .rawurlencode("utm_source={$source}&utm_campaign=challenges");
     }
 }

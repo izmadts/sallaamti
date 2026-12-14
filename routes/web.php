@@ -474,6 +474,12 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::resource('faqs', \App\Http\Controllers\Admin\FaqAdminController::class)->except(['show']);
 
     Route::resource('daily-content', DailyContentController::class)->except(['show']);
+    // Trends & Challenges admin (owner, 14 Dec 2026).
+    Route::resource('challenges', \App\Http\Controllers\Admin\ChallengeController::class)
+        ->middlewareFor(['index', 'show'], 'can:challenges.view')
+        ->middlewareFor(['create', 'store', 'edit', 'update'], 'can:challenges.manage')
+        ->middlewareFor(['destroy'], 'can:challenges.delete');
+    Route::post('challenges/{challenge}/toggle', [\App\Http\Controllers\Admin\ChallengeController::class, 'toggle'])->name('challenges.toggle')->middleware('can:challenges.manage');
     Route::post('daily-content/{daily_content}/toggle', [DailyContentController::class, 'toggle'])->name('daily-content.toggle');
     // First-wave granular-permission resource (see App\Support\PermissionCatalog)
     // — view/manage/delete split per method; the 'admin' role bypasses all
@@ -484,6 +490,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         ->middlewareFor(['destroy'], 'can:community-posts.delete');
     Route::post('community-posts/{community_post}/toggle', [CommunityPostController::class, 'toggle'])->name('community-posts.toggle')->middleware('can:community-posts.manage');
     Route::post('community-posts/{community_post}/pin', [CommunityPostController::class, 'togglePin'])->name('community-posts.pin')->middleware('can:community-posts.manage');
+    Route::get('community-posts/{community_post}/poll-results', [CommunityPostController::class, 'pollResults'])->name('community-posts.poll-results')->middleware('can:community-posts.view');
 
     // Bulk import old photos/videos, then a daily scheduled batch drains
     // the queue automatically (see routes/console.php and

@@ -84,6 +84,12 @@
                         {{ $post->status === 'published' ? 'bg-green-100 text-green-700' : ($post->status === 'scheduled' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-500') }}">
                         {{ ucfirst($post->status) }}
                     </span>
+                    @if ($post->isPoll())
+                    <a href="{{ route('admin.community-posts.poll-results', $post) }}"
+                        class="inline-flex items-center gap-1 text-xs font-semibold text-white px-3 py-1.5 rounded-full shadow-sm hover:-translate-y-0.5 transition" style="background:#0d6b6b">
+                        📊 Results ({{ $post->poll_votes_count }})
+                    </a>
+                    @endif
                     <div class="flex gap-2">
                         @if ($post->status === 'scheduled')
                         <a href="{{ route('admin.community-posts.queue') }}" class="text-xs text-blue-600 hover:underline">In Queue</a>

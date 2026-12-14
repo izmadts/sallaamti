@@ -18,6 +18,10 @@ class ChallengeParticipant extends Model
             'joined_at' => 'datetime',
             'last_checkin_on' => 'date',
             'completed_at' => 'datetime',
+            // Production PDO returns uncast integer columns as strings.
+            'days_done' => 'integer',
+            'current_streak' => 'integer',
+            'best_streak' => 'integer',
         ];
     }
 
