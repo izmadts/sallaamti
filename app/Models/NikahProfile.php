@@ -344,16 +344,31 @@ class NikahProfile extends Model
     // Suspension and a non-public visibility tier still always block: those
     // are deliberate safety/privacy decisions, not just "don't show me to
     // new people".
-    public function isViewableGivenAcceptedInterest(bool $hasAcceptedInterest): bool
+    //
+    // $sentMeInterest (owner, 14 Dec 2026): this profile itself sent the
+    // viewer an interest that is still pending. Sending it is consent to be
+    // looked at by that person, so a private or hidden sender still opens
+    // for the receiver deciding on accept/decline.
+    public function isViewableGivenAcceptedInterest(bool $hasAcceptedInterest, bool $sentMeInterest = false): bool
     {
         if ($this->isSuspended()) {
             return false;
         }
-        if (! in_array($this->visibility, ['public', 'members_only'], true) && ! $hasAcceptedInterest) {
+        $known = $hasAcceptedInterest || $sentMeInterest;
+        if (! in_array($this->visibility, ['public', 'members_only'], true) && ! $known) {
             return false;
         }
 
-        return $this->is_active || $hasAcceptedInterest;
+        return $this->is_active || $known;
+    }
+
+    // Did this profile send $viewer an interest that is still waiting on them?
+    public function sentPendingInterestTo(?NikahInterest $interest, ?NikahProfile $viewer): bool
+    {
+        return $interest && $viewer
+            && (int) $interest->sender_profile_id === (int) $this->id
+            && (int) $interest->receiver_profile_id === (int) $viewer->id
+            && $interest->status === 'pending';
     }
 
     // Is this profile visible when a MATCHMAKER searches/browses (their own

@@ -381,7 +381,7 @@ class NikahProfileController extends Controller
         // Only show verified, active, non-suspended, public profiles — with
         // an exception for "active" when the two of you already have a
         // mutual accepted interest (see isViewableGivenAcceptedInterest()).
-        abort_unless($profile->isViewableGivenAcceptedInterest($hasAcceptedInterest), 404);
+        abort_unless($profile->isViewableGivenAcceptedInterest($hasAcceptedInterest, $profile->sentPendingInterestTo($interest, $myProfile)), 404);
 
         $sentInterest = $myProfile
             ? \App\Models\NikahInterest::where('sender_profile_id', $myProfile->id)

@@ -139,7 +139,12 @@ class NikahBrowseController extends Controller
 
         // "Hidden from search" shouldn't 404 a profile you already have a
         // mutual accepted interest with — see isViewableGivenAcceptedInterest().
-        abort_unless($profile->isViewableGivenAcceptedInterest($hasAcceptedInterest), 404);
+        // A pending interest this profile sent me also opens it (see the model).
+        abort_unless(
+            $profile->isViewableGivenAcceptedInterest($hasAcceptedInterest, $profile->sentPendingInterestTo($interest, $myProfile)),
+            404,
+            __('db.This profile is no longer available to you.')
+        );
 
         NikahProfileView::record($myProfile->id, $profile->id);
 

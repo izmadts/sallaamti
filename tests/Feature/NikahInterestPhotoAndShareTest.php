@@ -81,3 +81,32 @@ test('a member gets their own share text with their personal link', function () 
 
     expect(json_encode($res->json()))->toContain($a->public_token);
 });
+
+test('a hidden or private sender still opens for the person they sent interest to', function () {
+    $a = photoProfile('male', ['visibility' => 'private', 'is_active' => false]);
+    $b = photoProfile('female');
+    $c = photoProfile('female');
+    $interest = NikahInterest::create(['sender_profile_id' => $a->id, 'receiver_profile_id' => $b->id, 'status' => 'pending']);
+
+    $this->actingAs($b->user, 'sanctum')->getJson("/api/v1/nikah/profile/{$a->id}")
+        ->assertOk()
+        ->assertJsonPath('interest_status', 'pending')
+        ->assertJsonPath('is_mine_sent', false);
+
+    // Anyone else still gets a 404, now with a message the app can show.
+    $res = $this->actingAs($c->user, 'sanctum')->getJson("/api/v1/nikah/profile/{$a->id}")->assertNotFound();
+    expect($res->json('message'))->not->toBeEmpty();
+
+    // Once B declines, the private profile closes again.
+    $interest->update(['status' => 'declined']);
+    $this->actingAs($b->user, 'sanctum')->getJson("/api/v1/nikah/profile/{$a->id}")->assertNotFound();
+});
+
+test('a suspended sender stays closed even with a pending interest', function () {
+    $a = photoProfile('male');
+    $a->forceFill(['suspended_at' => now()])->save();
+    $b = photoProfile('female');
+    NikahInterest::create(['sender_profile_id' => $a->id, 'receiver_profile_id' => $b->id, 'status' => 'pending']);
+
+    $this->actingAs($b->user, 'sanctum')->getJson("/api/v1/nikah/profile/{$a->id}")->assertNotFound();
+});
