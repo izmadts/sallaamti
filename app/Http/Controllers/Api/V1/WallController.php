@@ -5,15 +5,20 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\Comment;
 use App\Models\CommunityPost;
+use App\Models\CommunityPostPollVote;
 use App\Models\DuaRequest;
 use App\Models\Reaction;
 use App\Models\SavedPost;
-use App\Notifications\CommentReceived;
-use App\Notifications\ReactionReceived;
 use App\Services\ImageOptimizer;
+use App\Services\MemberSocial;
+use App\Services\Referrals;
+use App\Support\SocialPush;
+use App\Support\WallFeed;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
@@ -50,12 +55,12 @@ class WallController extends Controller
         return [
             'type' => $isDua ? 'dua' : 'post',
             'id' => $item->id,
-            'author' => ($hideAuthor || !$author) ? null : [
+            'author' => ($hideAuthor || ! $author) ? null : [
                 'id' => $isDua ? $author->id : null, // members only: their public profile
                 'name' => $author->name,
-                'avatar' => $isDua ? \App\Services\MemberSocial::avatarFor(request()->user(), $author) : $author->apiAvatarUrl(),
+                'avatar' => $isDua ? MemberSocial::avatarFor(request()->user(), $author) : $author->apiAvatarUrl(),
                 // Shown on the picture; members only (admin posts carry no level).
-                'level' => $isDua ? \App\Services\MemberSocial::levelFor(request()->user(), $author) : null,
+                'level' => $isDua ? MemberSocial::levelFor(request()->user(), $author) : null,
             ],
             'kind' => $isDua ? ($item->kind ?? 'dua') : null,
             'is_anonymous' => $isDua ? (bool) $item->is_anonymous : false,
@@ -64,7 +69,7 @@ class WallController extends Controller
             'photo_url' => $isDua
                 ? ($item->image ? Storage::disk('public')->url($item->image) : null)
                 : ($item->photo ? Storage::disk('public')->url($item->photo) : null),
-            'video_url' => (!$isDua && $item->video) ? Storage::disk('public')->url($item->video) : null,
+            'video_url' => (! $isDua && $item->video) ? Storage::disk('public')->url($item->video) : null,
             // Full ordered carousel — the two fields above stay as the
             // "cover" for any older client/screen that only knows about a
             // single photo/video; this is the one new UI needs to render a
@@ -88,8 +93,8 @@ class WallController extends Controller
             'is_saved' => $isSaved,
             // Only ever non-null for a CommunityPost with poll_options set
             // (CommunityPost::isPoll()) — a DuaRequest can never be a poll.
-            'poll_results' => (!$isDua && $item->isPoll()) ? $item->pollResults() : null,
-            'my_poll_vote' => (!$isDua && $item->isPoll()) ? $item->myPollVote($userId) : null,
+            'poll_results' => (! $isDua && $item->isPoll()) ? $item->pollResults() : null,
+            'my_poll_vote' => (! $isDua && $item->isPoll()) ? $item->myPollVote($userId) : null,
             // Publish time, not draft-creation time — same fix as the web's
             // own post-card.blade.php: a post drafted/queued days ahead and
             // only actually published today must show (and sort, see
@@ -100,7 +105,7 @@ class WallController extends Controller
             // page for exactly this item (own title/image/excerpt for a
             // WhatsApp/Facebook link preview), not the whole Wall feed. See
             // WallController::showPost()/showDua() (the web controller).
-            'share_url' => \App\Services\Referrals::tag($isDua ? route('wall.dua.show', $item) : route('wall.post.show', $item), request()->user()),
+            'share_url' => Referrals::tag($isDua ? route('wall.dua.show', $item) : route('wall.post.show', $item), request()->user()),
         ];
     }
 
@@ -108,7 +113,7 @@ class WallController extends Controller
     {
         return [
             'id' => $comment->id,
-            'author' => $comment->user ? ['id' => $comment->user->id, 'name' => $comment->user->name, 'avatar' => \App\Services\MemberSocial::avatarFor(request()->user(), $comment->user), 'level' => \App\Services\MemberSocial::levelFor(request()->user(), $comment->user)] : null,
+            'author' => $comment->user ? ['id' => $comment->user->id, 'name' => $comment->user->name, 'avatar' => MemberSocial::avatarFor(request()->user(), $comment->user), 'level' => MemberSocial::levelFor(request()->user(), $comment->user)] : null,
             'body' => $comment->body,
             'parent_id' => $comment->parent_id,
             'created_at' => $comment->created_at,
@@ -133,27 +138,27 @@ class WallController extends Controller
                 ->orderByRaw('COALESCE(published_at, created_at) DESC')
                 ->paginate($perPage, ['*'], 'page', $page);
         } elseif ($tag === 'dua' || $tag === 'following') {
-            $paginated = \App\Support\WallFeed::memberPosts($tag, $userId, ['user', 'reactions', 'savedPosts'])
+            $paginated = WallFeed::memberPosts($tag, $userId, ['user', 'reactions', 'savedPosts'])
                 ->paginate($perPage, ['*'], 'page', $page);
         } else {
             // Light merge: see App\Support\WallFeed (server 5xx, 29 Nov 2026).
             // Proposal-tagged posts (admin's one-click Nikah share) only show
             // under their own tab, not mixed into "All".
-            [$pageItems, $total] = \App\Support\WallFeed::mergedPage(
+            [$pageItems, $total] = WallFeed::mergedPage(
                 $page, $perPage,
                 ['user', 'reactions', 'savedPosts'],
                 ['author', 'reactions', 'savedPosts', 'pollVotes'],
                 excludeProposals: true,
-                hideUserIds: \App\Services\MemberSocial::hiddenAuthorIds($userId),
+                hideUserIds: MemberSocial::hiddenAuthorIds($userId),
             );
-            $paginated = new \Illuminate\Pagination\LengthAwarePaginator($pageItems, $total, $perPage, $page);
+            $paginated = new LengthAwarePaginator($pageItems, $total, $perPage, $page);
         }
 
         if ($userId) {
             $this->recordViews($paginated->getCollection(), $userId);
         }
 
-        $tags = \App\Support\WallFeed::tags();
+        $tags = WallFeed::tags();
 
         return response()->json([
             'items' => $paginated->getCollection()->map(fn (Model $item) => $this->itemPayload($item, $userId))->values(),
@@ -172,7 +177,7 @@ class WallController extends Controller
                 $seen = DB::table('wall_views')->where('viewable_type', $class)->where('user_id', $userId)
                     ->whereIn('viewable_id', $ids)->pluck('viewable_id')->all();
                 $new = array_values(array_diff($ids, $seen));
-                if (!$new) {
+                if (! $new) {
                     continue;
                 }
                 DB::table('wall_views')->insertOrIgnore(array_map(fn ($id) => [
@@ -187,7 +192,7 @@ class WallController extends Controller
             }
         } catch (\Throwable $e) {
             // A view count must never break the feed.
-            \Log::warning('Wall views not recorded: ' . $e->getMessage());
+            \Log::warning('Wall views not recorded: '.$e->getMessage());
         }
     }
 
@@ -222,7 +227,7 @@ class WallController extends Controller
         $validated = $request->validate([
             'body' => ['required', 'string', 'max:1000'],
             // Older app builds send no kind: their sheet was "share a dua".
-            'kind' => ['nullable', 'in:' . implode(',', DuaRequest::KINDS)],
+            'kind' => ['nullable', 'in:'.implode(',', DuaRequest::KINDS)],
             'is_anonymous' => ['nullable', 'boolean'],
             // 'image' (singular) kept working for an older app build still
             // sending one file under that key; 'images[]' is the new
@@ -230,7 +235,18 @@ class WallController extends Controller
             'image' => ['nullable', 'image', 'max:8192'],
             'images' => ['nullable', 'array', 'max:10'],
             'images.*' => ['image', 'max:8192'],
+            'client_ref' => ['nullable', 'string', 'max:64'],
         ]);
+
+        // A retry of a post that already reached us (the app timed out
+        // waiting for the answer on a weak connection) gets the first
+        // answer again instead of a second, duplicate post (14 Dec 2026).
+        $refKey = filled($validated['client_ref'] ?? null)
+            ? 'wall-post:'.$request->user()->id.':'.$validated['client_ref']
+            : null;
+        if ($refKey && ($previous = Cache::get($refKey))) {
+            return response()->json($previous, 201);
+        }
 
         $fields = [
             'user_id' => $request->user()->id,
@@ -256,12 +272,17 @@ class WallController extends Controller
 
         $post = DuaRequest::create($fields);
 
-        return response()->json([
+        $answer = [
             'message' => $post->status === 'approved'
                 ? 'Your post is on the Wall.'
                 : 'Your post has been sent and will appear once our team reviews it.',
             'status' => $post->status,
-        ], 201);
+        ];
+        if ($refKey) {
+            Cache::put($refKey, $answer, now()->addMinutes(30));
+        }
+
+        return response()->json($answer, 201);
     }
 
     public function react(string $type, int $id, Request $request): JsonResponse
@@ -279,7 +300,7 @@ class WallController extends Controller
         if ($existing && $existing->type === $reactionType) {
             $existing->delete();
         } else {
-            $isNew = !$existing;
+            $isNew = ! $existing;
             if ($existing) {
                 $existing->update(['type' => $reactionType]);
             } else {
@@ -294,7 +315,7 @@ class WallController extends Controller
             $authorId = $item instanceof DuaRequest ? $item->user_id : $item->author_id;
             if ($isNew && $authorId && $authorId !== $user->id) {
                 // Gathered: one push per post per hour (levels plan).
-                \App\Support\SocialPush::reaction($item, $item instanceof DuaRequest ? $item->user : $item->author, $user, $reactionType);
+                SocialPush::reaction($item, $item instanceof DuaRequest ? $item->user : $item->author, $user, $reactionType);
             }
         }
 
@@ -313,10 +334,10 @@ class WallController extends Controller
         abort_unless($item instanceof CommunityPost && $item->isPoll(), 404);
 
         $validated = $request->validate([
-            'option_index' => ['required', 'integer', 'min:0', 'max:' . (count($item->poll_options) - 1)],
+            'option_index' => ['required', 'integer', 'min:0', 'max:'.(count($item->poll_options) - 1)],
         ]);
 
-        \App\Models\CommunityPostPollVote::updateOrCreate(
+        CommunityPostPollVote::updateOrCreate(
             ['community_post_id' => $item->id, 'user_id' => $request->user()->id],
             ['option_index' => $validated['option_index']]
         );
@@ -345,7 +366,7 @@ class WallController extends Controller
             SavedPost::create(['saveable_type' => get_class($item), 'saveable_id' => $item->id, 'user_id' => $user->id]);
         }
 
-        return response()->json(['is_saved' => !$existing]);
+        return response()->json(['is_saved' => ! $existing]);
     }
 
     public function comments(string $type, int $id): JsonResponse
@@ -365,7 +386,7 @@ class WallController extends Controller
         ]);
 
         $parent = null;
-        if (!empty($validated['parent_id'])) {
+        if (! empty($validated['parent_id'])) {
             $parent = Comment::where('id', $validated['parent_id'])
                 ->where('commentable_type', get_class($item))
                 ->where('commentable_id', $item->id)
@@ -386,7 +407,7 @@ class WallController extends Controller
         $comment->load('user');
 
         // Post author, parent comment author and @mentions (levels plan).
-        \App\Support\SocialPush::comment($comment, $item, $parent, $user);
+        SocialPush::comment($comment, $item, $parent, $user);
 
         return response()->json(['comment' => $this->commentPayload($comment)], 201);
     }

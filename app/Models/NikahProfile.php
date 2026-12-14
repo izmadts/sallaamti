@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Services\FamilyAccounts;
+use App\Support\NikahOptions;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -137,20 +139,20 @@ class NikahProfile extends Model
     // page) rather than needing separate checks scattered per call site.
     public static function feeForMaritalStatus(?string $maritalStatus, ?string $gender = null, ?string $city = null): float
     {
-        if (!setting('nikah_payment_required', true)) {
+        if (! setting('nikah_payment_required', true)) {
             return 0.0;
         }
 
         $baseFee = (float) setting('nikah_verification_fee', config('services.nikah.verification_fee'));
         $percent = (float) setting('nikah_discount_percent', 0);
 
-        if (!$maritalStatus || $percent <= 0) {
+        if (! $maritalStatus || $percent <= 0) {
             return $baseFee;
         }
 
         $discountStatuses = array_filter(explode(',', (string) setting('nikah_discount_marital_statuses', '')));
 
-        if (!in_array($maritalStatus, $discountStatuses, true)) {
+        if (! in_array($maritalStatus, $discountStatuses, true)) {
             return $baseFee;
         }
 
@@ -161,7 +163,7 @@ class NikahProfile extends Model
         // this stays fully backward-compatible with every deployment that
         // only ever set marital statuses.
         $discountGenders = array_filter(explode(',', (string) setting('nikah_discount_genders', '')));
-        if ($discountGenders && (!$gender || !in_array($gender, $discountGenders, true))) {
+        if ($discountGenders && (! $gender || ! in_array($gender, $discountGenders, true))) {
             return $baseFee;
         }
 
@@ -173,7 +175,7 @@ class NikahProfile extends Model
         if ($discountCities) {
             $normalizedCity = $city ? mb_strtolower(trim($city)) : null;
             $normalizedDiscountCities = array_map(fn ($c) => mb_strtolower($c), $discountCities);
-            if (!$normalizedCity || !in_array($normalizedCity, $normalizedDiscountCities, true)) {
+            if (! $normalizedCity || ! in_array($normalizedCity, $normalizedDiscountCities, true)) {
                 return $baseFee;
             }
         }
@@ -238,7 +240,7 @@ class NikahProfile extends Model
     // banner and the daily reminder notification always agree.
     public function paymentDeadlineDaysRemaining(): ?int
     {
-        if (!$this->payment_deadline_at || $this->payment_deadline_at->isPast()) {
+        if (! $this->payment_deadline_at || $this->payment_deadline_at->isPast()) {
             return null;
         }
 
@@ -259,7 +261,7 @@ class NikahProfile extends Model
             if (! $user?->guardian_user_id) {
                 return;
             }
-            foreach (app(\App\Services\FamilyAccounts::class)->guardianDefaults($user) as $field => $value) {
+            foreach (app(FamilyAccounts::class)->guardianDefaults($user) as $field => $value) {
                 if (blank($profile->{$field})) {
                     $profile->{$field} = $value;
                 }
@@ -279,7 +281,7 @@ class NikahProfile extends Model
                 try {
                     Lead::syncForProfile($profile);
                 } catch (\Throwable $e) {
-                    \Log::error('Lead status sync (profile ' . $profile->id . ') failed: ' . $e->getMessage());
+                    \Log::error('Lead status sync (profile '.$profile->id.') failed: '.$e->getMessage());
                 }
             }
         });
@@ -330,7 +332,7 @@ class NikahProfile extends Model
     public function isSearchable(): bool
     {
         return $this->is_active
-            && !$this->isSuspended()
+            && ! $this->isSuspended()
             && in_array($this->visibility, ['public', 'members_only'], true);
     }
 
@@ -347,9 +349,10 @@ class NikahProfile extends Model
         if ($this->isSuspended()) {
             return false;
         }
-        if (!in_array($this->visibility, ['public', 'members_only'], true) && !$hasAcceptedInterest) {
+        if (! in_array($this->visibility, ['public', 'members_only'], true) && ! $hasAcceptedInterest) {
             return false;
         }
+
         return $this->is_active || $hasAcceptedInterest;
     }
 
@@ -361,7 +364,7 @@ class NikahProfile extends Model
     public function isVisibleToMatchmakers(): bool
     {
         return $this->is_active
-            && !$this->isSuspended()
+            && ! $this->isSuspended()
             && $this->visibility !== 'confidential';
     }
 
@@ -442,7 +445,7 @@ class NikahProfile extends Model
         // Age match (viewer's preference vs this profile's age)
         if ($viewer->pref_min_age && $viewer->pref_max_age) {
             $criteria[] = [
-                'label' => 'Age (' . $viewer->pref_min_age . '-' . $viewer->pref_max_age . ')',
+                'label' => 'Age ('.$viewer->pref_min_age.'-'.$viewer->pref_max_age.')',
                 'weight' => 20,
                 'matched' => $this->age >= $viewer->pref_min_age && $this->age <= $viewer->pref_max_age,
             ];
@@ -451,7 +454,7 @@ class NikahProfile extends Model
         // City match
         if ($viewer->pref_city) {
             $criteria[] = [
-                'label' => 'City (' . $viewer->pref_city . ')',
+                'label' => 'City ('.$viewer->pref_city.')',
                 'weight' => 15,
                 'matched' => strtolower($this->city) === strtolower($viewer->pref_city),
             ];
@@ -460,10 +463,10 @@ class NikahProfile extends Model
         // Sect match
         // pref_sect / pref_marital_status may list several values, or "Any"
         // (see NikahOptions::prefList) — "Any" adds no criterion.
-        $prefSects = \App\Support\NikahOptions::prefList($viewer->pref_sect);
+        $prefSects = NikahOptions::prefList($viewer->pref_sect);
         if ($prefSects) {
             $criteria[] = [
-                'label' => 'Sect (' . implode(', ', $prefSects) . ')',
+                'label' => 'Sect ('.implode(', ', $prefSects).')',
                 'weight' => 15,
                 'matched' => in_array(strtolower($this->sect ?? ''), array_map('strtolower', $prefSects), true),
             ];
@@ -472,14 +475,14 @@ class NikahProfile extends Model
         // Education match
         if ($viewer->pref_education) {
             $criteria[] = [
-                'label' => 'Education (' . $viewer->pref_education . ')',
+                'label' => 'Education ('.$viewer->pref_education.')',
                 'weight' => 10,
                 'matched' => str_contains(strtolower($this->education ?? ''), strtolower($viewer->pref_education)),
             ];
         }
 
         // Marital status match
-        $prefMarital = \App\Support\NikahOptions::prefList($viewer->pref_marital_status);
+        $prefMarital = NikahOptions::prefList($viewer->pref_marital_status);
         if ($prefMarital) {
             $criteria[] = [
                 'label' => 'Marital status',
@@ -526,13 +529,14 @@ class NikahProfile extends Model
         // Ethnicity is no longer asked or matched on (owner, 12 Dec 2026).
 
         $total = array_sum(array_column($criteria, 'weight'));
-        $score = array_sum(array_map(fn($c) => $c['matched'] ? $c['weight'] : 0, $criteria));
+        $score = array_sum(array_map(fn ($c) => $c['matched'] ? $c['weight'] : 0, $criteria));
 
         return [
             'percentage' => $total === 0 ? 0 : (int) round(($score / $total) * 100),
             'criteria' => $criteria,
         ];
     }
+
     public function savedProfiles()
     {
         return $this->hasMany(NikahSavedProfile::class, 'nikah_profile_id');
@@ -547,12 +551,13 @@ class NikahProfile extends Model
     {
         return $this->hasMany(NikahBlock::class, 'blocker_profile_id');
     }
+
     public function photos()
     {
-        return $this->hasMany(\App\Models\NikahPhoto::class)->orderBy('order');
+        return $this->hasMany(NikahPhoto::class)->orderBy('order');
     }
 
-    public function primaryPhoto(): ?\App\Models\NikahPhoto
+    public function primaryPhoto(): ?NikahPhoto
     {
         return $this->photos()->where('is_primary', true)->first()
             ?? $this->photos()->first();
@@ -575,13 +580,18 @@ class NikahProfile extends Model
     // excludes CNIC, guardian contact, and payment info — those stay
     // internal. Missing fields render as ***** rather than being dropped, so
     // the card keeps its shape wherever it's pasted.
-    public function shareSummary(): string
+    //
+    // $withPublicLink false (14 Dec 2026): a member sharing SOMEONE ELSE's
+    // profile (an interest they received) must not hand out that person's
+    // personal link, which opens even a private profile. They get the
+    // profile number and the Sallaamti nikah page instead.
+    public function shareSummary(bool $withPublicLink = true): string
     {
         $field = fn ($value) => filled($value) ? $value : '*****';
 
         $lines = [
             '💍 *Sallaamti Nikah Profile* 💍',
-            '🆔 Profile #' . $this->id,
+            '🆔 Profile #'.$this->id,
             // Prominent either way — whoever receives this card on WhatsApp
             // should immediately know whether Sallaamti has verified this
             // profile or not, not have to ask.
@@ -589,21 +599,21 @@ class NikahProfile extends Model
                 ? '✅✅ *VERIFIED PROFILE* ✅✅'
                 : '⚠️ *Not Yet Verified*',
             '',
-            '⚧ Gender: ' . $field($this->user?->gender ? ucfirst($this->user->gender) : null),
-            '👤 Age: ' . $field($this->age),
-            '📏 Height: ' . $field($this->height),
-            '💑 Marital Status: ' . $field(\App\Support\NikahOptions::MARITAL_STATUSES[$this->marital_status] ?? ($this->marital_status ? ucfirst(str_replace('_', ' ', $this->marital_status)) : null)),
-            '🕌 Sect: ' . $field($this->sect),
-            '🎓 Education: ' . $field($this->education),
-            '💼 Profession: ' . $field($this->profession),
-            '🏙️ City: ' . $field($this->city) . ($this->state ? ', ' . $this->state : '') . ($this->country ? ', ' . $this->country : ''),
-            '👪 Family Type: ' . $field($this->family_type),
-            '🪪 Caste: ' . $field($this->caste),
-            '🗣️ Languages: ' . $field($this->language),
-            '🙏 Prayer: ' . $field($this->prayer_frequency ? ucfirst($this->prayer_frequency) : null),
-            '🧕 Hijab/Beard: ' . $field($this->hijab_or_beard ? ucfirst($this->hijab_or_beard) : null),
-            '🚭 Smoking: ' . $field($this->smokes ? ucfirst($this->smokes) : null),
-            '🍽️ Diet: ' . $field($this->diet ? ucfirst(str_replace('_', ' ', $this->diet)) : null),
+            '⚧ Gender: '.$field($this->user?->gender ? ucfirst($this->user->gender) : null),
+            '👤 Age: '.$field($this->age),
+            '📏 Height: '.$field(NikahOptions::heightLabel($this->height)),
+            '💑 Marital Status: '.$field(NikahOptions::MARITAL_STATUSES[$this->marital_status] ?? ($this->marital_status ? ucfirst(str_replace('_', ' ', $this->marital_status)) : null)),
+            '🕌 Sect: '.$field($this->sect),
+            '🎓 Education: '.$field($this->education),
+            '💼 Profession: '.$field($this->profession),
+            '🏙️ City: '.$field($this->city).($this->state ? ', '.$this->state : '').($this->country ? ', '.$this->country : ''),
+            '👪 Family Type: '.$field($this->family_type),
+            '🪪 Caste: '.$field($this->caste),
+            '🗣️ Languages: '.$field($this->language),
+            '🙏 Prayer: '.$field($this->prayer_frequency ? ucfirst($this->prayer_frequency) : null),
+            '🧕 Hijab/Beard: '.$field($this->hijab_or_beard ? ucfirst($this->hijab_or_beard) : null),
+            '🚭 Smoking: '.$field($this->smokes ? ucfirst($this->smokes) : null),
+            '🍽️ Diet: '.$field($this->diet ? ucfirst(str_replace('_', ' ', $this->diet)) : null),
             '',
             '📝 *About:*',
             $field($this->about),
@@ -616,27 +626,28 @@ class NikahProfile extends Model
         // empty "Partner Preferences" block with every line reading *****
         // would just be noise on an otherwise real profile card.
         $preferences = array_filter([
-            $this->pref_min_age || $this->pref_max_age ? 'Age: ' . ($this->pref_min_age ?: 'any') . '–' . ($this->pref_max_age ?: 'any') : null,
-            $this->pref_city ? 'City: ' . $this->pref_city : null,
-            $this->pref_sect ? 'Sect: ' . implode(', ', \App\Support\NikahOptions::prefList($this->pref_sect) ?: ['Any']) : null,
-            $this->pref_education ? 'Education: ' . $this->pref_education : null,
-            $this->pref_marital_status ? 'Marital Status: ' . implode(', ', array_map(fn ($v) => \App\Support\NikahOptions::MARITAL_STATUSES[$v] ?? $v, \App\Support\NikahOptions::prefList($this->pref_marital_status)) ?: ['Any']) : null,
-            $this->pref_income ? 'Income: ' . $this->pref_income : null,
-            $this->pref_other ? 'Other: ' . $this->pref_other : null,
+            $this->pref_min_age || $this->pref_max_age ? 'Age: '.($this->pref_min_age ?: 'any').'–'.($this->pref_max_age ?: 'any') : null,
+            $this->pref_city ? 'City: '.$this->pref_city : null,
+            $this->pref_sect ? 'Sect: '.implode(', ', NikahOptions::prefList($this->pref_sect) ?: ['Any']) : null,
+            $this->pref_education ? 'Education: '.$this->pref_education : null,
+            $this->pref_marital_status ? 'Marital Status: '.implode(', ', array_map(fn ($v) => NikahOptions::MARITAL_STATUSES[$v] ?? $v, NikahOptions::prefList($this->pref_marital_status)) ?: ['Any']) : null,
+            $this->pref_income ? 'Income: '.$this->pref_income : null,
+            $this->pref_other ? 'Other: '.$this->pref_other : null,
         ]);
 
         if ($preferences) {
             $lines[] = '';
             $lines[] = '🎯 *Partner Preferences:*';
             foreach ($preferences as $line) {
-                $lines[] = '• ' . $line;
+                $lines[] = '• '.$line;
             }
         }
 
         $lines = array_merge($lines, [
             '',
-            '👀 View full profile & show interest:',
-            route('nikah.public-view', $this->public_token),
+            ...($withPublicLink
+                ? ['👀 View full profile & show interest:', route('nikah.public-view', $this->public_token)]
+                : ['👀 Search Profile #'.$this->id.' on Sallaamti:', route('nikah.landing')]),
             '',
             '✨ Register or log in free on Sallaamti.com to connect directly.',
         ]);
@@ -690,7 +701,7 @@ class NikahProfile extends Model
     {
         $fields = array_column($this->trackedCompletenessFields(), 'value');
 
-        $filled = count(array_filter($fields, fn($v) => !empty($v)));
+        $filled = count(array_filter($fields, fn ($v) => ! empty($v)));
         $total = count($fields);
 
         return (int) round(($filled / $total) * 100);
@@ -702,8 +713,8 @@ class NikahProfile extends Model
     public function missingFields(): array
     {
         return collect($this->trackedCompletenessFields())
-            ->filter(fn($field) => empty($field['value']))
-            ->map(fn($field, $label) => ['label' => $label, 'anchor' => $field['anchor']])
+            ->filter(fn ($field) => empty($field['value']))
+            ->map(fn ($field, $label) => ['label' => $label, 'anchor' => $field['anchor']])
             ->values()
             ->all();
     }

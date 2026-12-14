@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\NikahBlock;
+use App\Models\NikahInterest;
 use App\Models\NikahProfile;
 use App\Models\NikahProfileView;
 use App\Models\NikahSavedProfile;
@@ -17,16 +18,18 @@ class NikahBrowseController extends Controller
     // anything to an API client) instead of a redirect response.
     private function browsingBlockedResponse(?NikahProfile $myProfile): ?JsonResponse
     {
-        if (!$myProfile) {
+        if (! $myProfile) {
             return response()->json(['code' => 'no_profile', 'message' => __('db.Create your Nikah profile first to explore matches.')], 409);
         }
         if ($myProfile->payment_status !== 'confirmed') {
             $fee = $myProfile->applicableVerificationFee();
+
             return response()->json(['code' => 'payment_required', 'message' => __("db.A small step that protects everyone\n\nWe're Pakistan's first Islamic matrimonial platform — built so families can trust every profile they see. The one-time Rs. :amount verification fee keeps this space free of fake entries and casual browsing, reserved only for those truly serious about Nikah.", ['amount' => number_format($fee)])], 402);
         }
         if ($myProfile->verification_status !== 'verified') {
             return response()->json(['code' => 'pending_verification', 'message' => __('db.Your profile is still awaiting verification by our team.')], 403);
         }
+
         return null;
     }
 
@@ -34,7 +37,7 @@ class NikahBrowseController extends Controller
     {
         $user = $request->user();
 
-        if (!$user->gender) {
+        if (! $user->gender) {
             return response()->json(['code' => 'gender_required', 'message' => __('db.Please select your gender on your profile first.')], 409);
         }
 
@@ -60,7 +63,7 @@ class NikahBrowseController extends Controller
 
         foreach (['city', 'sect', 'education', 'ethnicity', 'language', 'family_type'] as $field) {
             if ($request->filled($field)) {
-                $query->where($field, 'like', '%' . $request->$field . '%');
+                $query->where($field, 'like', '%'.$request->$field.'%');
             }
         }
         if ($request->filled('state')) {
@@ -95,6 +98,7 @@ class NikahBrowseController extends Controller
             ? $profiles->map(function ($profile) use ($myProfile) {
                 $breakdown = $profile->matchBreakdownWith($myProfile);
                 $profile->match_percentage = $breakdown['percentage'];
+
                 return $profile;
             })->sortByDesc('match_percentage')->values()
             : $profiles;
@@ -125,7 +129,7 @@ class NikahBrowseController extends Controller
 
         abort_if(NikahBlock::existsBetween($myProfile->id, $profile->id), 404, __('db.This profile is no longer available to you.'));
 
-        $interest = \App\Models\NikahInterest::where(function ($q) use ($myProfile, $profile) {
+        $interest = NikahInterest::where(function ($q) use ($myProfile, $profile) {
             $q->where('sender_profile_id', $myProfile->id)->where('receiver_profile_id', $profile->id);
         })->orWhere(function ($q) use ($myProfile, $profile) {
             $q->where('receiver_profile_id', $myProfile->id)->where('sender_profile_id', $profile->id);
@@ -154,6 +158,9 @@ class NikahBrowseController extends Controller
             // gate resources/views/nikah/profile-view.blade.php uses.
             'interest_id' => $interest?->id,
             'has_accepted_interest' => $hasAcceptedInterest,
+            // 14 Dec 2026: copy/share this profile (WhatsApp etc.). Text only,
+            // no name, photo or contact, and no personal link (see shareSummary()).
+            'share_text' => $profile->shareSummary(withPublicLink: false),
             'contact' => $hasAcceptedInterest ? [
                 'guardian_name' => $profile->guardian_name,
                 'guardian_relation' => $profile->guardian_relation,
@@ -182,6 +189,7 @@ class NikahBrowseController extends Controller
             ->get()
             ->map(function ($profile) use ($myProfile) {
                 $profile->match_percentage = $profile->matchBreakdownWith($myProfile)['percentage'];
+
                 return $profile;
             });
 
@@ -215,6 +223,7 @@ class NikahBrowseController extends Controller
                 $card = $this->cardPayload($view->viewer, $sentInterestIds, $savedIds);
                 $card['view_count'] = $view->view_count;
                 $card['last_viewed_at'] = $view->last_viewed_at?->toIso8601String();
+
                 return $card;
             }),
         ]);
@@ -230,10 +239,12 @@ class NikahBrowseController extends Controller
 
         if ($existing) {
             $existing->delete();
+
             return response()->json(['saved' => false]);
         }
 
         NikahSavedProfile::create(['nikah_profile_id' => $myProfile->id, 'saved_profile_id' => $profile->id]);
+
         return response()->json(['saved' => true]);
     }
 
@@ -274,6 +285,14 @@ class NikahBrowseController extends Controller
             $data['prayer_frequency'] = $profile->prayer_frequency;
             $data['hijab_or_beard'] = $profile->hijab_or_beard;
             $data['diet'] = $profile->diet;
+            // The whole profile, so a member who received an interest can decide
+            // without asking (14 Dec 2026). Still no name, CNIC or guardian contact.
+            $data['smokes'] = $profile->smokes;
+            $data['caste'] = $profile->caste;
+            $data['has_children'] = $profile->has_children;
+            $data['children_count'] = $profile->children_count;
+            $data['living_situation'] = $profile->living_situation;
+            $data['state'] = $profile->state;
         }
 
         return $data;

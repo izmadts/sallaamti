@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Concerns;
 use App\Models\NikahBlock;
 use App\Models\NikahProfile;
 use App\Models\User;
+use App\Support\NikahPhotoAccess;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -32,6 +33,7 @@ trait AuthorizesNikahFileAccess
 
         if (in_array($type, ['cnic_front_image', 'cnic_back_image', 'payment_screenshot'])) {
             abort_unless((int) $profile->user_id === (int) $user->id, 403);
+
             return Storage::disk('private')->response($path);
         }
 
@@ -49,11 +51,11 @@ trait AuthorizesNikahFileAccess
             ->exists()
             ||
             $profile->sentInterests()
-            ->where('receiver_profile_id', $myProfile->id)
-            ->where('status', 'accepted')
-            ->exists();
+                ->where('receiver_profile_id', $myProfile->id)
+                ->where('status', 'accepted')
+                ->exists();
 
-        abort_unless($hasAcceptedInterest, 403);
+        abort_unless($hasAcceptedInterest || NikahPhotoAccess::sentInterestShowsPhoto($profile, $myProfile), 403);
 
         return Storage::disk('private')->response($path);
     }

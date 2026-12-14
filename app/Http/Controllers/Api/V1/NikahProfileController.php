@@ -53,14 +53,14 @@ class NikahProfileController extends Controller
 
     private function fieldLabel(string $field): string
     {
-        return __('db.' . (self::FIELD_LABELS[$field] ?? $field));
+        return __('db.'.(self::FIELD_LABELS[$field] ?? $field));
     }
 
     public function show(Request $request): JsonResponse
     {
         $profile = $request->user()->nikahProfile;
 
-        if (!$profile) {
+        if (! $profile) {
             return response()->json(['has_profile' => false]);
         }
 
@@ -74,7 +74,7 @@ class NikahProfileController extends Controller
                 'payment_confirmed_at' => now(),
                 'payment_rejection_reason' => null,
                 'fee_waived' => true,
-                'fee_waived_reason' => !setting('nikah_payment_required', true) ? 'Payment disabled site-wide' : 'Marital status discount (100%)',
+                'fee_waived_reason' => ! setting('nikah_payment_required', true) ? 'Payment disabled site-wide' : 'Marital status discount (100%)',
             ]);
         }
 
@@ -86,7 +86,7 @@ class NikahProfileController extends Controller
         $user = $request->user();
         $profile = $user->nikahProfile;
 
-        if (!$profile) {
+        if (! $profile) {
             $missing = array_diff(self::CREATION_REQUIRED, array_keys(array_filter($request->all())));
             if ($missing) {
                 throw ValidationException::withMessages(
@@ -164,7 +164,7 @@ class NikahProfileController extends Controller
             throw ValidationException::withMessages(['photo' => __('db.Sorry, we could not save your uploaded photo — please try again in a moment.')]);
         }
 
-        if (!$profile) {
+        if (! $profile) {
             $validated['user_id'] = $user->id;
             $validated['public_token'] = Str::random(32);
             $validated['payment_amount'] = NikahProfile::feeForMaritalStatus($validated['marital_status'] ?? null, $user->gender, $validated['city'] ?? null);
@@ -174,7 +174,7 @@ class NikahProfileController extends Controller
                 $profile->update(['payment_deadline_at' => now()->addDays(7)]);
             }
 
-            if (!$user->city && !empty($validated['city'])) {
+            if (! $user->city && ! empty($validated['city'])) {
                 $user->update(['city' => $validated['city']]);
             }
         } else {
@@ -195,7 +195,7 @@ class NikahProfileController extends Controller
     {
         $profile = $request->user()->nikahProfile;
 
-        if (!$profile) {
+        if (! $profile) {
             throw ValidationException::withMessages(['profile' => __('db.Create your profile first.')]);
         }
 
@@ -204,7 +204,7 @@ class NikahProfileController extends Controller
         // be re-reached and re-submitted any number of times — the
         // timestamp guard keeps a repeat tap from sending a duplicate
         // CompleteRegistration for the same profile.
-        if (!$profile->registration_conversion_sent_at) {
+        if (! $profile->registration_conversion_sent_at) {
             $profile->update(['registration_conversion_sent_at' => now()]);
             app(MetaConversionsApi::class)->send('CompleteRegistration', $request->user(), ['content_name' => 'nikah_profile'], $request);
         }
@@ -229,7 +229,7 @@ class NikahProfileController extends Controller
         abort_if($profile->isSuspended(), 403, __('db.Your profile has been suspended by our moderation team. Please contact support.'));
         abort_unless($profile->payment_deadline_at, 422, __('db.This profile was never on a payment deadline.'));
 
-        if (!$profile->canExtendPaymentDeadline()) {
+        if (! $profile->canExtendPaymentDeadline()) {
             throw ValidationException::withMessages([
                 'extend' => __('db.You\'ve used all :count self-service extensions. Please contact us on WhatsApp to reactivate your profile.', ['count' => NikahProfile::MAX_PAYMENT_DEADLINE_EXTENSIONS]),
             ]);
@@ -241,10 +241,10 @@ class NikahProfileController extends Controller
     }
 
     /**
-     * @param bool|null $sharedWizard Whether the calling app shows the shared
-     *        wizard; null reads it from this request's X-App-Build. Older
-     *        builds' dropdowns break on a value they don't list, so they get
-     *        Khula as Divorced and a single preferred marital status.
+     * @param  bool|null  $sharedWizard  Whether the calling app shows the shared
+     *                                   wizard; null reads it from this request's X-App-Build. Older
+     *                                   builds' dropdowns break on a value they don't list, so they get
+     *                                   Khula as Divorced and a single preferred marital status.
      */
     public function profilePayload(NikahProfile $profile, ?bool $sharedWizard = null): array
     {
@@ -339,6 +339,12 @@ class NikahProfileController extends Controller
             'pref_other' => $profile->pref_other,
             'completeness_percentage' => $profile->completenessPercentage(),
             'can_browse' => $profile->payment_status === 'confirmed' && $profile->verification_status === 'verified',
+            // "Share my profile" (14 Dec 2026): text plus the member's own
+            // personal link, like the web's Share My Profile box, and only
+            // when that box shows (verified, active, not suspended).
+            'share_text' => $profile->verification_status === 'verified' && $profile->is_active && ! $profile->isSuspended() && $profile->public_token
+                ? $profile->shareSummary()
+                : null,
         ];
     }
 }

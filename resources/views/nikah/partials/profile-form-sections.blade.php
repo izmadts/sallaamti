@@ -313,8 +313,8 @@
     </div>
     <div class="mt-4 flex items-center gap-2">
         <input type="checkbox" id="allow_photo_sharing" name="allow_photo_sharing" value="1" {{ old('allow_photo_sharing', $profile->allow_photo_sharing) ? 'checked' : '' }} class="rounded"
-            title="{{ __('db.Your photo stays private until both sides accept interest in each other. This just decides what happens after that.') }}">
-        <x-input-label for="allow_photo_sharing" :value="__('db.Allow my photo to be shared with a match after mutual interest is accepted')" />
+            title="{{ __('db.Your photo is never shown in search. With this on, the person you send interest to can see it while deciding, and a match can see it once interest is accepted.') }}">
+        <x-input-label for="allow_photo_sharing" :value="__('db.Show my photo to people I send interest to, and to matches after interest is accepted')" />
     </div>
     <div class="mt-4">
         @php $vis = old('visibility', $profile->visibility); @endphp
