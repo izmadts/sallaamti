@@ -6,6 +6,7 @@ use App\Services\FamilyAccounts;
 use App\Support\NikahOptions;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class NikahProfile extends Model
 {
@@ -111,6 +112,8 @@ class NikahProfile extends Model
             'guardian_verified_at' => 'datetime',
             'last_active_at' => 'datetime',
             'payment_confirmed_at' => 'datetime',
+            'payment_submitted_at' => 'datetime',
+            'payment_submitted_by' => 'integer',
             'payment_conversion_sent_at' => 'datetime',
             'payment_conversion_browser_at' => 'datetime',
             'meta_attribution' => 'array',
@@ -272,6 +275,20 @@ class NikahProfile extends Model
             if ($profile->isDirty('date_of_birth') && $profile->date_of_birth) {
                 $profile->age = $profile->date_of_birth->age;
             }
+
+            // Every way a fee receipt arrives (member app, website, NC app,
+            // admin wizard) goes through here: remember who uploaded it and
+            // a fingerprint of the picture (owner, 20 Dec 2026, anti-fraud).
+            if ($profile->isDirty('payment_screenshot') && $profile->payment_screenshot) {
+                $uploader = auth()->id();
+                $profile->payment_submitted_by = ($uploader && (int) $uploader !== (int) $profile->user_id) ? $uploader : null;
+                $profile->payment_submitted_at = now();
+                $profile->payment_screenshot_hash = rescue(
+                    fn () => hash('sha256', (string) Storage::disk('private')->get($profile->payment_screenshot)),
+                    null,
+                    false
+                );
+            }
         });
 
         // Keep the matching lead's status in step (owner, 12 Nov 2026):
@@ -295,6 +312,38 @@ class NikahProfile extends Model
     // Null for a self-registered profile — set only when staff (admin or
     // matchmaker) entered it on the member's behalf via the walk-in
     // wizard. See Admin\NikahProfileWizardController::finalize().
+    // Staff member who uploaded the fee receipt for the client (null when
+    // the member uploaded it themselves).
+    public function paymentSubmittedBy()
+    {
+        return $this->belongsTo(User::class, 'payment_submitted_by');
+    }
+
+    /**
+     * Other profiles whose fee receipt has the same transaction ID or the very
+     * same picture: admin is warned before confirming (owner, 20 Dec 2026).
+     */
+    public function duplicatePaymentProfiles()
+    {
+        $ref = trim((string) $this->payment_reference);
+        $hash = $this->payment_screenshot_hash;
+        if ($ref === '' && ! $hash) {
+            return collect();
+        }
+
+        return static::where('id', '!=', $this->id)
+            ->whereIn('payment_status', ['submitted', 'confirmed'])
+            ->where(function ($q) use ($ref, $hash) {
+                if ($ref !== '') {
+                    $q->orWhereRaw('LOWER(TRIM(payment_reference)) = ?', [mb_strtolower($ref)]);
+                }
+                if ($hash) {
+                    $q->orWhere('payment_screenshot_hash', $hash);
+                }
+            })
+            ->get(['id', 'user_id', 'payment_reference', 'payment_status', 'payment_screenshot_hash']);
+    }
+
     public function createdBy()
     {
         return $this->belongsTo(User::class, 'created_by');

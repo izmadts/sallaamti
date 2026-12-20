@@ -27,6 +27,21 @@
                             @if ($profile->payment_reference)
                             <p class="text-sm text-gray-500">Reference: {{ $profile->payment_reference }}</p>
                             @endif
+                            {{-- Anti-fraud (owner, 20 Dec 2026): who uploaded it, and the same receipt elsewhere. --}}
+                            @if ($profile->paymentSubmittedBy)
+                            <p class="text-sm mt-1"><span class="font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">📱 Uploaded by {{ $profile->paymentSubmittedBy->name }}{{ \App\Support\CustomerService::isCsr($profile->paymentSubmittedBy) ? ' (Customer Service)' : '' }}</span>
+                                <span class="text-xs text-gray-400">{{ $profile->payment_submitted_at?->timezone('Asia/Karachi')->format('d M, g:i a') }} · earns the commission once you confirm</span></p>
+                            @else
+                            <p class="text-xs text-gray-400 mt-1">Uploaded by the member{{ $profile->payment_submitted_at ? ' · '.$profile->payment_submitted_at->timezone('Asia/Karachi')->format('d M, g:i a') : '' }}</p>
+                            @endif
+                            @php $dupes = $profile->duplicatePaymentProfiles(); @endphp
+                            @if ($dupes->isNotEmpty())
+                            <div class="mt-2 p-2 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">
+                                ⚠️ Same receipt or transaction ID already used on profile
+                                @foreach ($dupes as $d)<strong>#{{ $d->id }}</strong> ({{ $d->payment_status }})@if (! $loop->last), @endif @endforeach.
+                                Check the account statement before confirming. Bulk confirm skips this one.
+                            </div>
+                            @endif
                         </div>
                     </div>
                     <span class="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full">Submitted</span>

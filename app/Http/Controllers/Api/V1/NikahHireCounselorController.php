@@ -5,12 +5,14 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\Lead;
 use App\Models\LeadClientMessage;
+use App\Models\LeadMessageReport;
 use App\Models\MatchmakerApplication;
 use App\Models\MatchmakingTimelineEvent;
 use App\Models\NikahPackage;
 use App\Models\User;
 use App\Notifications\LeadClientMessageReceived;
 use App\Notifications\MatchmakerClientHired;
+use App\Notifications\NewLeadMessageReportFiled;
 use App\Notifications\NewPackagePaymentSubmitted;
 use App\Services\ImageOptimizer;
 use Illuminate\Http\JsonResponse;
@@ -28,6 +30,7 @@ class NikahHireCounselorController extends Controller
     {
         $profile = $request->user()->nikahProfile;
         abort_unless($profile, 409, __('db.Create your Nikah profile first.'));
+
         return $profile;
     }
 
@@ -36,26 +39,43 @@ class NikahHireCounselorController extends Controller
         $city = trim((string) $request->query('city', ''));
         $gender = $request->query('gender');
 
-        $applications = MatchmakerApplication::where('status', 'certified')
+        $rows = MatchmakerApplication::where('status', 'certified')
             ->with('user')
             ->get()
             ->filter(fn (MatchmakerApplication $app) => $app->user && $app->user->hasRole('matchmaker'))
-            ->when($city !== '', fn ($apps) => $apps->filter(
-                fn (MatchmakerApplication $app) => $app->user->city && str_contains(strtolower($app->user->city), strtolower($city))
+            ->map(fn (MatchmakerApplication $app) => ['user' => $app->user, 'tier' => $app->level]);
+
+        // Customer service staff (CSR, owner 20 Dec 2026) are listed too, with
+        // a "Customer Service" tag, without needing a counselor application.
+        $csrs = rescue(fn () => User::role('matchmaker')->permission('verification-fee.manage')->get(), collect(), false);
+        $csrIds = $csrs->pluck('id')->all();
+        $known = $rows->pluck('user.id')->all();
+        foreach ($csrs as $csr) {
+            if (! in_array($csr->id, $known, true)) {
+                $rows->push(['user' => $csr, 'tier' => null]);
+            }
+        }
+
+        $rows = $rows
+            ->when($city !== '', fn ($all) => $all->filter(
+                fn ($row) => $row['user']->city && str_contains(strtolower($row['user']->city), strtolower($city))
             ))
-            ->when(in_array($gender, ['male', 'female'], true), fn ($apps) => $apps->filter(
-                fn (MatchmakerApplication $app) => $app->user->gender === $gender
-            ));
+            ->when(in_array($gender, ['male', 'female'], true), fn ($all) => $all->filter(
+                fn ($row) => $row['user']->gender === $gender
+            ))
+            // Customer service first: they answer the quickest.
+            ->sortByDesc(fn ($row) => in_array($row['user']->id, $csrIds, true));
 
         return response()->json([
-            'counselors' => $applications->map(fn (MatchmakerApplication $app) => [
-                'id' => $app->user->id,
-                'name' => $app->user->name,
-                'avatar' => $app->user->apiAvatarUrl(),
-                'bio' => $app->user->counselor_bio,
-                'tier' => $app->level,
-                'city' => $app->user->city,
-                'gender' => $app->user->gender,
+            'counselors' => $rows->map(fn ($row) => [
+                'id' => $row['user']->id,
+                'name' => $row['user']->name,
+                'avatar' => $row['user']->apiAvatarUrl(),
+                'bio' => $row['user']->counselor_bio,
+                'tier' => $row['tier'],
+                'city' => $row['user']->city,
+                'gender' => $row['user']->gender,
+                'is_customer_service' => in_array($row['user']->id, $csrIds, true),
             ])->values(),
         ]);
     }
@@ -100,7 +120,7 @@ class NikahHireCounselorController extends Controller
         try {
             $counselor->notify(new MatchmakerClientHired($lead));
         } catch (\Throwable $e) {
-            \Log::error('MatchmakerClientHired notification failed: ' . $e->getMessage());
+            \Log::error('MatchmakerClientHired notification failed: '.$e->getMessage());
         }
 
         return response()->json(['lead' => $this->leadPayload($lead)], 201);
@@ -225,7 +245,7 @@ class NikahHireCounselorController extends Controller
             try {
                 $admin->notify(new NewPackagePaymentSubmitted($lead));
             } catch (\Throwable $e) {
-                \Log::error('NewPackagePaymentSubmitted notification failed: ' . $e->getMessage());
+                \Log::error('NewPackagePaymentSubmitted notification failed: '.$e->getMessage());
             }
         });
 
@@ -284,7 +304,7 @@ class NikahHireCounselorController extends Controller
             try {
                 $recipient->notify(new LeadClientMessageReceived($message));
             } catch (\Throwable $e) {
-                \Log::error('LeadClientMessageReceived notification failed: ' . $e->getMessage());
+                \Log::error('LeadClientMessageReceived notification failed: '.$e->getMessage());
             }
         }
 
@@ -321,13 +341,13 @@ class NikahHireCounselorController extends Controller
 
         $messageId = null;
         if ($request->filled('lead_client_message_id')) {
-            $message = \App\Models\LeadClientMessage::find($validated['lead_client_message_id']);
+            $message = LeadClientMessage::find($validated['lead_client_message_id']);
             if ($message && (int) $message->lead_id === (int) $lead->id) {
                 $messageId = $message->id;
             }
         }
 
-        $report = \App\Models\LeadMessageReport::create([
+        $report = LeadMessageReport::create([
             'lead_id' => $lead->id,
             'reporter_user_id' => $request->user()->id,
             'reported_user_id' => $reportedId,
@@ -338,9 +358,9 @@ class NikahHireCounselorController extends Controller
 
         User::role('admin')->each(function ($admin) use ($report) {
             try {
-                $admin->notify(new \App\Notifications\NewLeadMessageReportFiled($report));
+                $admin->notify(new NewLeadMessageReportFiled($report));
             } catch (\Throwable $e) {
-                \Log::error('NewLeadMessageReportFiled notification failed: ' . $e->getMessage());
+                \Log::error('NewLeadMessageReportFiled notification failed: '.$e->getMessage());
             }
         });
 

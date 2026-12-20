@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1\Matchmaker;
 
+use App\Http\Controllers\Api\V1\NikahProfileController;
 use App\Http\Controllers\Auth\Concerns\RegistersMinimalUsers;
 use App\Http\Controllers\Concerns\SubmitsNikahPayment;
 use App\Http\Controllers\Concerns\ValidatesNikahProfile;
@@ -10,6 +11,7 @@ use App\Models\Lead;
 use App\Models\MatchmakingTimelineEvent;
 use App\Models\NikahProfile;
 use App\Services\ImageOptimizer;
+use App\Support\CustomerService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -23,7 +25,7 @@ use Illuminate\Validation\ValidationException;
 // screens either way.
 class ClientProfileController extends Controller
 {
-    use ValidatesNikahProfile, RegistersMinimalUsers, SubmitsNikahPayment;
+    use RegistersMinimalUsers, SubmitsNikahPayment, ValidatesNikahProfile;
 
     // Guardian moved to step 3 of the shared wizard (12 Dec 2026).
     private const CREATION_REQUIRED = ['date_of_birth', 'city'];
@@ -58,7 +60,7 @@ class ClientProfileController extends Controller
 
     private function fieldLabel(string $field): string
     {
-        return __('db.' . (self::FIELD_LABELS[$field] ?? $field));
+        return __('db.'.(self::FIELD_LABELS[$field] ?? $field));
     }
 
     private function authorizeLead(Lead $lead): void
@@ -76,7 +78,7 @@ class ClientProfileController extends Controller
 
         $profile = $lead->nikahProfile;
 
-        if (!$profile) {
+        if (! $profile) {
             return response()->json([
                 'has_profile' => false,
                 'prefill' => [
@@ -97,7 +99,7 @@ class ClientProfileController extends Controller
 
         $profile = $lead->nikahProfile;
 
-        if (!$profile) {
+        if (! $profile) {
             $missing = array_diff(self::CREATION_REQUIRED, array_keys(array_filter($request->all())));
             if (blank($request->input('identifier'))) {
                 $missing[] = 'identifier';
@@ -164,7 +166,7 @@ class ClientProfileController extends Controller
 
         $credentials = null;
 
-        if (!$profile) {
+        if (! $profile) {
             $identifier = (string) $request->input('identifier');
             $isEmail = str_contains($identifier, '@');
 
@@ -192,7 +194,7 @@ class ClientProfileController extends Controller
             $validated['payment_amount'] = NikahProfile::feeForMaritalStatus($validated['marital_status'] ?? null, $gender, $validated['city'] ?? null);
             $profile = NikahProfile::create($validated);
 
-            $lead->update(['nikah_profile_id' => $profile->id, 'status' => \App\Models\Lead::statusForLinkedProfile($profile->id)]);
+            $lead->update(['nikah_profile_id' => $profile->id, 'status' => Lead::statusForLinkedProfile($profile->id)]);
             MatchmakingTimelineEvent::log($lead, $profile, 'registration_started', 'Matchmaker started assisted registration.');
             MatchmakingTimelineEvent::log($lead, $profile, 'credentials_issued', 'Login credentials generated and shown to the Nikah Counselor for hand-off.');
 
@@ -217,20 +219,35 @@ class ClientProfileController extends Controller
 
     public function payment(Request $request, Lead $lead): JsonResponse
     {
-        abort_unless(config('services.nikah.nc_collects_verification_fee'), 403, 'The verification fee is collected by customer service, not by Nikah Counselors.');
+        $user = $request->user();
+        abort_unless(CustomerService::canCollectFee($user), 403, __('db.The verification fee is collected by customer service, not by Nikah Counselors.'));
         $this->authorizeLead($lead);
+        // Anti-fraud (owner, 20 Dec 2026): only for a client admin assigned to
+        // you, even if your role can see every lead.
+        abort_unless($user->hasRole('admin') || (int) $lead->assigned_to === (int) $user->id, 403, __('db.You can upload a receipt only for a client assigned to you.'));
 
         $profile = $lead->nikahProfile;
-        abort_unless($profile, 422, 'This client has no linked Nikah profile yet.');
-        abort_if($profile->payment_status === 'confirmed', 422, 'Payment is already confirmed for this profile.');
+        abort_unless($profile, 422, __('db.This client has no linked Nikah profile yet.'));
+        abort_if($profile->payment_status === 'confirmed', 422, __('db.Payment is already confirmed for this profile.'));
+        // A receipt already waiting for admin (e.g. the member's own) is never
+        // replaced by someone else's upload.
+        abort_if(
+            $profile->payment_status === 'submitted' && (int) $profile->payment_submitted_by !== (int) $user->id,
+            422,
+            __('db.A receipt for this client is already waiting for admin review.')
+        );
 
         $fee = $profile->applicableVerificationFee();
-        abort_if($fee <= 0, 422, 'No verification fee applies to this profile — nothing to submit.');
+        abort_if($fee <= 0, 422, __('db.No verification fee applies to this profile, nothing to submit.'));
 
         $validated = $request->validate([
             'payment_method' => ['required', 'in:jazzcash,bank_transfer,cash,whatsapp,other'],
-            'payment_reference' => ['nullable', 'string', 'max:100'],
+            // The transaction ID is how admin matches the receipt to the
+            // account statement, so it is required for JazzCash and bank.
+            'payment_reference' => ['nullable', 'required_if:payment_method,jazzcash,bank_transfer', 'string', 'max:100'],
             'payment_screenshot' => ['required', 'image', 'max:4096'],
+        ], [
+            'payment_reference.required_if' => __('db.Enter the transaction ID (TID) from the receipt.'),
         ]);
 
         $screenshotPath = ImageOptimizer::store($request->file('payment_screenshot'), 'nikah/payments', 'private');
@@ -244,6 +261,6 @@ class ClientProfileController extends Controller
 
     private function profilePayload(NikahProfile $profile): array
     {
-        return app(\App\Http\Controllers\Api\V1\NikahProfileController::class)->profilePayload($profile, $this->sharedWizard());
+        return app(NikahProfileController::class)->profilePayload($profile, $this->sharedWizard());
     }
 }

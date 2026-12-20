@@ -37,9 +37,15 @@ trait RecordsCommission
     // is the same kind of real acquisition work a walk-in represents.
     private function recordVerifiedProfileCommission(NikahProfile $profile): void
     {
-        $matchmaker = $profile->createdBy;
+        // Owner, 20 Dec 2026: whoever got the client to pay and uploaded the
+        // receipt from the NC app (a CSR or a counselor) earns it first. A
+        // receipt the member uploaded themselves leaves this null.
+        $uploader = $profile->paymentSubmittedBy;
+        $matchmaker = ($uploader && MatchmakerStageAccess::stageFor($uploader) !== null)
+            ? $uploader
+            : $profile->createdBy;
 
-        if (!$matchmaker) {
+        if (! $matchmaker) {
             $referral = MatchmakerReferral::where('referred_user_id', $profile->user_id)->first();
             $matchmaker = $referral?->counselor;
         }
@@ -50,7 +56,7 @@ trait RecordsCommission
         // Probation counselor (matchmaker_trainee) never earned anything
         // here at all. stageFor() returns non-null for any real NC stage,
         // trainee or certified alike.
-        if (!$matchmaker || MatchmakerStageAccess::stageFor($matchmaker) === null) {
+        if (! $matchmaker || MatchmakerStageAccess::stageFor($matchmaker) === null) {
             return;
         }
 
@@ -72,7 +78,7 @@ trait RecordsCommission
         $tier = $this->tierForMatchmaker($matchmaker);
         $rule = CommissionRule::findFor('verified_profile', null, $tier);
 
-        if (!$rule) {
+        if (! $rule) {
             return;
         }
 
@@ -110,7 +116,7 @@ trait RecordsCommission
         // verified-profile commission above. Reuses the same 'packages'
         // feature-matrix entry Probation unlocks elsewhere, so this can
         // never drift out of sync with what the NC app actually shows her.
-        if (!$matchmaker || $stage === null || !in_array('packages', MatchmakerStageAccess::featuresFor($stage), true) || !$lead->nikah_package_id) {
+        if (! $matchmaker || $stage === null || ! in_array('packages', MatchmakerStageAccess::featuresFor($stage), true) || ! $lead->nikah_package_id) {
             return;
         }
 
@@ -126,7 +132,7 @@ trait RecordsCommission
         $tier = $this->tierForMatchmaker($matchmaker);
         $rule = CommissionRule::findFor('package', null, $tier, $isRenewal);
 
-        if (!$rule) {
+        if (! $rule) {
             return;
         }
 
@@ -172,7 +178,7 @@ trait RecordsCommission
             ->whereIn('status', ['pending', 'approved', 'paid'])
             ->first();
 
-        if (!$entry) {
+        if (! $entry) {
             return 'none';
         }
 
@@ -195,7 +201,7 @@ trait RecordsCommission
         try {
             $matchmaker->notify(new MatchmakerCommissionEarned($entry));
         } catch (\Throwable $e) {
-            \Log::error('MatchmakerCommissionEarned notification failed: ' . $e->getMessage());
+            \Log::error('MatchmakerCommissionEarned notification failed: '.$e->getMessage());
         }
     }
 }

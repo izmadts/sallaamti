@@ -63,6 +63,9 @@ class UserResource extends JsonResource
             'nc_stage' => MatchmakerStageAccess::stageFor($this->resource),
             'nc_features' => MatchmakerStageAccess::featuresFor(MatchmakerStageAccess::stageFor($this->resource)),
             'nc_lead_cap' => MatchmakerStageAccess::leadCapFor(MatchmakerStageAccess::stageFor($this->resource)),
+            // Customer service (CSR) in the NC app: may upload a client's
+            // verification-fee receipt (owner, 20 Dec 2026).
+            'can_collect_verification_fee' => \App\Support\CustomerService::canCollectFee($this->resource),
         ];
     }
 

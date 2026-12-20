@@ -5,6 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Concerns\RecordsCommission;
 use App\Http\Controllers\Controller;
 use App\Models\NikahProfile;
+use App\Models\User;
+use App\Notifications\NewNikahProfilePendingVerification;
+use App\Notifications\NikahPaymentConfirmed;
+use App\Notifications\NikahPaymentRejected;
 use App\Services\ImageOptimizer;
 use App\Services\MetaConversionsApi;
 use Illuminate\Http\Request;
@@ -32,7 +36,6 @@ class NikahPaymentAdminController extends Controller
         app(MetaConversionsApi::class)->sendPurchase($profile);
     }
 
-
     // A profile whose verification was pulled only because its payment was
     // revoked (see reject()) goes back to the review queue once a new payment
     // is confirmed, instead of staying "rejected" with nothing left to fix.
@@ -46,7 +49,7 @@ class NikahPaymentAdminController extends Controller
 
     public function index(Request $request)
     {
-        $profiles = NikahProfile::with('user')
+        $profiles = NikahProfile::with(['user', 'paymentSubmittedBy'])
             ->where('payment_status', 'submitted')
             ->latest()
             ->paginate(10);
@@ -62,6 +65,10 @@ class NikahPaymentAdminController extends Controller
             ->where('payment_status', 'submitted')
             ->get();
 
+        // A receipt whose TID or picture is also on another profile is never
+        // bulk-confirmed: admin opens it and decides one by one (20 Dec 2026).
+        [$skipped, $profiles] = $profiles->partition(fn (NikahProfile $p) => $p->duplicatePaymentProfiles()->isNotEmpty());
+
         foreach ($profiles as $profile) {
             $profile->update(['payment_status' => 'confirmed', 'payment_confirmed_at' => now()]);
             $this->restoreVerificationAfterRepayment($profile);
@@ -69,23 +76,25 @@ class NikahPaymentAdminController extends Controller
             $this->trackPurchaseConversion($profile);
 
             try {
-                $profile->user->notify(new \App\Notifications\NikahPaymentConfirmed());
+                $profile->user->notify(new NikahPaymentConfirmed);
             } catch (\Throwable $e) {
-                \Log::error('NikahPaymentConfirmed notification failed: ' . $e->getMessage());
+                \Log::error('NikahPaymentConfirmed notification failed: '.$e->getMessage());
             }
 
             if ($profile->verification_status === 'pending') {
-                \App\Models\User::role('admin')->each(function ($admin) use ($profile) {
+                User::role('admin')->each(function ($admin) use ($profile) {
                     try {
-                        $admin->notify(new \App\Notifications\NewNikahProfilePendingVerification($profile));
+                        $admin->notify(new NewNikahProfilePendingVerification($profile));
                     } catch (\Throwable $e) {
-                        \Log::error('NewNikahProfilePendingVerification notification failed: ' . $e->getMessage());
+                        \Log::error('NewNikahProfilePendingVerification notification failed: '.$e->getMessage());
                     }
                 });
             }
         }
 
-        return back()->with('status', "{$profiles->count()} payment(s) confirmed.");
+        $back = back()->with('status', "{$profiles->count()} payment(s) confirmed.");
+
+        return $skipped->isEmpty() ? $back : $back->with('warning', 'Not confirmed, same receipt or transaction ID found on another profile: #'.$skipped->pluck('id')->implode(', #').'. Check them one by one.');
     }
 
     public function confirm(NikahProfile $profile)
@@ -106,17 +115,17 @@ class NikahPaymentAdminController extends Controller
         $this->trackPurchaseConversion($profile);
 
         try {
-            $profile->user->notify(new \App\Notifications\NikahPaymentConfirmed());
+            $profile->user->notify(new NikahPaymentConfirmed);
         } catch (\Throwable $e) {
-            \Log::error('NikahPaymentConfirmed notification failed: ' . $e->getMessage());
+            \Log::error('NikahPaymentConfirmed notification failed: '.$e->getMessage());
         }
 
         if ($profile->verification_status === 'pending') {
-            \App\Models\User::role('admin')->each(function ($admin) use ($profile) {
+            User::role('admin')->each(function ($admin) use ($profile) {
                 try {
-                    $admin->notify(new \App\Notifications\NewNikahProfilePendingVerification($profile));
+                    $admin->notify(new NewNikahProfilePendingVerification($profile));
                 } catch (\Throwable $e) {
-                    \Log::error('NewNikahProfilePendingVerification notification failed: ' . $e->getMessage());
+                    \Log::error('NewNikahProfilePendingVerification notification failed: '.$e->getMessage());
                 }
             });
         }
@@ -156,7 +165,7 @@ class NikahPaymentAdminController extends Controller
 
             $profile->moderationNotes()->create([
                 'admin_id' => auth()->id(),
-                'note' => 'Payment recorded manually by admin — received via ' . $validated['payment_method'] . '.',
+                'note' => 'Payment recorded manually by admin — received via '.$validated['payment_method'].'.',
             ]);
         });
 
@@ -166,22 +175,22 @@ class NikahPaymentAdminController extends Controller
         $this->trackPurchaseConversion($profile->fresh());
 
         try {
-            $profile->user->notify(new \App\Notifications\NikahPaymentConfirmed());
+            $profile->user->notify(new NikahPaymentConfirmed);
         } catch (\Throwable $e) {
-            \Log::error('NikahPaymentConfirmed notification failed: ' . $e->getMessage());
+            \Log::error('NikahPaymentConfirmed notification failed: '.$e->getMessage());
         }
 
         if ($profile->verification_status === 'pending') {
-            \App\Models\User::role('admin')->each(function ($admin) use ($profile) {
+            User::role('admin')->each(function ($admin) use ($profile) {
                 try {
-                    $admin->notify(new \App\Notifications\NewNikahProfilePendingVerification($profile));
+                    $admin->notify(new NewNikahProfilePendingVerification($profile));
                 } catch (\Throwable $e) {
-                    \Log::error('NewNikahProfilePendingVerification notification failed: ' . $e->getMessage());
+                    \Log::error('NewNikahProfilePendingVerification notification failed: '.$e->getMessage());
                 }
             });
         }
 
-        return back()->with('status', 'Payment recorded and confirmed for ' . ($profile->user?->name ?? 'the member') . '.');
+        return back()->with('status', 'Payment recorded and confirmed for '.($profile->user?->name ?? 'the member').'.');
     }
 
     public function reject(Request $request, NikahProfile $profile)
@@ -205,7 +214,7 @@ class NikahPaymentAdminController extends Controller
         // can't outlive its own payment.
         if ($profile->verification_status === 'verified') {
             $updates['verification_status'] = 'rejected';
-            $updates['rejection_reason'] = 'Payment confirmation was revoked: ' . $request->payment_rejection_reason;
+            $updates['rejection_reason'] = 'Payment confirmation was revoked: '.$request->payment_rejection_reason;
         }
 
         $profile->update($updates);
@@ -213,7 +222,7 @@ class NikahPaymentAdminController extends Controller
         $status = 'Payment rejected. User will need to resubmit.';
 
         if ($wasConfirmed) {
-            $commissionResult = $this->voidCommissionFor(NikahProfile::class, $profile->id, 'verified_profile', 'Payment confirmation reversed: ' . $request->payment_rejection_reason);
+            $commissionResult = $this->voidCommissionFor(NikahProfile::class, $profile->id, 'verified_profile', 'Payment confirmation reversed: '.$request->payment_rejection_reason);
 
             $status = match ($commissionResult) {
                 'voided' => 'Payment confirmation undone — the matchmaker\'s commission for it was voided too.',
@@ -223,9 +232,9 @@ class NikahPaymentAdminController extends Controller
         }
 
         try {
-            $profile->user->notify(new \App\Notifications\NikahPaymentRejected($profile));
+            $profile->user->notify(new NikahPaymentRejected($profile));
         } catch (\Throwable $e) {
-            \Log::error('NikahPaymentRejected notification failed: ' . $e->getMessage());
+            \Log::error('NikahPaymentRejected notification failed: '.$e->getMessage());
         }
 
         return back()->with('status', $status);
@@ -264,21 +273,21 @@ class NikahPaymentAdminController extends Controller
         ]);
 
         try {
-            $profile->user->notify(new \App\Notifications\NikahPaymentConfirmed());
+            $profile->user->notify(new NikahPaymentConfirmed);
         } catch (\Throwable $e) {
-            \Log::error('NikahPaymentConfirmed notification failed: ' . $e->getMessage());
+            \Log::error('NikahPaymentConfirmed notification failed: '.$e->getMessage());
         }
 
         if ($profile->verification_status === 'pending') {
-            \App\Models\User::role('admin')->each(function ($admin) use ($profile) {
+            User::role('admin')->each(function ($admin) use ($profile) {
                 try {
-                    $admin->notify(new \App\Notifications\NewNikahProfilePendingVerification($profile));
+                    $admin->notify(new NewNikahProfilePendingVerification($profile));
                 } catch (\Throwable $e) {
-                    \Log::error('NewNikahProfilePendingVerification notification failed: ' . $e->getMessage());
+                    \Log::error('NewNikahProfilePendingVerification notification failed: '.$e->getMessage());
                 }
             });
         }
 
-        return back()->with('status', 'Verification fee waived for ' . ($profile->user?->name ?? 'this member') . ' — their profile now shows as free on the app.');
+        return back()->with('status', 'Verification fee waived for '.($profile->user?->name ?? 'this member').' — their profile now shows as free on the app.');
     }
 }

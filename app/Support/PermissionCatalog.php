@@ -43,6 +43,11 @@ class PermissionCatalog
         // to actually let it reach the client. .view/.delete exist for grid
         // consistency, same precedent as 'leads' above.
         'probation-batches' => 'Probation Proposal Batch Approvals',
+        // Owner, 20 Dec 2026: the customer service role (CSR). Only ".manage"
+        // is wired: upload a client's verification-fee receipt from the NC app
+        // and show as "Customer Service" in the member app's counselor list.
+        // Confirming the payment stays with admin.
+        'verification-fee' => 'Customer Service (CSR): upload client fee receipts in the NC app',
     ];
 
     public const ACTIONS = [

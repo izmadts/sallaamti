@@ -682,6 +682,8 @@ class ClientController extends Controller
             'profile_payment_status' => $lead->nikahProfile?->payment_status,
             'profile_payment_amount' => $lead->nikahProfile?->payment_amount,
             'profile_payment_rejection_reason' => $lead->nikahProfile?->payment_rejection_reason,
+            // What customer service should collect (CSR fee upload, 20 Dec 2026).
+            'profile_verification_fee' => $lead->nikahProfile?->applicableVerificationFee(),
             'nikah_package_id' => $lead->nikah_package_id,
             'package_name' => $lead->nikahPackage?->name,
             'package_expires_at' => $lead->package_expires_at?->toDateString(),
