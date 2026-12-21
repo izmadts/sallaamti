@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Lead;
 use App\Models\NikahProfile;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -165,6 +166,85 @@ class MetaConversionsApi
         }
 
         return $eventId;
+    }
+
+    /**
+     * Conversions API for CRM (owner, 21 Dec 2026): tells Meta that a
+     * Facebook lead-form lead reached a stage in our admin ("Contacted",
+     * "Profile Created", "Verified" ...), matched by Meta's own lead id, so
+     * the ads can aim at people who go on to make a profile rather than at
+     * anyone who fills the form. Sent to the same dataset as the Pixel.
+     *
+     * @return bool true when Meta accepted the event (the caller then marks
+     *              the stage as sent); false when not configured or refused.
+     */
+    public function sendLeadStage(Lead $lead, string $stage): bool
+    {
+        $pixelId = setting('meta_pixel_id');
+        $accessToken = setting('meta_conversions_api_token');
+        $metaLeadId = preg_replace('/\D/', '', (string) $lead->meta_lead_id);
+
+        if (! $pixelId || ! $accessToken || $metaLeadId === '') {
+            return false;
+        }
+
+        $userData = ['lead_id' => (int) $metaLeadId];
+        if ($lead->email) {
+            $userData['em'] = [$this->hash($lead->email)];
+        }
+        if ($phone = $this->pakistanPhone($lead->phone)) {
+            $userData['ph'] = [$this->hash($phone)];
+        }
+
+        $payload = [
+            'data' => [[
+                'event_name' => $stage,
+                'event_time' => now()->timestamp,
+                'action_source' => 'system_generated',
+                'user_data' => $userData,
+                'custom_data' => [
+                    'event_source' => 'crm',
+                    'lead_event_source' => 'Sallaamti Admin',
+                ],
+            ]],
+            'access_token' => $accessToken,
+        ];
+
+        try {
+            $response = Http::timeout(5)->asJson()
+                ->post("https://graph.facebook.com/" . self::API_VERSION . "/{$pixelId}/events", $payload);
+
+            if ($response->failed()) {
+                Log::warning('MetaConversionsApi: CRM stage ' . $stage . ' for lead ' . $lead->id . ' failed — ' . $response->body());
+
+                return false;
+            }
+
+            return true;
+        } catch (\Throwable $e) {
+            Log::warning('MetaConversionsApi: CRM stage ' . $stage . ' for lead ' . $lead->id . ' threw — ' . $e->getMessage());
+
+            return false;
+        }
+    }
+
+    // 0300-1234567 / +92 300 1234567 / 3001234567 -> 923001234567 (E.164
+    // digits, as Meta expects before hashing). Null when too short.
+    private function pakistanPhone(?string $phone): ?string
+    {
+        $digits = preg_replace('/\D/', '', (string) $phone) ?? '';
+        $len = strlen($digits);
+        if ($len < 10) {
+            return null;
+        }
+
+        return match (true) {
+            str_starts_with($digits, '92') && $len === 12 => $digits,
+            str_starts_with($digits, '03') && $len === 11 => '92'.substr($digits, 1),
+            str_starts_with($digits, '3') && $len === 10 => '92'.$digits,
+            str_starts_with($digits, '00') => substr($digits, 2), // 0044... abroad
+            default => $digits,
+        };
     }
 
     private function hash(string $value): string

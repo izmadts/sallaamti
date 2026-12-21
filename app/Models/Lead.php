@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Services\MetaConversionsApi;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 
 class Lead extends Model
 {
@@ -39,6 +41,7 @@ class Lead extends Model
         'created_by',
         'interest',
         'origin',
+        'meta_lead_id',
     ];
 
     // What the lead is for (owner, 5 Dec 2026). [label, background, text colour]
@@ -343,6 +346,8 @@ class Lead extends Model
         }
         $this->forceFill(['status' => $status])->saveQuietly();
         MatchmakingTimelineEvent::log($this, $this->nikahProfile, 'status_changed', 'Status changed automatically to ' . self::statusLabel($status) . '.');
+        // saveQuietly() skips the saved() hook below, so report here too.
+        $this->reportStageToMeta();
 
         return true;
     }
@@ -447,6 +452,58 @@ class Lead extends Model
 
             $lead->applyAutoStatus(self::statusFromProfile($profile, $hasAccount));
         });
+
+        // A Facebook lead-form lead whose status (or Meta lead id) changed:
+        // tell Meta which stage it reached. Runs after created() above, so a
+        // lead added with its Meta id reports its stage straight away.
+        static::saved(function (Lead $lead) {
+            if ($lead->meta_lead_id && ($lead->wasRecentlyCreated || $lead->wasChanged(['status', 'meta_lead_id']))) {
+                $lead->reportStageToMeta();
+            }
+        });
+    }
+
+    // Lead status => the stage name Meta sees (Conversions API for CRM).
+    // The first stage, "Lead", is the form submission itself. Statuses not
+    // listed here (Follow-up, No WhatsApp, Closed) send nothing new.
+    public const META_CRM_STAGES = [
+        'new' => 'Lead',
+        'reached' => 'Contacted',
+        'account_registered' => 'Account Created',
+        'pending_payment' => 'Profile Created',
+        'verified' => 'Verified',
+        'not_interested' => 'Disqualified',
+        'number_not_valid' => 'Disqualified',
+    ];
+
+    // Sends the "Lead" stage (once) and the stage of the current status
+    // (once each) to Meta. A no-op for leads without a Meta lead id, and
+    // never throws: the status change itself must always go through.
+    public function reportStageToMeta(): void
+    {
+        if (! $this->meta_lead_id) {
+            return;
+        }
+
+        try {
+            $sent = (array) ($this->meta_crm_sent ?? []);
+            $stages = array_unique(array_filter(['Lead', self::META_CRM_STAGES[$this->status] ?? null]));
+            $changed = false;
+            foreach ($stages as $stage) {
+                if (isset($sent[$stage])) {
+                    continue;
+                }
+                if (app(MetaConversionsApi::class)->sendLeadStage($this, $stage)) {
+                    $sent[$stage] = now()->toDateTimeString();
+                    $changed = true;
+                }
+            }
+            if ($changed) {
+                $this->forceFill(['meta_crm_sent' => $sent])->saveQuietly();
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Lead ' . $this->id . ': Meta CRM stage not sent — ' . $e->getMessage());
+        }
     }
 
     protected function casts(): array
@@ -466,6 +523,7 @@ class Lead extends Model
             // Controller), fixed before it got the chance to do the same.
             'nikah_profile_id' => 'integer',
             'nikah_package_id' => 'integer',
+            'meta_crm_sent' => 'array',
         ];
     }
 

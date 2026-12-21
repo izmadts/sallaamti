@@ -86,6 +86,12 @@
                         </div>
                     </div>
                     <div>
+                        <x-input-label for="meta_lead_id" value="Meta Lead ID (Facebook form leads only, optional)" />
+                        <x-text-input id="meta_lead_id" name="meta_lead_id" type="text" inputmode="numeric" class="w-full mt-1" :value="old('meta_lead_id')" placeholder="e.g. 1234567890123456" />
+                        <p class="text-xs text-gray-400 mt-1">From Meta Leads Center. With it, each status this lead reaches is sent to Meta so the ads learn who makes a profile.</p>
+                        <x-input-error :messages="$errors->get('meta_lead_id')" class="mt-1" />
+                    </div>
+                    <div>
                         <x-input-label for="next_follow_up_at" value="Next Follow-up (optional)" />
                         <x-text-input id="next_follow_up_at" name="next_follow_up_at" type="date" class="w-full mt-1" :value="old('next_follow_up_at')" />
                     </div>

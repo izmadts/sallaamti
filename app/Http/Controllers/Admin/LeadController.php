@@ -237,6 +237,8 @@ class LeadController extends Controller
             'looking_for' => ['nullable', 'in:self,family_member'],
             'interest' => ['sometimes', 'required', 'in:' . implode(',', array_keys(Lead::INTERESTS))],
             'source' => ['required', 'in:facebook,instagram,whatsapp,website,phone,referral,manual,other'],
+            // Facebook lead form: Meta's lead id, for Conversions API for CRM.
+            'meta_lead_id' => ['nullable', 'regex:/^\d{8,25}$/'],
             'assigned_to' => ['nullable', 'exists:users,id'],
             'notes' => ['nullable', 'string', 'max:2000'],
             'next_follow_up_at' => ['nullable', 'date'],
@@ -348,6 +350,8 @@ class LeadController extends Controller
             'looking_for' => ['nullable', 'in:self,family_member'],
             'interest' => ['sometimes', 'required', 'in:' . implode(',', array_keys(Lead::INTERESTS))],
             'source' => ['required', 'in:facebook,instagram,whatsapp,website,phone,referral,manual,other'],
+            // Facebook lead form: Meta's lead id, for Conversions API for CRM.
+            'meta_lead_id' => ['nullable', 'regex:/^\d{8,25}$/'],
             'status' => ['required', \App\Models\Lead::statusRule()],
             'assigned_to' => ['nullable', 'exists:users,id'],
             'notes' => ['nullable', 'string', 'max:2000'],

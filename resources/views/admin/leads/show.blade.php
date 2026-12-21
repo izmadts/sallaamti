@@ -140,6 +140,14 @@
                             </div>
                         </div>
                         <div>
+                            <x-input-label for="meta_lead_id" value="Meta Lead ID (Facebook form leads only)" />
+                            <x-text-input id="meta_lead_id" name="meta_lead_id" type="text" inputmode="numeric" class="w-full mt-1" :value="old('meta_lead_id', $lead->meta_lead_id)" placeholder="e.g. 1234567890123456" />
+                            @if (!empty($lead->meta_crm_sent))
+                            <p class="text-xs text-emerald-700 mt-1">Sent to Meta: {{ implode(', ', array_keys($lead->meta_crm_sent)) }}</p>
+                            @endif
+                            <x-input-error :messages="$errors->get('meta_lead_id')" class="mt-1" />
+                        </div>
+                        <div>
                             <x-input-label for="next_follow_up_at" value="Next Follow-up" />
                             <x-text-input id="next_follow_up_at" name="next_follow_up_at" type="date" class="w-full mt-1" :value="$lead->next_follow_up_at?->toDateString()" />
                         </div>
