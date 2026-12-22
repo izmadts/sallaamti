@@ -162,7 +162,8 @@
                         </div>
                         <div>
                             <x-input-label for="next_follow_up_at" :value="__('db.Next Follow-up')" />
-                            <x-text-input id="next_follow_up_at" name="next_follow_up_at" type="date" class="w-full mt-1" :value="$lead->next_follow_up_at?->toDateString()" />
+                            <x-text-input id="next_follow_up_at" name="next_follow_up_at" type="date" class="w-full mt-1" :value="old('next_follow_up_at', $lead->next_follow_up_at?->toDateString())" />
+                            <x-input-error :messages="$errors->get('next_follow_up_at')" class="mt-1" />
                         </div>
                     </div>
                     <div>

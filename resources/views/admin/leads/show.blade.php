@@ -148,8 +148,9 @@
                             <x-input-error :messages="$errors->get('meta_lead_id')" class="mt-1" />
                         </div>
                         <div>
-                            <x-input-label for="next_follow_up_at" value="Next Follow-up" />
-                            <x-text-input id="next_follow_up_at" name="next_follow_up_at" type="date" class="w-full mt-1" :value="$lead->next_follow_up_at?->toDateString()" />
+                            <x-input-label for="next_follow_up_at" value="Next Follow-up (required when status is Follow-up)" />
+                            <x-text-input id="next_follow_up_at" name="next_follow_up_at" type="date" class="w-full mt-1" :value="old('next_follow_up_at', $lead->next_follow_up_at?->toDateString())" />
+                            <x-input-error :messages="$errors->get('next_follow_up_at')" class="mt-1" />
                         </div>
                         <div>
                             <x-input-label for="notes" value="Notes" />

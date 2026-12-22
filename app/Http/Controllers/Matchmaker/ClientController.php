@@ -201,8 +201,12 @@ class ClientController extends Controller
             'source' => ['required', 'in:facebook,instagram,whatsapp,website,phone,referral,manual,other'],
             'status' => ['required', \App\Models\Lead::statusRule()],
             'notes' => ['nullable', 'string', 'max:2000'],
-            'next_follow_up_at' => ['nullable', 'date'],
+            // Owner, 22 Dec 2026: a "Follow-up" lead must say when to call next
+            // ('contacted' is the key of the status shown as "Follow-up").
+            'next_follow_up_at' => ['nullable', 'date', 'required_if:status,contacted'],
             'assigned_to' => [$canManageTeam ? 'nullable' : 'prohibited', 'exists:users,id'],
+        ], [
+            'next_follow_up_at.required_if' => __('db.Status is Follow-up: pick the date of the next call.'),
         ]);
 
         if (!$canManageTeam || empty($validated['assigned_to'])) {

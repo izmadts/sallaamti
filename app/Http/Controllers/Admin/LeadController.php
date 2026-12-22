@@ -355,10 +355,15 @@ class LeadController extends Controller
             'status' => ['required', \App\Models\Lead::statusRule()],
             'assigned_to' => ['nullable', 'exists:users,id'],
             'notes' => ['nullable', 'string', 'max:2000'],
-            'next_follow_up_at' => ['nullable', 'date'],
+            // Owner, 22 Dec 2026: a "Follow-up" lead must say when to call
+            // next, or it never shows in "Calls Due Today" ('contacted' is the
+            // key of the status shown as "Follow-up").
+            'next_follow_up_at' => ['nullable', 'date', 'required_if:status,contacted'],
             'nikah_package_id' => ['nullable', 'exists:nikah_packages,id'],
             'package_price' => ['nullable', 'numeric', 'min:0'],
             'package_started_at' => ['nullable', 'date'],
+        ], [
+            'next_follow_up_at.required_if' => 'Status is Follow-up: pick the date of the next call.',
         ]);
 
         $validated['city'] = Lead::normalizeCity($validated['city'] ?? null);

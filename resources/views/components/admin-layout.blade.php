@@ -130,7 +130,7 @@
                     <span class="flex items-center gap-1">
                         @php $followUpsDue = \App\Models\Lead::whereDate('next_follow_up_at', '<=', now())->whereNotIn('status', \App\Models\Lead::NO_FOLLOW_UP_STATUSES)->count(); @endphp
                         @if ($followUpsDue > 0)
-                        <span class="bg-red-400 text-red-900 text-xs font-bold px-1.5 py-0.5 rounded-full" title="Follow-ups due">{{ $followUpsDue }}</span>
+                        <span class="bg-red-400 text-red-900 text-xs font-bold px-1.5 py-0.5 rounded-full" title="Calls due today: leads whose next follow-up date is today or earlier, any status (not the 'Follow-up' status count)">{{ $followUpsDue }}</span>
                         @endif
                         @php $pendingPackagePayments = \App\Models\Lead::where('package_payment_status', 'submitted')->count(); @endphp
                         @if ($pendingPackagePayments > 0)

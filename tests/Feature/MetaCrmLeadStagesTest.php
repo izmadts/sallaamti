@@ -85,7 +85,9 @@ class MetaCrmLeadStagesTest extends TestCase
 
         $update = fn (string $status) => $this->actingAs($admin)->put(route('admin.leads.update', $lead), [
             'name' => 'Stage Lead', 'source' => 'facebook', 'status' => $status, 'meta_lead_id' => '555000111222333',
-        ])->assertRedirect();
+            // A Follow-up needs the next call date (owner, 22 Dec 2026).
+            'next_follow_up_at' => now()->addDay()->toDateString(),
+        ])->assertSessionHasNoErrors()->assertRedirect();
 
         $update('reached');
         $update('contacted'); // Follow-up: no Meta stage

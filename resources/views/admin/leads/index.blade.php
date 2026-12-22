@@ -12,6 +12,42 @@
     <div class="py-6">
         <div class="max-w-6xl mx-auto sm:px-6 lg:px-8 space-y-6">
 
+            {{-- How to work a lead (owner, 22 Dec 2026): the statuses and the
+                 "Calls Due Today" count were confusing staff. Closed by default
+                 so it doesn't push the list down every visit. --}}
+            <details class="rounded-xl border border-teal-200 bg-teal-50 shadow-sm group">
+                <summary class="cursor-pointer select-none px-4 py-3 font-semibold text-teal-900 flex items-center justify-between">
+                    <span>🧭 How to work a lead: the steps</span>
+                    <span class="text-xs text-teal-700 group-open:hidden">Tap to open</span>
+                </summary>
+                <div class="px-4 pb-4 text-sm text-gray-700 space-y-3">
+                    <ol class="space-y-2 list-none">
+                        <li class="flex gap-2"><span class="shrink-0 w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center">1</span>
+                            <span><strong>New</strong>: a lead came in (Facebook form, website, WhatsApp). Assign it to a counselor or customer service.</span></li>
+                        <li class="flex gap-2"><span class="shrink-0 w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">2</span>
+                            <span><strong>First call / WhatsApp</strong>, then set the status from what happened:
+                                spoke to them → <strong>Contacted</strong>;
+                                no answer or call again later → <strong>Follow-up</strong> (a next follow-up date is required);
+                                no WhatsApp → <strong>No WhatsApp</strong>;
+                                wrong number → <strong>Wrong Number</strong>;
+                                not interested → <strong>Not Interested</strong>.</span></li>
+                        <li class="flex gap-2"><span class="shrink-0 w-6 h-6 rounded-full bg-cyan-600 text-white text-xs font-bold flex items-center justify-center">3</span>
+                            <span><strong>Automatic</strong>, don't set these by hand: <strong>Account Created</strong> (they made an account) →
+                                <strong>Profile · Payment Pending</strong> (profile made, fee not paid yet) → <strong>Verified</strong> (fee confirmed).</span></li>
+                        <li class="flex gap-2"><span class="shrink-0 w-6 h-6 rounded-full bg-gray-600 text-white text-xs font-bold flex items-center justify-center">4</span>
+                            <span><strong>Closed</strong>: work finished, or the lead is to be shut.</span></li>
+                        <li class="flex gap-2"><span class="shrink-0 w-6 h-6 rounded-full bg-red-600 text-white text-xs font-bold flex items-center justify-center">5</span>
+                            <span><strong>Every day</strong>: open the red <strong>📞 Calls Due Today</strong> card (the red number on the Leads menu is the same list).
+                                Call each one, then either set a new follow-up date or change the status. That is how the number goes down.</span></li>
+                    </ol>
+                    <p class="text-xs text-gray-500 bg-white rounded-lg p-2 border border-teal-100">
+                        <strong>Follow-up</strong> (status) = we still need to reach this person.
+                        <strong>Calls Due Today</strong> = any open lead whose follow-up date is today or earlier, whatever its status.
+                        So the two numbers are different on purpose.
+                    </p>
+                </div>
+            </details>
+
             {{-- "Lead for" cards (owner, 6 Dec 2026): how many leads each
                  module has, within the other filters; tap one to see only it. --}}
             <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
@@ -42,8 +78,12 @@
                 </a>
                 @endforeach
                 <a href="{{ route('admin.leads.index', array_merge(request()->except(['follow_ups_due', 'page']), ['follow_ups_due' => 1])) }}" class="bg-white rounded-lg shadow-sm p-3 text-center hover:bg-gray-50 {{ request()->boolean('follow_ups_due') ? 'ring-2 ring-red-300' : '' }}">
+                    {{-- Renamed from "Follow-ups Due" (owner, 22 Dec 2026): it was
+                         mixed up with the "Follow-up" status. This counts every
+                         open lead whose next follow-up date has come, any status. --}}
                     <p class="text-xl font-bold text-red-600">{{ $stats['follow_ups_due'] }}</p>
-                    <p class="text-xs text-gray-500">Follow-ups Due</p>
+                    <p class="text-xs text-gray-500">📞 Calls Due Today</p>
+                    <p class="text-[10px] text-gray-400 leading-tight">follow-up date today or earlier, any status</p>
                 </a>
                 {{-- Renamed from "Payment Due" (owner, 21 Nov 2026) — this is
                      a matchmaking PACKAGE payment awaiting review
