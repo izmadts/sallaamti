@@ -34,7 +34,7 @@
             </div>
             <div class="bg-white rounded-xl shadow-sm p-4 text-center border-t-4 border-red-400">
                 <p class="text-2xl font-bold text-red-600">{{ $stats['follow_ups_due'] }}</p>
-                <p class="text-xs text-gray-500 mt-1">Follow-ups Due</p>
+                <p class="text-xs text-gray-500 mt-1">📞 Calls Due Today</p>
             </div>
             <div class="bg-white rounded-xl shadow-sm p-4 text-center border-t-4" style="border-color: var(--mm-plum);">
                 <p class="text-2xl font-bold" style="color: var(--mm-plum);">{{ $stats['active_batches'] }}</p>
@@ -80,9 +80,9 @@
                 @endif
             </div>
 
-            {{-- Follow-ups due --}}
+            {{-- Calls due today (renamed from "Follow-ups Due", owner 22 Dec 2026): follow-up date today or earlier, any open status --}}
             <div class="bg-white rounded-xl shadow-sm p-6">
-                <h3 class="font-semibold text-gray-700 mb-3">📅 Follow-ups Due</h3>
+                <h3 class="font-semibold text-gray-700 mb-3">📞 Calls Due Today</h3>
                 @forelse ($followUps as $lead)
                 <a href="{{ route('matchmaker.clients.show', $lead) }}" class="flex justify-between items-center py-2.5 border-b last:border-0 hover:bg-gray-50 -mx-2 px-2 rounded">
                     <div>

@@ -18,12 +18,12 @@
 <h3>Your Dashboard, Explained</h3>
 <p>Logging in takes you straight to the Nikah Counselor Desk — not the general member dashboard. Here's what each part means:</p>
 <ul>
-    <li><strong>New Leads / Follow-ups Due / Registered Clients</strong> — where your assigned clients currently stand.</li>
+    <li><strong>New Leads / Calls Due Today / Registered Clients</strong> — where your assigned clients currently stand.</li>
     <li><strong>Active Proposal Batches</strong> — batches you've sent that are still waiting on a full response.</li>
     <li><strong>Awaiting Client Response</strong> — individual candidates you've sent that the client hasn't replied to yet.</li>
     <li><strong>Interested (7 days)</strong> — a quick pulse on recent positive responses.</li>
     <li><strong>Active Profiles / Pending &amp; Approved Contact Requests</strong> — the wider pool you can search, and where your own introduction requests stand.</li>
-    <li><strong>Follow-ups Due / Recent Clients / Recent Activity</strong> panels — what needs your attention today, without digging through menus.</li>
+    <li><strong>Calls Due Today / Recent Clients / Recent Activity</strong> panels — what needs your attention today, without digging through menus.</li>
 </ul>
 <p>The sidebar covers everything: <strong>Dashboard</strong>, <strong>My Clients</strong>, <strong>Add Client</strong>, <strong>Browse Profiles</strong>, and <strong>My Contact Requests</strong>. Your avatar in the top-right corner carries a colored ring and a small badge showing your current level (🥉 Nikah Counselor → 🥈 Certified → 🥇 Senior → ⭐ Regional Coordinator) — tap it any time to open <strong>My Performance</strong>.</p>
 

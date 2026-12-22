@@ -22,7 +22,7 @@
                 </div>
                 <div class="bg-white rounded-xl shadow-sm p-3 text-center border-t-4 border-red-400">
                     <p class="text-xl font-bold text-red-600">{{ $stats['follow_ups_due'] }}</p>
-                    <p class="text-xs text-gray-500">{{ __('db.Follow-ups Due') }}</p>
+                    <p class="text-xs text-gray-500">📞 {{ __('db.Calls Due Today') }}</p>
                 </div>
             </div>
             <a href="{{ route('matchmaker.clients.create') }}" class="text-white text-sm font-semibold px-4 py-2.5 rounded-lg hover:opacity-90 hover:-translate-y-0.5 transition shadow-sm whitespace-nowrap" style="background: var(--mm-plum);">➕ {{ __('db.Add Client') }}</a>
