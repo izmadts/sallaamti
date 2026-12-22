@@ -107,6 +107,7 @@ class NikahProfile extends Model
             'allow_photo_sharing' => 'boolean',
             'is_active' => 'boolean',
             'is_demo' => 'boolean',
+            'new_match_notified_at' => 'datetime',
             'suspended_at' => 'datetime',
             'matchmaking_opt_in_at' => 'datetime',
             'guardian_verified_at' => 'datetime',
@@ -299,6 +300,20 @@ class NikahProfile extends Model
                     Lead::syncForProfile($profile);
                 } catch (\Throwable $e) {
                     \Log::error('Lead status sync (profile '.$profile->id.') failed: '.$e->getMessage());
+                }
+            }
+
+            // Owner, 22 Dec 2026: the first time a profile turns verified, tell
+            // the members it suits (see NewProfileMatchNotifier). Marked first,
+            // so it is announced once only, even if verified again later.
+            if ($profile->verification_status === 'verified'
+                && ($profile->wasRecentlyCreated || $profile->wasChanged('verification_status'))
+                && ! $profile->is_demo && ! $profile->new_match_notified_at) {
+                try {
+                    $profile->forceFill(['new_match_notified_at' => now()])->saveQuietly();
+                    \App\Jobs\NotifyMatchesOfVerifiedProfileJob::dispatch($profile->id)->afterCommit();
+                } catch (\Throwable $e) {
+                    \Log::error('New-match notification (profile '.$profile->id.') not queued: '.$e->getMessage());
                 }
             }
         });
