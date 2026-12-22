@@ -136,15 +136,22 @@
  to { opacity: 0; visibility: hidden; }
  }
  #spinner {
- animation: spinner-failsafe-hide 0.3s ease-out 2.5s forwards;
+ animation: spinner-failsafe-hide 0.3s ease-out 1.5s forwards;
  }
  </style>
  <div id="spinner"
- class="fixed inset-0 z-50 flex items-center justify-center bg-white w-full h-full"
- x-data
- x-init="setTimeout(() => $el.remove(), 800)">
+ class="fixed inset-0 z-50 flex items-center justify-center bg-white w-full h-full">
  <div class="w-10 h-10 border-4 border-[--teal] border-t-transparent rounded-full animate-spin"></div>
  </div>
+ {{-- Gone as soon as the HTML is parsed (DOMContentLoaded), not after
+      Alpine + an 800ms timer: on slow phones the white cover stayed up and
+      page screenshots showed only the spinner. --}}
+ <script>
+ (function () {
+     var hide = function () { var s = document.getElementById('spinner'); if (s) s.remove(); };
+     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hide); else hide();
+ })();
+ </script>
  <!-- Header / Topbar — a single clean row: logo + nav links on the left,
       language + auth on the right. Phone/email/social moved to the footer
       so this bar stays minimal and the focus stays on Log In / Register. -->
