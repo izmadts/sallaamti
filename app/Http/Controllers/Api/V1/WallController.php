@@ -369,6 +369,18 @@ class WallController extends Controller
         return response()->json(['is_saved' => ! $existing]);
     }
 
+    // One Wall item, the same shape as one entry of index()'s feed. A
+    // comment/reaction/new-post notification opens exactly this item in
+    // the app instead of the top of the whole feed (owner, 22 Dec 2026).
+    public function show(string $type, int $id, Request $request): JsonResponse
+    {
+        $item = $this->findItem($type, $id);
+        $item->load($item instanceof DuaRequest ? ['user', 'reactions', 'savedPosts'] : ['author', 'reactions', 'savedPosts']);
+        $item->loadCount('allComments as comments_count');
+
+        return response()->json(['item' => $this->itemPayload($item, $request->user()?->id)]);
+    }
+
     public function comments(string $type, int $id): JsonResponse
     {
         $item = $this->findItem($type, $id);

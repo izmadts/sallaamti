@@ -49,6 +49,9 @@ class NotificationController extends Controller
                 'type' => $n->data['type'] ?? null,
                 'message' => $n->data['message'] ?? null,
                 'url' => $n->data['url'] ?? null,
+                // The whole row (lead_id etc.), so the app opens the exact
+                // client even for notices that carry no url (22 Dec 2026).
+                'data' => $n->data,
                 'read' => $n->read_at !== null,
                 'created_at' => $n->created_at->toIso8601String(),
             ]),

@@ -32,7 +32,7 @@ class CommunityPostPublished extends Notification implements ShouldQueue
         return (new WebPushMessage)
             ->title('📰 New Post on Sallaamti Wall')
             ->body(Str::limit($this->post->title, 120))
-            ->url(route('wall.index'));
+            ->url(route('wall.post.show', $this->post));
     }
 
     public function toFcm($notifiable): array
@@ -52,7 +52,7 @@ class CommunityPostPublished extends Notification implements ShouldQueue
             'type' => 'community_post',
             'message' => '📰 ' . Str::limit($this->post->title, 100),
             'community_post_id' => $this->post->id,
-            'url' => route('wall.index'),
+            'url' => route('wall.post.show', $this->post),
         ];
     }
 }

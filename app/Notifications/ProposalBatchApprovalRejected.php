@@ -29,7 +29,7 @@ class ProposalBatchApprovalRejected extends Notification implements ShouldQueue
             'app' => 'nikah_counselor',
             'title' => '📋 Proposal Batch needs changes',
             'body' => "Batch #{$this->batch->batch_number} wasn't approved yet: {$this->reason}",
-            'data' => ['type' => 'proposal_batch_approval_rejected'],
+            'data' => ['type' => 'proposal_batch_approval_rejected', 'lead_id' => (string) $this->batch->lead_id],
         ];
     }
 
@@ -47,6 +47,7 @@ class ProposalBatchApprovalRejected extends Notification implements ShouldQueue
     {
         return [
             'type' => 'proposal_batch_approval_rejected',
+            'lead_id' => $this->batch->lead_id,
             'message' => "📋 Batch #{$this->batch->batch_number} wasn't approved: {$this->reason}",
         ];
     }

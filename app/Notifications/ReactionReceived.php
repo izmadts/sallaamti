@@ -45,7 +45,7 @@ class ReactionReceived extends Notification implements ShouldQueue
         return (new WebPushMessage)
             ->title("{$this->who()} reacted {$this->label()} to your {$this->subject()}")
             ->body('Open Sallaamti to see it.')
-            ->url(route('wall.index'));
+            ->url($this->reactable instanceof \App\Models\DuaRequest ? route('wall.dua.show', $this->reactable) : route('wall.post.show', $this->reactable));
     }
 
     public function toFcm($notifiable): array
@@ -53,7 +53,7 @@ class ReactionReceived extends Notification implements ShouldQueue
         return [
             'title' => "{$this->who()} reacted {$this->label()} to your {$this->subject()}",
             'body' => 'Open Sallaamti to see it.',
-            'data' => ['type' => 'wall_reaction', 'reactable_type' => get_class($this->reactable), 'reactable_id' => (string) $this->reactable->id],
+            'data' => ['type' => 'wall_reaction', 'reactable_type' => get_class($this->reactable), 'reactable_id' => (string) $this->reactable->id, 'wall_type' => $this->subject(), 'wall_id' => (string) $this->reactable->id],
             'app' => 'sallaamti_app',
         ];
     }
@@ -68,7 +68,9 @@ class ReactionReceived extends Notification implements ShouldQueue
             'message' => "{$this->who()} reacted {$this->label()} to your {$this->subject()}.",
             'reactable_type' => get_class($this->reactable),
             'reactable_id' => $this->reactable->id,
-            'url' => route('wall.index'),
+            'wall_type' => $this->subject(),
+            'wall_id' => $this->reactable->id,
+            'url' => $this->reactable instanceof \App\Models\DuaRequest ? route('wall.dua.show', $this->reactable) : route('wall.post.show', $this->reactable),
         ];
     }
 }

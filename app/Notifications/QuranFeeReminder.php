@@ -36,6 +36,8 @@ class QuranFeeReminder extends Notification implements ShouldQueue
         return [
             'type' => 'quran_fee_due',
             'message' => "💳 This month's fee for {$this->admission->student_name} ({$this->course->title}) is still due.",
+            'admission_id' => $this->admission->id,
+            'course_id' => $this->course->id,
             'url' => route('quran-live.subscribe', [$this->course, $this->admission]),
         ];
     }
@@ -45,7 +47,7 @@ class QuranFeeReminder extends Notification implements ShouldQueue
         return [
             'title' => 'Monthly fee due',
             'body' => "This month's fee for {$this->admission->student_name} ({$this->course->title}) is still due.",
-            'data' => ['type' => 'quran_fee_due', 'admission_id' => (string) $this->admission->id],
+            'data' => ['type' => 'quran_fee_due', 'admission_id' => (string) $this->admission->id, 'course_id' => (string) $this->course->id],
             'app' => 'sallaamti_app',
         ];
     }

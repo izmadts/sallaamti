@@ -35,12 +35,24 @@ class CommentReceived extends Notification implements ShouldQueue
         return $this->comment->parent_id ? 'replied to your comment on' : 'commented on your';
     }
 
+    // The post or dua the comment is on: the app opens exactly that item
+    // (owner, 22 Dec 2026), and the web link goes to its own page.
+    protected function itemUrl(): string
+    {
+        $item = $this->comment->commentable;
+        if ($item instanceof \App\Models\DuaRequest) {
+            return route('wall.dua.show', $item);
+        }
+
+        return $item instanceof \App\Models\CommunityPost ? route('wall.post.show', $item) : route('wall.index');
+    }
+
     public function toWebPush($notifiable): WebPushMessage
     {
         return (new WebPushMessage)
             ->title($this->commenter->name . " {$this->verb()} {$this->subject()}")
             ->body(\Illuminate\Support\Str::limit($this->comment->body, 100))
-            ->url(route('wall.index'));
+            ->url($this->itemUrl());
     }
 
     public function toFcm($notifiable): array
@@ -48,7 +60,7 @@ class CommentReceived extends Notification implements ShouldQueue
         return [
             'title' => $this->commenter->name . " {$this->verb()} {$this->subject()}",
             'body' => \Illuminate\Support\Str::limit($this->comment->body, 100),
-            'data' => ['type' => 'wall_comment', 'comment_id' => (string) $this->comment->id],
+            'data' => ['type' => 'wall_comment', 'comment_id' => (string) $this->comment->id, 'wall_type' => $this->subject(), 'wall_id' => (string) $this->comment->commentable_id],
             'app' => 'sallaamti_app',
         ];
     }
@@ -65,7 +77,9 @@ class CommentReceived extends Notification implements ShouldQueue
             'type' => 'wall_comment',
             'message' => $this->commenter->name . " {$this->verb()} {$this->subject()}: " . \Illuminate\Support\Str::limit($this->comment->body, 80),
             'comment_id' => $this->comment->id,
-            'url' => route('wall.index'),
+            'wall_type' => $this->subject(),
+            'wall_id' => $this->comment->commentable_id,
+            'url' => $this->itemUrl(),
         ];
     }
 }

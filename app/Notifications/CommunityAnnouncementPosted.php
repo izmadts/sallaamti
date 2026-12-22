@@ -31,7 +31,7 @@ class CommunityAnnouncementPosted extends Notification implements ShouldQueue
         return (new WebPushMessage)
             ->title('📢 New Announcement')
             ->body($this->post->title)
-            ->url(route('wall.index'));
+            ->url(route('wall.post.show', $this->post));
     }
 
     public function toFcm($notifiable): array
@@ -51,7 +51,7 @@ class CommunityAnnouncementPosted extends Notification implements ShouldQueue
             'type' => 'community_announcement',
             'message' => '📢 ' . Str::limit($this->post->title, 100),
             'community_post_id' => $this->post->id,
-            'url' => route('wall.index'),
+            'url' => route('wall.post.show', $this->post),
         ];
     }
 }

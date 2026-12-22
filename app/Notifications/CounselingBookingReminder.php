@@ -26,7 +26,7 @@ class CounselingBookingReminder extends Notification implements ShouldQueue
             'app' => 'sallaamti_app',
             'title' => '⏰ Upcoming counseling session',
             'body' => 'Your session is on ' . $this->booking->scheduled_at->format('d M, h:i A'),
-            'data' => ['type' => 'counseling_booking_reminder', 'booking_id' => (string) $this->booking->id],
+            'data' => ['type' => 'counseling_booking_reminder', 'booking_id' => (string) $this->booking->id, 'for_member' => (int) $notifiable->id === (int) $this->booking->member_id ? '1' : '0'],
         ];
     }
 
@@ -46,6 +46,10 @@ class CounselingBookingReminder extends Notification implements ShouldQueue
         return [
             // See CommentReceived::toArray()'s own comment — same gap/fix.
             'type' => 'counseling_booking_reminder',
+            // The member's own booking opens in the app (22 Dec 2026); the
+            // counselor's copy of a reminder does not.
+            'booking_id' => $this->booking->id,
+            'for_member' => (int) $notifiable->id === (int) $this->booking->member_id ? '1' : '0',
             'message' => '⏰ Reminder: your counseling session is on ' . $this->booking->scheduled_at->format('d M, h:i A'),
             'url' => route('counseling.bookings.show', $this->booking),
         ];
