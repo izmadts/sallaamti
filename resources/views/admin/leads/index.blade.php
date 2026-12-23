@@ -277,6 +277,11 @@
                         </label>
 
                         <div class="flex justify-end gap-2 mt-4">
+                            {{-- Owner 23 Dec 2026: take the selected leads back from whoever has them. --}}
+                            <button type="button" class="mr-auto text-white text-sm font-semibold px-3 py-2 rounded-lg hover:opacity-90" style="background:#b91c1c"
+                                @click="if (confirm('Unassign ' + selected.length + ' lead(s)? They will show under Assigned To > Unassigned.')) { counselorId = 'none'; $nextTick(() => document.getElementById('leads-bulk-assign-form').submit()); }">
+                                Unassign
+                            </button>
                             <button type="button" @click="showAssignModal = false" class="text-sm text-gray-500 px-3 py-1.5">Cancel</button>
                             <button type="submit" form="leads-bulk-assign-form" :disabled="!counselorId" class="disabled:opacity-40 text-white text-sm font-semibold px-4 py-2 rounded-lg" style="background:#0d6b6b">Assign</button>
                         </div>

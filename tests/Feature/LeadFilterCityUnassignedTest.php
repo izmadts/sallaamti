@@ -37,3 +37,15 @@ test('assigned to "Unassigned" shows only leads without a counselor', function (
         ->assertSee('Nobody Has Me')
         ->assertDontSee('Already Given');
 });
+
+test('the bulk button can unassign selected leads', function () {
+    $admin = filterAdmin();
+    $nc = User::factory()->create(['is_active' => true]);
+    $lead = Lead::create(['name' => 'Take Me Back', 'phone' => '03003330001', 'source' => 'facebook', 'status' => 'new', 'assigned_to' => $nc->id]);
+
+    $this->actingAs($admin)->post(route('admin.leads.bulk-assign'), ['lead_ids' => [$lead->id], 'counselor_id' => 'none'])
+        ->assertRedirect()
+        ->assertSessionHas('status', '1 lead(s) unassigned.');
+
+    expect($lead->fresh()->assigned_to)->toBeNull();
+});
