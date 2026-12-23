@@ -138,12 +138,13 @@
                         <option value="follow_up" {{ $sort === 'follow_up' ? 'selected' : '' }}>Follow-up date</option>
                     </select>
                 </div>
-                <div>
+                <div class="w-full sm:w-auto">
                     <label class="text-xs text-gray-500">City</label>
-                    <select name="city" class="border-gray-300 rounded text-sm block">
+                    {{-- A-Z, and capped width: cities are typed by people (some type a whole address), so a long one used to stretch the field off the screen on phones. --}}
+                    <select name="city" class="border-gray-300 rounded text-sm block w-full sm:w-56 max-w-full">
                         <option value="">All Cities</option>
                         @foreach ($cities as $c)
-                        <option value="{{ $c->city }}" {{ request('city') === $c->city ? 'selected' : '' }}>{{ $c->city }} ({{ $c->open_count }} open)</option>
+                        <option value="{{ $c->city }}" {{ request('city') === $c->city ? 'selected' : '' }}>{{ \Illuminate\Support\Str::limit($c->city, 28) }} ({{ $c->open_count }} open)</option>
                         @endforeach
                     </select>
                 </div>
@@ -151,6 +152,7 @@
                     <label class="text-xs text-gray-500">Assigned To</label>
                     <select name="assigned_to" class="border-gray-300 rounded text-sm block">
                         <option value="">Anyone</option>
+                        <option value="none" {{ request('assigned_to') === 'none' ? 'selected' : '' }}>Unassigned</option>
                         @foreach ($matchmakers as $mm)
                         <option value="{{ $mm->id }}" {{ (string) request('assigned_to') === (string) $mm->id ? 'selected' : '' }}>{{ $mm->name }}</option>
                         @endforeach
@@ -275,6 +277,11 @@
                         </label>
 
                         <div class="flex justify-end gap-2 mt-4">
+                            {{-- Owner 23 Dec 2026: take the selected leads back from whoever has them. --}}
+                            <button type="button" class="mr-auto text-white text-sm font-semibold px-3 py-2 rounded-lg hover:opacity-90" style="background:#b91c1c"
+                                @click="if (confirm('Unassign ' + selected.length + ' lead(s)? They will show under Assigned To > Unassigned.')) { counselorId = 'none'; $nextTick(() => document.getElementById('leads-bulk-assign-form').submit()); }">
+                                Unassign
+                            </button>
                             <button type="button" @click="showAssignModal = false" class="text-sm text-gray-500 px-3 py-1.5">Cancel</button>
                             <button type="submit" form="leads-bulk-assign-form" :disabled="!counselorId" class="disabled:opacity-40 text-white text-sm font-semibold px-4 py-2 rounded-lg" style="background:#0d6b6b">Assign</button>
                         </div>
@@ -284,7 +291,11 @@
             {{-- Phones (owner, 7 Dec 2026): one card per lead. --}}
             <div class="md:hidden space-y-2">
                 @forelse ($leads as $lead)
-                @php($followUpDue = $lead->next_follow_up_at && $lead->next_follow_up_at->lte(today()) && ! in_array($lead->status, \App\Models\Lead::NO_FOLLOW_UP_STATUSES))
+                @php
+                    $followUpDue = $lead->next_follow_up_at && $lead->next_follow_up_at->lte(today()) && ! in_array($lead->status, \App\Models\Lead::NO_FOLLOW_UP_STATUSES);
+                    $facts = $lead->cardFacts();
+                    $place = collect([$lead->city ? \Illuminate\Support\Str::limit($lead->city, 24) : null, $facts['who'], $lead->source ? ucfirst($lead->source) : null])->filter()->implode(' · ');
+                @endphp
                 <div class="bg-white rounded-xl shadow-sm p-3 {{ $followUpDue ? 'ring-1 ring-red-300 bg-red-50' : '' }}">
                     <div class="flex items-start gap-2">
                         <input type="checkbox" value="{{ $lead->id }}" x-model="selected" class="rounded border-gray-300 mt-1">
@@ -294,17 +305,22 @@
                                 <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full" style="{{ \App\Models\Lead::interestStyle($lead->interest) }}">{{ \App\Models\Lead::interestLabel($lead->interest) }}</span>
                                 <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full" style="{{ \App\Models\Lead::statusStyle($lead->status) }}">{{ \App\Models\Lead::statusLabel($lead->status) }}</span>
                                 @if ($lead->package_payment_status === 'submitted')<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">💵 Payment Due</span>@endif
+                                @if ($facts['gender'])<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full {{ $facts['gender'] === 'Aurat' ? 'bg-pink-50 text-pink-700' : 'bg-sky-50 text-sky-700' }}">{{ $facts['gender'] }}</span>@endif
+                                @if ($facts['fee'] === 'today')<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-green-600 text-white">💵 Aaj fee</span>
+                                @elseif ($facts['fee'] === 'week')<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-green-100 text-green-800">💵 Is hafte fee</span>@endif
                             </div>
                         </div>
                     </div>
                     <div class="mt-2 text-sm text-gray-600">
                         @if ($lead->phone)<x-phone-actions :phone="$lead->phone" />@else{{ $lead->email ?: '—' }}@endif
                     </div>
+                    @if ($place)<div class="mt-1 text-xs text-gray-600">📍 {{ $place }}</div>@endif
                     <div class="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-gray-500">
                         <span>👤 {{ $lead->assignedTo?->name ?? 'Unassigned' }}</span>
                         <span class="{{ $followUpDue ? 'text-red-600 font-semibold' : '' }}">📅 {{ $lead->next_follow_up_at?->format('d M') ?? '—' }}{{ $followUpDue ? ' · due' : '' }}</span>
                         <span>🕒 {{ $lead->created_at?->format('d M Y') }}</span>
                     </div>
+                    @if ($facts['last_note'])<div class="mt-1 text-xs text-gray-500 italic truncate">📝 {{ \Illuminate\Support\Str::limit($facts['last_note'], 80) }}</div>@endif
                 </div>
                 @empty
                 <p class="bg-white rounded-xl p-6 text-center text-gray-400">No leads match your filters.</p>

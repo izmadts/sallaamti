@@ -79,7 +79,9 @@ class LeadController extends Controller
                 ->orWhere('phone', 'like', "%{$search}%")
                 ->orWhere('email', 'like', "%{$search}%"));
         }
-        if ($request->filled('assigned_to')) {
+        if ($request->input('assigned_to') === 'none') {
+            $query->whereNull('assigned_to');
+        } elseif ($request->filled('assigned_to')) {
             $query->where('assigned_to', $request->assigned_to);
         }
         if ($request->boolean('my_leads')) {
@@ -203,7 +205,7 @@ class LeadController extends Controller
             ->whereNotNull('city')->where('city', '!=', '')
             ->selectRaw("city, COUNT(*) as total, SUM(CASE WHEN status IN ({$cityPlaceholders}) THEN 1 ELSE 0 END) as open_count", $openStatuses)
             ->groupBy('city')
-            ->orderByDesc('open_count')
+            ->orderByRaw('LOWER(TRIM(city))')
             ->get();
 
         return view('admin.leads.index', compact('leads', 'stats', 'matchmakers', 'statusCounts', 'statuses', 'sort', 'cities', 'interestCounts'));
@@ -746,6 +748,30 @@ class LeadController extends Controller
     public function bulkAssign(Request $request)
     {
         $this->authorize_();
+
+        // Owner (23 Dec 2026): the same green button can also take leads
+        // back from whoever has them ("Unassign"), so they show again under
+        // Assigned To > Unassigned. Leads a counselor created for themselves
+        // stay theirs, same rule as assigning.
+        if ($request->input('counselor_id') === 'none') {
+            $validated = $request->validate([
+                'lead_ids' => ['required', 'array', 'min:1', 'max:50'],
+                'lead_ids.*' => ['integer', 'exists:leads,id'],
+            ]);
+            $leads = Lead::whereIn('id', $validated['lead_ids'])->whereNotNull('assigned_to')->with(['createdBy', 'assignedTo'])->get()
+                ->reject(fn ($lead) => $this->isLockedToCreator($lead));
+            if ($leads->isEmpty()) {
+                return back()->with('error', 'No leads to unassign in that selection: they are already unassigned, or locked to the counselor who created them.');
+            }
+            $admin = auth()->user();
+            foreach ($leads as $lead) {
+                $from = $lead->assignedTo?->name ?? 'someone';
+                $lead->update(['assigned_to' => null]);
+                MatchmakingTimelineEvent::log($lead, $lead->nikahProfile, 'status_changed', "Unassigned from {$from} by {$admin->name}.");
+            }
+
+            return back()->with('status', "{$leads->count()} lead(s) unassigned.");
+        }
 
         $validated = $request->validate([
             'lead_ids' => ['required', 'array', 'min:1', 'max:50'],
