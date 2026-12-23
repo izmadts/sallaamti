@@ -13,11 +13,14 @@ use App\Models\NikahPackage;
 use App\Models\NikahProfile;
 use App\Models\User;
 use App\Notifications\LeadsBatchAssigned;
+use App\Notifications\MatchmakerLeadAssigned;
 use App\Support\MatchmakerStageAccess;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
 
 // Lean matchmaker-assist CRM — MVP slice of a much larger spec. Deliberately
 // does NOT build the full leads/requirements/compatibility-scoring/
@@ -64,7 +67,7 @@ class LeadController extends Controller
     // whatever list they came from). Deliberately excludes the eager
     // loads/withCount/withExists index() adds on top — show() only ever
     // needs the ordered id list, not the full row payload.
-    private function filteredLeadsQuery(Request $request): \Illuminate\Database\Eloquent\Builder
+    private function filteredLeadsQuery(Request $request): Builder
     {
         $query = Lead::query();
 
@@ -79,7 +82,9 @@ class LeadController extends Controller
                 ->orWhere('phone', 'like', "%{$search}%")
                 ->orWhere('email', 'like', "%{$search}%"));
         }
-        if ($request->filled('assigned_to')) {
+        if ($request->input('assigned_to') === 'none') {
+            $query->whereNull('assigned_to');
+        } elseif ($request->filled('assigned_to')) {
             $query->where('assigned_to', $request->assigned_to);
         }
         if ($request->boolean('my_leads')) {
@@ -203,7 +208,7 @@ class LeadController extends Controller
             ->whereNotNull('city')->where('city', '!=', '')
             ->selectRaw("city, COUNT(*) as total, SUM(CASE WHEN status IN ({$cityPlaceholders}) THEN 1 ELSE 0 END) as open_count", $openStatuses)
             ->groupBy('city')
-            ->orderByDesc('open_count')
+            ->orderByRaw('LOWER(TRIM(city))')
             ->get();
 
         return view('admin.leads.index', compact('leads', 'stats', 'matchmakers', 'statusCounts', 'statuses', 'sort', 'cities', 'interestCounts'));
@@ -235,7 +240,7 @@ class LeadController extends Controller
             'email' => ['nullable', 'email', 'max:255'],
             'city' => ['nullable', 'string', 'max:80'],
             'looking_for' => ['nullable', 'in:self,family_member'],
-            'interest' => ['sometimes', 'required', 'in:' . implode(',', array_keys(Lead::INTERESTS))],
+            'interest' => ['sometimes', 'required', 'in:'.implode(',', array_keys(Lead::INTERESTS))],
             'source' => ['required', 'in:facebook,instagram,whatsapp,website,phone,referral,manual,other'],
             // Facebook lead form: Meta's lead id, for Conversions API for CRM.
             'meta_lead_id' => ['nullable', 'regex:/^\d{8,25}$/'],
@@ -323,10 +328,10 @@ class LeadController extends Controller
                 $query->whereHas('user', fn ($q) => $q->where('gender', request('search_gender')));
             }
             if (request()->filled('search_city')) {
-                $query->where('city', 'like', '%' . request('search_city') . '%');
+                $query->where('city', 'like', '%'.request('search_city').'%');
             }
             if (request()->filled('search_sect')) {
-                $query->where('sect', 'like', '%' . request('search_sect') . '%');
+                $query->where('sect', 'like', '%'.request('search_sect').'%');
             }
 
             $searchResults = $query->orderByDesc('created_at')->limit(20)->get();
@@ -348,11 +353,11 @@ class LeadController extends Controller
             'email' => ['nullable', 'email', 'max:255'],
             'city' => ['nullable', 'string', 'max:80'],
             'looking_for' => ['nullable', 'in:self,family_member'],
-            'interest' => ['sometimes', 'required', 'in:' . implode(',', array_keys(Lead::INTERESTS))],
+            'interest' => ['sometimes', 'required', 'in:'.implode(',', array_keys(Lead::INTERESTS))],
             'source' => ['required', 'in:facebook,instagram,whatsapp,website,phone,referral,manual,other'],
             // Facebook lead form: Meta's lead id, for Conversions API for CRM.
             'meta_lead_id' => ['nullable', 'regex:/^\d{8,25}$/'],
-            'status' => ['required', \App\Models\Lead::statusRule()],
+            'status' => ['required', Lead::statusRule()],
             'assigned_to' => ['nullable', 'exists:users,id'],
             'notes' => ['nullable', 'string', 'max:2000'],
             // Owner, 22 Dec 2026: a "Follow-up" lead must say when to call
@@ -374,7 +379,7 @@ class LeadController extends Controller
         // duration_days on the package drives expiry, not a manually-typed
         // date, so it can't drift out of sync with what the package
         // actually promises.
-        if (!empty($validated['nikah_package_id'])) {
+        if (! empty($validated['nikah_package_id'])) {
             $package = NikahPackage::findOrFail($validated['nikah_package_id']);
             $validated['package_price'] = $validated['package_price'] ?? $package->price;
             $validated['package_started_at'] = $validated['package_started_at'] ?? ($packageChanged ? now()->toDateString() : $lead->package_started_at);
@@ -411,7 +416,7 @@ class LeadController extends Controller
         }
 
         if ($packageChanged) {
-            MatchmakingTimelineEvent::log($lead, $lead->nikahProfile, 'package_changed', 'Package changed to ' . ($lead->fresh()->nikahPackage?->name ?? 'None') . '.');
+            MatchmakingTimelineEvent::log($lead, $lead->nikahProfile, 'package_changed', 'Package changed to '.($lead->fresh()->nikahPackage?->name ?? 'None').'.');
 
             if ($lead->nikah_package_id) {
                 $this->recordPackageCommission($lead->fresh());
@@ -419,11 +424,11 @@ class LeadController extends Controller
         }
 
         if ($statusChanged) {
-            MatchmakingTimelineEvent::log($lead, $lead->nikahProfile, 'status_changed', 'Status changed to ' . ucfirst(str_replace('_', ' ', $validated['status'])) . '.');
+            MatchmakingTimelineEvent::log($lead, $lead->nikahProfile, 'status_changed', 'Status changed to '.ucfirst(str_replace('_', ' ', $validated['status'])).'.');
         }
 
         if ($attemptedReassign) {
-            return back()->with('status', 'Lead updated. Note: this lead was created by ' . ($lead->createdBy?->name ?? 'a Nikah Counselor') . ' — it stays assigned to them and can\'t be reassigned to someone else.');
+            return back()->with('status', 'Lead updated. Note: this lead was created by '.($lead->createdBy?->name ?? 'a Nikah Counselor').' — it stays assigned to them and can\'t be reassigned to someone else.');
         }
 
         return back()->with('status', 'Lead updated.');
@@ -446,7 +451,7 @@ class LeadController extends Controller
 
         $creator = $lead->createdBy;
 
-        return $creator !== null && !$creator->hasRole('admin') && !$creator->can('leads.manage');
+        return $creator !== null && ! $creator->hasRole('admin') && ! $creator->can('leads.manage');
     }
 
     // Pushes to the counselor's Nikah Counselor app the moment a lead
@@ -455,14 +460,14 @@ class LeadController extends Controller
     private function notifyAssignment(Lead $lead): void
     {
         $counselor = User::find($lead->assigned_to);
-        if (!$counselor) {
+        if (! $counselor) {
             return;
         }
 
         try {
-            $counselor->notify(new \App\Notifications\MatchmakerLeadAssigned($lead));
+            $counselor->notify(new MatchmakerLeadAssigned($lead));
         } catch (\Throwable $e) {
-            \Log::error('MatchmakerLeadAssigned notification failed: ' . $e->getMessage());
+            \Log::error('MatchmakerLeadAssigned notification failed: '.$e->getMessage());
         }
     }
 
@@ -577,11 +582,11 @@ class LeadController extends Controller
         abort_unless($user, 422, 'This client needs a linked Sallaamti profile before a login password can be set.');
 
         $validated = $request->validate([
-            'password' => ['required', 'confirmed', \Illuminate\Validation\Rules\Password::defaults()],
+            'password' => ['required', 'confirmed', Password::defaults()],
         ]);
 
         $user->update([
-            'password' => \Illuminate\Support\Facades\Hash::make($validated['password']),
+            'password' => Hash::make($validated['password']),
             'must_change_password' => true,
             'has_real_password' => true,
         ]);
@@ -655,7 +660,7 @@ class LeadController extends Controller
         $lead->update($updates);
 
         if ($wasConfirmed) {
-            $commissionResult = $this->voidCommissionFor(Lead::class, $lead->id, 'package', 'Package payment confirmation reversed: ' . $validated['reason']);
+            $commissionResult = $this->voidCommissionFor(Lead::class, $lead->id, 'package', 'Package payment confirmation reversed: '.$validated['reason']);
 
             $message = match ($commissionResult) {
                 'voided' => 'Package payment confirmation undone — the matchmaker\'s commission for it was voided too.',
@@ -663,12 +668,12 @@ class LeadController extends Controller
                 default => 'Package payment confirmation undone.',
             };
 
-            MatchmakingTimelineEvent::log($lead, $lead->nikahProfile, 'package_payment_rejected', 'Package payment confirmation reversed: ' . $validated['reason']);
+            MatchmakingTimelineEvent::log($lead, $lead->nikahProfile, 'package_payment_rejected', 'Package payment confirmation reversed: '.$validated['reason']);
 
             return back()->with('status', $message);
         }
 
-        MatchmakingTimelineEvent::log($lead, $lead->nikahProfile, 'package_payment_rejected', 'Package payment rejected: ' . $validated['reason']);
+        MatchmakingTimelineEvent::log($lead, $lead->nikahProfile, 'package_payment_rejected', 'Package payment rejected: '.$validated['reason']);
 
         return back()->with('status', 'Package payment rejected — the client can resubmit from their progress link.');
     }
@@ -727,12 +732,12 @@ class LeadController extends Controller
                     'same_city' => (bool) $sameCity,
                     'same_province' => (bool) $sameState,
                     'has_app_access' => $hasAppAccess,
-                    'ineligible_reason' => !$hasAppAccess
+                    'ineligible_reason' => ! $hasAppAccess
                         ? 'NC app access starts at Training'
                         : ($atCap ? "Lead cap reached ({$openLeads}/{$leadCap})" : null),
                 ];
             })
-            ->sortBy(fn ($c) => [$c['has_app_access'] && !$c['at_cap'] ? 0 : 1, $c['same_city'] ? 0 : 1, $c['same_province'] ? 0 : 1, $c['open_leads']])
+            ->sortBy(fn ($c) => [$c['has_app_access'] && ! $c['at_cap'] ? 0 : 1, $c['same_city'] ? 0 : 1, $c['same_province'] ? 0 : 1, $c['open_leads']])
             ->values();
 
         return response()->json(['counselors' => $counselors]);
@@ -775,7 +780,7 @@ class LeadController extends Controller
 
         $reassign = $request->boolean('reassign');
         $query = Lead::whereIn('id', $validated['lead_ids'])->with('createdBy');
-        if (!$reassign) {
+        if (! $reassign) {
             // Owner, 15 Nov 2026: most open leads sit on the admin's own
             // account (admin both created and self-assigned them, long
             // before this feature existed) — treating only assigned_to IS
@@ -823,7 +828,7 @@ class LeadController extends Controller
         try {
             $counselor->notify(new LeadsBatchAssigned($cityLabel, $leads->count()));
         } catch (\Throwable $e) {
-            \Log::error('LeadsBatchAssigned notification failed: ' . $e->getMessage());
+            \Log::error('LeadsBatchAssigned notification failed: '.$e->getMessage());
         }
 
         return back()->with('status', "{$leads->count()} lead(s) assigned to {$counselor->name}.");

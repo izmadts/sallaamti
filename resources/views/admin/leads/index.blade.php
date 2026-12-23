@@ -138,12 +138,13 @@
                         <option value="follow_up" {{ $sort === 'follow_up' ? 'selected' : '' }}>Follow-up date</option>
                     </select>
                 </div>
-                <div>
+                <div class="w-full sm:w-auto">
                     <label class="text-xs text-gray-500">City</label>
-                    <select name="city" class="border-gray-300 rounded text-sm block">
+                    {{-- A-Z, and capped width: cities are typed by people (some type a whole address), so a long one used to stretch the field off the screen on phones. --}}
+                    <select name="city" class="border-gray-300 rounded text-sm block w-full sm:w-56 max-w-full">
                         <option value="">All Cities</option>
                         @foreach ($cities as $c)
-                        <option value="{{ $c->city }}" {{ request('city') === $c->city ? 'selected' : '' }}>{{ $c->city }} ({{ $c->open_count }} open)</option>
+                        <option value="{{ $c->city }}" {{ request('city') === $c->city ? 'selected' : '' }}>{{ \Illuminate\Support\Str::limit($c->city, 28) }} ({{ $c->open_count }} open)</option>
                         @endforeach
                     </select>
                 </div>
@@ -151,6 +152,7 @@
                     <label class="text-xs text-gray-500">Assigned To</label>
                     <select name="assigned_to" class="border-gray-300 rounded text-sm block">
                         <option value="">Anyone</option>
+                        <option value="none" {{ request('assigned_to') === 'none' ? 'selected' : '' }}>Unassigned</option>
                         @foreach ($matchmakers as $mm)
                         <option value="{{ $mm->id }}" {{ (string) request('assigned_to') === (string) $mm->id ? 'selected' : '' }}>{{ $mm->name }}</option>
                         @endforeach
