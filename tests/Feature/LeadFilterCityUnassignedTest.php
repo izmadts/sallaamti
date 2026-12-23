@@ -62,3 +62,30 @@ test('the phone card shows city, who it is for, gender, fee readiness and the la
         ->assertSee('💵 Aaj fee', false)
         ->assertSee('📝 Kal call karni hai', false);
 });
+
+test('quick status buttons set today, tomorrow and close', function () {
+    $admin = filterAdmin();
+    $lead = Lead::create(['name' => 'Quick Lead', 'phone' => '03005550001', 'source' => 'facebook', 'status' => 'new']);
+
+    $this->actingAs($admin)->get(route('admin.leads.index'))->assertSee('📞 Aaj rabta', false)->assertSee('✖ Close', false);
+
+    $this->actingAs($admin)->post(route('admin.leads.quick-status', $lead), ['action' => 'today'])->assertRedirect();
+    $lead->refresh();
+    expect($lead->status)->toBe('contacted')->and($lead->next_follow_up_at->isToday())->toBeTrue();
+
+    $this->actingAs($admin)->post(route('admin.leads.quick-status', $lead), ['action' => 'tomorrow'])->assertRedirect();
+    expect($lead->fresh()->next_follow_up_at->isTomorrow())->toBeTrue();
+
+    $this->actingAs($admin)->post(route('admin.leads.quick-status', $lead), ['action' => 'close'])->assertRedirect();
+    expect($lead->fresh()->status)->toBe('closed');
+
+    $this->actingAs($admin)->post(route('admin.leads.quick-status', $lead), ['action' => 'bogus'])->assertSessionHasErrors('action');
+});
+
+test('quick follow-up keeps a status the system set', function () {
+    $admin = filterAdmin();
+    $lead = Lead::create(['name' => 'Paying Lead', 'phone' => '03005550002', 'source' => 'facebook', 'status' => 'pending_payment']);
+
+    $this->actingAs($admin)->post(route('admin.leads.quick-status', $lead), ['action' => 'tomorrow'])->assertRedirect();
+    expect($lead->fresh()->status)->toBe('pending_payment');
+});

@@ -740,6 +740,41 @@ class LeadController extends Controller
         return response()->json(['counselors' => $counselors]);
     }
 
+    // Owner (23 Dec 2026): one-tap buttons on the phone card, so a lead can be
+    // moved without opening it. "today" = call it today, "tomorrow" = follow
+    // up tomorrow, "close" = closed. A New lead becomes Follow-up when it gets
+    // a call date; account/profile statuses set by the system keep their
+    // status and only get the date.
+    public function quickStatus(Request $request, Lead $lead)
+    {
+        $this->authorize_();
+        $action = $request->validate(['action' => ['required', 'in:today,tomorrow,close']])['action'];
+        $admin = auth()->user();
+        $before = $lead->status;
+
+        if ($action === 'close') {
+            $lead->update(['status' => 'closed']);
+            $note = "Closed from the leads list by {$admin->name}.";
+            $msg = "{$lead->name}: closed.";
+        } else {
+            $date = $action === 'today' ? today() : today()->addDay();
+            $data = ['next_follow_up_at' => $date];
+            if ($lead->status === 'new' || in_array($lead->status, Lead::INACTIVE_STATUSES, true)) {
+                $data['status'] = 'contacted';
+            }
+            $lead->update($data);
+            $note = 'Follow-up set for ' . $date->format('d M') . " from the leads list by {$admin->name}.";
+            $msg = "{$lead->name}: follow-up " . ($action === 'today' ? 'today' : 'tomorrow') . '.';
+        }
+
+        if ($lead->status !== $before) {
+            $note .= ' Status: ' . Lead::statusLabel($before) . ' → ' . Lead::statusLabel($lead->status) . '.';
+        }
+        MatchmakingTimelineEvent::log($lead, $lead->nikahProfile, 'status_changed', $note);
+
+        return back()->with('status', $msg);
+    }
+
     // Moves a whole batch (checkbox-selected on the City-filtered leads
     // list, hard-capped at 50) to one counselor in a single click, writes a
     // timeline event per lead so the audit trail reads the same as any

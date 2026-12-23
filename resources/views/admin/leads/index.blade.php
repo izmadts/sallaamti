@@ -321,6 +321,20 @@
                         <span>🕒 {{ $lead->created_at?->format('d M Y') }}</span>
                     </div>
                     @if ($facts['last_note'])<div class="mt-1 text-xs text-gray-500 italic truncate">📝 {{ \Illuminate\Support\Str::limit($facts['last_note'], 80) }}</div>@endif
+                    {{-- Owner 23 Dec 2026: one-tap status buttons. --}}
+                    <div class="mt-2 flex gap-1.5">
+                        @if ($lead->status !== 'closed')
+                        <form method="POST" action="{{ route('admin.leads.quick-status', $lead) }}" class="flex-1">@csrf<input type="hidden" name="action" value="today">
+                            <button class="w-full text-[11px] font-semibold text-white px-2 py-1.5 rounded-lg hover:opacity-90" style="background:#0d6b6b">📞 Aaj rabta</button></form>
+                        <form method="POST" action="{{ route('admin.leads.quick-status', $lead) }}" class="flex-1">@csrf<input type="hidden" name="action" value="tomorrow">
+                            <button class="w-full text-[11px] font-semibold text-white px-2 py-1.5 rounded-lg hover:opacity-90" style="background:#b7791f">📅 Kal follow-up</button></form>
+                        <form method="POST" action="{{ route('admin.leads.quick-status', $lead) }}" class="flex-1" onsubmit="return confirm('{{ e(addslashes($lead->name)) }}: lead close karni hai?')">@csrf<input type="hidden" name="action" value="close">
+                            <button class="w-full text-[11px] font-semibold text-white px-2 py-1.5 rounded-lg hover:opacity-90" style="background:#6b7280">✖ Close</button></form>
+                        @else
+                        <form method="POST" action="{{ route('admin.leads.quick-status', $lead) }}" class="flex-1">@csrf<input type="hidden" name="action" value="today">
+                            <button class="w-full text-[11px] font-semibold text-white px-2 py-1.5 rounded-lg hover:opacity-90" style="background:#0d6b6b">↩ Dobara kholo (aaj rabta)</button></form>
+                        @endif
+                    </div>
                 </div>
                 @empty
                 <p class="bg-white rounded-xl p-6 text-center text-gray-400">No leads match your filters.</p>
