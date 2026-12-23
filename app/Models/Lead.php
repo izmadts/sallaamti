@@ -66,6 +66,44 @@ class Lead extends Model
         'system' => 'System',
     ];
 
+    // Owner (23 Dec 2026): the phone card shows enough to understand a lead
+    // at a glance. Facebook-form leads carry "Kis ke liye" and "Fee" in their
+    // first notes line (written by the morning lead import), so read them
+    // from there; anything a person typed later is the "last note".
+    public function cardFacts(): array
+    {
+        $notes = (string) $this->notes;
+        $who = null;
+        if (preg_match('/Kis ke liye:\s*([^|\n]+)/u', $notes, $m)) {
+            $raw = trim($m[1]);
+            $who = [
+                'self' => 'Apne liye', 'daughter' => 'Beti', 'son' => 'Beta', 'sister' => 'Behan', 'brother' => 'Bhai',
+                'اپنے لیے' => 'Apne liye', 'بیٹی' => 'Beti', 'بیٹا' => 'Beta', 'بہن' => 'Behan', 'بھائی' => 'Bhai',
+            ][$raw] ?? ($raw !== '' && $raw !== 'other' ? $raw : null);
+        }
+        if ($who === null && $this->looking_for) {
+            $who = $this->looking_for === 'self' ? 'Apne liye' : 'Ghar wale ke liye';
+        }
+
+        $fee = null;
+        if (preg_match('/Fee:\s*([^|\n]+)/u', $notes, $m)) {
+            $f = mb_strtolower($m[1]);
+            $fee = str_contains($f, 'aaj') ? 'today' : (str_contains($f, 'hafte') ? 'week' : null);
+        }
+
+        $lastNote = collect(preg_split('/\r?\n/', $notes))
+            ->map(fn ($l) => trim($l))
+            ->filter(fn ($l) => $l !== '' && ! str_starts_with($l, 'Meta lead form:'))
+            ->last();
+
+        return [
+            'gender' => ['male' => 'Mard', 'female' => 'Aurat'][$this->gender] ?? null,
+            'who' => $who,
+            'fee' => $fee,
+            'last_note' => $lastNote,
+        ];
+    }
+
     public static function interestLabel(?string $key): string
     {
         return self::INTERESTS[$key][0] ?? self::INTERESTS['nikah'][0];

@@ -49,3 +49,16 @@ test('the bulk button can unassign selected leads', function () {
 
     expect($lead->fresh()->assigned_to)->toBeNull();
 });
+
+test('the phone card shows city, who it is for, gender, fee readiness and the last note', function () {
+    $admin = filterAdmin();
+    Lead::create(['name' => 'Card Lead', 'phone' => '03004440001', 'source' => 'facebook', 'status' => 'new', 'city' => 'Multan', 'gender' => 'male',
+        'notes' => "Meta lead form: Nikah v13m | 23 Dec 2026 08:54 | Shehar: Multan | Kis ke liye: daughter | Umar: 25 34 | Fee: Haan, aaj hi (fee ke saath)\nKal call karni hai"]);
+
+    $this->actingAs($admin)->get(route('admin.leads.index'))
+        ->assertOk()
+        ->assertSee('📍 Multan · Beti · Facebook', false)
+        ->assertSee('Mard')
+        ->assertSee('💵 Aaj fee', false)
+        ->assertSee('📝 Kal call karni hai', false);
+});
