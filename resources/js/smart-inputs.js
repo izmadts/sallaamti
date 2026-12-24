@@ -217,6 +217,50 @@ function enhanceCity(input) {
     });
 }
 
+// Age typed as a number (e.g. "Become a Nikah Counselor", Quran admission):
+// day / month / year dropdowns underneath fill the age in, so nobody has to
+// work it out; typing the number still works.
+function enhanceAge(input) {
+    const now = new Date();
+    const minAge = parseInt(input.min || '3', 10);
+    const maxAge = parseInt(input.max || '100', 10);
+    input.inputMode = 'numeric';
+    const months = isUrdu()
+        ? ['جنوری', 'فروری', 'مارچ', 'اپریل', 'مئی', 'جون', 'جولائی', 'اگست', 'ستمبر', 'اکتوبر', 'نومبر', 'دسمبر']
+        : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const box = document.createElement('div');
+    box.className = 'mt-2';
+    const label = document.createElement('p');
+    label.className = 'text-xs text-gray-500 mb-1';
+    label.textContent = t('Or choose the date of birth and the age is filled in:', 'یا تاریخ پیدائش چنیں، عمر خود لکھی جائے گی:');
+    const row = document.createElement('div');
+    row.className = 'flex gap-2 flex-wrap';
+    box.append(label, row);
+    const mk = (lab, opts) => {
+        const sel = document.createElement('select');
+        sel.className = 'rounded-md border-gray-300 text-sm';
+        sel.setAttribute('aria-label', lab);
+        sel.innerHTML = `<option value="">${lab}</option>` + opts.map(([v, x]) => `<option value="${v}">${x}</option>`).join('');
+        row.appendChild(sel);
+        return sel;
+    };
+    const day = mk(t('Day', 'دن'), Array.from({ length: 31 }, (_, i) => [i + 1, i + 1]));
+    const month = mk(t('Month', 'مہینہ'), months.map((m, i) => [i + 1, m]));
+    const years = [];
+    for (let y = now.getFullYear() - minAge; y >= now.getFullYear() - maxAge; y--) years.push([y, y]);
+    const year = mk(t('Year', 'سال'), years);
+    const sync = () => {
+        const y = parseInt(year.value, 10), m = parseInt(month.value, 10), d = parseInt(day.value, 10);
+        if (!(y && m && d)) return;
+        let a = now.getFullYear() - y;
+        if (now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < d)) a--;
+        input.value = String(a);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    [day, month, year].forEach((x) => x.addEventListener('change', sync));
+    (input.closest('.auth-input-wrap') || input).insertAdjacentElement('afterend', box);
+}
+
 export function enhanceSmartInputs(root = document) {
     root.querySelectorAll('input:not([data-smart-done]):not([data-smart="off"])').forEach((input) => {
         const name = (input.name || '').replace(/\[\]$/, '');
@@ -232,6 +276,7 @@ export function enhanceSmartInputs(root = document) {
         // Person names only on member-facing pages: in staff areas "name" can be a fund, course or post name.
         else if (NAMES.includes(name) && (input.type === 'text' || !input.type) && !STAFF_AREA.test(location.pathname)) enhanceName(input);
         else if (name === 'date_of_birth' && input.type === 'date') enhanceDob(input);
+        else if ((name === 'age' || name === 'student_age') && input.type === 'number') enhanceAge(input);
         else if ((name === 'city' || name === 'city_state') && (input.type === 'text' || !input.type) && !input.getAttribute('list')) enhanceCity(input);
     });
 }
