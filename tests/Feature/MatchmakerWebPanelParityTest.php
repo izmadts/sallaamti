@@ -232,6 +232,26 @@ class MatchmakerWebPanelParityTest extends TestCase
         $this->actingAs($counselor)->get(route('matchmaker.clients.index', ['active_batches' => 1]))->assertOk();
     }
 
+    public function test_clients_are_sorted_by_call_date_most_urgent_first(): void
+    {
+        $counselor = $this->makeUser('matchmaker');
+        $closed = $this->makeLead($counselor, null, ['status' => 'closed', 'next_follow_up_at' => now()->subDays(9)]);
+        $noDate = $this->makeLead($counselor, null, ['status' => 'reached']);
+        $later = $this->makeLead($counselor, null, ['status' => 'contacted', 'next_follow_up_at' => now()->addDays(5)]);
+        $soon = $this->makeLead($counselor, null, ['status' => 'contacted', 'next_follow_up_at' => now()->addDay()]);
+        $today = $this->makeLead($counselor, null, ['status' => 'contacted', 'next_follow_up_at' => now()]);
+        $late = $this->makeLead($counselor, null, ['status' => 'contacted', 'next_follow_up_at' => now()->subDays(2)]);
+        $oldest = $this->makeLead($counselor, null, ['status' => 'reached', 'next_follow_up_at' => now()->subDays(6)]);
+
+        $expected = [$oldest->id, $late->id, $today->id, $soon->id, $later->id, $noDate->id, $closed->id];
+        $this->assertSame($expected, Lead::where('assigned_to', $counselor->id)->orderByFollowUpPriority()->pluck('id')->all());
+
+        $this->actingAs($counselor)->get(route('matchmaker.clients.index'))
+            ->assertOk()
+            ->assertSeeInOrder([$oldest->name, $late->name, $today->name, $soon->name, $later->name, $noDate->name, $closed->name])
+            ->assertSee('6 days late');
+    }
+
     public function test_journey_has_no_consent_step_and_pages_render(): void
     {
         $this->assertArrayNotHasKey('consent', LeadJourney::STAGES);

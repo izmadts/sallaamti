@@ -54,11 +54,11 @@ class DashboardController extends Controller
         $panels = [
             'due' => (clone $myLeads)->whereDate('next_follow_up_at', '<=', now())
                 ->whereNotIn('status', \App\Models\Lead::NO_FOLLOW_UP_STATUSES)
-                ->orderBy('next_follow_up_at')->take(25)->get(),
-            'new' => (clone $myLeads)->where('status', 'new')->latest()->take(25)->get(),
+                ->orderByFollowUpPriority()->take(25)->get(),
+            'new' => (clone $myLeads)->where('status', 'new')->orderByFollowUpPriority()->take(25)->get(),
             'batches' => (clone $myLeads)->whereHas('proposalBatches', fn ($q) => $q->whereIn('status', ['sent', 'partially_responded']))
-                ->latest('updated_at')->take(25)->get(),
-            'registered' => (clone $myLeads)->whereIn('status', ['pending_payment', 'verified'])->latest('updated_at')->take(25)->get(),
+                ->orderByFollowUpPriority()->take(25)->get(),
+            'registered' => (clone $myLeads)->whereIn('status', ['pending_payment', 'verified'])->orderByFollowUpPriority()->take(25)->get(),
         ];
 
         return view('dashboard.matchmaker', array_merge(['user' => $authUser, 'panels' => $panels], $this->matchmakerDashboardData($authUser)));
@@ -107,6 +107,7 @@ class DashboardController extends Controller
         // relations eager-loaded since LeadJourney checks each one per lead.
         $activeLeads = (clone $myLeads)
             ->whereNotIn('status', \App\Models\Lead::INACTIVE_STATUSES)
+            ->orderByFollowUpPriority()
             ->with(['requirement.items', 'shortlistItems', 'proposalBatches'])
             ->get();
 

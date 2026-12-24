@@ -61,7 +61,14 @@
                     <input type="text" name="search" value="{{ request('search') }}" placeholder="{{ __('db.Name, phone, email…') }}" class="border-gray-300 rounded-lg text-sm w-56">
                 </div>
                 <button class="text-sm font-semibold px-4 py-2 rounded-lg text-white hover:opacity-90" style="background: var(--mm-plum);">{{ __('db.Filter') }}</button>
-                @if (request()->hasAny(['status', 'search', 'assigned_to', 'due', 'registered', 'active_batches']))
+                <div>
+                    <label class="text-xs font-semibold text-gray-500 block mb-1">{{ __('db.Sort') }}</label>
+                    <select name="sort" class="border-gray-300 rounded-lg text-sm" onchange="this.form.submit()">
+                        <option value="priority" {{ $sort === 'priority' ? 'selected' : '' }}>{{ __('db.Call date (most urgent first)') }}</option>
+                        <option value="newest" {{ $sort === 'newest' ? 'selected' : '' }}>{{ __('db.Newest added') }}</option>
+                    </select>
+                </div>
+                @if (request()->hasAny(['status', 'search', 'assigned_to', 'due', 'registered', 'active_batches', 'sort']))
                 <a href="{{ route('matchmaker.clients.index') }}" class="text-sm text-gray-500 px-2 py-2 hover:underline">{{ __('db.Clear') }}</a>
                 @endif
             </form>
@@ -70,7 +77,6 @@
         {{-- Phones: one card per client (the wide table needs side-scrolling there). --}}
         <div class="sm:hidden space-y-3">
             @forelse ($clients as $lead)
-            @php $followUpDue = $lead->next_follow_up_at && $lead->next_follow_up_at->lte(now()->endOfDay()) && !in_array($lead->status, \App\Models\Lead::NO_FOLLOW_UP_STATUSES, true); @endphp
             <div class="bg-white rounded-xl shadow-sm p-4 border-l-4" style="border-color: var(--mm-plum);">
                 <div class="flex items-start justify-between gap-2">
                     <a href="{{ route('matchmaker.clients.show', $lead) }}" class="font-semibold text-gray-800 hover:underline">{{ $lead->name }}</a>
@@ -80,7 +86,7 @@
                     @if ($lead->phone)<x-phone-actions :phone="$lead->phone" />@else{{ $lead->email ?: '—' }}@endif
                 </div>
                 <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-gray-500">
-                    <span class="{{ $followUpDue ? 'text-red-600 font-semibold' : '' }}">📅 {{ $lead->next_follow_up_at?->format('d M') ?? '—' }}</span>
+                    <x-follow-up-date :lead="$lead" />
                     <span>⭐ {{ $lead->shortlistItems->count() }}</span>
                     @if ($lead->nikahPackage)<span>💳 {{ $lead->nikahPackage->name }}</span>@endif
                     @if ($canManageTeam)<span>👤 {{ $lead->assignedTo?->name ?? __('db.Unassigned') }}</span>@endif
@@ -143,8 +149,8 @@
                                     <span class="text-xs text-gray-400 whitespace-nowrap">{{ $completed }}/{{ $stageCount }}</span>
                                 </div>
                             </td>
-                            <td class="px-4 py-3 text-xs {{ $lead->next_follow_up_at && $lead->next_follow_up_at->isPast() ? 'text-red-600 font-semibold' : 'text-gray-500' }}">
-                                {{ $lead->next_follow_up_at?->format('d M Y') ?? '—' }}
+                            <td class="px-4 py-3">
+                                <x-follow-up-date :lead="$lead" />
                             </td>
                             <td class="px-4 py-3 text-xs text-gray-500">
                                 {{ $lead->nikahProfile?->user?->name ?? '—' }}

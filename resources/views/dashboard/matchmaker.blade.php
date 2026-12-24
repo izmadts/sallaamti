@@ -72,9 +72,7 @@
                                 <p class="text-xs text-gray-500 mt-1">@if ($lead->phone)<x-phone-actions :phone="$lead->phone" />@else{{ $lead->email ?: '—' }}@endif</p>
                             </div>
                             <div class="text-right text-xs">
-                                @if ($lead->next_follow_up_at)
-                                <p class="{{ $lead->next_follow_up_at->lte(now()->endOfDay()) && !in_array($lead->status, \App\Models\Lead::NO_FOLLOW_UP_STATUSES, true) ? 'text-red-600 font-semibold' : 'text-gray-500' }}">📅 {{ $lead->next_follow_up_at->format('d M') }}</p>
-                                @endif
+                                <p class="mb-1"><x-follow-up-date :lead="$lead" /></p>
                                 <a href="{{ route('matchmaker.clients.show', $lead) }}" class="hover:underline" style="color: var(--mm-plum);">{{ __('db.Open') }} →</a>
                             </div>
                         </div>

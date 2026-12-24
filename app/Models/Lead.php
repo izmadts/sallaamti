@@ -231,6 +231,36 @@ class Lead extends Model
     }
 
     // SQL CASE for ORDER BY: priority position of each status.
+    // Owner, 24 Dec 2026: counselor lists by call date, most urgent on top —
+    // overdue calls (oldest first), then today's, then upcoming (soonest
+    // first), then open leads with no date (newest first), and finished
+    // leads (Closed / Not Interested / Wrong Number / Verified) at the end.
+    public function scopeOrderByFollowUpPriority($query)
+    {
+        $done = self::NO_FOLLOW_UP_STATUSES;
+        $in = implode(',', array_fill(0, count($done), '?'));
+        $today = now()->toDateString();
+
+        return $query
+            ->orderByRaw("CASE WHEN status IN ({$in}) THEN 4 WHEN next_follow_up_at IS NULL THEN 3 WHEN DATE(next_follow_up_at) < ? THEN 0 WHEN DATE(next_follow_up_at) = ? THEN 1 ELSE 2 END", [...$done, $today, $today])
+            ->orderByRaw("CASE WHEN status IN ({$in}) OR next_follow_up_at IS NULL THEN NULL ELSE next_follow_up_at END ASC", $done)
+            ->orderByDesc('created_at')
+            ->orderByDesc('id');
+    }
+
+    // 'overdue' | 'today' | 'upcoming' | null — colours the date on lists.
+    public function followUpUrgency(): ?string
+    {
+        if (!$this->next_follow_up_at || in_array($this->status, self::NO_FOLLOW_UP_STATUSES, true)) {
+            return null;
+        }
+        if ($this->next_follow_up_at->isToday()) {
+            return 'today';
+        }
+
+        return $this->next_follow_up_at->isPast() ? 'overdue' : 'upcoming';
+    }
+
     public static function statusPrioritySql(): string
     {
         $cases = '';

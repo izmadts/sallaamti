@@ -61,7 +61,7 @@ class ClientController extends Controller
         }
         // The "Calls Due Today" card links here: same rule as its count.
         if ($request->boolean('due')) {
-            $query->whereDate('next_follow_up_at', '<=', now())->whereNotIn('status', Lead::NO_FOLLOW_UP_STATUSES)->reorder()->orderBy('next_follow_up_at');
+            $query->whereDate('next_follow_up_at', '<=', now())->whereNotIn('status', Lead::NO_FOLLOW_UP_STATUSES);
         }
         // The dashboard's other two cards link here too.
         if ($request->boolean('registered')) {
@@ -80,8 +80,12 @@ class ClientController extends Controller
                 ->orWhere('email', 'like', "%{$search}%"));
         }
 
+        // Default: most urgent call first (Lead::scopeOrderByFollowUpPriority).
+        $sort = $request->input('sort') === 'newest' ? 'newest' : 'priority';
+        $sort === 'newest' ? $query->orderByDesc('created_at')->orderByDesc('id') : $query->orderByFollowUpPriority();
+
         $clients = $query->with(['requirement.items', 'shortlistItems', 'proposalBatches', 'nikahPackage'])
-            ->orderByDesc('created_at')->paginate(15)->withQueryString();
+            ->paginate(15)->withQueryString();
 
         $mine = $this->baseQuery();
         $stats = [
@@ -97,7 +101,7 @@ class ClientController extends Controller
         // invisible to a senior counselor reassigning within their team.
         $matchmakers = $canManageTeam ? User::role(['admin', 'matchmaker', 'matchmaker_trainee'])->orderBy('name')->get() : collect();
 
-        return view('matchmaker.clients.index', compact('clients', 'stats', 'canManageTeam', 'matchmakers'));
+        return view('matchmaker.clients.index', compact('clients', 'stats', 'canManageTeam', 'matchmakers', 'sort'));
     }
 
     public function create()
