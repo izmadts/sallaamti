@@ -92,6 +92,17 @@ class ClientController extends Controller
         if ($canManageTeam && $request->filled('assigned_to')) {
             $query->where('assigned_to', $request->assigned_to);
         }
+        // Same list filters as the web panel's dashboard cards (owner, 24 Dec
+        // 2026): calls due today or earlier, registered, batches out.
+        if ($request->boolean('due')) {
+            $query->whereDate('next_follow_up_at', '<=', now())->whereNotIn('status', \App\Models\Lead::NO_FOLLOW_UP_STATUSES);
+        }
+        if ($request->boolean('registered')) {
+            $query->whereIn('status', ['pending_payment', 'verified']);
+        }
+        if ($request->boolean('active_batches')) {
+            $query->whereHas('proposalBatches', fn ($q) => $q->whereIn('status', ['sent', 'partially_responded']));
+        }
         if ($request->filled('search')) {
             $search = trim($request->search);
             // "1234" or "#1234" also matches the client's Profile # (owner,
@@ -103,7 +114,15 @@ class ClientController extends Controller
                 ->when($profileId, fn ($q) => $q->orWhere('nikah_profile_id', $profileId)));
         }
 
-        $clients = $query->orderByDesc('created_at')->paginate(15)->withQueryString();
+        // Most urgent call first (overdue, today, upcoming, no date, done),
+        // like the web panel; ?sort=newest keeps the old order.
+        if ($request->input('sort') === 'newest') {
+            $query->orderByDesc('created_at');
+        } else {
+            $query->orderByFollowUpPriority();
+        }
+
+        $clients = $query->paginate(15)->withQueryString();
 
         $mine = $this->baseQuery();
         $stats = [
@@ -111,6 +130,7 @@ class ClientController extends Controller
             'contacted' => (clone $mine)->where('status', 'contacted')->count(),
             'registered' => (clone $mine)->whereIn('status', ['pending_payment', 'verified'])->count(),
             'follow_ups_due' => (clone $mine)->whereDate('next_follow_up_at', '<=', now())->whereNotIn('status', \App\Models\Lead::NO_FOLLOW_UP_STATUSES)->count(),
+            'active_batches' => (clone $mine)->whereHas('proposalBatches', fn ($q) => $q->whereIn('status', ['sent', 'partially_responded']))->count(),
         ];
 
         return response()->json([
@@ -185,7 +205,10 @@ class ClientController extends Controller
             'source' => ['sometimes', 'required', 'in:facebook,instagram,whatsapp,website,phone,referral,manual,other'],
             // 'verified' excluded: customer service verifies, not counselors
             // (owner, 28 Nov 2026); it is set from the profile automatically.
-            'status' => ['sometimes', 'required', 'in:' . implode(',', array_diff(\App\Models\Lead::statusKeys(), ['verified']))],
+            // An already-verified lead may keep 'verified': the app sends the
+            // current status back on every save, and refusing it made every
+            // edit of a verified client fail (found 24 Dec 2026).
+            'status' => ['sometimes', 'required', 'in:' . implode(',', $this->statusesForForm($lead))],
             'notes' => ['nullable', 'string', 'max:2000'],
             'next_follow_up_at' => ['nullable', 'date'],
             'assigned_to' => [$canManageTeam ? 'nullable' : 'prohibited', 'exists:users,id'],
@@ -212,6 +235,60 @@ class ClientController extends Controller
         }
 
         return response()->json(['client' => $this->detailPayload($lead->fresh(['assignedTo', 'nikahProfile.user']))]);
+    }
+
+    // Statuses a counselor may pick for this lead: everything except
+    // 'verified', unless the lead already is (or they manage the team).
+    private function statusesForForm(Lead $lead): array
+    {
+        if ($this->canManageTeam() || $lead->status === 'verified') {
+            return \App\Models\Lead::statusKeys();
+        }
+
+        return array_values(array_diff(\App\Models\Lead::statusKeys(), ['verified']));
+    }
+
+    // "Call done? Update": new status + the next call date (+ a note) in one
+    // step, same rules as the web panel's Matchmaker\ClientController::
+    // quickUpdate(). A closing status (Closed / Not Interested / Wrong
+    // Number / Verified) clears the date instead.
+    public function quickUpdate(Request $request, Lead $lead): JsonResponse
+    {
+        $this->authorizeClient($lead);
+
+        $closing = in_array($request->input('status'), \App\Models\Lead::NO_FOLLOW_UP_STATUSES, true);
+
+        $validated = $request->validate([
+            'status' => ['required', 'in:' . implode(',', $this->statusesForForm($lead))],
+            'next_follow_up_at' => [$closing ? 'nullable' : 'required', 'date', 'after:today'],
+            'call_note' => ['nullable', 'string', 'max:500'],
+        ], [
+            'next_follow_up_at.required' => __('db.Pick the date of the next call (or choose Closed / Not Interested / Wrong Number).'),
+            'next_follow_up_at.after' => __('db.The next call date must be after today.'),
+        ]);
+
+        $oldStatus = $lead->status;
+        $lead->update([
+            'status' => $validated['status'],
+            'next_follow_up_at' => $closing ? null : $validated['next_follow_up_at'],
+        ]);
+
+        $parts = [];
+        if ($oldStatus !== $validated['status']) {
+            $parts[] = 'Status changed to ' . \App\Models\Lead::statusLabel($validated['status']) . '.';
+        }
+        if (!$closing) {
+            $parts[] = 'Next call: ' . $lead->next_follow_up_at->format('d M Y') . '.';
+        }
+        if (!empty($validated['call_note'])) {
+            $parts[] = 'Note: ' . $validated['call_note'];
+        }
+        MatchmakingTimelineEvent::log($lead, $lead->nikahProfile, $oldStatus !== $validated['status'] ? 'status_changed' : 'call_logged', 'Call logged. ' . implode(' ', $parts));
+
+        return response()->json([
+            'message' => __('db.Saved for :name.', ['name' => $lead->name]),
+            'client' => $this->listPayload($lead->fresh(['assignedTo', 'nikahProfile.user'])),
+        ]);
     }
 
     public function linkProfile(Request $request, Lead $lead): JsonResponse
@@ -666,6 +743,9 @@ class ClientController extends Controller
             'verification_state' => NcClientState::verificationState($lead),
             'is_own_client' => NcClientState::isOwnClient($lead),
             'next_follow_up_at' => $lead->next_follow_up_at?->toDateString(),
+            // overdue / today / upcoming / null (done or no date)
+            'follow_up_urgency' => $lead->followUpUrgency(),
+            'days_late' => $lead->followUpUrgency() === 'overdue' ? (int) $lead->next_follow_up_at->startOfDay()->diffInDays(now()->startOfDay()) : 0,
             'created_at' => $lead->created_at->toIso8601String(),
             'unread_message_count' => $lead->clientMessages()->where('sender_id', '!=', auth()->id())->where('is_read', false)->count(),
         ];
@@ -684,6 +764,7 @@ class ClientController extends Controller
             'source' => $lead->source,
             'notes' => $lead->notes,
             'next_follow_up_at' => $lead->next_follow_up_at?->toDateString(),
+            'follow_up_urgency' => $lead->followUpUrgency(),
             'assigned_to' => $lead->assignedTo ? ['id' => $lead->assignedTo->id, 'name' => $lead->assignedTo->name] : null,
             'is_converted' => $lead->isConverted(),
             'nikah_profile_id' => $lead->nikah_profile_id,

@@ -326,6 +326,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::post('clients', [MatchmakerApi\ClientController::class, 'store'])->name('clients.store');
             Route::get('clients/{lead}', [MatchmakerApi\ClientController::class, 'show'])->name('clients.show');
             Route::patch('clients/{lead}', [MatchmakerApi\ClientController::class, 'update'])->name('clients.update');
+            Route::post('clients/{lead}/quick-update', [MatchmakerApi\ClientController::class, 'quickUpdate'])->name('clients.quick-update');
             Route::post('clients/{lead}/link-profile', [MatchmakerApi\ClientController::class, 'linkProfile'])->name('clients.link-profile');
             Route::post('clients/{lead}/shortlist', [MatchmakerApi\ClientController::class, 'addToShortlist'])->name('clients.shortlist.add')->middleware('feature:shortlist');
             Route::delete('clients/{lead}/shortlist/{item}', [MatchmakerApi\ClientController::class, 'removeFromShortlist'])->name('clients.shortlist.remove')->middleware('feature:shortlist');
