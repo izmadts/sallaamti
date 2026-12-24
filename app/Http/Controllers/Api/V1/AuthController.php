@@ -123,10 +123,11 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        $field = str_contains($validated['login'], '@') ? 'email' : 'phone';
-        $user = User::where($field, $validated['login'])->first();
+        // Any spelling of the phone, and a counselor-registered client's lead
+        // phone too (see App\Support\LoginLookup).
+        $user = \App\Support\LoginLookup::withPassword($validated['login'], $validated['password']);
 
-        if (!$user || !$user->password || !Hash::check($validated['password'], $user->password)) {
+        if (!$user) {
             throw ValidationException::withMessages(['login' => __('db.Those credentials do not match an account.')]);
         }
 

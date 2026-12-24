@@ -242,6 +242,15 @@ class NikahProfileWizardController extends Controller
                 'identifier.unique' => __('db.This email or phone number is already registered to another account.'),
             ])->validate();
 
+            // Owner, 24 Dec 2026: one stored shape (03XXXXXXXXX), and the same
+            // number typed another way ("+92 345…") is the same person.
+            if (!$isEmail) {
+                if (\App\Support\LoginLookup::phoneTaken($identifier, $existingUserId ? (int) $existingUserId : null)) {
+                    throw \Illuminate\Validation\ValidationException::withMessages(['identifier' => __('db.This email or phone number is already registered to another account.')]);
+                }
+                $identifier = \App\Support\LoginLookup::normalizePhone($identifier);
+            }
+
             $validated['identifier'] = $identifier;
             $this->saveWizardStep('account', $validated);
 
@@ -404,10 +413,17 @@ class NikahProfileWizardController extends Controller
             $user->update(['name' => $accountData['name'], 'gender' => $accountData['gender'], 'city' => $profileData['city'] ?? $user->city]);
         } else {
             $plainPassword = $this->generateTempPassword();
+            // An email login still gets the lead's phone on the account
+            // (if no one else has it), so the client can log in with it.
+            $accountPhone = $isEmail ? null : $identifier;
+            if ($isEmail && ($sourceLeadId = session("{$this->wizardSessionKey()}.lead_id"))) {
+                $leadPhone = \App\Support\LoginLookup::normalizePhone(\App\Models\Lead::find($sourceLeadId)?->phone);
+                $accountPhone = $leadPhone && !\App\Support\LoginLookup::phoneTaken($leadPhone) ? $leadPhone : null;
+            }
             $user = $this->createMinimalUser(
                 $accountData['name'],
                 $isEmail ? strtolower($identifier) : null,
-                $isEmail ? null : $identifier,
+                $accountPhone,
                 $plainPassword,
                 'password',
                 true,

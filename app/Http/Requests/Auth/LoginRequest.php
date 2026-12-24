@@ -67,13 +67,18 @@ class LoginRequest extends FormRequest
         $identifier = trim((string) $this->input('email'));
         $credential = (string) $this->input('password');
 
-        $user = User::where('email', $identifier)->orWhere('phone', $identifier)->first();
-
-        if ($user && $user->password && Hash::check($credential, $user->password)) {
+        // Any spelling of the phone, and a counselor-registered client's lead
+        // phone too (see App\Support\LoginLookup).
+        $passwordUser = \App\Support\LoginLookup::withPassword($identifier, $credential);
+        if ($passwordUser) {
             RateLimiter::clear($this->throttleKey());
 
-            return $this->completeLogin($user);
+            return $this->completeLogin($passwordUser);
         }
+
+        // PIN login keeps the single exact-match account, as before.
+        $user = User::where('email', $identifier)->orWhere('phone', $identifier)->first()
+            ?? \App\Support\LoginLookup::candidates($identifier)->first();
 
         if ($user && $user->pin && preg_match('/^\d{4}$/', $credential) === 1 && Hash::check($credential, $user->pin)) {
             if (!DeviceTrust::isTrusted($user, $this)) {

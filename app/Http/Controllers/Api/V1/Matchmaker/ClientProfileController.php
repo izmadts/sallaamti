@@ -12,6 +12,7 @@ use App\Models\MatchmakingTimelineEvent;
 use App\Models\NikahProfile;
 use App\Services\ImageOptimizer;
 use App\Support\CustomerService;
+use App\Support\LoginLookup;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -110,11 +111,16 @@ class ClientProfileController extends Controller
                 );
             }
 
-            $identifier = (string) $request->input('identifier');
+            $identifier = trim((string) $request->input('identifier'));
             $isEmail = str_contains($identifier, '@');
             $request->validate([
                 'identifier' => [$isEmail ? 'email' : 'string', $isEmail ? 'unique:users,email' : 'unique:users,phone'],
             ], [], ['identifier' => $this->fieldLabel('identifier')]);
+            // The same number typed another way ("+92 345…" vs "0345…") is
+            // the same person: don't make them a second account.
+            if (! $isEmail && LoginLookup::phoneTaken($identifier)) {
+                throw ValidationException::withMessages(['identifier' => __('db.This email or phone number is already registered to another account.')]);
+            }
         }
 
         $submittedKeys = array_diff(array_keys($request->all()), self::NC_FORBIDDEN_FIELDS);
@@ -167,8 +173,16 @@ class ClientProfileController extends Controller
         $credentials = null;
 
         if (! $profile) {
-            $identifier = (string) $request->input('identifier');
+            $identifier = trim((string) $request->input('identifier'));
             $isEmail = str_contains($identifier, '@');
+            // Owner, 24 Dec 2026: stored as 03XXXXXXXXX (what the client types
+            // at login), not as typed ("0345-589…", "+92 345…").
+            $identifier = $isEmail ? strtolower($identifier) : LoginLookup::normalizePhone($identifier);
+            // An email login still gets the lead's phone on the account, so
+            // the client can log in with the number they know.
+            $accountPhone = $isEmail
+                ? (($leadPhone = LoginLookup::normalizePhone($lead->phone)) && ! LoginLookup::phoneTaken($leadPhone) ? $leadPhone : null)
+                : $identifier;
 
             // Same real-password-up-front hand-off as the web walk-in
             // wizard (Admin\NikahProfileWizardController::finalize()) —
@@ -179,7 +193,7 @@ class ClientProfileController extends Controller
             $user = $this->createMinimalUser(
                 $lead->name,
                 $isEmail ? $identifier : null,
-                $isEmail ? null : $identifier,
+                $accountPhone,
                 $plainPassword,
                 'password',
                 true,
