@@ -33,3 +33,16 @@ test('cnic gets its dashes and names lose extra spaces', function () {
     expect(normalized(['cnic_number' => '35202'])['cnic_number'])->toBe('35202');
     expect(normalized(['name' => '  Muhammad   Ali '])['name'])->toBe('Muhammad Ali');
 });
+
+test('short forms and misspelt pakistani cities are stored by their name', function () {
+    foreach (['lhr' => 'Lahore', 'lhre' => 'Lahore', 'LAHORE ' => 'Lahore', 'pindi' => 'Rawalpindi', 'Faislabad' => 'Faisalabad', 'Sialcot' => 'Sialkot', 'لاہور' => 'Lahore'] as $raw => $city) {
+        expect(normalized(['city' => $raw])['city'])->toBe($city);
+    }
+    expect(normalized(['city' => 'Khanpur Mahar'])['city'])->toBe('Khanpur Mahar');
+});
+
+test('the cities api suggests the right city for a short form', function () {
+    $this->getJson('/api/v1/meta/cities?search=lhr&country=Pakistan')
+        ->assertOk()
+        ->assertJsonPath('cities.0', 'Lahore');
+});

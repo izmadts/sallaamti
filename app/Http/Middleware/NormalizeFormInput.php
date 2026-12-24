@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Support\LoginLookup;
+use App\Support\PakistanCities;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -42,6 +43,18 @@ class NormalizeFormInput
             $digits = preg_replace('/\D/', '', self::asciiDigits($cnic));
             if (strlen($digits) === 13) {
                 $changes['cnic_number'] = substr($digits, 0, 5).'-'.substr($digits, 5, 7).'-'.substr($digits, 12);
+            }
+        }
+
+        // City: a short form or misspelling of a Pakistani city ("lhr",
+        // "lahor", "pindi") is stored as the city's name; anything else stays.
+        foreach (['city'] as $key) {
+            $value = $request->input($key);
+            if (is_string($value) && trim($value) !== '') {
+                $city = PakistanCities::canonical($value);
+                if ($city !== null && $city !== $value) {
+                    $changes[$key] = $city;
+                }
             }
         }
 

@@ -210,7 +210,9 @@ function enhanceCity(input) {
     });
     input.addEventListener('blur', () => {
         const v = input.value.trim().replace(/\s+/g, ' ');
-        const hit = last.find((c) => c.toLowerCase() === v.toLowerCase());
+        // Exact match, or the one suggestion the list found for a short form /
+        // misspelling ("lhr", "Faislabad"); the server makes the same choice on save.
+        const hit = last.find((c) => c.toLowerCase() === v.toLowerCase()) || (v.length >= 3 && last.length === 1 ? last[0] : null);
         input.value = hit || v.replace(/\b([a-z])/g, (m) => m.toUpperCase());
     });
 }
