@@ -19,6 +19,7 @@ use App\Notifications\NewPackagePaymentSubmitted;
 use App\Notifications\ProposalBatchAwaitingApproval;
 use App\Services\ImageOptimizer;
 use App\Services\Matchmaking\ProposalBatchDispatcher;
+use App\Support\ClientCandidatePool;
 use App\Support\NcClientState;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -58,6 +59,25 @@ class ClientController extends Controller
         // authorizeClient() for why a strict === here can wrongly 403 an
         // account whose own list still correctly shows the same lead.
         abort_unless((int) $lead->assigned_to === (int) auth()->id(), 403, 'This client is assigned to another Nikah Counselor, so it is hidden from your account for privacy. If this client should be yours, ask your admin to reassign it to you.');
+    }
+
+    // Owner, 24 Dec 2026: a plain counselor may only pick candidates that
+    // fit this client's requirements (App\Support\ClientCandidatePool).
+    private function candidateRefusal(Lead $lead, int $profileId): ?JsonResponse
+    {
+        if ($this->canManageTeam()) {
+            return null;
+        }
+
+        $lead->loadMissing(['nikahProfile', 'requirement.items']);
+        if (ClientCandidatePool::allows($lead, $profileId)) {
+            return null;
+        }
+
+        $message = ClientCandidatePool::blockMessage(ClientCandidatePool::blockReason($lead))
+            ?? __("db.This profile does not match this client's requirements.");
+
+        return response()->json(['message' => $message], 422);
     }
 
     public function index(Request $request): JsonResponse
@@ -215,6 +235,10 @@ class ClientController extends Controller
             'nikah_profile_id' => ['required', 'exists:nikah_profiles,id'],
             'note' => ['nullable', 'string', 'max:1000'],
         ]);
+
+        if ($refusal = $this->candidateRefusal($lead, (int) $validated['nikah_profile_id'])) {
+            return $refusal;
+        }
 
         $item = LeadShortlistItem::firstOrCreate(
             ['lead_id' => $lead->id, 'nikah_profile_id' => $validated['nikah_profile_id']],
@@ -542,6 +566,10 @@ class ClientController extends Controller
             'match_reasons.*' => ['string', 'max:255'],
             'internal_notes' => ['nullable', 'string', 'max:1000'],
         ]);
+
+        if ($refusal = $this->candidateRefusal($lead, (int) $validated['candidate_profile_id'])) {
+            return $refusal;
+        }
 
         if ($batch->proposals()->count() >= 5) {
             return response()->json(['message' => 'A proposal batch is capped at 5 curated candidates — create a new batch for more.'], 422);

@@ -16,6 +16,7 @@ use App\Models\ProposalBatch;
 use App\Models\User;
 use App\Services\Matchmaking\CompatibilityScorer;
 use App\Services\Matchmaking\ProposalBatchDispatcher;
+use App\Support\ClientCandidatePool;
 use App\Support\NcClientState;
 use Illuminate\Http\Request;
 
@@ -106,7 +107,6 @@ class ClientController extends Controller
 
     public function create()
     {
-        $canManageTeam = $this->canManageTeam();
         // Found live (16 Nov 2026) — same gap as the admin side: a
         // Training/Assessed/Probation counselor (matchmaker_trainee) was
         // invisible to a senior counselor reassigning within their team.
@@ -163,8 +163,13 @@ class ClientController extends Controller
             'consentRequests',
         ]);
 
+        $canManageTeam = $this->canManageTeam();
+
+        // Owner, 24 Dec 2026: the free profile search is for team managers
+        // only. A plain counselor sees just the candidates that fit this
+        // client's requirements (App\Support\ClientCandidatePool).
         $searchResults = collect();
-        if (request()->filled('search_city') || request()->filled('search_gender') || request()->filled('search_sect')) {
+        if ($canManageTeam && (request()->filled('search_city') || request()->filled('search_gender') || request()->filled('search_sect'))) {
             $query = NikahProfile::with('user')
                 ->matchmakerVisible()
                 ->whereNotIn('id', $lead->shortlistItems->pluck('nikah_profile_id'));
@@ -183,7 +188,15 @@ class ClientController extends Controller
         }
 
         $suggestions = collect();
-        if ($lead->requirement && $lead->requirement->items->isNotEmpty()) {
+        $poolBlock = null;
+        if (!$canManageTeam) {
+            $poolBlock = ClientCandidatePool::blockReason($lead);
+            $shortlisted = $lead->shortlistItems->pluck('nikah_profile_id')->all();
+            $suggestions = ClientCandidatePool::ranked($lead)
+                ->reject(fn ($row) => in_array($row['profile']->id, $shortlisted))
+                ->take(30)
+                ->values();
+        } elseif ($lead->requirement && $lead->requirement->items->isNotEmpty()) {
             $targetGender = $lead->gender === 'male' ? 'female' : ($lead->gender === 'female' ? 'male' : null);
 
             if ($targetGender) {
@@ -207,7 +220,7 @@ class ClientController extends Controller
         $lockedToCreator = $this->isLockedToCreator($lead);
         $formStatuses = $this->statusesForForm($lead);
 
-        return view('matchmaker.clients.show', compact('lead', 'searchResults', 'suggestions', 'canManageTeam', 'matchmakers', 'lockedToCreator', 'formStatuses'));
+        return view('matchmaker.clients.show', compact('lead', 'searchResults', 'suggestions', 'poolBlock', 'canManageTeam', 'matchmakers', 'lockedToCreator', 'formStatuses'));
     }
 
     public function update(Request $request, Lead $lead)
@@ -393,8 +406,8 @@ class ClientController extends Controller
             'note' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        if (!$this->isCandidateVisible((int) $validated['nikah_profile_id'])) {
-            return back()->with('error', __('db.That profile is not available for matchmaking.'));
+        if ($refusal = $this->candidateRefusal($lead, (int) $validated['nikah_profile_id'])) {
+            return back()->with('error', $refusal);
         }
 
         $item = LeadShortlistItem::firstOrCreate(
@@ -590,8 +603,8 @@ class ClientController extends Controller
             'internal_notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        if (!$this->isCandidateVisible((int) $validated['candidate_profile_id'])) {
-            return back()->with('error', __('db.That profile is not available for matchmaking.'));
+        if ($refusal = $this->candidateRefusal($lead, (int) $validated['candidate_profile_id'])) {
+            return back()->with('error', $refusal);
         }
 
         if ($batch->proposals()->count() >= 5) {
@@ -708,11 +721,26 @@ class ClientController extends Controller
         return back()->with('error', __('db.This client is not verified yet. Customer service verifies them first; then you can build the shortlist and send proposals.'));
     }
 
-    // Candidates come from the same pool the search and suggestions use
-    // (verified, opted in, not confidential/suspended), not any profile id.
-    private function isCandidateVisible(int $profileId): bool
+    // Candidates come from the same pool the suggestions use, never any
+    // profile id. A team manager may pick any matchmakerVisible() profile;
+    // a plain counselor only one that fits this client's requirements
+    // (owner, 24 Dec 2026, see App\Support\ClientCandidatePool). Returns
+    // the reason when refused.
+    private function candidateRefusal(Lead $lead, int $profileId): ?string
     {
-        return NikahProfile::matchmakerVisible()->whereKey($profileId)->exists();
+        if ($this->canManageTeam()) {
+            return NikahProfile::matchmakerVisible()->whereKey($profileId)->exists()
+                ? null
+                : __('db.That profile is not available for matchmaking.');
+        }
+
+        $lead->loadMissing(['nikahProfile', 'requirement.items']);
+        if (ClientCandidatePool::allows($lead, $profileId)) {
+            return null;
+        }
+
+        return ClientCandidatePool::blockMessage(ClientCandidatePool::blockReason($lead))
+            ?? __("db.This profile does not match this client's requirements.");
     }
 
     private function authorizeClient(Lead $lead): void

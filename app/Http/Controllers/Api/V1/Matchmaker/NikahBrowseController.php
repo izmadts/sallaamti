@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Lead;
 use App\Models\NikahContactRequest;
 use App\Models\NikahProfile;
+use App\Support\ClientCandidatePool;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -17,6 +18,13 @@ class NikahBrowseController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
+        // Owner, 24 Dec 2026: no free browse for a plain counselor — only
+        // candidates for one of their own verified clients, matched to that
+        // client's requirements (see App\Support\ClientCandidatePool).
+        if (!ClientCandidatePool::bypasses()) {
+            return $this->clientOnlyIndex($request);
+        }
+
         // Only set when browsing on behalf of a specific client (the
         // Shortlist/Batches "pick a candidate" flow) — a plain browse has
         // no client to score candidates against or narrow by gender for.
@@ -142,8 +150,77 @@ class NikahBrowseController extends Controller
         ]);
     }
 
+    // Same response shape as index() so every app build reads it; adds
+    // `restricted` and `message` (an empty list carries the reason).
+    private function clientOnlyIndex(Request $request): JsonResponse
+    {
+        $lead = $request->filled('lead_id')
+            ? Lead::with(['requirement.items', 'nikahProfile'])
+                ->where('assigned_to', auth()->id())
+                ->find($request->integer('lead_id'))
+            : null;
+
+        $reason = $lead ? ClientCandidatePool::blockReason($lead) : 'no_client';
+        $appliedFilters = [];
+        if ($lead && ($gender = ClientCandidatePool::targetGender($lead))) {
+            $appliedFilters['gender_locked'] = $gender;
+        }
+
+        $rows = collect();
+        if (!$reason) {
+            // Optional narrowing inside the matched pool; never widens it.
+            $rows = ClientCandidatePool::ranked($lead, function ($query) use ($request, &$appliedFilters) {
+                if ($request->filled('profile_id')) {
+                    $profileId = (int) ltrim(trim((string) $request->profile_id), '#');
+                    $query->where('id', $profileId);
+                    $appliedFilters['profile_id'] = $profileId;
+                }
+                foreach (['city', 'sect', 'education', 'state'] as $field) {
+                    if ($request->filled($field)) {
+                        $query->where($field, 'like', '%' . $request->input($field) . '%');
+                        $appliedFilters[$field] = $request->input($field);
+                    }
+                }
+                if ($request->filled('marital_status')) {
+                    $query->where('marital_status', $request->marital_status);
+                    $appliedFilters['marital_status'] = $request->marital_status;
+                }
+                if ($request->filled('country')) {
+                    $query->where('country', $request->country);
+                    $appliedFilters['country'] = $request->country;
+                }
+                if ($request->filled('min_age')) {
+                    $query->where('age', '>=', (int) $request->min_age);
+                    $appliedFilters['min_age'] = (int) $request->min_age;
+                }
+                if ($request->filled('max_age')) {
+                    $query->where('age', '<=', (int) $request->max_age);
+                    $appliedFilters['max_age'] = (int) $request->max_age;
+                }
+            });
+        }
+
+        $perPage = 15;
+        $lastPage = max(1, (int) ceil($rows->count() / $perPage));
+        $page = min(max(1, $request->integer('page', 1)), $lastPage);
+        $pageRows = $rows->slice(($page - 1) * $perPage, $perPage)->values();
+
+        return response()->json([
+            'profiles' => $pageRows->map(fn ($row) => $this->cardPayload($row['profile'], lead: $lead)),
+            'current_page' => $page,
+            'last_page' => $lastPage,
+            'total' => $rows->count(),
+            'applied_filters' => (object) $appliedFilters,
+            'restricted' => true,
+            'message' => ClientCandidatePool::blockMessage($reason)
+                ?? ($rows->isEmpty() ? __('db.No profiles match this client\'s requirements yet.') : null),
+        ]);
+    }
+
     public function show(NikahProfile $profile): JsonResponse
     {
+        abort_unless(ClientCandidatePool::visibleTo(auth()->user(), $profile), 404);
+
         $existingRequest = NikahContactRequest::where('nikah_profile_id', $profile->id)
             ->where('requested_by', auth()->id())
             ->latest()
@@ -157,6 +234,8 @@ class NikahBrowseController extends Controller
 
     public function requestContact(Request $request, NikahProfile $profile): JsonResponse
     {
+        abort_unless(ClientCandidatePool::visibleTo(auth()->user(), $profile), 404);
+
         $pending = NikahContactRequest::where('nikah_profile_id', $profile->id)
             ->where('requested_by', auth()->id())
             ->whereIn('status', ['pending', 'approved'])

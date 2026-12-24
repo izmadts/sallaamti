@@ -11,6 +11,7 @@ use App\Models\NikahContactRequest;
 use App\Models\NikahInterest;
 use App\Models\NikahProfile;
 use App\Services\ImageOptimizer;
+use App\Support\ClientCandidatePool;
 use App\Support\CountryStates;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -27,6 +28,14 @@ class NikahBrowseController extends Controller
 
     public function index(Request $request)
     {
+        // Owner, 24 Dec 2026: no free browse for a plain counselor. They add
+        // profiles only from a verified client's Shortlist, where only
+        // candidates matching that client's requirements are listed.
+        if (!ClientCandidatePool::bypasses()) {
+            return redirect()->route('matchmaker.clients.index')
+                ->with('status', ClientCandidatePool::blockMessage('no_client'));
+        }
+
         $query = NikahProfile::with('user')->matchmakerVisible();
 
         // Deliberately NOT a name/email/phone search like admin's — those
@@ -106,11 +115,9 @@ class NikahBrowseController extends Controller
             return;
         }
 
-        $visible = NikahProfile::matchmakerVisible()->whereKey($profile->id)->exists();
-        $ownClient = (int) $profile->created_by === (int) auth()->id()
-            || Lead::where('nikah_profile_id', $profile->id)->where('assigned_to', auth()->id())->exists();
-
-        abort_unless($visible || $ownClient, 404);
+        // Owner, 24 Dec 2026: only their own client's profile, or a
+        // candidate tied to (or matching) one of their verified clients.
+        abort_unless(ClientCandidatePool::visibleTo(auth()->user(), $profile), 404);
     }
 
     public function show(NikahProfile $profile)

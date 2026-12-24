@@ -343,10 +343,21 @@
                 {{-- Suggested matches — ranked against the saved Requirements, see App\Services\Matchmaking\CompatibilityScorer --}}
                 <div class="mb-6">
                     <h4 class="text-sm font-semibold text-gray-700 mb-2">🎯 {{ __('db.Suggested Matches') }}</h4>
-                    @if (!$lead->requirement || $lead->requirement->items->isEmpty())
+                    @if (!$canManageTeam)
+                    <p class="text-xs text-gray-500 mb-2">{{ __("db.Only profiles that match this client's requirements are shown. Add candidates from here.") }}</p>
+                    @endif
+                    @if (!$canManageTeam && $poolBlock && $poolBlock !== 'no_requirements')
+                    @if ($poolBlock === 'no_gender')
+                    <p class="text-sm text-amber-700">{{ \App\Support\ClientCandidatePool::blockMessage($poolBlock) }}</p>
+                    @endif
+                    @elseif (!$lead->requirement || $lead->requirement->items->isEmpty())
                     <p class="text-sm text-gray-400">{{ __('db.Save') }} <a href="#" @click.prevent="tab = 'requirements'" class="hover:underline" style="color: var(--mm-plum);">{{ __('db.Requirements') }}</a> {{ __("db.first — suggestions are ranked against what's saved there.") }}</p>
                     @elseif ($suggestions->isEmpty())
+                    @if ($canManageTeam)
                     <p class="text-sm text-gray-400">{{ __('db.No strong matches against the saved requirements right now — try widening them, or search manually below.') }}</p>
+                    @else
+                    <p class="text-sm text-gray-400">{{ __("db.No profiles match this client's requirements yet. Check back later, or review the requirements with the client.") }}</p>
+                    @endif
                     @else
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         @foreach ($suggestions as $row)
@@ -375,7 +386,7 @@
                 </div>
 
                 @if ($lead->shortlistItems->isEmpty())
-                <p class="text-sm text-gray-400 mb-4">{{ __('db.Nothing shortlisted yet — search below to add candidates.') }}</p>
+                <p class="text-sm text-gray-400 mb-4">{{ $canManageTeam ? __('db.Nothing shortlisted yet — search below to add candidates.') : __('db.Nothing shortlisted yet — add candidates from the suggested matches above.') }}</p>
                 @else
                 <div class="space-y-2 mb-6">
                     @foreach ($lead->shortlistItems as $item)
@@ -405,6 +416,8 @@
                 </div>
                 @endif
 
+                {{-- Free search: team managers only (owner, 24 Dec 2026). --}}
+                @if ($canManageTeam)
                 <details class="mt-2" {{ request()->hasAny(['search_city', 'search_gender', 'search_sect']) ? 'open' : '' }}>
                     <summary class="text-sm font-medium cursor-pointer" style="color: var(--mm-plum);">+ {{ __('db.Search verified profiles to add') }}</summary>
                     <form method="GET" action="{{ route('matchmaker.clients.show', $lead) }}#shortlist" class="flex flex-wrap gap-3 items-end mt-3 mb-3">
@@ -447,6 +460,7 @@
                     <p class="text-sm text-gray-400">{{ __('db.No matching profiles found.') }}</p>
                     @endif
                 </details>
+                @endif
             </div>
 
             {{-- Consent tab removed (owner, 28 Nov 2026, same as the NC app): consent is recorded automatically when a proposal batch is started. --}}

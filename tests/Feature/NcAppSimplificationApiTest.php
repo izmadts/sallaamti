@@ -181,7 +181,13 @@ class NcAppSimplificationApiTest extends TestCase
             $p->forceFill(['is_active' => true, 'visibility' => 'members_only', 'matchmaking_opt_in_at' => now()])->save();
         }
 
-        $ids = collect($this->actingAs($nc)->getJson('/api/v1/matchmaker/browse?profile_id=%23' . $wanted->id)->assertOk()->json('profiles'))->pluck('id');
+        // Owner, 24 Dec 2026: a plain counselor has no free browse at all
+        // (see ClientCandidatePool); only a team manager looks up by number.
+        $this->actingAs($nc)->getJson('/api/v1/matchmaker/browse?profile_id=%23' . $wanted->id)
+            ->assertOk()->assertJsonPath('profiles', [])->assertJsonPath('restricted', true);
+
+        $nc->assignRole('admin');
+        $ids = collect($this->actingAs($nc->fresh())->getJson('/api/v1/matchmaker/browse?profile_id=%23' . $wanted->id)->assertOk()->json('profiles'))->pluck('id');
 
         $this->assertSame([$wanted->id], $ids->all());
     }

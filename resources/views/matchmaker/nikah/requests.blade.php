@@ -42,7 +42,7 @@
                         @empty
                         <tr>
                             <td colspan="5" class="px-4 py-8 text-center text-gray-400">
-                                {{ __('db.No requests yet.') }} <a href="{{ route('matchmaker.nikah.index') }}" class="text-teal-600 hover:underline">{{ __('db.Browse profiles') }}</a> {{ __('db.to request contact for a good match.') }}
+                                {{ __('db.No requests yet.') }}
                             </td>
                         </tr>
                         @endforelse

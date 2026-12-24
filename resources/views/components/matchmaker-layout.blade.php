@@ -88,11 +88,14 @@
 
                 <p class="text-pink-400 text-xs uppercase tracking-widest px-3 pt-4 pb-1">{{ __('db.Nikah Profiles') }}</p>
 
+                {{-- Free browse: team managers only (owner, 24 Dec 2026). --}}
+                @if (\App\Support\ClientCandidatePool::bypasses())
                 <a href="{{ route('matchmaker.nikah.index') }}"
                     class="flex items-center gap-3 px-3 py-2 rounded-lg transition
                           {{ request()->routeIs('matchmaker.nikah.index') || request()->routeIs('matchmaker.nikah.show') ? 'bg-pink-700 text-white' : 'text-pink-100 hover:bg-pink-800' }}">
                     <span class="text-base">🔎</span> {{ __('db.Browse Profiles') }}
                 </a>
+                @endif
                 <a href="{{ route('matchmaker.nikah.requests') }}"
                     class="flex items-center gap-3 px-3 py-2 rounded-lg transition
                           {{ request()->routeIs('matchmaker.nikah.requests') ? 'bg-pink-700 text-white' : 'text-pink-100 hover:bg-pink-800' }}">
