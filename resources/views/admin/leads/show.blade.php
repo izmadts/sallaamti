@@ -69,7 +69,7 @@
                     </div>
                     @endif
 
-                    <form method="POST" action="{{ route('admin.leads.update', $lead) }}" class="space-y-4">
+                    <form method="POST" action="{{ route('admin.leads.update', $lead) }}" class="space-y-4" x-data="{ status: @js(old('status', $lead->status)), closing: @js(\App\Models\Lead::NO_FOLLOW_UP_STATUSES) }">
                         @csrf
                         @method('PUT')
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -79,7 +79,7 @@
                             </div>
                             <div>
                                 <x-input-label for="status" value="Status" />
-                                <select id="status" name="status" required class="border-gray-300 rounded-md shadow-sm w-full mt-1">
+                                <select id="status" name="status" required x-model="status" class="border-gray-300 rounded-md shadow-sm w-full mt-1">
                                     @foreach (\App\Models\Lead::statusOptions() as $value => $label)
                                     <option value="{{ $value }}" {{ $lead->status === $value ? 'selected' : '' }}>{{ $label }}</option>
                                     @endforeach
@@ -149,7 +149,11 @@
                         </div>
                         <div>
                             <x-input-label for="next_follow_up_at" value="Next Follow-up (required when status is Follow-up)" />
-                            <x-text-input id="next_follow_up_at" name="next_follow_up_at" type="date" class="w-full mt-1" :value="old('next_follow_up_at', $lead->next_follow_up_at?->toDateString())" />
+                            {{-- Owner, 24 Dec 2026: a closed lead has no next call; the date is cleared on save. --}}
+                            <div x-show="!closing.includes(status)">
+                                <x-text-input id="next_follow_up_at" name="next_follow_up_at" type="date" class="w-full mt-1" :value="old('next_follow_up_at', $lead->next_follow_up_at?->toDateString())" x-bind:disabled="closing.includes(status)" />
+                            </div>
+                            <p x-show="closing.includes(status)" x-cloak class="text-sm text-gray-500 mt-1">✅ No next call for this status. The follow-up date is removed and the lead leaves "Calls Due Today".</p>
                             <x-input-error :messages="$errors->get('next_follow_up_at')" class="mt-1" />
                         </div>
                         <div>

@@ -524,6 +524,16 @@ class Lead extends Model
         // A Facebook lead-form lead whose status (or Meta lead id) changed:
         // tell Meta which stage it reached. Runs after created() above, so a
         // lead added with its Meta id reports its stage straight away.
+        // Owner, 24 Dec 2026: a lead set to Closed / Not Interested / Wrong
+        // Number / Verified has no next call, so its follow-up date goes
+        // away and it drops out of every "Calls Due" counter, whichever
+        // screen (admin, NC web, NC app, profile sync) changed the status.
+        static::saving(function (Lead $lead) {
+            if (in_array($lead->status, self::NO_FOLLOW_UP_STATUSES, true)) {
+                $lead->next_follow_up_at = null;
+            }
+        });
+
         static::saved(function (Lead $lead) {
             if ($lead->meta_lead_id && ($lead->wasRecentlyCreated || $lead->wasChanged(['status', 'meta_lead_id']))) {
                 $lead->reportStageToMeta();

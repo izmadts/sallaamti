@@ -57,6 +57,32 @@ class LeadFollowUpDateRequiredTest extends TestCase
             ->assertSee('How to work a lead');
     }
 
+    // Owner, 24 Dec 2026: closing a lead removes its follow-up date, so the
+    // "Calls Due Today" count goes down.
+    public function test_closing_a_lead_removes_its_follow_up_and_lowers_calls_due(): void
+    {
+        $admin = $this->admin();
+        $lead = Lead::create(['name' => 'Overdue', 'source' => 'facebook', 'status' => 'contacted', 'next_follow_up_at' => now()->subDays(3)]);
+
+        $due = fn () => Lead::whereDate('next_follow_up_at', '<=', now())->whereNotIn('status', Lead::NO_FOLLOW_UP_STATUSES)->count();
+        $this->assertSame(1, $due());
+
+        $this->actingAs($admin)
+            ->put(route('admin.leads.update', $lead), [
+                'name' => 'Overdue', 'source' => 'facebook', 'status' => 'closed',
+                'next_follow_up_at' => now()->subDays(3)->toDateString(),
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertNull($lead->fresh()->next_follow_up_at);
+        $this->assertSame(0, $due());
+
+        // Any other way of closing it too (NC app, profile sync, ...).
+        $other = Lead::create(['name' => 'Other', 'source' => 'facebook', 'status' => 'contacted', 'next_follow_up_at' => now()]);
+        $other->update(['status' => 'not_interested']);
+        $this->assertNull($other->fresh()->next_follow_up_at);
+    }
+
     public function test_other_statuses_still_save_without_a_date(): void
     {
         $admin = $this->admin();
