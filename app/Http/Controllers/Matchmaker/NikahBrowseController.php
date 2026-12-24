@@ -97,8 +97,26 @@ class NikahBrowseController extends Controller
         return view('matchmaker.nikah.requests', compact('requests'));
     }
 
+    // Browse only lists matchmakerVisible() profiles, but this page took any
+    // id: a confidential, suspended or unverified profile opened by typing
+    // its number. Now: a visible profile, or one this counselor acts for.
+    private function ensureViewable(NikahProfile $profile): void
+    {
+        if (auth()->user()->hasRole('admin') || auth()->user()->can('leads.manage')) {
+            return;
+        }
+
+        $visible = NikahProfile::matchmakerVisible()->whereKey($profile->id)->exists();
+        $ownClient = (int) $profile->created_by === (int) auth()->id()
+            || Lead::where('nikah_profile_id', $profile->id)->where('assigned_to', auth()->id())->exists();
+
+        abort_unless($visible || $ownClient, 404);
+    }
+
     public function show(NikahProfile $profile)
     {
+        $this->ensureViewable($profile);
+
         $existingRequest = NikahContactRequest::where('nikah_profile_id', $profile->id)
             ->where('requested_by', Auth::id())
             ->latest()
@@ -119,6 +137,8 @@ class NikahBrowseController extends Controller
 
     public function requestContact(NikahProfile $profile)
     {
+        $this->ensureViewable($profile);
+
         $pending = NikahContactRequest::where('nikah_profile_id', $profile->id)
             ->where('requested_by', Auth::id())
             ->whereIn('status', ['pending', 'approved'])

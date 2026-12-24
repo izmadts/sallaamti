@@ -421,7 +421,7 @@ class LeadController extends Controller
         }
 
         if ($statusChanged) {
-            MatchmakingTimelineEvent::log($lead, $lead->nikahProfile, 'status_changed', 'Status changed to ' . ucfirst(str_replace('_', ' ', $validated['status'])) . '.');
+            MatchmakingTimelineEvent::log($lead, $lead->nikahProfile, 'status_changed', 'Status changed to ' . Lead::statusLabel($validated['status']) . '.');
         }
 
         if ($attemptedReassign) {

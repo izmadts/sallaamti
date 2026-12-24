@@ -188,7 +188,7 @@ class ClientController extends Controller
         }
 
         if ($statusChanged) {
-            MatchmakingTimelineEvent::log($lead, $lead->nikahProfile, 'status_changed', "Status changed to " . ucfirst(str_replace('_', ' ', $validated['status'])) . '.');
+            MatchmakingTimelineEvent::log($lead, $lead->nikahProfile, 'status_changed', 'Status changed to ' . \App\Models\Lead::statusLabel($validated['status']) . '.');
         }
 
         return response()->json(['client' => $this->detailPayload($lead->fresh(['assignedTo', 'nikahProfile.user']))]);
@@ -570,6 +570,13 @@ class ClientController extends Controller
     {
         $this->authorizeClient($lead);
         abort_unless((int) $batch->lead_id === (int) $lead->id, 404);
+
+        // Sending again (double tap, stale screen) reset every answered
+        // candidate back to "sent" and pushed the client a second time.
+        // 'ready' = sent back by admin (ProposalBatchApprovalController::reject).
+        if (!in_array($batch->status, ['draft', 'ready'], true)) {
+            return response()->json(['message' => __('db.This batch was already sent.')], 422);
+        }
 
         if ($batch->proposals()->count() === 0) {
             return response()->json(['message' => 'Add at least one candidate before sending.'], 422);

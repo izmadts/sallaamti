@@ -8,22 +8,24 @@
 
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 flex-1">
-                <div class="bg-white rounded-xl shadow-sm p-3 text-center border-t-4 border-blue-400">
+                {{-- Tap a card to see just those clients. --}}
+                <a href="{{ route('matchmaker.clients.index', ['status' => 'new']) }}" class="block bg-white rounded-xl shadow-sm p-3 text-center border-t-4 border-blue-400 hover:-translate-y-0.5 hover:shadow transition">
                     <p class="text-xl font-bold text-blue-600">{{ $stats['new'] }}</p>
-                    <p class="text-xs text-gray-500">{{ __('db.New') }}</p>
-                </div>
-                <div class="bg-white rounded-xl shadow-sm p-3 text-center border-t-4 border-amber-400">
+                    <p class="text-xs text-gray-500">{{ \App\Models\Lead::statusLabel('new', true) }}</p>
+                </a>
+                <a href="{{ route('matchmaker.clients.index', ['status' => 'contacted']) }}" class="block bg-white rounded-xl shadow-sm p-3 text-center border-t-4 border-amber-400 hover:-translate-y-0.5 hover:shadow transition">
                     <p class="text-xl font-bold text-amber-600">{{ $stats['contacted'] }}</p>
-                    <p class="text-xs text-gray-500">{{ __('db.Contacted') }}</p>
-                </div>
+                    {{-- Key 'contacted' is the status shown as "Follow-up" (it said "Contacted" here). --}}
+                    <p class="text-xs text-gray-500">{{ \App\Models\Lead::statusLabel('contacted', true) }}</p>
+                </a>
                 <div class="bg-white rounded-xl shadow-sm p-3 text-center border-t-4 border-green-400">
                     <p class="text-xl font-bold text-green-600">{{ $stats['registered'] }}</p>
                     <p class="text-xs text-gray-500">{{ __('db.Registered') }}</p>
                 </div>
-                <div class="bg-white rounded-xl shadow-sm p-3 text-center border-t-4 border-red-400">
+                <a href="{{ route('matchmaker.clients.index', ['due' => 1]) }}" class="block bg-white rounded-xl shadow-sm p-3 text-center border-t-4 border-red-400 hover:-translate-y-0.5 hover:shadow transition{{ request()->boolean('due') ? ' ring-2 ring-red-400' : '' }}">
                     <p class="text-xl font-bold text-red-600">{{ $stats['follow_ups_due'] }}</p>
                     <p class="text-xs text-gray-500">📞 {{ __('db.Calls Due Today') }}</p>
-                </div>
+                </a>
             </div>
             <a href="{{ route('matchmaker.clients.create') }}" class="text-white text-sm font-semibold px-4 py-2.5 rounded-lg hover:opacity-90 hover:-translate-y-0.5 transition shadow-sm whitespace-nowrap" style="background: var(--mm-plum);">➕ {{ __('db.Add Client') }}</a>
         </div>
@@ -55,13 +57,41 @@
                     <input type="text" name="search" value="{{ request('search') }}" placeholder="{{ __('db.Name, phone, email…') }}" class="border-gray-300 rounded-lg text-sm w-56">
                 </div>
                 <button class="text-sm font-semibold px-4 py-2 rounded-lg text-white hover:opacity-90" style="background: var(--mm-plum);">{{ __('db.Filter') }}</button>
-                @if (request()->hasAny(['status', 'search', 'assigned_to']))
+                @if (request()->hasAny(['status', 'search', 'assigned_to', 'due']))
                 <a href="{{ route('matchmaker.clients.index') }}" class="text-sm text-gray-500 px-2 py-2 hover:underline">{{ __('db.Clear') }}</a>
                 @endif
             </form>
         </div>
 
-        <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+        {{-- Phones: one card per client (the wide table needs side-scrolling there). --}}
+        <div class="sm:hidden space-y-3">
+            @forelse ($clients as $lead)
+            @php $followUpDue = $lead->next_follow_up_at && $lead->next_follow_up_at->lte(now()->endOfDay()) && !in_array($lead->status, \App\Models\Lead::NO_FOLLOW_UP_STATUSES, true); @endphp
+            <div class="bg-white rounded-xl shadow-sm p-4 border-l-4" style="border-color: var(--mm-plum);">
+                <div class="flex items-start justify-between gap-2">
+                    <a href="{{ route('matchmaker.clients.show', $lead) }}" class="font-semibold text-gray-800 hover:underline">{{ $lead->name }}</a>
+                    <span class="text-[11px] px-2 py-0.5 rounded-full font-semibold whitespace-nowrap" style="{{ \App\Models\Lead::statusStyle($lead->status) }}">{{ \App\Models\Lead::statusLabel($lead->status, true) }}</span>
+                </div>
+                <div class="mt-1.5 text-sm text-gray-600">
+                    @if ($lead->phone)<x-phone-actions :phone="$lead->phone" />@else{{ $lead->email ?: '—' }}@endif
+                </div>
+                <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-gray-500">
+                    <span class="{{ $followUpDue ? 'text-red-600 font-semibold' : '' }}">📅 {{ $lead->next_follow_up_at?->format('d M') ?? '—' }}</span>
+                    <span>⭐ {{ $lead->shortlistItems->count() }}</span>
+                    @if ($lead->nikahPackage)<span>💳 {{ $lead->nikahPackage->name }}</span>@endif
+                    @if ($canManageTeam)<span>👤 {{ $lead->assignedTo?->name ?? __('db.Unassigned') }}</span>@endif
+                </div>
+                <a href="{{ route('matchmaker.clients.show', $lead) }}" class="mt-3 block text-center text-sm font-semibold text-white rounded-lg py-2 hover:opacity-90 transition" style="background: var(--mm-plum);">{{ __('db.Open') }} →</a>
+            </div>
+            @empty
+            <div class="bg-white rounded-xl shadow-sm p-6 text-center text-gray-400 text-sm">{{ __('db.No clients yet.') }} <a href="{{ route('matchmaker.clients.create') }}" class="hover:underline" style="color: var(--mm-plum);">{{ __('db.Add your first one') }}</a>.</div>
+            @endforelse
+            @if ($clients->hasPages())
+            <div>{{ $clients->links() }}</div>
+            @endif
+        </div>
+
+        <div class="hidden sm:block bg-white rounded-xl shadow-sm overflow-hidden">
             <div class="overflow-x-auto">
                 <table class="w-full text-sm">
                     <thead>
@@ -84,7 +114,7 @@
                         <tr class="hover:bg-gray-50">
                             <td class="px-4 py-3">
                                 <p class="font-medium text-gray-800">{{ $lead->name }}</p>
-                                <p class="text-xs text-gray-400">{{ $lead->phone ?: $lead->email ?: '—' }}</p>
+                                <p class="text-xs text-gray-500 mt-0.5">@if ($lead->phone)<x-phone-actions :phone="$lead->phone" />@else{{ $lead->email ?: '—' }}@endif</p>
                             </td>
                             <td class="px-4 py-3">
                                 <span class="text-xs px-2 py-0.5 rounded-full font-semibold" style="{{ \App\Models\Lead::statusStyle($lead->status) }}">
@@ -92,12 +122,15 @@
                                 </span>
                             </td>
                             <td class="px-4 py-3">
-                                @php $completed = \App\Support\LeadJourney::completedCount($lead); @endphp
+                                @php
+                                    $completed = \App\Support\LeadJourney::completedCount($lead);
+                                    $stageCount = count(\App\Support\LeadJourney::STAGES);
+                                @endphp
                                 <div class="flex items-center gap-2 w-24">
                                     <div class="flex-1 h-1.5 rounded-full bg-gray-100 overflow-hidden">
-                                        <div class="h-full rounded-full" style="width: {{ $completed / 7 * 100 }}%; background: var(--mm-plum);"></div>
+                                        <div class="h-full rounded-full" style="width: {{ $completed / $stageCount * 100 }}%; background: var(--mm-plum);"></div>
                                     </div>
-                                    <span class="text-xs text-gray-400 whitespace-nowrap">{{ $completed }}/7</span>
+                                    <span class="text-xs text-gray-400 whitespace-nowrap">{{ $completed }}/{{ $stageCount }}</span>
                                 </div>
                             </td>
                             <td class="px-4 py-3 text-xs {{ $lead->next_follow_up_at && $lead->next_follow_up_at->isPast() ? 'text-red-600 font-semibold' : 'text-gray-500' }}">

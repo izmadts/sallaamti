@@ -15,6 +15,8 @@ use App\Models\NikahProfile;
 use App\Models\ProposalBatch;
 use App\Models\User;
 use App\Services\Matchmaking\CompatibilityScorer;
+use App\Services\Matchmaking\ProposalBatchDispatcher;
+use App\Support\NcClientState;
 use Illuminate\Http\Request;
 
 // The matchmaker's own themed workspace — separate routes/views from
@@ -57,6 +59,10 @@ class ClientController extends Controller
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
+        // The "Calls Due Today" card links here: same rule as its count.
+        if ($request->boolean('due')) {
+            $query->whereDate('next_follow_up_at', '<=', now())->whereNotIn('status', Lead::NO_FOLLOW_UP_STATUSES);
+        }
         if ($canManageTeam && $request->filled('assigned_to')) {
             $query->where('assigned_to', $request->assigned_to);
         }
@@ -73,6 +79,7 @@ class ClientController extends Controller
         $mine = $this->baseQuery();
         $stats = [
             'new' => (clone $mine)->where('status', 'new')->count(),
+            // Key 'contacted' is the status shown as "Follow-up".
             'contacted' => (clone $mine)->where('status', 'contacted')->count(),
             'registered' => (clone $mine)->whereIn('status', ['pending_payment', 'verified'])->count(),
             'follow_ups_due' => (clone $mine)->whereDate('next_follow_up_at', '<=', now())->whereNotIn('status', \App\Models\Lead::NO_FOLLOW_UP_STATUSES)->count(),
@@ -106,6 +113,9 @@ class ClientController extends Controller
             'gender' => ['nullable', 'in:male,female'],
             'phone' => ['nullable', 'string', 'max:30'],
             'email' => ['nullable', 'email', 'max:255'],
+            // Same as the admin lead form: new-profile match alerts and
+            // city-wise assignment both go by the lead's city.
+            'city' => ['nullable', 'string', 'max:80'],
             'looking_for' => ['nullable', 'in:self,family_member'],
             'source' => ['required', 'in:facebook,instagram,whatsapp,website,phone,referral,manual,other'],
             'notes' => ['nullable', 'string', 'max:2000'],
@@ -113,6 +123,7 @@ class ClientController extends Controller
             'assigned_to' => [$canManageTeam ? 'nullable' : 'prohibited', 'exists:users,id'],
         ]);
 
+        $validated['city'] = Lead::normalizeCity($validated['city'] ?? null);
         $validated['created_by'] = auth()->id();
         // A regular matchmaker can never assign a client to someone else,
         // even by tampering with the request — 'prohibited' above already
@@ -183,8 +194,9 @@ class ClientController extends Controller
         // invisible to a senior counselor reassigning within their team.
         $matchmakers = $canManageTeam ? User::role(['admin', 'matchmaker', 'matchmaker_trainee'])->orderBy('name')->get() : collect();
         $lockedToCreator = $this->isLockedToCreator($lead);
+        $formStatuses = $this->statusesForForm($lead);
 
-        return view('matchmaker.clients.show', compact('lead', 'searchResults', 'suggestions', 'canManageTeam', 'matchmakers', 'lockedToCreator'));
+        return view('matchmaker.clients.show', compact('lead', 'searchResults', 'suggestions', 'canManageTeam', 'matchmakers', 'lockedToCreator', 'formStatuses'));
     }
 
     public function update(Request $request, Lead $lead)
@@ -197,9 +209,13 @@ class ClientController extends Controller
             'gender' => ['nullable', 'in:male,female'],
             'phone' => ['nullable', 'string', 'max:30'],
             'email' => ['nullable', 'email', 'max:255'],
+            'city' => ['nullable', 'string', 'max:80'],
             'looking_for' => ['nullable', 'in:self,family_member'],
             'source' => ['required', 'in:facebook,instagram,whatsapp,website,phone,referral,manual,other'],
-            'status' => ['required', \App\Models\Lead::statusRule()],
+            // Same rule as the NC app (Api\V1\Matchmaker\ClientController):
+            // customer service verifies, a counselor can't pick "Verified"
+            // by hand. A lead that is already Verified may keep it.
+            'status' => ['required', 'in:' . implode(',', $this->statusesForForm($lead))],
             'notes' => ['nullable', 'string', 'max:2000'],
             // Owner, 22 Dec 2026: a "Follow-up" lead must say when to call next
             // ('contacted' is the key of the status shown as "Follow-up").
@@ -212,6 +228,15 @@ class ClientController extends Controller
         if (!$canManageTeam || empty($validated['assigned_to'])) {
             unset($validated['assigned_to']);
         }
+
+        // Blank phone means "leave it as-is", same as the NC app: the
+        // client's progress link is checked against this number, so
+        // clearing it would lock them out of their own link.
+        if (!$request->filled('phone')) {
+            unset($validated['phone']);
+        }
+
+        $validated['city'] = Lead::normalizeCity($validated['city'] ?? null);
 
         // Same lock as Admin\LeadController: a plain counselor's own lead
         // stays theirs, even for a Senior Matchmaker (leads.manage) editing
@@ -242,7 +267,7 @@ class ClientController extends Controller
         }
 
         if ($statusChanged) {
-            MatchmakingTimelineEvent::log($lead, $lead->nikahProfile, 'status_changed', "Status changed to " . ucfirst(str_replace('_', ' ', $validated['status'])) . '.');
+            MatchmakingTimelineEvent::log($lead, $lead->nikahProfile, 'status_changed', 'Status changed to ' . Lead::statusLabel($validated['status']) . '.');
         }
 
         if ($attemptedReassign) {
@@ -286,6 +311,14 @@ class ClientController extends Controller
 
         $validated = $request->validate(['nikah_profile_id' => ['required', 'exists:nikah_profiles,id']]);
 
+        // A profile already linked to another client stays with that client:
+        // linking it here would hand this counselor someone else's client
+        // (and act-on-behalf rights over them).
+        $takenBy = Lead::where('nikah_profile_id', $validated['nikah_profile_id'])->where('id', '!=', $lead->id)->first();
+        if ($takenBy && !$this->canManageTeam()) {
+            return back()->with('error', __('db.That profile is already linked to another client. Ask your admin if it should be moved to this one.'));
+        }
+
         $lead->update(['nikah_profile_id' => $validated['nikah_profile_id'], 'status' => \App\Models\Lead::statusForLinkedProfile((int) $validated['nikah_profile_id'])]);
 
         MatchmakingTimelineEvent::log($lead, $lead->nikahProfile, 'profile_linked', 'Sallaamti Nikah profile linked to this client.');
@@ -296,11 +329,18 @@ class ClientController extends Controller
     public function addToShortlist(Request $request, Lead $lead)
     {
         $this->authorizeClient($lead);
+        if ($blocked = $this->ensureClientVerified($lead)) {
+            return $blocked;
+        }
 
         $validated = $request->validate([
             'nikah_profile_id' => ['required', 'exists:nikah_profiles,id'],
             'note' => ['nullable', 'string', 'max:1000'],
         ]);
+
+        if (!$this->isCandidateVisible((int) $validated['nikah_profile_id'])) {
+            return back()->with('error', __('db.That profile is not available for matchmaking.'));
+        }
 
         $item = LeadShortlistItem::firstOrCreate(
             ['lead_id' => $lead->id, 'nikah_profile_id' => $validated['nikah_profile_id']],
@@ -448,7 +488,12 @@ class ClientController extends Controller
     public function createBatch(Lead $lead)
     {
         $this->authorizeClient($lead);
-        abort_unless($lead->nikah_profile_id, 422, 'This client needs a linked Nikah profile before a proposal batch can be sent to them.');
+        if (!$lead->nikah_profile_id) {
+            return back()->with('error', __('db.This client needs a linked Nikah profile before a proposal batch can be sent to them.'));
+        }
+        if ($blocked = $this->ensureClientVerified($lead)) {
+            return $blocked;
+        }
         // Owner (28 Nov 2026): no separate Consent step any more — it's
         // obtained at registration / the customer-service verification call
         // and recorded here automatically (same as the NC app's API).
@@ -490,6 +535,10 @@ class ClientController extends Controller
             'internal_notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
+        if (!$this->isCandidateVisible((int) $validated['candidate_profile_id'])) {
+            return back()->with('error', __('db.That profile is not available for matchmaking.'));
+        }
+
         if ($batch->proposals()->count() >= 5) {
             return back()->with('error', 'A proposal batch is capped at 5 curated candidates — create a new batch for more.');
         }
@@ -522,6 +571,16 @@ class ClientController extends Controller
         $this->authorizeClient($lead);
         abort_unless((int) $batch->lead_id === (int) $lead->id, 404);
 
+        // A second click (or a stale tab) used to send it again, which reset
+        // every candidate the client had already answered back to "sent".
+        // 'ready' = sent back by admin (ProposalBatchApprovalController::reject).
+        if (!in_array($batch->status, ['draft', 'ready'], true)) {
+            return back()->with('error', __('db.This batch was already sent.'));
+        }
+        if ($blocked = $this->ensureClientVerified($lead)) {
+            return $blocked;
+        }
+
         if ($batch->proposals()->count() === 0) {
             return back()->with('error', 'Add at least one candidate before sending.');
         }
@@ -536,19 +595,8 @@ class ClientController extends Controller
             return back()->with('error', "This client's {$lead->nikahPackage->name} package only has {$remaining} {$word} remaining, but this batch has {$batch->proposals()->count()}. Remove some candidates, or ask an admin to upgrade/renew the package.");
         }
 
-        $now = now();
-        $batch->proposals()->update(['status' => 'sent', 'sent_at' => $now]);
-        $batch->update(['status' => 'sent', 'sent_at' => $now]);
-
-        MatchmakingTimelineEvent::log($lead, $lead->nikahProfile, 'proposal_batch_sent', "Proposal Batch #{$batch->batch_number} sent ({$batch->proposals()->count()} candidates).");
-
-        if ($lead->nikahProfile?->user) {
-            try {
-                $lead->nikahProfile->user->notify(new \App\Notifications\NewProposalBatchReceived($batch));
-            } catch (\Throwable $e) {
-                \Log::error('NewProposalBatchReceived notification failed: ' . $e->getMessage());
-            }
-        }
+        // The one shared "send" (also used by the NC app and admin approval).
+        app(ProposalBatchDispatcher::class)->dispatch($batch);
 
         return back()->with('status', "Batch #{$batch->batch_number} marked as sent — {$lead->name} will be notified in the Sallaamti app.");
     }
@@ -578,6 +626,38 @@ class ClientController extends Controller
         MatchmakingTimelineEvent::log($lead, $lead->nikahProfile, 'login_password_set', 'A temporary login password was set for this client by their Nikah Counselor.');
 
         return back()->with('status', 'Login password set — share it with the client now.');
+    }
+
+    // Status choices for the edit form. A team manager may pick anything; a
+    // plain counselor never "Verified" (customer service sets that), unless
+    // the lead already is Verified, so saving the form keeps working.
+    public function statusesForForm(Lead $lead): array
+    {
+        if ($this->canManageTeam() || $lead->status === 'verified') {
+            return Lead::statusKeys();
+        }
+
+        return array_values(array_diff(Lead::statusKeys(), ['verified']));
+    }
+
+    // Owner, 28 Nov 2026: a counselor doesn't work a client (shortlist,
+    // proposals) until customer service has verified them. The NC app locks
+    // those tabs; this is the same rule on the web panel, enforced here too.
+    // A team manager (admin / leads.manage) is not held to it.
+    private function ensureClientVerified(Lead $lead): ?\Illuminate\Http\RedirectResponse
+    {
+        if ($this->canManageTeam() || NcClientState::verificationState($lead) === 'verified') {
+            return null;
+        }
+
+        return back()->with('error', __('db.This client is not verified yet. Customer service verifies them first; then you can build the shortlist and send proposals.'));
+    }
+
+    // Candidates come from the same pool the search and suggestions use
+    // (verified, opted in, not confidential/suspended), not any profile id.
+    private function isCandidateVisible(int $profileId): bool
+    {
+        return NikahProfile::matchmakerVisible()->whereKey($profileId)->exists();
     }
 
     private function authorizeClient(Lead $lead): void

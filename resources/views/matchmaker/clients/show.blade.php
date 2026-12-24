@@ -11,16 +11,45 @@
         $journey = \App\Support\LeadJourney::forLead($lead);
         $currentStageKey = \App\Support\LeadJourney::currentStage($lead);
         $nextActionText = \App\Support\LeadJourney::nextActionText($lead);
+        // Open on the tab of the step that's next (STAGES has no 'tab' key,
+        // so this always opened on Overview before).
+        $startTab = collect($journey)->firstWhere('key', $currentStageKey)['tab'] ?? 'overview';
+        // A profile search reloads the page: land back on the Shortlist tab,
+        // where its results are, not on whichever step is next.
+        if (request()->hasAny(['search_city', 'search_gender', 'search_sect'])) {
+            $startTab = 'shortlist';
+        }
+        $verificationState = \App\Support\NcClientState::verificationState($lead);
     @endphp
 
-    <div class="max-w-6xl mx-auto space-y-6" x-data="{ tab: '{{ \App\Support\LeadJourney::STAGES[$currentStageKey]['tab'] ?? 'overview' }}' }">
+    <div class="max-w-6xl mx-auto space-y-6" x-data="{ tab: @js($startTab) }">
+
+        {{-- Owner, 28 Nov 2026: same strong marker as the NC app — a client
+             customer service hasn't verified yet is not worked. --}}
+        @if ($verificationState !== 'verified' && !$canManageTeam)
+        <div class="rounded-xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3 text-white" style="background: {{ $verificationState === 'rejected' ? '#dc2626' : '#d97706' }};">
+            <div>
+                <p class="font-bold">
+                    @if ($verificationState === 'not_registered') ⏳ {{ __('db.Not registered yet') }}
+                    @elseif ($verificationState === 'rejected') ⛔ {{ __('db.Verification rejected') }}
+                    @else ⏳ {{ __('db.Verification pending') }}
+                    @endif
+                </p>
+                <p class="text-sm text-white/90">{{ __("db.Don't work this client yet (no shortlist, no proposals). Customer service verifies them first.") }}</p>
+            </div>
+            <a href="{{ whatsapp_link(__('db.Assalamu Alaikum, I am Nikah Counselor :counselor. Please verify my client :client.', ['counselor' => auth()->user()->name, 'client' => $lead->name])) }}" target="_blank" rel="noopener"
+                class="inline-flex items-center gap-2 bg-white text-sm font-semibold px-4 py-2 rounded-lg shadow-sm hover:-translate-y-0.5 transition" style="color: #15803d;">
+                💬 {{ __('db.Message customer service') }}
+            </a>
+        </div>
+        @endif
 
 
         {{-- Header card --}}
         <div class="bg-white rounded-xl shadow-sm p-6 flex flex-wrap justify-between items-start gap-4">
             <div>
                 <h2 class="text-xl font-bold text-gray-800">{{ $lead->name }}</h2>
-                <p class="text-sm text-gray-500">{{ $lead->phone ?: __('db.— no phone —') }} · {{ $lead->email ?: __('db.— no email —') }}</p>
+                <p class="text-sm text-gray-500">@if ($lead->phone)<x-phone-actions :phone="$lead->phone" />@else{{ __('db.— no phone —') }}@endif · {{ $lead->email ?: __('db.— no email —') }}</p>
                 <span class="inline-block mt-2 text-xs px-2 py-0.5 rounded-full font-semibold" style="{{ \App\Models\Lead::statusStyle($lead->status) }}">
                                     {{ \App\Models\Lead::statusLabel($lead->status, true) }}
                 </span>
@@ -81,7 +110,6 @@
                 <button @click="tab = 'overview'" :class="tab === 'overview' ? 'border-b-2 font-semibold' : 'text-gray-500'" style="border-color: var(--mm-plum);" class="px-4 py-3 text-sm whitespace-nowrap">{{ __('db.Overview') }}</button>
                 <button @click="tab = 'requirements'" :class="tab === 'requirements' ? 'border-b-2 font-semibold' : 'text-gray-500'" style="border-color: var(--mm-plum);" class="px-4 py-3 text-sm whitespace-nowrap">{{ __('db.Requirements') }}</button>
                 <button @click="tab = 'shortlist'" :class="tab === 'shortlist' ? 'border-b-2 font-semibold' : 'text-gray-500'" style="border-color: var(--mm-plum);" class="px-4 py-3 text-sm whitespace-nowrap">{{ __('db.Shortlist (:count)', ['count' => $lead->shortlistItems->count()]) }}</button>
-                <button @click="tab = 'consent'" :class="tab === 'consent' ? 'border-b-2 font-semibold' : 'text-gray-500'" style="border-color: var(--mm-plum);" class="px-4 py-3 text-sm whitespace-nowrap">{{ __('db.Consent') }}</button>
                 <button @click="tab = 'batches'" :class="tab === 'batches' ? 'border-b-2 font-semibold' : 'text-gray-500'" style="border-color: var(--mm-plum);" class="px-4 py-3 text-sm whitespace-nowrap">{{ __('db.Proposals (:count)', ['count' => $lead->proposalBatches->count()]) }}</button>
                 <button @click="tab = 'timeline'" :class="tab === 'timeline' ? 'border-b-2 font-semibold' : 'text-gray-500'" style="border-color: var(--mm-plum);" class="px-4 py-3 text-sm whitespace-nowrap">{{ __('db.Timeline (:count)', ['count' => $lead->timelineEvents->count()]) }}</button>
             </div>
@@ -105,15 +133,18 @@
                     <div class="grid grid-cols-2 gap-4">
                         <div>
                             <x-input-label for="name" :value="__('db.Name')" />
-                            <x-text-input id="name" name="name" type="text" class="w-full mt-1" :value="$lead->name" required />
+                            <x-text-input id="name" name="name" type="text" class="w-full mt-1" :value="old('name', $lead->name)" required />
                         </div>
                         <div>
                             <x-input-label for="status" :value="__('db.Status')" />
                             <select id="status" name="status" required class="border-gray-300 rounded-md shadow-sm w-full mt-1">
                                 @foreach (\App\Models\Lead::statusOptions(true) as $value => $label)
-                                <option value="{{ $value }}" {{ $lead->status === $value ? 'selected' : '' }}>{{ $label }}</option>
+                                @if (in_array($value, $formStatuses, true))
+                                <option value="{{ $value }}" {{ old('status', $lead->status) === $value ? 'selected' : '' }}>{{ $label }}</option>
+                                @endif
                                 @endforeach
                             </select>
+                            <x-input-error :messages="$errors->get('status')" class="mt-1" />
                         </div>
                     </div>
                     @if ($canManageTeam)
@@ -136,27 +167,30 @@
                     <div class="grid grid-cols-2 gap-4">
                         <div>
                             <x-input-label for="phone" :value="__('db.Phone / WhatsApp')" />
-                            <x-text-input id="phone" name="phone" type="text" class="w-full mt-1" :value="$lead->phone" />
+                            <x-text-input id="phone" name="phone" type="text" class="w-full mt-1" :value="old('phone', $lead->phone)" />
                         </div>
                         <div>
                             <x-input-label for="email" :value="__('db.Email')" />
-                            <x-text-input id="email" name="email" type="email" class="w-full mt-1" :value="$lead->email" />
+                            <x-text-input id="email" name="email" type="email" class="w-full mt-1" :value="old('email', $lead->email)" />
                         </div>
+                    </div>
+                    <div>
+                        <x-lead-city-field :value="old('city', $lead->city)" :label="__('db.City')" />
                     </div>
                     <div class="grid grid-cols-3 gap-4">
                         <div>
                             <x-input-label for="gender" :value="__('db.Gender')" />
                             <select id="gender" name="gender" class="border-gray-300 rounded-md shadow-sm w-full mt-1">
                                 <option value="">{{ __('db.Unknown') }}</option>
-                                <option value="male" {{ $lead->gender === 'male' ? 'selected' : '' }}>{{ __('db.Male') }}</option>
-                                <option value="female" {{ $lead->gender === 'female' ? 'selected' : '' }}>{{ __('db.Female') }}</option>
+                                <option value="male" {{ old('gender', $lead->gender) === 'male' ? 'selected' : '' }}>{{ __('db.Male') }}</option>
+                                <option value="female" {{ old('gender', $lead->gender) === 'female' ? 'selected' : '' }}>{{ __('db.Female') }}</option>
                             </select>
                         </div>
                         <div>
                             <x-input-label for="source" :value="__('db.Source')" />
                             <select id="source" name="source" required class="border-gray-300 rounded-md shadow-sm w-full mt-1">
                                 @foreach (['facebook' => __('db.Facebook'), 'instagram' => __('db.Instagram'), 'whatsapp' => __('db.WhatsApp'), 'website' => __('db.Website'), 'phone' => __('db.Phone'), 'referral' => __('db.Referral'), 'manual' => __('db.Manual'), 'other' => __('db.Other')] as $value => $label)
-                                <option value="{{ $value }}" {{ $lead->source === $value ? 'selected' : '' }}>{{ $label }}</option>
+                                <option value="{{ $value }}" {{ old('source', $lead->source) === $value ? 'selected' : '' }}>{{ $label }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -168,7 +202,7 @@
                     </div>
                     <div>
                         <x-input-label for="notes" :value="__('db.Notes')" />
-                        <textarea id="notes" name="notes" rows="3" class="border-gray-300 rounded-md shadow-sm w-full mt-1">{{ $lead->notes }}</textarea>
+                        <textarea id="notes" name="notes" rows="3" class="border-gray-300 rounded-md shadow-sm w-full mt-1">{{ old('notes', $lead->notes) }}</textarea>
                     </div>
                     <div class="flex justify-between items-center pt-2">
                         <p class="text-xs text-gray-400">{{ __('db.Added :date by :name', ['date' => $lead->created_at->format('d M Y'), 'name' => $lead->createdBy?->name ?? '—']) }}</p>
@@ -302,6 +336,9 @@
 
             {{-- === SHORTLIST === --}}
             <div x-show="tab === 'shortlist'" class="p-6">
+                @if ($verificationState !== 'verified' && !$canManageTeam)
+                <p class="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4">🔒 {{ __('db.This client is not verified yet. Customer service verifies them first; then you can build the shortlist and send proposals.') }}</p>
+                @endif
 
                 {{-- Suggested matches — ranked against the saved Requirements, see App\Services\Matchmaking\CompatibilityScorer --}}
                 <div class="mb-6">
@@ -412,87 +449,7 @@
                 </details>
             </div>
 
-            {{-- === CONSENT === --}}
-            <div x-show="tab === 'consent'" class="p-6">
-                <h4 class="font-semibold text-gray-700 mb-1">✅ {{ __('db.Consent') }}</h4>
-                <p class="text-xs text-gray-500 mb-3">{!! __("db.Best way: ask them to confirm it themselves through their secure link — the system asks them directly, no guesswork about what they actually agreed to. If that's not possible, you can still record consent you got verbally, by phone, or in person. An active :participation consent is required before you can send this client any proposals.", ['participation' => '<strong>' . __('db.Nikah Counseling Participation') . '</strong>']) !!}</p>
-
-                @if ($lead->consentRequests->where('status', 'pending')->isNotEmpty())
-                <div class="space-y-1.5 mb-3">
-                    @foreach ($lead->consentRequests->where('status', 'pending') as $req)
-                    <div class="text-xs bg-blue-50 text-blue-800 rounded-lg px-3 py-2">
-                        ⏳ {{ __('db.Waiting on :name to confirm:', ['name' => $lead->name]) }} <strong>{{ explode(' — ', \App\Models\MatchmakingConsent::TYPES[$req->consent_type])[0] }}</strong>
-                        <span class="text-blue-500"> · {{ __('db.requested :time', ['time' => $req->requested_at->diffForHumans()]) }}</span>
-                    </div>
-                    @endforeach
-                </div>
-                @endif
-
-                @if ($lead->consents->isNotEmpty())
-                <div class="space-y-1.5 mb-3">
-                    @foreach ($lead->consents as $consent)
-                    <div class="flex items-center justify-between text-xs bg-gray-50 rounded-lg px-3 py-2">
-                        <div>
-                            <span class="font-medium {{ $consent->isActive() ? 'text-gray-800' : 'text-gray-400 line-through' }}">{{ explode(' — ', \App\Models\MatchmakingConsent::TYPES[$consent->consent_type])[0] }}</span>
-                            <span class="text-gray-400"> · {{ \App\Models\MatchmakingConsent::METHODS[$consent->method] ?? $consent->method }} · {{ $consent->granted_at->format('d M Y') }} · {{ __('db.by :name', ['name' => $consent->recordedBy?->name ?? '—']) }}</span>
-                            @if (!$consent->isActive())
-                            <span class="text-red-500"> · {{ __('db.revoked :date by :name', ['date' => $consent->revoked_at->format('d M Y'), 'name' => $consent->revokedBy?->name ?? '—']) }}</span>
-                            @endif
-                        </div>
-                        @if ($consent->isActive())
-                        <form method="POST" action="{{ route('matchmaker.clients.consents.revoke', [$lead, $consent]) }}" onsubmit="return confirm({{ Js::from(__('db.Revoke this consent?')) }})">
-                            @csrf
-                            <button class="text-red-500 hover:underline">{{ __('db.Revoke') }}</button>
-                        </form>
-                        @endif
-                    </div>
-                    @endforeach
-                </div>
-                @endif
-
-                <form method="POST" action="{{ route('matchmaker.clients.consents.request', $lead) }}" class="flex flex-wrap gap-2 items-end mb-3">
-                    @csrf
-                    <div>
-                        <label class="text-xs text-gray-500">{{ __('db.Type') }}</label>
-                        <select name="consent_type" required class="border-gray-300 rounded text-sm block">
-                            @foreach (\App\Models\MatchmakingConsent::TYPES as $value => $label)
-                            <option value="{{ $value }}" title="{{ $label }}">{{ explode(' — ', $label)[0] }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <button class="text-xs font-semibold px-3 py-1.5 rounded-lg border" style="border-color: var(--mm-plum); color: var(--mm-plum);">🔗 {{ __('db.Ask Them to Confirm via Link') }}</button>
-                    @unless ($lead->phone)
-                    <span class="text-xs text-amber-700">{{ __('db.Add a phone number above first.') }}</span>
-                    @endunless
-                </form>
-
-                <p class="text-xs text-gray-400 mb-2">{{ __('db.— or, if you already got it verbally, by phone, or in person —') }}</p>
-
-                <form method="POST" action="{{ route('matchmaker.clients.consents.record', $lead) }}" class="flex flex-wrap gap-2 items-end">
-                    @csrf
-                    <div>
-                        <label class="text-xs text-gray-500">{{ __('db.Type') }}</label>
-                        <select name="consent_type" required class="border-gray-300 rounded text-sm block">
-                            @foreach (\App\Models\MatchmakingConsent::TYPES as $value => $label)
-                            <option value="{{ $value }}" title="{{ $label }}">{{ explode(' — ', $label)[0] }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div>
-                        <label class="text-xs text-gray-500">{{ __('db.How obtained') }}</label>
-                        <select name="method" required class="border-gray-300 rounded text-sm block">
-                            @foreach (\App\Models\MatchmakingConsent::METHODS as $value => $label)
-                            <option value="{{ $value }}">{{ $label }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="flex-1 min-w-[10rem]">
-                        <label class="text-xs text-gray-500">{{ __('db.Notes (optional)') }}</label>
-                        <input type="text" name="notes" class="border-gray-300 rounded text-sm block w-full">
-                    </div>
-                    <button class="text-xs font-semibold px-3 py-1.5 rounded-lg text-white hover:opacity-90" style="background: var(--mm-plum);">{{ __('db.Record Consent') }}</button>
-                </form>
-            </div>
+            {{-- Consent tab removed (owner, 28 Nov 2026, same as the NC app): consent is recorded automatically when a proposal batch is started. --}}
 
             {{-- === PROPOSALS (proposal batches) === --}}
             <div x-show="tab === 'batches'" class="p-6 space-y-6">
@@ -517,8 +474,10 @@
 
                 @unless ($lead->nikah_profile_id)
                 <p class="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-3">{{ __("db.Link or register this client's Nikah profile before you can send them a proposal batch.") }}</p>
-                @elseif (!$lead->hasActiveConsent('matchmaking_participation'))
-                <p class="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-3">{!! __("db.Record this client's :participation consent (see the Consent tab) before you can send them a proposal batch.", ['participation' => '<strong>' . __('db.Nikah Counseling Participation') . '</strong>']) !!}</p>
+                @elseif ($verificationState !== 'verified' && !$canManageTeam)
+                {{-- Consent is recorded automatically when a batch starts
+                     (owner, 28 Nov 2026); the real gate is verification. --}}
+                <p class="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-3">{{ __('db.This client is not verified yet. Customer service verifies them first; then you can build the shortlist and send proposals.') }}</p>
                 @else
                 <form method="POST" action="{{ route('matchmaker.clients.batches.create', $lead) }}">
                     @csrf
@@ -545,7 +504,7 @@
                                 {{ ucfirst(str_replace('_', ' ', $batch->status)) }}
                             </span>
                         </div>
-                        @if ($batch->status === 'draft' && $batch->proposals->isNotEmpty())
+                        @if (in_array($batch->status, ['draft', 'ready'], true) && $batch->proposals->isNotEmpty())
                         <form method="POST" action="{{ route('matchmaker.clients.batches.send', [$lead, $batch]) }}" onsubmit="return confirm({{ Js::from(__('db.Mark this batch as sent? :name will see these candidates on their own progress link and can respond there.', ['name' => $lead->name])) }})">
                             @csrf
                             <button class="text-xs font-semibold px-3 py-1.5 rounded-lg text-white hover:opacity-90" style="background: var(--mm-plum-dark);">{{ __('db.Mark as Sent') }} →</button>

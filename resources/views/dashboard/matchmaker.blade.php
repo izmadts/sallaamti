@@ -84,15 +84,16 @@
             <div class="bg-white rounded-xl shadow-sm p-6">
                 <h3 class="font-semibold text-gray-700 mb-3">📞 Calls Due Today</h3>
                 @forelse ($followUps as $lead)
-                <a href="{{ route('matchmaker.clients.show', $lead) }}" class="flex justify-between items-center py-2.5 border-b last:border-0 hover:bg-gray-50 -mx-2 px-2 rounded">
-                    <div>
-                        <p class="font-medium text-gray-800 text-sm">{{ $lead->name }}</p>
-                        <p class="text-xs text-gray-400">{{ $lead->phone ?: $lead->email }}</p>
+                {{-- A div, not one big link: the copy/WhatsApp buttons can't sit inside an <a>. --}}
+                <div class="flex justify-between items-center gap-3 py-2.5 border-b last:border-0 hover:bg-gray-50 -mx-2 px-2 rounded">
+                    <div class="min-w-0">
+                        <a href="{{ route('matchmaker.clients.show', $lead) }}" class="font-medium text-gray-800 text-sm hover:underline">{{ $lead->name }}</a>
+                        <p class="text-xs text-gray-500 mt-0.5">@if ($lead->phone)<x-phone-actions :phone="$lead->phone" />@else{{ $lead->email ?: '—' }}@endif</p>
                     </div>
-                    <span class="text-xs {{ $lead->next_follow_up_at->isPast() ? 'text-red-600 font-semibold' : 'text-gray-500' }}">
-                        {{ $lead->next_follow_up_at->format('d M') }}
-                    </span>
-                </a>
+                    <a href="{{ route('matchmaker.clients.show', $lead) }}" class="text-xs whitespace-nowrap {{ $lead->next_follow_up_at->isPast() ? 'text-red-600 font-semibold' : 'text-gray-500' }}">
+                        {{ $lead->next_follow_up_at->format('d M') }} →
+                    </a>
+                </div>
                 @empty
                 <p class="text-sm text-gray-400">Nothing due — you're caught up.</p>
                 @endforelse

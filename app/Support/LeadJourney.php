@@ -12,6 +12,8 @@ use Illuminate\Support\Collection;
 // checklist — nothing here is a new business rule, just a visible
 // reflection of rules that already exist. No new columns/tables: every
 // "done" check reads relations/fields the app already has.
+// Owner, 28 Nov 2026: no separate Consent step any more (it's recorded
+// automatically when a proposal batch starts), so it's not a stage here.
 class LeadJourney
 {
     public const STAGES = [
@@ -19,7 +21,6 @@ class LeadJourney
         'requirements' => ['label' => 'Requirements Captured', 'icon' => '📋'],
         'shortlist' => ['label' => 'Shortlist Built', 'icon' => '⭐'],
         'registered' => ['label' => 'Profile Registered', 'icon' => '📝'],
-        'consent' => ['label' => 'Consent Confirmed', 'icon' => '✅'],
         'package' => ['label' => 'Package Active', 'icon' => '💳'],
         'proposals' => ['label' => 'Proposal Sent', 'icon' => '💌'],
     ];
@@ -29,7 +30,6 @@ class LeadJourney
         'requirements' => 'requirements',
         'shortlist' => 'shortlist',
         'registered' => 'overview',
-        'consent' => 'consent',
         'package' => 'batches',
         'proposals' => 'batches',
     ];
@@ -39,7 +39,6 @@ class LeadJourney
         'requirements' => 'Capture what they\'re looking for — guides candidate search.',
         'shortlist' => 'Build a shortlist of candidates before creating a proposal batch.',
         'registered' => 'Link or register their Nikah profile.',
-        'consent' => 'Record their Nikah Counseling Participation consent before sending proposals.',
         'package' => 'They need an active package before proposals count against an allowance.',
         'proposals' => 'Send a proposal batch from the shortlist.',
     ];
@@ -90,7 +89,6 @@ class LeadJourney
             'requirements' => $lead->requirement !== null && $lead->requirement->items->isNotEmpty(),
             'shortlist' => $lead->shortlistItems->isNotEmpty(),
             'registered' => $lead->isConverted(),
-            'consent' => $lead->hasActiveConsent('matchmaking_participation'),
             'package' => $lead->nikah_package_id !== null && !$lead->packageExpired(),
             'proposals' => $lead->proposalBatches->whereIn('status', ['sent', 'partially_responded', 'completed'])->isNotEmpty(),
         };

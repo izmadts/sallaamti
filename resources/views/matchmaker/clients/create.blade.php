@@ -37,6 +37,9 @@
                         <x-input-label for="email" :value="__('db.Email')" />
                         <x-text-input id="email" name="email" type="email" class="w-full mt-1" :value="old('email')" />
                     </div>
+                    <div class="col-span-2">
+                        <x-lead-city-field :value="old('city')" :label="__('db.City')" />
+                    </div>
                     <div>
                         <x-input-label for="gender" :value="__('db.Gender')" />
                         <select id="gender" name="gender" class="border-gray-300 rounded-md shadow-sm w-full mt-1">
