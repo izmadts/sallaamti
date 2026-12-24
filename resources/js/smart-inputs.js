@@ -172,18 +172,65 @@ function enhanceDob(input) {
     if (y0 && m0 && d0) sync();
 }
 
+// City: live suggestions from the same city list the apps use
+// (/api/v1/meta/cities). Pakistan first (or the country picked in the same
+// form), the whole world if nothing matches. On leaving the field, a typed
+// name that matches a city (any case) takes the list's spelling, so
+// "lahore", "LAHORE " and "Lahore" are stored the same way.
+function enhanceCity(input) {
+    const listId = 'smart-city-' + Math.random().toString(36).slice(2);
+    const list = document.createElement('datalist');
+    list.id = listId;
+    input.setAttribute('list', listId);
+    input.autocomplete = 'off';
+    input.insertAdjacentElement('afterend', list);
+    if (!input.placeholder) input.placeholder = t('Start typing, e.g. Lah…', 'لکھنا شروع کریں، مثلاً Lah…');
+    let last = [];
+    let timer;
+    const country = () => input.form?.querySelector('[name="country"]')?.value || 'Pakistan';
+    const fetchCities = async (q, c) => {
+        const url = '/api/v1/meta/cities?search=' + encodeURIComponent(q) + (c ? '&country=' + encodeURIComponent(c) : '');
+        try {
+            const r = await fetch(url, { headers: { Accept: 'application/json' } });
+            return r.ok ? (await r.json()).cities || [] : [];
+        } catch (e) {
+            return [];
+        }
+    };
+    input.addEventListener('input', () => {
+        clearTimeout(timer);
+        const q = input.value.trim();
+        if (q.length < 2) return;
+        timer = setTimeout(async () => {
+            let cities = await fetchCities(q, country());
+            if (cities.length === 0) cities = await fetchCities(q, null);
+            last = cities;
+            list.innerHTML = cities.map((c) => `<option value="${c.replace(/"/g, '&quot;')}"></option>`).join('');
+        }, 250);
+    });
+    input.addEventListener('blur', () => {
+        const v = input.value.trim().replace(/\s+/g, ' ');
+        const hit = last.find((c) => c.toLowerCase() === v.toLowerCase());
+        input.value = hit || v.replace(/\b([a-z])/g, (m) => m.toUpperCase());
+    });
+}
+
 export function enhanceSmartInputs(root = document) {
     root.querySelectorAll('input:not([data-smart-done]):not([data-smart="off"])').forEach((input) => {
         const name = (input.name || '').replace(/\[\]$/, '');
         if (input.type === 'hidden' || input.readOnly) return;
-        // Search / filter boxes (GET forms) are left alone: a part of a number is fine there.
-        if ((input.form?.getAttribute('method') || 'get').toLowerCase() === 'get') return;
+        // Search / filter boxes (GET forms): only the city suggestions, nothing else (a part of a number is fine there).
+        if ((input.form?.getAttribute('method') || 'get').toLowerCase() === 'get') {
+            if (name === 'city' && (input.type === 'text' || !input.type) && !input.getAttribute('list')) enhanceCity(input);
+            return;
+        }
         input.dataset.smartDone = '1';
         if (PHONE.includes(name)) enhancePhone(input);
         else if (name === 'cnic_number') enhanceCnic(input);
         // Person names only on member-facing pages: in staff areas "name" can be a fund, course or post name.
         else if (NAMES.includes(name) && (input.type === 'text' || !input.type) && !STAFF_AREA.test(location.pathname)) enhanceName(input);
         else if (name === 'date_of_birth' && input.type === 'date') enhanceDob(input);
+        else if ((name === 'city' || name === 'city_state') && (input.type === 'text' || !input.type) && !input.getAttribute('list')) enhanceCity(input);
     });
 }
 
