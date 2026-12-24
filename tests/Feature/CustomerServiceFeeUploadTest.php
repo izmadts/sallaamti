@@ -89,13 +89,15 @@ test('a CSR uploads the receipt, admin confirms and the CSR earns the commission
         ->and($entry->status)->toBe('pending');
 });
 
-test('a plain counselor and an unassigned CSR cannot upload, nor replace a member receipt', function () {
+test('a plain counselor can upload too, but an unassigned CSR cannot, nor replace a member receipt', function () {
+    // Owner, 24 Dec 2026: every CR task is allowed to Nikah Counselors.
     $nc = plainNc();
     $lead = feeClient($nc);
-    $this->actingAs($nc, 'sanctum')->getJson('/api/v1/auth/me')->assertJsonPath('user.can_collect_verification_fee', false);
+    $this->actingAs($nc, 'sanctum')->getJson('/api/v1/auth/me')->assertJsonPath('user.can_collect_verification_fee', true);
     $this->actingAs($nc, 'sanctum')->postJson("/api/v1/matchmaker/clients/{$lead->id}/profile/payment", [
         'payment_method' => 'cash', 'payment_screenshot' => receipt(),
-    ])->assertForbidden();
+    ])->assertSuccessful();
+    $lead->nikahProfile->forceFill(['payment_status' => 'pending', 'payment_submitted_by' => null])->save();
 
     // Another CSR's client.
     $csr = csrUser();

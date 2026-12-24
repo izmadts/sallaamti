@@ -210,17 +210,19 @@ class NcAppSimplificationApiTest extends TestCase
             ->assertJsonPath('unread_count', 1);
     }
 
-    public function test_counselor_verification_fee_screens_are_locked_by_default(): void
+    public function test_counselor_verification_fee_screens_are_open_by_default_and_can_be_locked(): void
     {
+        // Owner, 24 Dec 2026: counselors collect the fee like CR does.
         $nc = $this->makeCounselor();
         $lead = $this->makeLead($nc, $this->makeProfile());
 
+        $this->actingAs($nc)->get(route('matchmaker.nikah.profiles.create.step', 'payment'))->assertOk();
+        $this->actingAs($nc)->getJson('/api/v1/auth/me')->assertJsonPath('user.can_collect_verification_fee', true);
+
+        // The switch locks the counselor screens again.
+        config(['services.nikah.nc_collects_verification_fee' => false]);
         $this->actingAs($nc)->get(route('matchmaker.nikah.profiles.create.step', 'payment'))->assertNotFound();
         $this->actingAs($nc)->postJson("/api/v1/matchmaker/clients/{$lead->id}/profile/payment", [])->assertForbidden();
-
-        // The switch brings the wizard step back for counselors.
-        config(['services.nikah.nc_collects_verification_fee' => true]);
-        $this->actingAs($nc)->get(route('matchmaker.nikah.profiles.create.step', 'payment'))->assertOk();
     }
 
     public function test_interests_list_skips_interests_whose_profile_was_deleted(): void

@@ -33,7 +33,10 @@ class CustomerService
         if (! $user) {
             return false;
         }
-        // Old switch that lets every counselor collect the fee (off since 28 Nov 2026).
+        // Owner, 24 Dec 2026: every CR task is allowed to Nikah Counselors
+        // too, so any counselor (remote) may upload the receipt, like a CSR
+        // (in-office). Admin still confirms the payment either way.
+        // Switch: services.nikah.nc_collects_verification_fee (on by default).
         if (config('services.nikah.nc_collects_verification_fee') && MatchmakerStageAccess::stageFor($user) !== null) {
             return true;
         }

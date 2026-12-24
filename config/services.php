@@ -36,10 +36,12 @@ return [
     ],
     'nikah' => [
         'verification_fee' => env('NIKAH_VERIFICATION_FEE', 500), // PKR
-        // Owner (29 Nov 2026): customer service collects the verification
-        // fee, not Nikah Counselors. The counselor-side fee screens are kept
-        // but locked; set NC_COLLECTS_VERIFICATION_FEE=true to bring them back.
-        'nc_collects_verification_fee' => (bool) env('NC_COLLECTS_VERIFICATION_FEE', false),
+        // Owner, 24 Dec 2026: every CR task is allowed to Nikah Counselors
+        // too (CR works in the office, NC remotely), so counselors collect
+        // the verification fee again; admin still confirms every payment.
+        // (29 Nov 2026 it was customer service only.) Set
+        // NC_COLLECTS_VERIFICATION_FEE=false to lock the counselor screens.
+        'nc_collects_verification_fee' => filter_var(env('NC_COLLECTS_VERIFICATION_FEE', true), FILTER_VALIDATE_BOOLEAN),
     ],
 
     'webpush' => [
