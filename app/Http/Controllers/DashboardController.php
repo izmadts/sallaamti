@@ -46,7 +46,22 @@ class DashboardController extends Controller
 
     protected function matchmakerDashboard($authUser)
     {
-        return view('dashboard.matchmaker', array_merge(['user' => $authUser], $this->matchmakerDashboardData($authUser)));
+        // Owner, 24 Dec 2026: tapping a headline card opens its clients
+        // right below it (first 25, with call/WhatsApp and the quick
+        // "call done" form), plus a link to the full filtered list. Web only:
+        // matchmakerDashboardData() also feeds the NC app's API.
+        $myLeads = \App\Models\Lead::where('assigned_to', $authUser->id)->with('nikahProfile');
+        $panels = [
+            'due' => (clone $myLeads)->whereDate('next_follow_up_at', '<=', now())
+                ->whereNotIn('status', \App\Models\Lead::NO_FOLLOW_UP_STATUSES)
+                ->orderBy('next_follow_up_at')->take(25)->get(),
+            'new' => (clone $myLeads)->where('status', 'new')->latest()->take(25)->get(),
+            'batches' => (clone $myLeads)->whereHas('proposalBatches', fn ($q) => $q->whereIn('status', ['sent', 'partially_responded']))
+                ->latest('updated_at')->take(25)->get(),
+            'registered' => (clone $myLeads)->whereIn('status', ['pending_payment', 'verified'])->latest('updated_at')->take(25)->get(),
+        ];
+
+        return view('dashboard.matchmaker', array_merge(['user' => $authUser, 'panels' => $panels], $this->matchmakerDashboardData($authUser)));
     }
 
     // Split out from matchmakerDashboard() so Api\V1\Matchmaker\DashboardController

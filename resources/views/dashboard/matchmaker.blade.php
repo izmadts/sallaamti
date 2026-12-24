@@ -27,30 +27,77 @@
              ones a counselor actually acts on day to day; everything else
              (profiles pool, contact requests, weekly interest) still lives
              on Browse/Contact Requests/Performance where it's actionable. --}}
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div class="bg-white rounded-xl shadow-sm p-4 text-center border-t-4 border-blue-400">
-                <p class="text-2xl font-bold text-blue-600">{{ $stats['new_leads'] }}</p>
-                <p class="text-xs text-gray-500 mt-1">New Leads</p>
+        {{-- Headline numbers. Owner, 24 Dec 2026: tap a card and its clients
+             open right below (first 25), each with call / WhatsApp and the
+             one-step "Call done? Update" form, so Calls Due Today actually
+             goes down as calls are made. The last card opened is remembered. --}}
+        @php
+            $cards = [
+                'due' => ['count' => $stats['follow_ups_due'], 'label' => '📞 ' . __('db.Calls Due Today'), 'color' => '#dc2626', 'all' => route('matchmaker.clients.index', ['due' => 1]), 'empty' => __("db.Nothing due — you're caught up.")],
+                'new' => ['count' => $stats['new_leads'], 'label' => '🆕 ' . __('db.New Leads'), 'color' => '#2563eb', 'all' => route('matchmaker.clients.index', ['status' => 'new']), 'empty' => __('db.No new leads right now.')],
+                'batches' => ['count' => $stats['active_batches'], 'label' => '💌 ' . __('db.Active Proposal Batches'), 'color' => '#9d174d', 'all' => route('matchmaker.clients.index', ['active_batches' => 1]), 'empty' => __('db.No proposal batch is waiting on a client.')],
+                'registered' => ['count' => $stats['registered_leads'], 'label' => '✅ ' . __('db.Registered Clients'), 'color' => '#16a34a', 'all' => route('matchmaker.clients.index', ['registered' => 1]), 'empty' => __('db.No registered clients yet.')],
+            ];
+        @endphp
+        <div x-data="{ panel: localStorage.getItem('mmDashPanel') ?? 'due', pick(key) { this.panel = this.panel === key ? 'none' : key; localStorage.setItem('mmDashPanel', this.panel); } }" class="space-y-4">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                @foreach ($cards as $key => $card)
+                <button type="button" @click="pick('{{ $key }}')"
+                    class="bg-white rounded-xl shadow-sm p-4 text-center border-t-4 hover:-translate-y-0.5 hover:shadow-md transition"
+                    :class="panel === '{{ $key }}' ? 'ring-2 ring-offset-1' : ''"
+                    style="border-color: {{ $card['color'] }}; --tw-ring-color: {{ $card['color'] }};">
+                    <p class="text-2xl font-bold" style="color: {{ $card['color'] }};">{{ $card['count'] }}</p>
+                    <p class="text-xs text-gray-500 mt-1">{{ $card['label'] }}</p>
+                    <p class="text-[11px] mt-1 font-semibold" style="color: {{ $card['color'] }};" x-text="panel === '{{ $key }}' ? {{ Js::from('▲ ' . __('db.Hide')) }} : {{ Js::from('▼ ' . __('db.Show')) }}"></p>
+                </button>
+                @endforeach
             </div>
-            <div class="bg-white rounded-xl shadow-sm p-4 text-center border-t-4 border-red-400">
-                <p class="text-2xl font-bold text-red-600">{{ $stats['follow_ups_due'] }}</p>
-                <p class="text-xs text-gray-500 mt-1">📞 Calls Due Today</p>
+
+            @foreach ($cards as $key => $card)
+            <div x-show="panel === '{{ $key }}'" x-cloak class="bg-white rounded-xl shadow-sm p-5 border-l-4" style="border-color: {{ $card['color'] }};">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <h3 class="font-semibold text-gray-700">{{ $card['label'] }} <span class="text-gray-400 font-normal">({{ $card['count'] }})</span></h3>
+                    <a href="{{ $card['all'] }}" class="text-sm font-semibold hover:underline" style="color: {{ $card['color'] }};">{{ __('db.See all') }} →</a>
+                </div>
+                @if ($key === 'due' && $card['count'] > 0)
+                <p class="text-xs text-gray-500 mb-3">{{ __("db.After each call press \"Call done? Update\": choose what happened and the next call date. The client leaves today's list. Closed / Not Interested / Wrong Number removes them for good.") }}</p>
+                @endif
+                <div class="divide-y divide-gray-100">
+                    @forelse ($panels[$key] as $lead)
+                    <div class="py-3">
+                        <div class="flex flex-wrap items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <a href="{{ route('matchmaker.clients.show', $lead) }}" class="font-medium text-gray-800 hover:underline">{{ $lead->name }}</a>
+                                <span class="ml-1 text-[11px] px-2 py-0.5 rounded-full font-semibold" style="{{ \App\Models\Lead::statusStyle($lead->status) }}">{{ \App\Models\Lead::statusLabel($lead->status, true) }}</span>
+                                <p class="text-xs text-gray-500 mt-1">@if ($lead->phone)<x-phone-actions :phone="$lead->phone" />@else{{ $lead->email ?: '—' }}@endif</p>
+                            </div>
+                            <div class="text-right text-xs">
+                                @if ($lead->next_follow_up_at)
+                                <p class="{{ $lead->next_follow_up_at->lte(now()->endOfDay()) && !in_array($lead->status, \App\Models\Lead::NO_FOLLOW_UP_STATUSES, true) ? 'text-red-600 font-semibold' : 'text-gray-500' }}">📅 {{ $lead->next_follow_up_at->format('d M') }}</p>
+                                @endif
+                                <a href="{{ route('matchmaker.clients.show', $lead) }}" class="hover:underline" style="color: var(--mm-plum);">{{ __('db.Open') }} →</a>
+                            </div>
+                        </div>
+                        @if (in_array($key, ['due', 'new'], true))
+                        <x-lead-quick-update :lead="$lead" />
+                        @endif
+                    </div>
+                    @empty
+                    <p class="text-sm text-gray-400 py-2">{{ $card['empty'] }}</p>
+                    @endforelse
+                </div>
+                @if ($card['count'] > $panels[$key]->count())
+                <a href="{{ $card['all'] }}" class="mt-3 block text-center text-sm font-semibold text-white rounded-lg py-2 hover:opacity-90 transition" style="background: {{ $card['color'] }};">{{ __('db.See all :count', ['count' => $card['count']]) }} →</a>
+                @endif
             </div>
-            <div class="bg-white rounded-xl shadow-sm p-4 text-center border-t-4" style="border-color: var(--mm-plum);">
-                <p class="text-2xl font-bold" style="color: var(--mm-plum);">{{ $stats['active_batches'] }}</p>
-                <p class="text-xs text-gray-500 mt-1">Active Proposal Batches</p>
-            </div>
-            <div class="bg-white rounded-xl shadow-sm p-4 text-center border-t-4 border-green-400">
-                <p class="text-2xl font-bold text-green-600">{{ $stats['registered_leads'] }}</p>
-                <p class="text-xs text-gray-500 mt-1">Registered Clients</p>
-            </div>
+            @endforeach
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div>
             {{-- Needs Your Attention — the reminder system: every open client,
                  grouped by whatever stage is blocking them next, computed
                  live from LeadJourney so it's never stale. --}}
-            <div class="bg-white rounded-xl shadow-sm p-6 lg:col-span-2">
+            <div class="bg-white rounded-xl shadow-sm p-6">
                 <h3 class="font-semibold text-gray-700 mb-1">🔔 Needs Your Attention</h3>
                 <p class="text-xs text-gray-400 mb-3">Every open client, grouped by what's next for them.</p>
 
@@ -80,24 +127,6 @@
                 @endif
             </div>
 
-            {{-- Calls due today (renamed from "Follow-ups Due", owner 22 Dec 2026): follow-up date today or earlier, any open status --}}
-            <div class="bg-white rounded-xl shadow-sm p-6">
-                <h3 class="font-semibold text-gray-700 mb-3">📞 Calls Due Today</h3>
-                @forelse ($followUps as $lead)
-                {{-- A div, not one big link: the copy/WhatsApp buttons can't sit inside an <a>. --}}
-                <div class="flex justify-between items-center gap-3 py-2.5 border-b last:border-0 hover:bg-gray-50 -mx-2 px-2 rounded">
-                    <div class="min-w-0">
-                        <a href="{{ route('matchmaker.clients.show', $lead) }}" class="font-medium text-gray-800 text-sm hover:underline">{{ $lead->name }}</a>
-                        <p class="text-xs text-gray-500 mt-0.5">@if ($lead->phone)<x-phone-actions :phone="$lead->phone" />@else{{ $lead->email ?: '—' }}@endif</p>
-                    </div>
-                    <a href="{{ route('matchmaker.clients.show', $lead) }}" class="text-xs whitespace-nowrap {{ $lead->next_follow_up_at->isPast() ? 'text-red-600 font-semibold' : 'text-gray-500' }}">
-                        {{ $lead->next_follow_up_at->format('d M') }} →
-                    </a>
-                </div>
-                @empty
-                <p class="text-sm text-gray-400">Nothing due — you're caught up.</p>
-                @endforelse
-            </div>
         </div>
 
         {{-- Recent activity --}}

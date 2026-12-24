@@ -32,6 +32,10 @@
 
         <div class="bg-white rounded-xl shadow-sm p-4">
             <form method="GET" class="flex flex-wrap gap-3 items-end">
+                {{-- Keep a card's filter (Calls Due / Registered / Active batches) while searching. --}}
+                @foreach (['due', 'registered', 'active_batches'] as $cardFilter)
+                @if (request()->boolean($cardFilter))<input type="hidden" name="{{ $cardFilter }}" value="1">@endif
+                @endforeach
                 <div>
                     <label class="text-xs font-semibold text-gray-500 block mb-1">{{ __('db.Status') }}</label>
                     <select name="status" class="border-gray-300 rounded-lg text-sm">
@@ -57,7 +61,7 @@
                     <input type="text" name="search" value="{{ request('search') }}" placeholder="{{ __('db.Name, phone, email…') }}" class="border-gray-300 rounded-lg text-sm w-56">
                 </div>
                 <button class="text-sm font-semibold px-4 py-2 rounded-lg text-white hover:opacity-90" style="background: var(--mm-plum);">{{ __('db.Filter') }}</button>
-                @if (request()->hasAny(['status', 'search', 'assigned_to', 'due']))
+                @if (request()->hasAny(['status', 'search', 'assigned_to', 'due', 'registered', 'active_batches']))
                 <a href="{{ route('matchmaker.clients.index') }}" class="text-sm text-gray-500 px-2 py-2 hover:underline">{{ __('db.Clear') }}</a>
                 @endif
             </form>
@@ -81,6 +85,9 @@
                     @if ($lead->nikahPackage)<span>💳 {{ $lead->nikahPackage->name }}</span>@endif
                     @if ($canManageTeam)<span>👤 {{ $lead->assignedTo?->name ?? __('db.Unassigned') }}</span>@endif
                 </div>
+                @unless (in_array($lead->status, \App\Models\Lead::NO_FOLLOW_UP_STATUSES, true))
+                <x-lead-quick-update :lead="$lead" />
+                @endunless
                 <a href="{{ route('matchmaker.clients.show', $lead) }}" class="mt-3 block text-center text-sm font-semibold text-white rounded-lg py-2 hover:opacity-90 transition" style="background: var(--mm-plum);">{{ __('db.Open') }} →</a>
             </div>
             @empty
@@ -115,6 +122,9 @@
                             <td class="px-4 py-3">
                                 <p class="font-medium text-gray-800">{{ $lead->name }}</p>
                                 <p class="text-xs text-gray-500 mt-0.5">@if ($lead->phone)<x-phone-actions :phone="$lead->phone" />@else{{ $lead->email ?: '—' }}@endif</p>
+                                @unless (in_array($lead->status, \App\Models\Lead::NO_FOLLOW_UP_STATUSES, true))
+                                <x-lead-quick-update :lead="$lead" />
+                                @endunless
                             </td>
                             <td class="px-4 py-3">
                                 <span class="text-xs px-2 py-0.5 rounded-full font-semibold" style="{{ \App\Models\Lead::statusStyle($lead->status) }}">

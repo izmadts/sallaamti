@@ -176,6 +176,62 @@ class MatchmakerWebPanelParityTest extends TestCase
         $this->assertSame('responded', $proposal->fresh()->status);
     }
 
+    public function test_quick_call_update_takes_a_lead_off_calls_due(): void
+    {
+        $counselor = $this->makeUser('matchmaker');
+        $lead = $this->makeLead($counselor, null, ['status' => 'reached', 'next_follow_up_at' => now()->subDays(3)]);
+        $closed = $this->makeLead($counselor, null, ['status' => 'reached', 'next_follow_up_at' => now()->subDay()]);
+
+        // An open status needs a next-call date after today.
+        $this->actingAs($counselor)->post(route('matchmaker.clients.quick-update', $lead), ['status' => 'contacted'])
+            ->assertSessionHasErrorsIn('quick_' . $lead->id, 'next_follow_up_at');
+        $this->actingAs($counselor)->post(route('matchmaker.clients.quick-update', $lead), ['status' => 'contacted', 'next_follow_up_at' => now()->toDateString()])
+            ->assertSessionHasErrorsIn('quick_' . $lead->id, 'next_follow_up_at');
+        // A counselor still can't set Verified this way.
+        $this->actingAs($counselor)->post(route('matchmaker.clients.quick-update', $lead), ['status' => 'verified', 'next_follow_up_at' => now()->addDay()->toDateString()])
+            ->assertSessionHasErrorsIn('quick_' . $lead->id, 'status');
+
+        $this->actingAs($counselor)->post(route('matchmaker.clients.quick-update', $lead), [
+            'status' => 'contacted', 'next_follow_up_at' => now()->addDays(2)->toDateString(), 'call_note' => 'Call back after Jumma',
+        ])->assertSessionHas('status');
+
+        // Closing needs no date and clears it.
+        $this->actingAs($counselor)->post(route('matchmaker.clients.quick-update', $closed), ['status' => 'not_interested'])
+            ->assertSessionHas('status');
+
+        $lead->refresh();
+        $this->assertSame('contacted', $lead->status);
+        $this->assertTrue($lead->next_follow_up_at->isFuture());
+        $this->assertTrue($lead->timelineEvents()->where('description', 'like', '%Call back after Jumma%')->exists());
+        $this->assertNull($closed->fresh()->next_follow_up_at);
+
+        $this->actingAs($counselor)->get(route('matchmaker.clients.index', ['due' => 1]))
+            ->assertOk()
+            // By link, not name: the "Saved for <name>" flash is on this page too.
+            ->assertDontSee(route('matchmaker.clients.show', $lead), false)
+            ->assertDontSee(route('matchmaker.clients.show', $closed), false);
+
+        // Someone else's client can't be updated.
+        $this->actingAs($this->makeUser('matchmaker'))->post(route('matchmaker.clients.quick-update', $lead), ['status' => 'closed'])
+            ->assertForbidden();
+    }
+
+    public function test_dashboard_cards_open_their_clients_below(): void
+    {
+        $counselor = $this->makeUser('matchmaker');
+        $due = $this->makeLead($counselor, null, ['status' => 'reached', 'next_follow_up_at' => now()->subDay()]);
+        $new = $this->makeLead($counselor, null, ['status' => 'new']);
+
+        $this->actingAs($counselor)->get(route('dashboard.matchmaker'))
+            ->assertOk()
+            ->assertSee($due->name)->assertSee($new->name)
+            ->assertSee(route('matchmaker.clients.quick-update', $due), false)
+            ->assertSee(route('matchmaker.clients.index', ['registered' => 1]), false);
+
+        $this->actingAs($counselor)->get(route('matchmaker.clients.index', ['registered' => 1]))->assertOk()->assertDontSee($due->name);
+        $this->actingAs($counselor)->get(route('matchmaker.clients.index', ['active_batches' => 1]))->assertOk();
+    }
+
     public function test_journey_has_no_consent_step_and_pages_render(): void
     {
         $this->assertArrayNotHasKey('consent', LeadJourney::STAGES);

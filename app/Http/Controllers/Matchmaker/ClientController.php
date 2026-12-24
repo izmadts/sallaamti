@@ -61,7 +61,14 @@ class ClientController extends Controller
         }
         // The "Calls Due Today" card links here: same rule as its count.
         if ($request->boolean('due')) {
-            $query->whereDate('next_follow_up_at', '<=', now())->whereNotIn('status', Lead::NO_FOLLOW_UP_STATUSES);
+            $query->whereDate('next_follow_up_at', '<=', now())->whereNotIn('status', Lead::NO_FOLLOW_UP_STATUSES)->reorder()->orderBy('next_follow_up_at');
+        }
+        // The dashboard's other two cards link here too.
+        if ($request->boolean('registered')) {
+            $query->whereIn('status', ['pending_payment', 'verified']);
+        }
+        if ($request->boolean('active_batches')) {
+            $query->whereHas('proposalBatches', fn ($q) => $q->whereIn('status', ['sent', 'partially_responded']));
         }
         if ($canManageTeam && $request->filled('assigned_to')) {
             $query->where('assigned_to', $request->assigned_to);
@@ -275,6 +282,50 @@ class ClientController extends Controller
         }
 
         return back()->with('status', 'Client updated.');
+    }
+
+    // Owner, 24 Dec 2026: "Calls Due Today" never went down, because the only
+    // way to move a lead on was the full edit form on its own page. This is
+    // the one-step "I called them" form on the dashboard / client list:
+    // new status + when to call next (+ an optional note on the timeline).
+    // An open lead must get a next-call date after today, so it leaves
+    // today's list; a closed one (Closed / Not Interested / Wrong Number)
+    // needs no date and stops showing up.
+    public function quickUpdate(Request $request, Lead $lead)
+    {
+        $this->authorizeClient($lead);
+
+        $closing = in_array($request->input('status'), Lead::NO_FOLLOW_UP_STATUSES, true);
+
+        // Own error bag per lead, so the message shows under the right row.
+        $validated = $request->validateWithBag('quick_' . $lead->id, [
+            'status' => ['required', 'in:' . implode(',', $this->statusesForForm($lead))],
+            'next_follow_up_at' => [$closing ? 'nullable' : 'required', 'date', 'after:today'],
+            'call_note' => ['nullable', 'string', 'max:500'],
+        ], [
+            'next_follow_up_at.required' => __('db.Pick the date of the next call (or choose Closed / Not Interested / Wrong Number).'),
+            'next_follow_up_at.after' => __('db.The next call date must be after today.'),
+        ]);
+
+        $oldStatus = $lead->status;
+        $lead->update([
+            'status' => $validated['status'],
+            'next_follow_up_at' => $closing ? null : $validated['next_follow_up_at'],
+        ]);
+
+        $parts = [];
+        if ($oldStatus !== $validated['status']) {
+            $parts[] = 'Status changed to ' . Lead::statusLabel($validated['status']) . '.';
+        }
+        if (!$closing) {
+            $parts[] = 'Next call: ' . $lead->next_follow_up_at->format('d M Y') . '.';
+        }
+        if (!empty($validated['call_note'])) {
+            $parts[] = 'Note: ' . $validated['call_note'];
+        }
+        MatchmakingTimelineEvent::log($lead, $lead->nikahProfile, $oldStatus !== $validated['status'] ? 'status_changed' : 'call_logged', 'Call logged. ' . implode(' ', $parts));
+
+        return back()->with('status', __('db.Saved for :name.', ['name' => $lead->name]));
     }
 
     public function convert(Lead $lead)
