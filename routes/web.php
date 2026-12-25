@@ -915,6 +915,8 @@ Route::middleware(['auth', 'matchmaker'])->prefix('matchmaker')->name('matchmake
     Route::post('/clients/{lead}/shortlist/{item}/finalize', [\App\Http\Controllers\Matchmaker\AppParityController::class, 'finalizeShortlist'])->name('clients.shortlist.finalize')->middleware('feature:shortlist');
     Route::post('/clients/{lead}/package-payment', [\App\Http\Controllers\Matchmaker\AppParityController::class, 'packagePayment'])->name('clients.package-payment')->middleware('feature:packages');
     Route::get('/notifications', [\App\Http\Controllers\Matchmaker\AppParityController::class, 'notifications'])->name('notifications');
+    Route::get('/clients/{lead}/profile/edit', [\App\Http\Controllers\Matchmaker\AppParityController::class, 'editProfile'])->name('clients.profile.edit');
+    Route::match(['put', 'post'], '/clients/{lead}/profile', [\App\Http\Controllers\Matchmaker\AppParityController::class, 'updateProfile'])->name('clients.profile.update');
     Route::post('/clients/{lead}/requirements', [\App\Http\Controllers\Matchmaker\ClientController::class, 'saveRequirement'])->name('clients.requirements.save');
     Route::post('/clients/{lead}/proposal-batches', [\App\Http\Controllers\Matchmaker\ClientController::class, 'createBatch'])->name('clients.batches.create');
     Route::post('/clients/{lead}/proposal-batches/{batch}/proposals', [\App\Http\Controllers\Matchmaker\ClientController::class, 'addProposal'])->name('clients.batches.proposals.add');

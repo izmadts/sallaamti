@@ -30,6 +30,36 @@ class AppParityController extends Controller
         return redirect()->route('matchmaker.clients.show', $lead)->with('status', __('db.Package payment sent. Admin will confirm it.'));
     }
 
+    /** Edit the client's Nikah profile on the website, saved by the NC app's own code. */
+    public function editProfile(Lead $lead)
+    {
+        abort_unless($lead->nikahProfile, 404);
+        app(\App\Http\Controllers\Api\V1\Matchmaker\ClientProfileController::class)->show($lead); // same access check as the app
+
+        return view('admin.nikah.edit', [
+            'profile' => $lead->nikahProfile,
+            'countries' => \App\Support\CountryStates::countries(),
+            'countryStates' => \App\Support\CountryStates::map(),
+            'editLayout' => 'matchmaker-layout',
+            'updateUrl' => route('matchmaker.clients.profile.update', $lead),
+            'backUrl' => route('matchmaker.clients.show', $lead),
+        ]);
+    }
+
+    public function updateProfile(Request $request, Lead $lead)
+    {
+        abort_unless($lead->nikahProfile, 404);
+        app(\App\Http\Controllers\Api\V1\Matchmaker\ClientProfileController::class)->store($request, $lead);
+
+        if ($request->wantsJson()) {
+            session()->flash('status', __('db.Profile saved.'));
+
+            return response()->json(['redirect' => route('matchmaker.clients.show', $lead)]);
+        }
+
+        return redirect()->route('matchmaker.clients.show', $lead)->with('status', __('db.Profile saved.'));
+    }
+
     /** The counselor's notifications on the website (the app has a list; the website had none). */
     public function notifications(Request $request)
     {

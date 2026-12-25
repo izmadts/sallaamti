@@ -61,6 +61,7 @@
             <div class="flex gap-2">
                 @if ($lead->isConverted())
                 <a href="{{ route(auth()->user()->can('nikah.view') ? 'admin.nikah.show' : 'matchmaker.nikah.show', $lead->nikah_profile_id) }}" class="text-sm font-semibold px-3 py-2 rounded-lg text-white hover:opacity-90" style="background: var(--mm-plum);">{{ __('db.View Nikah Profile') }} →</a>
+                <a href="{{ route('matchmaker.clients.profile.edit', $lead) }}" class="text-sm font-semibold px-3 py-2 rounded-lg border-2 hover:bg-pink-50" style="border-color: var(--mm-plum); color: var(--mm-plum);">✏️ {{ __('db.Edit profile') }}</a>
                 @else
                 <form method="POST" action="{{ route('matchmaker.clients.convert', $lead) }}">
                     @csrf

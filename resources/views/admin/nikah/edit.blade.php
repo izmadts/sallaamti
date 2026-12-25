@@ -1,7 +1,14 @@
-<x-admin-layout>
+@php
+    // Shared with the matchmaker desk (audit M1, 25 Dec 2026): the counselor edits
+    // their client's profile on the website like in the NC app.
+    $editLayout = $editLayout ?? 'admin-layout';
+    $updateUrl = $updateUrl ?? route('admin.nikah.update', $profile);
+    $backUrl = $backUrl ?? route('admin.nikah.show', $profile);
+@endphp
+<x-dynamic-component :component="$editLayout">
     <x-slot name="header">
         <div class="flex items-center gap-2 text-sm">
-            <a href="{{ route('admin.nikah.show', $profile) }}" class="text-gray-400 hover:text-gray-600">{{ $profile->user?->name ?? 'Deleted account' }}</a>
+            <a href="{{ $backUrl }}" class="text-gray-400 hover:text-gray-600">{{ $profile->user?->name ?? 'Deleted account' }}</a>
             <span class="text-gray-300">›</span>
             <span class="text-gray-700 font-semibold">{{ __('db.Edit Nikah Profile') }}</span>
         </div>
@@ -22,14 +29,14 @@
                     </ul>
                 </div>
 
-                <form id="verification-form" method="POST" action="{{ route('admin.nikah.update', $profile) }}" enctype="multipart/form-data" class="space-y-6">
+                <form id="verification-form" method="POST" action="{{ $updateUrl }}" enctype="multipart/form-data" class="space-y-6">
                     @csrf
                     @method('PUT')
 
                     @include('nikah.partials.profile-form-sections', ['profile' => $profile, 'countryStates' => $countryStates, 'staffMode' => true])
 
                     <div class="flex justify-end gap-3 pt-2">
-                        <a href="{{ route('admin.nikah.show', $profile) }}" class="px-4 py-2 text-sm text-gray-600">Cancel</a>
+                        <a href="{{ $backUrl }}" class="px-4 py-2 text-sm text-gray-600">{{ __('db.Cancel') }}</a>
                         <x-primary-button id="verification-submit">{{ __('db.Save Changes') }}</x-primary-button>
                     </div>
                 </form>
@@ -104,4 +111,4 @@
             });
         })();
     </script>
-</x-admin-layout>
+</x-dynamic-component>
