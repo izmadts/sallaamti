@@ -97,6 +97,8 @@ class CourseAdminController extends Controller
             'description' => ['nullable', 'string'],
             'category' => ['nullable', 'string', 'max:100'],
             'track' => ['required', 'in:quran,skills'],
+            // Digital Skills certificate fee in Rs (empty = site default, 0 = free).
+            'certificate_fee' => ['nullable', 'integer', 'min:0', 'max:50000'],
             'level' => ['nullable', 'string', 'max:50'],
             'min_age' => ['nullable', 'integer', 'min:1', 'max:120'],
             'max_age' => ['nullable', 'integer', 'min:1', 'max:120', 'gte:min_age'],

@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Course extends Model
 {
-    protected $fillable = ['title', 'slug', 'description', 'category', 'track', 'level', 'min_age', 'max_age', 'thumbnail', 'is_published', 'created_by'];
+    protected $fillable = ['title', 'slug', 'description', 'category', 'track', 'certificate_fee', 'level', 'min_age', 'max_age', 'thumbnail', 'is_published', 'created_by'];
 
     protected function casts(): array
     {
@@ -78,6 +78,41 @@ class Course extends Model
     }
 
     public const NOT_OPEN_MESSAGE = 'This course is still being prepared. You can complete it and request a certificate once our team approves it.';
+
+    // Certificate fee (owner, 25 Dec 2026): only Digital Skills courses (track
+    // = skills) ask for it, before the final test. certificate_fee null = this
+    // default, 0 = free. Quran courses never ask.
+    public const DEFAULT_CERTIFICATE_FEE = 3000;
+    public const FEE_REQUIRED_MESSAGE = 'Pay the one-time certificate fee first. Your final test opens once our team confirms it.';
+
+    public function certificateFee(): int
+    {
+        if ($this->track !== 'skills') {
+            return 0;
+        }
+
+        return (int) ($this->certificate_fee ?? (int) setting('certificate_fee_default', self::DEFAULT_CERTIFICATE_FEE));
+    }
+
+    public function feePaymentFor(User $user): ?CourseFeePayment
+    {
+        return CourseFeePayment::where('user_id', $user->id)->where('course_id', $this->id)->first();
+    }
+
+    /** not_required / unpaid / submitted / confirmed / rejected */
+    public function certificateFeeStatusFor(User $user): string
+    {
+        if ($this->certificateFee() <= 0) {
+            return 'not_required';
+        }
+
+        return $this->feePaymentFor($user)?->status ?? 'unpaid';
+    }
+
+    public function isCertificateFeeClearedFor(User $user): bool
+    {
+        return in_array($this->certificateFeeStatusFor($user), ['not_required', 'confirmed'], true);
+    }
 
     public function allLessonsCompletedAndPassedBy(User $user): bool
     {

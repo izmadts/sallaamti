@@ -30,6 +30,13 @@
                         <x-text-input name="category" class="w-full mt-1" placeholder="Naazira / Tarjuma / Seerah — or Web Development / Digital Marketing for Skills" />
                     </div>
                 </div>
+                {{-- Owner, 25 Dec 2026: Digital Skills only. Paid before the final test. --}}
+                <div>
+                    <x-input-label value="Certificate fee (Rs) · Digital Skills only" />
+                    <x-text-input type="number" name="certificate_fee" min="0" max="50000" step="500" class="w-full mt-1" placeholder="Empty = default Rs {{ number_format((int) setting('certificate_fee_default', \App\Models\Course::DEFAULT_CERTIFICATE_FEE)) }} · 0 = free" value="{{ old('certificate_fee') }}" />
+                    <p class="text-xs text-gray-500 mt-1">Members pay this once before the final test opens (about Rs 3,000-5,000). Quran courses never ask for it.</p>
+                    <x-input-error :messages="$errors->get('certificate_fee')" class="mt-1" />
+                </div>
                 <div class="grid grid-cols-2 gap-4">
                     <div>
                         <x-input-label value="Level" />

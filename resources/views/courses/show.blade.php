@@ -134,7 +134,21 @@
             <div class="bg-white rounded-lg shadow-sm p-6">
                 <h3 class="font-semibold text-gray-700 mb-2">{{ __('db.Final Course Quiz') }}</h3>
 
-                @if ($course->allLessonsCompletedAndPassedBy(auth()->user()))
+                @php
+                    $feeStatus = $course->certificateFeeStatusFor(auth()->user());
+                @endphp
+                @if ($course->certificateFee() > 0 && !in_array($feeStatus, ['not_required', 'confirmed'], true))
+                {{-- Digital Skills (owner, 25 Dec 2026): certificate fee before the final test --}}
+                <div class="rounded-lg p-4 mb-3 text-sm" style="background:#eef2ff;color:#3730a3">
+                    🎓 {{ __('db.Certificate fee: Rs :amount (one time). Your final test opens after our team confirms it.', ['amount' => number_format($course->certificateFee())]) }}
+                    @if ($feeStatus === 'submitted')
+                    <p class="mt-1 font-semibold">⏳ {{ __('db.Your payment is awaiting review.') }}</p>
+                    @endif
+                </div>
+                <a href="{{ route('courses.certificate-fee', $course) }}" class="inline-block text-white text-sm font-semibold px-4 py-2 rounded shadow hover:-translate-y-0.5 transition" style="background:#4f46e5">
+                    {{ $feeStatus === 'submitted' ? __('db.View payment status') : __('db.Pay certificate fee') }}
+                </a>
+                @elseif ($course->allLessonsCompletedAndPassedBy(auth()->user()))
                 <a href="{{ route('quiz.show', $course) }}" class="inline-block bg-pink-600 text-white text-sm px-4 py-2 rounded hover:bg-pink-700">
                     {{ $course->quiz->isPassedBy(auth()->user()) ? '✅ '.__('db.Retake Final Quiz') : __('db.Take Final Quiz') }}
                 </a>

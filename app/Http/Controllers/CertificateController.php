@@ -25,6 +25,9 @@ class CertificateController extends Controller
         abort_unless($course->isEnrolledBy($user), 403);
         abort_unless($course->isCompletionOpen(), 403, \App\Models\Course::NOT_OPEN_MESSAGE);
         abort_unless($course->isCertificateEligibleFor($user), 403, 'Complete the course and pass the final quiz first.');
+        if (! $course->isCertificateFeeClearedFor($user)) {
+            return redirect()->route('courses.certificate-fee', $course)->with('status', __('db.'.Course::FEE_REQUIRED_MESSAGE));
+        }
 
         $certificate = Certificate::firstOrNew(['user_id' => $user->id, 'course_id' => $course->id]);
 

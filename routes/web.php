@@ -364,6 +364,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/lessons/{lesson}/quiz', [QuizController::class, 'showLessonQuiz'])->name('lesson.quiz.show');
     Route::post('/lessons/{lesson}/quiz', [QuizController::class, 'submitLessonQuiz'])->name('lesson.quiz.submit');
     Route::post('/courses/{course:slug}/certificate', [CertificateController::class, 'generate'])->name('certificate.generate');
+    // Digital Skills certificate fee, paid before the final test (owner, 25 Dec 2026).
+    Route::get('/courses/{course:slug}/certificate-fee', [\App\Http\Controllers\CourseFeeController::class, 'show'])->name('courses.certificate-fee');
+    Route::post('/courses/{course:slug}/certificate-fee', [\App\Http\Controllers\CourseFeeController::class, 'store'])->name('courses.certificate-fee.store');
     Route::get('/certificates/{certificate}/download', [CertificateController::class, 'download'])->name('certificate.download');
     Route::get('/my-certificates', [CertificateController::class, 'index'])->name('certificate.index');
     Route::get('/my-quran-progress', [QuranLiveCourseController::class, 'myProgress'])->name('quran-live.my-progress');
@@ -535,6 +538,11 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         // generateCertificate/CertificateController::generate) lands here
         // pending — admin decides before a real certificate_number exists.
         Route::post('certificates/{certificate}/approve', [CertificateAdminController::class, 'approve'])->name('certificates.approve');
+        // Digital Skills certificate fee proofs (owner, 25 Dec 2026).
+        Route::get('course-fees', [\App\Http\Controllers\Admin\CourseFeeAdminController::class, 'index'])->name('course-fees.index');
+        Route::get('course-fees/{payment}/screenshot', [\App\Http\Controllers\Admin\CourseFeeAdminController::class, 'screenshot'])->name('course-fees.screenshot');
+        Route::post('course-fees/{payment}/confirm', [\App\Http\Controllers\Admin\CourseFeeAdminController::class, 'confirm'])->name('course-fees.confirm');
+        Route::post('course-fees/{payment}/reject', [\App\Http\Controllers\Admin\CourseFeeAdminController::class, 'reject'])->name('course-fees.reject');
         Route::post('certificates/{certificate}/reject', [CertificateAdminController::class, 'reject'])->name('certificates.reject');
     });
 
