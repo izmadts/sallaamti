@@ -292,7 +292,18 @@ class NikahVerificationController extends Controller
             ? (int) $request->per_page
             : 25;
 
+        // Counselor filter + column (audit P2, 25 Dec 2026)
+        if ($request->input('counselor') === 'none') {
+            $query->whereNotIn('id', \App\Models\Lead::whereNotNull('nikah_profile_id')->whereNotNull('assigned_to')->select('nikah_profile_id'));
+        } elseif ($request->filled('counselor')) {
+            $query->whereIn('id', \App\Models\Lead::where('assigned_to', $request->counselor)->whereNotNull('nikah_profile_id')->select('nikah_profile_id'));
+        }
+
         $profiles = $query->latest()->paginate($perPage)->withQueryString();
+        $profileLeads = \App\Models\Lead::with('assignedTo:id,name')
+            ->whereIn('nikah_profile_id', $profiles->pluck('id'))
+            ->get()->keyBy('nikah_profile_id');
+        $counselors = \App\Models\User::role(['matchmaker', 'matchmaker_trainee'])->orderBy('name')->get(['id', 'name']);
 
         $stats = [
             'total' => NikahProfile::count(),
@@ -303,7 +314,7 @@ class NikahVerificationController extends Controller
         $countries = CountryStates::countries();
         $educationLevels = array_values(array_diff(\App\Support\NikahOptions::EDUCATION_LEVELS, ['Other']));
 
-        return view('admin.nikah.all-profiles', compact('profiles', 'stats', 'countries', 'educationLevels', 'perPage'));
+        return view('admin.nikah.all-profiles', compact('profiles', 'stats', 'countries', 'educationLevels', 'perPage', 'profileLeads', 'counselors'));
     }
 
     public function show(NikahProfile $profile)

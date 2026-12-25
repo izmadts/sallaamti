@@ -11,7 +11,12 @@
 
 
             {{-- Filters --}}
-            <form method="GET" class="bg-white p-4 rounded-lg shadow-sm flex flex-wrap gap-3 items-end">
+            @php $hasFilters = collect(request()->except(['page']))->filter(fn ($v) => filled($v))->isNotEmpty(); @endphp
+            <div x-data="{ f: window.innerWidth >= 768 || @js($hasFilters) }">
+            <button type="button" @click="f = !f" class="md:hidden w-full flex items-center justify-between bg-white rounded-lg shadow-sm px-4 py-3 text-sm font-semibold text-gray-700">
+                <span>🔎 Search &amp; filters {{ $hasFilters ? '(on)' : '' }}</span><span x-text="f ? '▲' : '▼'"></span>
+            </button>
+            <form x-show="f" x-cloak method="GET" class="bg-white p-4 rounded-lg shadow-sm flex flex-wrap gap-3 items-end mt-2 md:mt-0">
                 <div>
                     <label class="text-xs text-gray-500">Search</label>
                     <input type="text" name="search" value="{{ request('search') }}" placeholder="Name, email or phone" class="border-gray-300 rounded text-sm block w-48">
@@ -66,9 +71,32 @@
                     📨 Message These Users
                 </a>
             </form>
+            </div>
+
+            {{-- Phones: one card per person, tap = Person 360 (audit P3/G4) --}}
+            <div class="md:hidden space-y-2">
+                @forelse ($users as $user)
+                    <a href="{{ route('admin.users.show', $user) }}" class="flex items-center gap-3 bg-white rounded-xl shadow-sm p-3">
+                        <img src="{{ $user->avatarUrl() }}" class="w-10 h-10 rounded-full object-cover" alt="">
+                        <div class="flex-1 min-w-0">
+                            <p class="font-semibold text-gray-800 truncate">{{ $user->name }} <span class="text-xs text-gray-400">#{{ $user->id }}</span></p>
+                            <p class="text-xs text-gray-500 truncate">{{ $user->phone ?: $user->email }}</p>
+                            <div class="flex flex-wrap gap-1 mt-1 text-[11px] font-semibold">
+                                @foreach ($user->roles as $role)<span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-700">{{ ucwords(str_replace('_', ' ', $role->name)) }}</span>@endforeach
+                                @if ($user->nikahProfile)<span class="px-2 py-0.5 rounded-full bg-teal-50 text-teal-800">💍 {{ ucfirst($user->nikahProfile->verification_status) }}</span>@endif
+                                @if ($user->enrollments_count)<span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">📖 {{ $user->enrollments_count }}</span>@endif
+                                @unless ($user->is_active)<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-700">Inactive</span>@endunless
+                            </div>
+                        </div>
+                        <span class="text-gray-300">›</span>
+                    </a>
+                @empty
+                    <p class="bg-white rounded-xl p-6 text-center text-gray-400">No users found.</p>
+                @endforelse
+            </div>
 
             {{-- User Table --}}
-            <div class="bg-white rounded-lg shadow-sm overflow-x-auto">
+            <div class="hidden md:block bg-white rounded-lg shadow-sm overflow-x-auto">
                 <table class="w-full text-sm">
                     <thead class="bg-gray-50 text-gray-500 text-xs uppercase">
                         <tr>
