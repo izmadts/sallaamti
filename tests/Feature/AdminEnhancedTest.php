@@ -170,3 +170,17 @@ test('the NC app verify queue works for customer service only', function () {
     $this->actingAs($csr, 'sanctum')->postJson("/api/v1/matchmaker/verify/{$profile->id}/approve")->assertOk();
     expect($profile->fresh()->verification_status)->toBe('verified');
 });
+
+test('staff with edit rights can open the list, and their menu shows only their areas', function () {
+    $role = Role::firstOrCreate(['name' => 'Posts staff', 'guard_name' => 'web']);
+    $role->syncPermissions(['community-posts.manage', 'donations.view']);
+    $staff = User::factory()->create(['is_active' => true, 'email_verified_at' => now()]);
+    $staff->assignRole($role);
+
+    $this->actingAs($staff)->get(route('admin.community-posts.index'))->assertOk();
+    $this->actingAs($staff)->get(route('admin.dashboard'))->assertOk()
+        ->assertSee(route('admin.community-posts.index'), false)
+        ->assertSee(route('admin.donations.index'), false)
+        ->assertDontSee(route('admin.questions.index'), false)
+        ->assertDontSee('All numbers');
+});

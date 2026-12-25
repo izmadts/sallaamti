@@ -40,6 +40,7 @@
             @endif
         </section>
 
+        @role('admin')
         {{-- ===== THIS WEEK ===== --}}
         <section>
             <p class="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-2">Last 7 days</p>
@@ -366,5 +367,6 @@
 
         </div>
         </details>
+        @endrole
     </div>
 </x-admin-layout>

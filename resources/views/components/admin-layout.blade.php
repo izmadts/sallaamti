@@ -473,6 +473,34 @@
                     <span class="text-base">🈺</span> Translations
                 </a>
                 @else
+                {{-- Staff who are not admin: one link per area they hold a permission for
+                     (audit 25 Dec 2026: they used to see only Blog/Library, never their own work). --}}
+                @php
+                    $staffLinks = [
+                        ['leads', 'admin.leads.index', 'admin.leads*', '📞', 'Leads'],
+                        ['nikah', 'admin.nikah.verifications', 'admin.nikah*', '✅', 'Nikah Verifications'],
+                        ['matchmaker-applications', 'admin.matchmaker-applications.index', 'admin.matchmaker-applications*', '💍', 'Nikah Counselors'],
+                        ['probation-batches', 'admin.proposal-batches.index', 'admin.proposal-batches*', '📋', 'Batches Awaiting Approval'],
+                        ['commissions', 'admin.commissions.ledger', 'admin.commissions*', '💰', 'Commission Ledger'],
+                        ['community-posts', 'admin.community-posts.index', 'admin.community-posts*', '📣', 'Community Posts'],
+                        ['posts', 'admin.posts.index', 'admin.posts*', '📝', 'Public Posts'],
+                        ['wall', 'admin.wall.index', 'admin.wall*', '🤲', 'Sallaamti Wall'],
+                        ['challenges', 'admin.challenges.index', 'admin.challenges*', '🏆', 'Trends & Challenges'],
+                        ['questions', 'admin.questions.index', 'admin.questions*', '❓', 'Member Q&A'],
+                        ['counseling', 'admin.counseling-bookings.index', 'admin.counseling-bookings*', '💑', 'Counseling Bookings'],
+                        ['donations', 'admin.donations.index', 'admin.donations*', '💝', 'Donations'],
+                        ['volunteers', 'admin.volunteers.index', 'admin.volunteers*', '🤝', 'Volunteers'],
+                    ];
+                @endphp
+                @foreach ($staffLinks as [$res, $route, $active, $icon, $label])
+                    @if (auth()->user()->can($res . '.view') || auth()->user()->can($res . '.manage'))
+                    <a href="{{ route($route) }}"
+                        class="flex items-center gap-3 px-3 py-2 rounded-lg transition
+                              {{ request()->routeIs($active) ? 'bg-teal-700 text-white' : 'text-teal-100 hover:bg-teal-800' }}">
+                        <span class="text-base">{{ $icon }}</span> {{ $label }}
+                    </a>
+                    @endif
+                @endforeach
                 @hasanyrole(['manager', 'blogger'])
                 <a href="{{ route('admin.blog-posts.index') }}"
                     class="flex items-center gap-3 px-3 py-2 rounded-lg transition
