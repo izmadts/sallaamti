@@ -4,9 +4,6 @@
     </x-slot>
 
     <div class="py-6 max-w-5xl mx-auto px-3 sm:px-6 space-y-4">
-        @if (session('status'))
-            <p class="bg-green-50 text-green-800 rounded-lg p-3 text-sm">{{ session('status') }}</p>
-        @endif
 
         <p class="text-sm text-gray-600">{{ __('db.Clients whose fee receipt is in. Green = payment confirmed by admin, ready for you to verify. Yellow = waiting for admin to confirm the payment.') }}</p>
 

@@ -525,7 +525,7 @@
             </header>
 
             {{-- Scrollable page content --}}
-            <main class="flex-1 overflow-y-auto p-3 sm:p-6">
+            <main class="flex-1 overflow-y-auto p-3 sm:p-6 pb-24 md:pb-6">
                 @if (isset($errors) && $errors->any())
                 <div class="mb-6">
                     <x-alert type="error">
@@ -543,6 +543,25 @@
             </main>
         </div>
     </div>
+
+    {{-- Phone bottom bar for the admin (audit G3, 25 Dec 2026): the 4 places used most. --}}
+    @role('admin')
+    @php
+        $bb = [
+            ['admin.dashboard', 'admin.dashboard', '📌', 'Aaj ka kaam'],
+            ['admin.leads.index', 'admin.leads.*', '📞', 'Leads'],
+            ['admin.nikah.profiles', 'admin.nikah.*', '💍', 'Profiles'],
+            ['admin.users.index', 'admin.users.*', '👥', 'Users'],
+        ];
+    @endphp
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-20 bg-white border-t border-gray-200 grid grid-cols-4 shadow-[0_-2px_8px_rgba(0,0,0,0.06)]">
+        @foreach ($bb as [$r, $active, $icon, $label])
+            <a href="{{ route($r) }}" class="flex flex-col items-center justify-center py-2 min-h-[56px] text-[11px] font-semibold {{ request()->routeIs($active) ? 'text-teal-700' : 'text-gray-500' }}">
+                <span class="text-xl leading-none">{{ $icon }}</span>{{ $label }}
+            </a>
+        @endforeach
+    </nav>
+    @endrole
 
     {{-- Trix inline image upload --}}
     <script>

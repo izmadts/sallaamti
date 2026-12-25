@@ -7,12 +7,6 @@
     <div class="py-6 sm:py-10">
         <div class="max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 space-y-4">
 
-            @if (session('status'))
-                <p class="bg-green-50 text-green-800 rounded-lg p-3 text-sm">✅ {{ session('status') }}</p>
-            @endif
-            @if ($errors->any())
-                <p class="bg-red-50 text-red-700 rounded-lg p-3 text-sm">{{ $errors->first() }}</p>
-            @endif
 
             <div class="flex justify-between items-center flex-wrap gap-3">
                 <a href="{{ route('admin.courses.create') }}" class="inline-block bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow-sm hover:-translate-y-0.5 transition">+ New Course</a>
