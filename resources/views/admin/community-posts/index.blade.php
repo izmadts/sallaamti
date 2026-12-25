@@ -64,10 +64,19 @@
                     @if ($post->socialDispatches->isNotEmpty())
                     <div class="flex flex-wrap gap-1.5 mt-2">
                         @foreach ($post->socialDispatches as $dispatch)
-                        <span class="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full
+                        @php
+                            // 'queued' with a message = the platform is still processing the upload.
+                            $dispatchLabel = match (true) {
+                                $dispatch->status === 'sent' => '✅ sent',
+                                $dispatch->status === 'failed' => '❌ failed',
+                                filled($dispatch->error_message) => '⏳ processing',
+                                default => '⏳ queued',
+                            };
+                        @endphp
+                        <span class="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full font-semibold
                             {{ $dispatch->status === 'sent' ? 'bg-green-100 text-green-700' : ($dispatch->status === 'failed' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700') }}"
                             title="{{ $dispatch->error_message }}">
-                            {{ ucfirst($dispatch->platform) }}: {{ $dispatch->status }}
+                            {{ ucfirst($dispatch->platform) }}: {{ $dispatchLabel }}
                             @if ($dispatch->status === 'failed')
                             <form method="POST" action="{{ route('admin.social-dispatches.retry', $dispatch) }}" class="inline">
                                 @csrf
@@ -77,6 +86,12 @@
                         </span>
                         @endforeach
                     </div>
+                    {{-- Owner, 25 Dec 2026: the reason was only in a hover tooltip, which phones never show. --}}
+                    @foreach ($post->socialDispatches->filter(fn ($d) => $d->status !== 'sent' && filled($d->error_message)) as $dispatch)
+                    <p class="mt-1 text-[11px] leading-snug rounded px-2 py-1 {{ $dispatch->status === 'failed' ? 'bg-red-50 text-red-700' : 'bg-yellow-50 text-yellow-800' }}">
+                        <strong>{{ ucfirst($dispatch->platform) }}:</strong> {{ \Illuminate\Support\Str::limit($dispatch->error_message, 300) }}
+                    </p>
+                    @endforeach
                     @endif
                 </div>
                 <div class="flex flex-col items-end gap-2 flex-shrink-0">

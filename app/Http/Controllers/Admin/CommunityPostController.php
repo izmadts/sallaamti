@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\PrepareCommunityPostMediaJob;
 use App\Models\CommunityPost;
 use App\Models\Setting;
 use App\Models\SocialAccount;
@@ -105,9 +106,7 @@ class CommunityPostController extends Controller
 
         $post = CommunityPost::create($validated);
 
-        if ($post->status === 'published') {
-            $this->publisher->dispatchSocialPosts($post);
-        }
+        $this->afterMediaSaved($post, $post->status === 'published');
 
         return redirect()->route('admin.community-posts.index')->with('status', 'Post added.');
     }
@@ -153,9 +152,7 @@ class CommunityPostController extends Controller
 
         $community_post->update($validated);
 
-        if (! $wasPublished && $community_post->status === 'published') {
-            $this->publisher->dispatchSocialPosts($community_post);
-        }
+        $this->afterMediaSaved($community_post, ! $wasPublished && $community_post->status === 'published');
 
         return redirect()->route('admin.community-posts.index')->with('status', 'Post updated.');
     }
@@ -242,10 +239,11 @@ class CommunityPostController extends Controller
 
         $count = count($posts);
 
+        foreach ($posts as $post) {
+            $this->afterMediaSaved($post, $instant);
+        }
+
         if ($instant) {
-            foreach ($posts as $post) {
-                $this->publisher->dispatchSocialPosts($post);
-            }
 
             return redirect()->route('admin.community-posts.index')->with('status', "{$count} ".Str::plural('item', $count).' published to the Wall.');
         }
@@ -358,8 +356,30 @@ class CommunityPostController extends Controller
                 return ['type' => 'video', 'path' => $file->store('community-posts/videos', 'public')];
             }
 
-            return ['type' => 'image', 'path' => ImageOptimizer::store($file, 'community-posts', 'public', maxDimension: 1600, quality: 82)];
+            // GIFs are never resized (ImageOptimizer keeps them as they are).
+            if (strtolower((string) $file->getMimeType()) === 'image/gif') {
+                return ['type' => 'image', 'path' => ImageOptimizer::store($file, 'community-posts', 'public')];
+            }
+
+            // Resized later by PrepareCommunityPostMediaJob, not in this
+            // request (25 Dec 2026: resizing here caused 504s on Publish).
+            return ['type' => 'image', 'path' => $file->store(rtrim(PrepareCommunityPostMediaJob::INCOMING, '/'), 'public')];
         })->values()->all();
+    }
+
+    // New photos still waiting to be resized: the queued job resizes them and
+    // then sends the post to social media. Otherwise social goes out now.
+    private function afterMediaSaved(CommunityPost $post, bool $sendToSocial): void
+    {
+        if (PrepareCommunityPostMediaJob::hasIncoming($post->mediaItems())) {
+            PrepareCommunityPostMediaJob::dispatch($post, $sendToSocial);
+
+            return;
+        }
+
+        if ($sendToSocial) {
+            $this->publisher->dispatchSocialPosts($post);
+        }
     }
 
     /** @param array<int, array{type: string, path: string}> $items */

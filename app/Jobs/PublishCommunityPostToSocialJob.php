@@ -12,6 +12,7 @@ use App\Services\SocialPublishing\ThreadsPublisher;
 use App\Services\SocialPublishing\TiktokPublisher;
 use App\Services\SocialPublishing\TwitterPublisher;
 use App\Services\SocialPublishing\YoutubePublisher;
+use App\Services\SocialPublishing\Contracts\ResumableSocialPublisher;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -22,8 +23,18 @@ class PublishCommunityPostToSocialJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    public int $tries = 3;
+    // Owner, 25 Dec 2026: Instagram/Threads media can take minutes to
+    // process. Each "still processing" check releases the job for a minute,
+    // and every release counts as a try, so $tries is the number of checks
+    // (about 20 minutes). Real errors (exceptions) still stop after 3.
+    public int $tries = 20;
+    public int $maxExceptions = 3;
     public int $backoff = 60;
+
+    // A YouTube upload can take a few minutes. Must stay below the queue's
+    // retry_after (config/queue.php), or a second worker would start the
+    // same upload while the first is still running.
+    public int $timeout = 300;
 
     private const PUBLISHERS = [
         'facebook' => FacebookPublisher::class,
@@ -40,6 +51,13 @@ class PublishCommunityPostToSocialJob implements ShouldQueue
 
     public function handle(): void
     {
+        // Never post twice: an admin retry, or a second copy of this job,
+        // finds the dispatch already sent and stops here.
+        $this->dispatch->refresh();
+        if ($this->dispatch->status === 'sent') {
+            return;
+        }
+
         $this->dispatch->increment('attempts');
 
         $account = $this->dispatch->socialAccount;
@@ -57,15 +75,34 @@ class PublishCommunityPostToSocialJob implements ShouldQueue
         // config dead code and treated transient and permanent failures
         // identically. failed() below marks the dispatch once retries are
         // truly exhausted.
-        $result = app($publisherClass)->publish($this->dispatch->communityPost, $account);
+        $publisher = app($publisherClass);
+        $result = $publisher instanceof ResumableSocialPublisher
+            ? $publisher->publishDispatch($this->dispatch, $account)
+            : $publisher->publish($this->dispatch->communityPost, $account);
+
+        if (!empty($result['pending'])) {
+            if ($this->attempts() >= $this->tries) {
+                $this->dispatch->update(['status' => 'failed', 'error_message' => ucfirst($this->dispatch->platform) . ' was still processing after about 20 minutes. Check the account: it may have posted. Retry continues with the same upload, so it will not post twice.']);
+
+                return;
+            }
+            // Stays "queued" (not failed) while the platform processes it.
+            $this->dispatch->update(['status' => 'queued', 'error_message' => $result['error']]);
+            $this->release(60);
+
+            return;
+        }
 
         if ($result['success']) {
             $this->dispatch->update([
                 'status' => 'sent',
-                'external_post_id' => $result['external_id'],
+                'external_post_id' => $result['external_id'] ?? $this->dispatch->external_post_id,
                 'error_message' => null,
                 'sent_at' => now(),
             ]);
+            if ($account->last_error) {
+                $account->update(['last_error' => null]);
+            }
         } else {
             // A structured failure the publisher itself reported (bad
             // content, rejected media, expired token) — retrying the same

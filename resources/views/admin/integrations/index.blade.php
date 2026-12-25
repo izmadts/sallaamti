@@ -59,8 +59,9 @@
                 <a href="{{ route('admin.integrations.connect', 'facebook') }}" class="text-xs font-semibold px-3 py-1.5 rounded-full text-white" style="background: var(--teal)">Connect Facebook</a>
                 @endif
             </div>
-            @if (($accounts['facebook'] ?? null) && $accounts['facebook']->status === 'expired' && $accounts['facebook']->last_error)
-            <p class="text-xs text-red-600 bg-red-50 rounded px-3 py-2">{{ $accounts['facebook']->last_error }}</p>
+            {{-- 25 Dec 2026: the last posting error shows even while still connected (e.g. a rejected video), not only once the login expired. --}}
+            @if (($accounts['facebook'] ?? null) && $accounts['facebook']->last_error)
+            <p class="text-xs rounded px-3 py-2 {{ $accounts['facebook']->status === 'expired' ? 'text-red-600 bg-red-50' : 'text-amber-800 bg-amber-50' }}">{{ $accounts['facebook']->status === 'expired' ? '' : 'Last posting error: ' }}{{ $accounts['facebook']->last_error }}</p>
             @endif
             <p class="text-xs text-amber-700 bg-amber-50 border border-amber-100 rounded-lg px-3 py-2">
                 Uses its <strong>own</strong> Meta App — a different App ID/Secret from the one under Settings → Social Login (that one is only for member sign-in). Enter this app's credentials below, not that one's.
@@ -113,8 +114,9 @@
                 <span class="text-xs px-2 py-1 rounded-full bg-gray-100 text-gray-500">Not connected</span>
                 @endif
             </div>
-            @if (($accounts['instagram'] ?? null) && $accounts['instagram']->status === 'expired' && $accounts['instagram']->last_error)
-            <p class="text-xs text-red-600 bg-red-50 rounded px-3 py-2">{{ $accounts['instagram']->last_error }}</p>
+            {{-- 25 Dec 2026: the last posting error shows even while still connected (e.g. a rejected video), not only once the login expired. --}}
+            @if (($accounts['instagram'] ?? null) && $accounts['instagram']->last_error)
+            <p class="text-xs rounded px-3 py-2 {{ $accounts['instagram']->status === 'expired' ? 'text-red-600 bg-red-50' : 'text-amber-800 bg-amber-50' }}">{{ $accounts['instagram']->status === 'expired' ? '' : 'Last posting error: ' }}{{ $accounts['instagram']->last_error }}</p>
             @endif
             <p class="text-xs text-gray-400">
                 Connected automatically when you connect Facebook above, if that Page has an Instagram Business account linked to it. No Instagram Business account yet? Link one to your Page in Meta Business Suite, then reconnect Facebook.
@@ -213,8 +215,9 @@
                     <span class="text-xs text-gray-400 italic">Save credentials below, then connect</span>
                     @endif
                 </div>
-                @if (($accounts['twitter'] ?? null) && $accounts['twitter']->status === 'expired' && $accounts['twitter']->last_error)
-                <p class="text-xs text-red-600 bg-red-50 rounded px-3 py-2">{{ $accounts['twitter']->last_error }}</p>
+                {{-- 25 Dec 2026: the last posting error shows even while still connected (e.g. a rejected video), not only once the login expired. --}}
+                @if (($accounts['twitter'] ?? null) && $accounts['twitter']->last_error)
+                <p class="text-xs rounded px-3 py-2 {{ $accounts['twitter']->status === 'expired' ? 'text-red-600 bg-red-50' : 'text-amber-800 bg-amber-50' }}">{{ $accounts['twitter']->status === 'expired' ? '' : 'Last posting error: ' }}{{ $accounts['twitter']->last_error }}</p>
                 @endif
                 <ol class="text-xs text-gray-500 list-decimal ms-4 space-y-0.5">
                     <li>Go to <span class="font-mono">developer.twitter.com/en/portal/dashboard</span>, create a Project + App (free tier is enough).</li>
@@ -265,8 +268,9 @@
                     <span class="text-xs text-gray-400 italic">Save credentials below, then connect</span>
                     @endif
                 </div>
-                @if (($accounts['youtube'] ?? null) && $accounts['youtube']->status === 'expired' && $accounts['youtube']->last_error)
-                <p class="text-xs text-red-600 bg-red-50 rounded px-3 py-2">{{ $accounts['youtube']->last_error }}</p>
+                {{-- 25 Dec 2026: the last posting error shows even while still connected (e.g. a rejected video), not only once the login expired. --}}
+                @if (($accounts['youtube'] ?? null) && $accounts['youtube']->last_error)
+                <p class="text-xs rounded px-3 py-2 {{ $accounts['youtube']->status === 'expired' ? 'text-red-600 bg-red-50' : 'text-amber-800 bg-amber-50' }}">{{ $accounts['youtube']->status === 'expired' ? '' : 'Last posting error: ' }}{{ $accounts['youtube']->last_error }}</p>
                 @endif
                 <ol class="text-xs text-gray-500 list-decimal ms-4 space-y-0.5">
                     <li>In <span class="font-mono">console.cloud.google.com</span>, create/select a project and enable the "YouTube Data API v3".</li>
@@ -317,8 +321,9 @@
                     <span class="text-xs text-gray-400 italic">Save credentials below, then connect</span>
                     @endif
                 </div>
-                @if (($accounts['tiktok'] ?? null) && $accounts['tiktok']->status === 'expired' && $accounts['tiktok']->last_error)
-                <p class="text-xs text-red-600 bg-red-50 rounded px-3 py-2">{{ $accounts['tiktok']->last_error }}</p>
+                {{-- 25 Dec 2026: the last posting error shows even while still connected (e.g. a rejected video), not only once the login expired. --}}
+                @if (($accounts['tiktok'] ?? null) && $accounts['tiktok']->last_error)
+                <p class="text-xs rounded px-3 py-2 {{ $accounts['tiktok']->status === 'expired' ? 'text-red-600 bg-red-50' : 'text-amber-800 bg-amber-50' }}">{{ $accounts['tiktok']->status === 'expired' ? '' : 'Last posting error: ' }}{{ $accounts['tiktok']->last_error }}</p>
                 @endif
                 <ol class="text-xs text-gray-500 list-decimal ms-4 space-y-0.5">
                     <li>Go to <span class="font-mono">developers.tiktok.com/apps</span>, create an app, and add the "Content Posting API" product.</li>
@@ -373,8 +378,9 @@
                     <span class="text-xs text-gray-400 italic">Save credentials below, then connect</span>
                     @endif
                 </div>
-                @if (($account ?? null) && $account->status === 'expired' && $account->last_error)
-                <p class="text-xs text-red-600 bg-red-50 rounded px-3 py-2">{{ $account->last_error }}</p>
+                {{-- 25 Dec 2026: the last posting error shows even while still connected (e.g. a rejected video), not only once the login expired. --}}
+                @if (($accounts['threads'] ?? null) && $accounts['threads']->last_error)
+                <p class="text-xs rounded px-3 py-2 {{ $accounts['threads']->status === 'expired' ? 'text-red-600 bg-red-50' : 'text-amber-800 bg-amber-50' }}">{{ $accounts['threads']->status === 'expired' ? '' : 'Last posting error: ' }}{{ $accounts['threads']->last_error }}</p>
                 @endif
                 <ol class="text-xs text-gray-500 list-decimal ms-4 space-y-0.5">
                     <li>Go to <span class="font-mono">developers.facebook.com/apps</span>, click "Create App," and choose the "Access Threads API" use case — this issues a <strong>separate</strong> Threads App ID/Secret, not the same as the Facebook App ID above.</li>

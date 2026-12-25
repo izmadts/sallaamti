@@ -4,81 +4,197 @@ namespace App\Services\SocialPublishing;
 
 use App\Models\CommunityPost;
 use App\Models\SocialAccount;
+use App\Models\SocialPostDispatch;
 use App\Services\SocialPublishing\Concerns\FormatsPostContent;
+use App\Services\SocialPublishing\Contracts\ResumableSocialPublisher;
 use App\Services\SocialPublishing\Contracts\SocialPublisher;
 use Illuminate\Support\Facades\Http;
 
-class InstagramPublisher implements SocialPublisher
+class InstagramPublisher implements SocialPublisher, ResumableSocialPublisher
 {
     use FormatsPostContent;
 
     private const GRAPH_VERSION = 'v19.0';
+
+    // Instagram allows at most 10 items in one carousel.
+    private const CAROUSEL_MAX = 10;
 
     // Instagram has no text-only post type and no separate login of its own —
     // the account here is a Business account whose posts are authenticated
     // with the linked Facebook Page's access token (see
     // SocialIntegrationController::callback(), which creates this row as a
     // side effect of connecting Facebook).
+    //
+    // Owner, 25 Dec 2026:
+    // - A video that is still processing is no longer marked "failed" (it
+    //   often published a minute later anyway). The container id is saved
+    //   and the job checks it again, so neither that check nor an admin
+    //   retry creates a second upload, which is what made duplicate posts.
+    // - A post with several photos becomes a carousel (up to 10).
+    public function publishDispatch(SocialPostDispatch $dispatch, SocialAccount $account): array
+    {
+        $token = $account->access_token;
+
+        if ($dispatch->container_id) {
+            $state = $this->containerState($dispatch->container_id, $token);
+
+            if ($state['code'] === 'PUBLISHED') {
+                return $this->ok($dispatch->external_post_id);
+            }
+            if ($state['code'] === 'IN_PROGRESS' || $state['code'] === null) {
+                return $this->pending();
+            }
+            if ($state['code'] === 'ERROR') {
+                $this->remember($dispatch, ['container_id' => null]);
+
+                return $this->fail('Instagram could not process this media' . ($state['detail'] ? ': ' . $state['detail'] : '.'));
+            }
+            if ($state['code'] === 'EXPIRED') {
+                // Unpublished containers expire after 24 hours: start again.
+                $this->remember($dispatch, ['container_id' => null]);
+            }
+        }
+
+        if (!$dispatch->container_id) {
+            $created = $this->createContainer($dispatch->communityPost, $account);
+            if (isset($created['error'])) {
+                return $this->fail($created['error']);
+            }
+            $this->remember($dispatch, ['container_id' => $created['id']]);
+
+            $state = $this->containerState($created['id'], $token);
+            if ($state['code'] === 'ERROR') {
+                $this->remember($dispatch, ['container_id' => null]);
+
+                return $this->fail('Instagram could not process this media' . ($state['detail'] ? ': ' . $state['detail'] : '.'));
+            }
+            if ($state['code'] !== 'FINISHED') {
+                return $this->pending();
+            }
+        }
+
+        return $this->publishContainer($dispatch, $account);
+    }
+
+    // Kept for the SocialPublisher contract. The job uses publishDispatch().
     public function publish(CommunityPost $post, SocialAccount $account): array
     {
-        $igUserId = $account->external_account_id;
-        $base = 'https://graph.facebook.com/' . self::GRAPH_VERSION . "/{$igUserId}";
+        $dispatch = new SocialPostDispatch(['platform' => 'instagram']);
+        $dispatch->setRelation('communityPost', $post);
 
-        $videoUrl = $this->videoUrl($post);
-        $photoUrl = $this->photoUrl($post);
+        return $this->publishDispatch($dispatch, $account);
+    }
 
-        if (!$videoUrl && !$photoUrl) {
-            return ['success' => false, 'external_id' => null, 'error' => 'Instagram requires a photo or video — this post has neither.'];
-        }
-
-        $createParams = ['caption' => $this->caption($post, 2200), 'access_token' => $account->access_token];
-        $createParams += $videoUrl ? ['media_type' => 'REELS', 'video_url' => $videoUrl] : ['image_url' => $photoUrl];
-
-        $create = Http::timeout(10)->asForm()->post("{$base}/media", $createParams);
-
-        if ($create->failed()) {
-            return ['success' => false, 'external_id' => null, 'error' => $this->extractError($create)];
-        }
-
-        $creationId = $create->json('id');
-
-        if ($videoUrl && !$this->waitUntilProcessed($creationId, $account->access_token)) {
-            return ['success' => false, 'external_id' => null, 'error' => 'Instagram video processing did not finish in time — it may still publish; check the account directly.'];
-        }
-
-        $publish = Http::timeout(10)->asForm()->post('https://graph.facebook.com/' . self::GRAPH_VERSION . "/{$igUserId}/media_publish", [
-            'creation_id' => $creationId,
+    private function publishContainer(SocialPostDispatch $dispatch, SocialAccount $account): array
+    {
+        $publish = Http::timeout(30)->asForm()->post($this->base($account) . '/media_publish', [
+            'creation_id' => $dispatch->container_id,
             'access_token' => $account->access_token,
         ]);
 
-        if ($publish->failed()) {
-            return ['success' => false, 'external_id' => null, 'error' => $this->extractError($publish)];
+        if ($publish->successful() && $publish->json('id')) {
+            return $this->ok($publish->json('id'));
         }
 
-        return ['success' => true, 'external_id' => $publish->json('id'), 'error' => null];
+        // The publish call can fail or time out after Instagram already
+        // posted it: ask the container before calling it a failure.
+        if ($this->containerState($dispatch->container_id, $account->access_token)['code'] === 'PUBLISHED') {
+            return $this->ok(null);
+        }
+
+        return $this->fail($this->extractError($publish));
     }
 
-    // Reels need the container to finish server-side processing before it
-    // can be published — poll a bounded number of times rather than a fixed
-    // sleep, since this runs inside a queued job and can afford to wait.
-    private function waitUntilProcessed(string $creationId, string $accessToken, int $maxAttempts = 10): bool
+    // ['id' => ...] or ['error' => ...]
+    private function createContainer(CommunityPost $post, SocialAccount $account): array
     {
-        for ($attempt = 0; $attempt < $maxAttempts; $attempt++) {
-            $status = Http::timeout(10)->withToken($accessToken)->get('https://graph.facebook.com/' . self::GRAPH_VERSION . "/{$creationId}", [
-                'fields' => 'status_code',
-            ])->json('status_code');
+        $caption = $this->caption($post, 2200);
+        $token = $account->access_token;
 
-            if ($status === 'FINISHED') {
-                return true;
-            }
-            if ($status === 'ERROR') {
-                return false;
-            }
-
-            sleep(3);
+        if ($videoUrl = $this->videoUrl($post)) {
+            return $this->postMedia($account, ['media_type' => 'REELS', 'video_url' => $videoUrl, 'caption' => $caption, 'access_token' => $token]);
         }
 
-        return false;
+        $photos = array_slice($this->photoUrls($post), 0, self::CAROUSEL_MAX);
+
+        if ($photos === []) {
+            return ['error' => 'Instagram requires a photo or video — this post has neither.'];
+        }
+
+        if (count($photos) === 1) {
+            return $this->postMedia($account, ['image_url' => $photos[0], 'caption' => $caption, 'access_token' => $token]);
+        }
+
+        $children = [];
+        foreach ($photos as $url) {
+            $child = $this->postMedia($account, ['image_url' => $url, 'is_carousel_item' => 'true', 'access_token' => $token]);
+            if (isset($child['error'])) {
+                return ['error' => 'Carousel photo: ' . $child['error']];
+            }
+            $children[] = $child['id'];
+        }
+
+        return $this->postMedia($account, [
+            'media_type' => 'CAROUSEL',
+            'children' => implode(',', $children),
+            'caption' => $caption,
+            'access_token' => $token,
+        ]);
+    }
+
+    private function postMedia(SocialAccount $account, array $params): array
+    {
+        $response = Http::timeout(30)->asForm()->post($this->base($account) . '/media', $params);
+
+        if ($response->failed() || !$response->json('id')) {
+            return ['error' => $this->extractError($response)];
+        }
+
+        return ['id' => (string) $response->json('id')];
+    }
+
+    // code: FINISHED | IN_PROGRESS | PUBLISHED | ERROR | EXPIRED | null (could not ask)
+    private function containerState(string $containerId, ?string $token): array
+    {
+        try {
+            $response = Http::timeout(15)->get('https://graph.facebook.com/' . self::GRAPH_VERSION . "/{$containerId}", [
+                'fields' => 'status_code,status',
+                'access_token' => $token,
+            ]);
+        } catch (\Throwable $e) {
+            return ['code' => null, 'detail' => null];
+        }
+
+        return ['code' => $response->json('status_code'), 'detail' => $response->json('status')];
+    }
+
+    // Saved right away for a real dispatch; publish() without one keeps it in memory.
+    private function remember(SocialPostDispatch $dispatch, array $attributes): void
+    {
+        $dispatch->forceFill($attributes);
+        if ($dispatch->exists) {
+            $dispatch->save();
+        }
+    }
+
+    private function base(SocialAccount $account): string
+    {
+        return 'https://graph.facebook.com/' . self::GRAPH_VERSION . "/{$account->external_account_id}";
+    }
+
+    private function ok(?string $externalId): array
+    {
+        return ['success' => true, 'external_id' => $externalId, 'error' => null, 'pending' => false];
+    }
+
+    private function fail(string $error): array
+    {
+        return ['success' => false, 'external_id' => null, 'error' => $error, 'pending' => false];
+    }
+
+    private function pending(): array
+    {
+        return ['success' => false, 'external_id' => null, 'error' => 'Instagram is still processing the media; checking again in a minute.', 'pending' => true];
     }
 
     private function extractError($response): string

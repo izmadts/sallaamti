@@ -32,7 +32,17 @@ class YoutubePublisher implements SocialPublisher
         $client = new GoogleClient();
         $client->setClientId(Setting::get('youtube_client_id') ?: config('services.youtube.client_id'));
         $client->setClientSecret(Setting::get('youtube_client_secret') ?: config('services.youtube.client_secret'));
-        $client->refreshToken($account->refresh_token);
+        // Owner, 25 Dec 2026: "YouTube ka status/error admin mein dikhe". A
+        // refused refresh (revoked access, app in Testing mode for 7 days)
+        // used to surface later as a vague upload error. Now it says so, and
+        // the word "expired" lets the job mark the account for reconnecting.
+        if (!$account->refresh_token) {
+            return ['success' => false, 'external_id' => null, 'error' => 'YouTube login expired — no refresh token saved. Reconnect YouTube in Integrations.'];
+        }
+        $token = $client->fetchAccessTokenWithRefreshToken($account->refresh_token);
+        if (!empty($token['error'])) {
+            return ['success' => false, 'external_id' => null, 'error' => 'YouTube login expired (' . ($token['error_description'] ?? $token['error']) . '). Reconnect YouTube in Integrations.'];
+        }
         $client->setDefer(true);
 
         $youtube = new YouTubeService($client);

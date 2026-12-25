@@ -84,6 +84,17 @@ trait FormatsPostContent
         return $post->photo ? Storage::disk('public')->url($post->photo) : null;
     }
 
+    // Every photo of the post, in order (a post can carry several since the
+    // carousel upload); falls back to the single legacy photo.
+    protected function photoUrls(CommunityPost $post): array
+    {
+        return collect($post->mediaItems())
+            ->where('type', 'image')
+            ->map(fn (array $item) => Storage::disk('public')->url($item['path']))
+            ->values()
+            ->all();
+    }
+
     protected function videoUrl(CommunityPost $post): ?string
     {
         return $post->video ? Storage::disk('public')->url($post->video) : null;
