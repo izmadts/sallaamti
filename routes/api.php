@@ -373,6 +373,10 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
 
             Route::get('notifications', [MatchmakerApi\NotificationController::class, 'index'])->name('notifications.index');
             Route::get('notifications/unread-count', [MatchmakerApi\NotificationController::class, 'unreadCount'])->name('notifications.unread-count');
+            // Customer service verify queue (audit CS2 b, 25 Dec 2026): new endpoints only
+            Route::get('verify-queue', [MatchmakerApi\CustomerServiceController::class, 'queue'])->name('csr.queue');
+            Route::post('verify/{profile}/approve', [MatchmakerApi\CustomerServiceController::class, 'approve'])->name('csr.approve');
+            Route::post('verify/{profile}/reject', [MatchmakerApi\CustomerServiceController::class, 'reject'])->name('csr.reject');
             Route::post('notifications/{id}/read', [MatchmakerApi\NotificationController::class, 'markRead'])->name('notifications.read');
             Route::post('notifications/read-all', [MatchmakerApi\NotificationController::class, 'markAllRead'])->name('notifications.read-all');
 

@@ -158,3 +158,15 @@ test('teacher pages use the teacher desk', function () {
 
     $this->actingAs($t)->get(route('teacher.schedule'))->assertOk()->assertSee('My Groups');
 });
+
+test('the NC app verify queue works for customer service only', function () {
+    $profile = aeProfile(['payment_status' => 'confirmed', 'verification_status' => 'pending']);
+
+    $this->actingAs(aeNc(), 'sanctum')->getJson('/api/v1/matchmaker/verify-queue')->assertForbidden();
+
+    $csr = aeCsr();
+    $this->actingAs($csr, 'sanctum')->getJson('/api/v1/matchmaker/verify-queue')
+        ->assertOk()->assertJsonPath('data.0.profile_id', $profile->id)->assertJsonPath('data.0.ready_to_verify', true);
+    $this->actingAs($csr, 'sanctum')->postJson("/api/v1/matchmaker/verify/{$profile->id}/approve")->assertOk();
+    expect($profile->fresh()->verification_status)->toBe('verified');
+});
