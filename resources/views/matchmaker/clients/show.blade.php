@@ -470,11 +470,20 @@
                                 @endif
                             </p>
                         </div>
+                        <div class="flex items-center gap-1">
+                        {{-- Same one-tap step as the NC app (audit M1) --}}
+                        @if ($lead->nikah_profile_id && ($verificationState === 'verified' || $canManageTeam))
+                        <form method="POST" action="{{ route('matchmaker.clients.shortlist.finalize', [$lead, $item]) }}">
+                            @csrf
+                            <button class="text-xs font-semibold text-white px-3 py-1.5 rounded-lg hover:opacity-90" style="background: var(--mm-plum);">✅ {{ __('db.Finalize → Proposal') }}</button>
+                        </form>
+                        @endif
                         <form method="POST" action="{{ route('matchmaker.clients.shortlist.remove', [$lead, $item]) }}" onsubmit="return confirm({{ Js::from(__('db.Remove from shortlist?')) }})">
                             @csrf
                             @method('DELETE')
                             <button class="text-xs text-red-500 px-2 py-1">{{ __('db.Remove') }}</button>
                         </form>
+                        </div>
                     </div>
                     @endforeach
                 </div>
@@ -547,7 +556,29 @@
                     @endif
                 </div>
                 @else
-                <p class="text-sm text-gray-500 bg-gray-50 rounded-lg p-3">{{ __("db.No package active yet — the client chooses and pays for their own package on their progress link; nothing for you to assign here.") }}</p>
+                <p class="text-sm text-gray-500 bg-gray-50 rounded-lg p-3">{{ __("db.No package active yet. The client can choose and pay on their progress link, or you can send their payment here (same as the NC app).") }}</p>
+                @if ($lead->package_payment_status === 'submitted')
+                    <p class="text-sm bg-yellow-50 text-yellow-800 rounded-lg p-3 mt-2">⏳ {{ __('db.Package payment sent: waiting for admin.') }}</p>
+                @else
+                    @php $mmPackages = \App\Models\NikahPackage::active()->get()->reject(fn ($pk) => $pk->isOneTime()); @endphp
+                    @if ($mmPackages->isNotEmpty())
+                    <details class="mt-2">
+                        <summary class="cursor-pointer text-sm font-semibold" style="color: var(--mm-plum);">💳 {{ __('db.Send package payment for this client') }}</summary>
+                        <form method="POST" action="{{ route('matchmaker.clients.package-payment', $lead) }}" enctype="multipart/form-data" class="grid sm:grid-cols-2 gap-3 mt-3">
+                            @csrf
+                            <select name="nikah_package_id" required class="border-gray-300 rounded-lg text-sm">
+                                @foreach ($mmPackages as $pk)<option value="{{ $pk->id }}">{{ $pk->name }} · Rs {{ number_format($pk->price) }}</option>@endforeach
+                            </select>
+                            <select name="payment_method" required class="border-gray-300 rounded-lg text-sm">
+                                <option value="jazzcash">JazzCash</option><option value="easypaisa">Easypaisa</option><option value="bank_transfer">{{ __('db.Bank transfer') }}</option>
+                            </select>
+                            <input name="payment_reference" maxlength="100" placeholder="{{ __('db.Transaction ID') }}" class="border-gray-300 rounded-lg text-sm">
+                            <input type="file" name="payment_screenshot" accept="image/*" required class="text-sm">
+                            <button class="sm:col-span-2 text-white text-sm font-semibold px-4 py-2 rounded-lg hover:opacity-90" style="background: var(--mm-plum);">{{ __('db.Send for admin check') }}</button>
+                        </form>
+                    </details>
+                    @endif
+                @endif
                 @endif
 
                 @unless ($lead->nikah_profile_id)
