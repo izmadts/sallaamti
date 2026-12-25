@@ -30,6 +30,13 @@
             /* Tailwind pink-300 */
         }
     </style>
+    {{-- Phones: fingers need 40px targets (audit G4, 25 Dec 2026) --}}
+    <style>
+        @media (max-width: 767px) {
+            main button, main select, main input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]) { min-height: 40px; }
+            main input[type=checkbox], main input[type=radio] { width: 20px; height: 20px; }
+        }
+    </style>
 </head>
 
 <body class="bg-gray-100 font-sans antialiased" x-data="{ sidebarOpen: false }">

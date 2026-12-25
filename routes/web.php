@@ -467,6 +467,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     Route::post('banners/reorder', [BannerController::class, 'reorder'])->name('banners.reorder');
     Route::post('banners/{banner}/toggle', [BannerController::class, 'toggle'])->name('banners.toggle');
+    // An old /show link opens the edit page instead of an error (audit B1)
+    Route::get('banners/{banner}', fn ($banner) => redirect()->route('admin.banners.edit', $banner))->whereNumber('banner');
+    Route::get('testimonials/{testimonial}', fn ($testimonial) => redirect()->route('admin.testimonials.edit', $testimonial))->whereNumber('testimonial');
     Route::resource('banners', BannerController::class)->except(['show']);
     Route::resource('testimonials', TestimonialController::class)->except(['show']);
     Route::post('testimonials/{testimonial}/toggle', [TestimonialController::class, 'toggle'])->name('testimonials.toggle');
@@ -661,6 +664,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::get('lessons/{lesson}/quiz', [QuizAdminController::class, 'editLessonQuiz'])->name('lessons.quiz.edit');
         Route::post('lessons/{lesson}/quiz', [QuizAdminController::class, 'storeLessonQuiz'])->name('lessons.quiz.store');
 
+        Route::get('quran-live-courses/{quran_live_course}', fn ($c) => redirect()->route('admin.quran-live-courses.edit', $c))->whereNumber('quran_live_course');
         Route::resource('quran-live-courses', QuranLiveCourseAdminController::class)->except(['show']);
         Route::get('quran-live-courses/{quranLiveCourse}/subscriptions', [QuranLiveCourseAdminController::class, 'subscriptions'])->name('quran-live-courses.subscriptions');
         Route::post('quran-subscriptions/{subscription}/confirm', [QuranLiveCourseAdminController::class, 'confirmPayment'])->name('quran-subscriptions.confirm');
