@@ -27,7 +27,9 @@ class OtpController extends Controller
 
     public function request(Request $request): RedirectResponse
     {
-        $user = User::where('phone', $request->input('phone'))->first();
+        // Any spelling of the number finds the account (25 Dec 2026: phones are now
+        // sent as 03XXXXXXXXX, older accounts may be stored as +92...).
+        $user = \App\Support\LoginLookup::userWithPhone((string) $request->input('phone'));
         $purpose = $user ? 'login' : 'registration';
 
         $request->validate([

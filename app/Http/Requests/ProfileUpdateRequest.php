@@ -33,6 +33,7 @@ class ProfileUpdateRequest extends FormRequest
                 'max:20',
                 new ValidPhoneNumber(),
                 Rule::unique(User::class)->ignore($this->user()->id),
+                new \App\Rules\PhoneNotTaken($this->user()->id),
             ],
             'gender' => ['nullable', 'in:male,female'],
             'city' => ['nullable', 'string', 'max:100'],

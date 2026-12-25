@@ -35,7 +35,7 @@ class AuthController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['nullable', 'email', 'max:255', 'unique:users,email'],
-            'phone' => ['nullable', 'string', 'max:20', new ValidPhoneNumber(), 'unique:users,phone'],
+            'phone' => ['nullable', 'string', 'max:20', new ValidPhoneNumber(), 'unique:users,phone', new \App\Rules\PhoneNotTaken()],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
@@ -140,7 +140,9 @@ class AuthController extends Controller
 
     public function otpRequest(Request $request): JsonResponse
     {
-        $user = User::where('phone', $request->input('phone'))->first();
+        // Any spelling of the number finds the account (25 Dec 2026: phones are now
+        // sent as 03XXXXXXXXX, older accounts may be stored as +92...).
+        $user = \App\Support\LoginLookup::userWithPhone((string) $request->input('phone'));
         $purpose = $user ? 'login' : 'registration';
 
         $request->validate([
@@ -165,7 +167,7 @@ class AuthController extends Controller
             'name' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $user = User::where('phone', $validated['phone'])->first();
+        $user = \App\Support\LoginLookup::userWithPhone((string) $validated['phone']);
         $purpose = $user ? 'login' : 'registration';
 
         if (!OtpCode::verify($validated['phone'], $validated['code'], $purpose)) {

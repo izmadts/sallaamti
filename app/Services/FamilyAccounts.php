@@ -50,7 +50,7 @@ class FamilyAccounts
             'name' => ['required', 'string', 'max:255'],
             'gender' => ['required', 'in:male,female'],
             'email' => ['nullable', 'email', 'max:255', 'unique:users,email'],
-            'phone' => ['nullable', 'string', 'max:20', new ValidPhoneNumber, 'unique:users,phone'],
+            'phone' => ['nullable', 'string', 'max:20', new ValidPhoneNumber, 'unique:users,phone', new \App\Rules\PhoneNotTaken()],
         ], [], [
             'name' => __('db.Name'),
             'gender' => __('db.Gender'),

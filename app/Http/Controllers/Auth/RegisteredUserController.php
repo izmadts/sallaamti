@@ -66,6 +66,7 @@ class RegisteredUserController extends Controller
             'identifier' => [
                 $isEmail ? 'email' : new ValidPhoneNumber(),
                 Rule::unique(User::class, $isEmail ? 'email' : 'phone'),
+                ...($isEmail ? [] : [new \App\Rules\PhoneNotTaken()]),
             ],
         ], [
             'identifier.unique' => __('db.This email or phone number is already registered to another account.'),
