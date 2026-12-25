@@ -38,11 +38,21 @@ class MetaController extends Controller
             $query->where('state', $request->string('state'));
         }
         if ($request->filled('search')) {
-            $query->where('name', 'like', $request->string('search') . '%');
+            $query->where('name', 'like', $request->string('search').'%');
+        }
+
+        $cities = $query->orderBy('name')->limit(20)->pluck('name');
+
+        // Short forms and misspellings ("lhr", "lhre", "pindi") find the
+        // right Pakistani city too (owner, 24 Dec 2026). Same response shape.
+        $country = $request->string('country')->toString();
+        if ($request->filled('search') && ($country === '' || $country === 'Pakistan')) {
+            $extra = PakistanCities::suggest($request->string('search')->toString());
+            $cities = collect($extra)->merge($cities)->unique()->values()->take(20);
         }
 
         return response()->json([
-            'cities' => $query->orderBy('name')->limit(20)->pluck('name'),
+            'cities' => $cities,
         ]);
     }
 
@@ -56,7 +66,7 @@ class MetaController extends Controller
     public function appVersion(Request $request): JsonResponse
     {
         $app = $request->get('app', 'member');
-        $minimumBuildNumber = setting($app . '_app_min_build');
+        $minimumBuildNumber = setting($app.'_app_min_build');
 
         return response()->json([
             'minimum_build_number' => $minimumBuildNumber ? (int) $minimumBuildNumber : null,

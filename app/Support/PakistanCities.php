@@ -31,4 +31,110 @@ class PakistanCities
             'Wah Cantt', 'Wazirabad',
         ];
     }
+
+    // Short forms and common misspellings people type (owner, 24 Dec 2026:
+    // "agar koi lhr likhe, lhre likhe tu?"). Keys are lower case, no spaces.
+    private const ALIASES = [
+        'lhr' => 'Lahore', 'lhe' => 'Lahore', 'lahor' => 'Lahore', 'lhore' => 'Lahore', 'lhre' => 'Lahore', 'lahoor' => 'Lahore',
+        'khi' => 'Karachi', 'krc' => 'Karachi', 'krachi' => 'Karachi', 'karchi' => 'Karachi',
+        'isb' => 'Islamabad', 'isl' => 'Islamabad', 'islambad' => 'Islamabad', 'islamabd' => 'Islamabad',
+        'rwp' => 'Rawalpindi', 'pindi' => 'Rawalpindi', 'rawlpindi' => 'Rawalpindi', 'rwl' => 'Rawalpindi',
+        'fsd' => 'Faisalabad', 'lyallpur' => 'Faisalabad', 'faisalbad' => 'Faisalabad', 'fsl' => 'Faisalabad',
+        'mul' => 'Multan', 'mltn' => 'Multan', 'mtn' => 'Multan', 'multn' => 'Multan',
+        'grw' => 'Gujranwala', 'gujranwal' => 'Gujranwala', 'gjw' => 'Gujranwala',
+        'skt' => 'Sialkot', 'pew' => 'Peshawar', 'psh' => 'Peshawar', 'peshawer' => 'Peshawar', 'pishawar' => 'Peshawar',
+        'qta' => 'Quetta', 'kweta' => 'Quetta', 'hyd' => 'Hyderabad', 'sgd' => 'Sargodha', 'srgodha' => 'Sargodha',
+        'bwp' => 'Bahawalpur', 'dgk' => 'Dera Ghazi Khan', 'dgkhan' => 'Dera Ghazi Khan', 'dik' => 'Dera Ismail Khan', 'dikhan' => 'Dera Ismail Khan',
+        'ryk' => 'Rahim Yar Khan', 'tts' => 'Toba Tek Singh', 'mbd' => 'Mandi Bahauddin', 'shp' => 'Sheikhupura', 'skp' => 'Sheikhupura',
+        'ajk' => 'Muzaffarabad', 'mzd' => 'Muzaffarabad', 'nwb' => 'Nawabshah', 'nawab shah' => 'Nawabshah',
+        'lahore' => 'Lahore', 'لاہور' => 'Lahore', 'کراچی' => 'Karachi', 'اسلام آباد' => 'Islamabad', 'راولپنڈی' => 'Rawalpindi',
+        'ملتان' => 'Multan', 'فیصل آباد' => 'Faisalabad', 'پشاور' => 'Peshawar', 'کوئٹہ' => 'Quetta', 'گوجرانوالہ' => 'Gujranwala',
+        'سیالکوٹ' => 'Sialkot', 'حیدرآباد' => 'Hyderabad', 'سرگودھا' => 'Sargodha', 'بہاولپور' => 'Bahawalpur',
+    ];
+
+    // The one city a typed value surely means, or null: exact name (any
+    // case), a known short form, or the same consonants ("lhre" → l,h,r =
+    // Lahore) when only one listed city has them.
+    public static function canonical(?string $raw): ?string
+    {
+        $v = trim(preg_replace('/\s+/u', ' ', (string) $raw));
+        if ($v === '') {
+            return null;
+        }
+        $key = mb_strtolower($v);
+        foreach (self::all() as $city) {
+            if (mb_strtolower($city) === $key) {
+                return $city;
+            }
+        }
+        $compact = str_replace(' ', '', $key);
+        if (isset(self::ALIASES[$key])) {
+            return self::ALIASES[$key];
+        }
+        if (isset(self::ALIASES[$compact])) {
+            return self::ALIASES[$compact];
+        }
+        $skel = self::skeleton($v);
+        if (strlen($skel) < 3) {
+            return null;
+        }
+        $hits = array_values(array_filter(self::all(), fn ($c) => self::skeleton($c) === $skel));
+        if (count($hits) === 1) {
+            return $hits[0];
+        }
+
+        // Any other spelling mistake ("Faislabad", "Sialcot", "Peshwar"): the
+        // one listed city within a small number of letter changes, and clearly
+        // closer than the next best, so a different town is never guessed.
+        return self::closest($compact);
+    }
+
+    private static function closest(string $typed): ?string
+    {
+        if (mb_strlen($typed) < 4 || ! preg_match('/^[a-z]+$/', $typed)) {
+            return null;
+        }
+        $allowed = mb_strlen($typed) <= 6 ? 1 : 2;
+        $best = null;
+        $bestD = PHP_INT_MAX;
+        $second = PHP_INT_MAX;
+        foreach (self::all() as $city) {
+            $d = levenshtein($typed, str_replace(' ', '', mb_strtolower($city)));
+            if ($d < $bestD) {
+                $second = $bestD;
+                $bestD = $d;
+                $best = $city;
+            } elseif ($d < $second) {
+                $second = $d;
+            }
+        }
+
+        return ($bestD <= $allowed && $second > $bestD) ? $best : null;
+    }
+
+    // Suggestions for a half-typed or misspelled city: the canonical one
+    // first, then listed cities whose consonants start the same way.
+    public static function suggest(?string $raw, int $limit = 8): array
+    {
+        $out = [];
+        if ($c = self::canonical($raw)) {
+            $out[] = $c;
+        }
+        $skel = self::skeleton((string) $raw);
+        if (strlen($skel) >= 2) {
+            foreach (self::all() as $city) {
+                if (str_starts_with(self::skeleton($city), $skel) && ! in_array($city, $out, true)) {
+                    $out[] = $city;
+                }
+            }
+        }
+
+        return array_slice($out, 0, $limit);
+    }
+
+    // "Dera Ghazi Khan" → "drghzkhn": lower case latin letters without vowels.
+    private static function skeleton(string $s): string
+    {
+        return preg_replace('/[aeiouy\s\W\d_]+/u', '', mb_strtolower($s));
+    }
 }

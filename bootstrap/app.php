@@ -37,9 +37,11 @@ return Application::configure(basePath: dirname(__DIR__))
         \App\Http\Middleware\TrackIntendedUrlForGuests::class,
         \App\Http\Middleware\FirePendingMetaPurchase::class,
         \App\Http\Middleware\TrackReferralLink::class,
+        \App\Http\Middleware\NormalizeFormInput::class,
     ]);
     $middleware->api(append: [
         \App\Http\Middleware\SetApiLocale::class,
+        \App\Http\Middleware\NormalizeFormInput::class,
     ]);
     // GitHub can't send a Laravel CSRF token — this route is authenticated
     // instead by an HMAC signature over the raw body (see
