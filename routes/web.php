@@ -207,7 +207,7 @@ Route::get('/posts', [\App\Http\Controllers\PostController::class, 'index'])->na
 Route::get('/posts/author/{user:username}', [\App\Http\Controllers\PostController::class, 'byAuthor'])->name('posts.by-author');
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/posts/create', [\App\Http\Controllers\PostController::class, 'create'])->name('posts.create');
-    Route::post('/posts', [\App\Http\Controllers\PostController::class, 'store'])->name('posts.store');
+    Route::post('/posts', [\App\Http\Controllers\PostController::class, 'store'])->middleware('throttle:5,60')->name('posts.store');
     Route::get('/posts/mine', [\App\Http\Controllers\PostController::class, 'mine'])->name('posts.mine');
     Route::get('/posts/{post:slug}/edit', [\App\Http\Controllers\PostController::class, 'edit'])->name('posts.edit');
     Route::put('/posts/{post:slug}', [\App\Http\Controllers\PostController::class, 'update'])->name('posts.update');
@@ -396,7 +396,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/support/book/step/{step}', [CounselingBookingController::class, 'showStep'])->name('counseling.book.step');
     Route::post('/support/book/step/{step}', [CounselingBookingController::class, 'saveStep'])->name('counseling.book.step.save');
     Route::get('/support/book/review', [CounselingBookingController::class, 'review'])->name('counseling.book.review');
-    Route::post('/support/book/finalize', [CounselingBookingController::class, 'finalize'])->name('counseling.book.finalize');
+    Route::post('/support/book/finalize', [CounselingBookingController::class, 'finalize'])->middleware('throttle:5,60')->name('counseling.book.finalize');
     Route::get('/support/bookings', [CounselingBookingController::class, 'index'])->name('counseling.bookings.index');
     Route::get('/support/bookings/{booking}', [CounselingBookingController::class, 'show'])->name('counseling.bookings.show');
     Route::post('/support/bookings/{booking}/cancel', [CounselingBookingController::class, 'cancel'])->name('counseling.bookings.cancel');
@@ -466,8 +466,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     Route::post('banners/reorder', [BannerController::class, 'reorder'])->name('banners.reorder');
     Route::post('banners/{banner}/toggle', [BannerController::class, 'toggle'])->name('banners.toggle');
-    Route::resource('banners', BannerController::class);
-    Route::resource('testimonials', TestimonialController::class);
+    Route::resource('banners', BannerController::class)->except(['show']);
+    Route::resource('testimonials', TestimonialController::class)->except(['show']);
     Route::post('testimonials/{testimonial}/toggle', [TestimonialController::class, 'toggle'])->name('testimonials.toggle');
     Route::post('testimonials/{testimonial}/approve', [TestimonialController::class, 'approve'])->name('testimonials.approve');
     Route::post('testimonials/{testimonial}/reject', [TestimonialController::class, 'reject'])->name('testimonials.reject');
@@ -645,6 +645,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // content management and Quran Live payment confirmation.
     Route::middleware('admin.only')->group(function () {
         Route::resource('courses', CourseAdminController::class);
+        Route::post('courses/{course}/go-live', [CourseAdminController::class, 'goLive'])->name('courses.go-live');
+        Route::post('courses/{course}/take-offline', [CourseAdminController::class, 'takeOffline'])->name('courses.take-offline');
         Route::get('courses/{course}/lessons/create', [CourseAdminController::class, 'createLesson'])->name('courses.lessons.create');
         Route::post('courses/{course}/lessons', [CourseAdminController::class, 'storeLesson'])->name('courses.lessons.store');
         Route::get('lessons/{lesson}/edit', [CourseAdminController::class, 'editLesson'])->name('lessons.edit');
@@ -658,7 +660,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::get('lessons/{lesson}/quiz', [QuizAdminController::class, 'editLessonQuiz'])->name('lessons.quiz.edit');
         Route::post('lessons/{lesson}/quiz', [QuizAdminController::class, 'storeLessonQuiz'])->name('lessons.quiz.store');
 
-        Route::resource('quran-live-courses', QuranLiveCourseAdminController::class);
+        Route::resource('quran-live-courses', QuranLiveCourseAdminController::class)->except(['show']);
         Route::get('quran-live-courses/{quranLiveCourse}/subscriptions', [QuranLiveCourseAdminController::class, 'subscriptions'])->name('quran-live-courses.subscriptions');
         Route::post('quran-subscriptions/{subscription}/confirm', [QuranLiveCourseAdminController::class, 'confirmPayment'])->name('quran-subscriptions.confirm');
         Route::post('quran-subscriptions/{subscription}/reject', [QuranLiveCourseAdminController::class, 'rejectPayment'])->name('quran-subscriptions.reject');
@@ -887,6 +889,10 @@ Route::middleware(['auth', 'matchmaker'])->prefix('matchmaker')->name('matchmake
     Route::get('/nikah-profiles/{profile}', [\App\Http\Controllers\Matchmaker\NikahBrowseController::class, 'show'])->name('nikah.show');
     Route::post('/nikah-profiles/{profile}/request-contact', [\App\Http\Controllers\Matchmaker\NikahBrowseController::class, 'requestContact'])->name('nikah.request-contact');
     Route::post('/nikah-profiles/{profile}/payment', [\App\Http\Controllers\Matchmaker\NikahBrowseController::class, 'submitPayment'])->name('nikah.payment.submit');
+    // Customer service (CSR): verify queue + Verify/Reject (owner, 25 Dec 2026, audit CS2 b).
+    Route::get('/verify-queue', [\App\Http\Controllers\Matchmaker\CustomerServiceController::class, 'queue'])->name('csr.queue');
+    Route::post('/verify/{profile}/approve', [\App\Http\Controllers\Matchmaker\CustomerServiceController::class, 'approve'])->name('csr.approve');
+    Route::post('/verify/{profile}/reject', [\App\Http\Controllers\Matchmaker\CustomerServiceController::class, 'reject'])->name('csr.reject');
     Route::post('/nikah-interests/{interest}/accept', [\App\Http\Controllers\Matchmaker\NikahBrowseController::class, 'acceptInterestOnBehalf'])->name('nikah.interests.accept');
     Route::post('/nikah-interests/{interest}/decline', [\App\Http\Controllers\Matchmaker\NikahBrowseController::class, 'declineInterestOnBehalf'])->name('nikah.interests.decline');
 

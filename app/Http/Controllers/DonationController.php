@@ -28,10 +28,21 @@ class DonationController extends Controller
             ->with('status', 'JazakAllah Khair! Your donation has been submitted. We will verify within 24 hours.');
     }
 
+    // Spam (owner, 25 Dec 2026 audit S1): bots and fake "donations" with no
+    // proof filled the admin queue. reCAPTCHA (when keys are set), proof
+    // required, and at most 3 donations a day from one phone/email/IP.
+    $thanks = 'JazakAllah Khair! Your donation has been submitted. We will verify within 24 hours.';
+    if (!\App\Support\Recaptcha::verify($request->input('recaptcha_token'), 'donation')) {
+        return redirect()->route('donate.create')->with('status', $thanks);
+    }
+    if (\App\Support\SpamGuard::tooManyDonations($request)) {
+        return back()->withInput()->withErrors(['amount' => __('db.You have already sent 3 donations today. If this is a real payment, please WhatsApp us the receipt on 0339 1114962.')]);
+    }
+
     $validated = $request->validate([
         'amount'              => ['required', 'numeric', 'min:100'],
         'payment_method'      => ['required', 'in:bank_transfer,international'],
-        'payment_screenshot'  => ['nullable', 'image', 'max:4096'],
+        'payment_screenshot'  => ['required_without:payment_reference', 'nullable', 'image', 'max:4096'],
         'donor_name'          => ['nullable', 'string', 'max:255'],
         'donor_email'         => ['nullable', 'email', 'max:255'],
         'donor_phone'         => ['nullable', 'string', 'max:30'],
@@ -39,7 +50,10 @@ class DonationController extends Controller
         'fund'                => ['nullable', 'string', 'max:40'],
         'message'             => ['nullable', 'string', 'max:1000'],
         'is_anonymous'        => ['nullable', 'boolean'],
-        'payment_reference'   => ['nullable', 'string', 'max:255'],
+        'payment_reference'   => ['required_without:payment_screenshot', 'nullable', 'string', 'min:4', 'max:255'],
+    ], [
+        'payment_screenshot.required_without' => 'Please attach the payment screenshot or write the transaction ID.',
+        'payment_reference.required_without' => 'Please attach the payment screenshot or write the transaction ID.',
     ]);
 
     $validated['user_id']      = Auth::id();
@@ -55,7 +69,7 @@ class DonationController extends Controller
     $validated['fund_id']      = $fund?->id;
     $validated['purpose']      = $fund?->slug ?? $request->input('cause', 'general');
     unset($validated['cause'], $validated['fund']);
-    $validated['payment_reference'] = $request->input('payment_reference', 'pending-admin-verify');
+    $validated['payment_reference'] = $request->input('payment_reference') ?: 'pending-admin-verify';
     // donor_name has no DB default and the column is NOT nullable, but
     // validation allows it blank (anonymous / logged-in donors who don't
     // retype their name) - fall back before it ever reaches the insert.

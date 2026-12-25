@@ -41,7 +41,9 @@
                 </dl>
             </div>
 
-            @if ($canActOnBehalf && config('services.nikah.nc_collects_verification_fee'))
+            @if (\App\Support\CustomerService::isCsr(auth()->user()))
+                @include('matchmaker.customer-service._panel', ['profile' => $profile])
+            @elseif ($canActOnBehalf && \App\Support\CustomerService::canCollectFee(auth()->user()))
             <div class="bg-white rounded-xl shadow-sm p-6">
                 @include('matchmaker.nikah._payment-form')
             </div>

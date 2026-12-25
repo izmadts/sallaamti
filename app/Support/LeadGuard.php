@@ -92,7 +92,10 @@ class LeadGuard
 
     public static function phoneForViewer(Lead $lead): ?string
     {
-        return self::trusted($lead) ? $lead->phone : self::maskPhone($lead->phone);
+        // Customer service (CSR) is office staff: she calls clients to verify
+        // them, so she sees the full number (owner, 25 Dec 2026 audit CS3).
+        // Only the phone: closing/identity locks still follow trusted().
+        return self::trusted($lead) || CustomerService::isCsr(auth()->user()) ? $lead->phone : self::maskPhone($lead->phone);
     }
 
     public static function isClosing(?string $status): bool

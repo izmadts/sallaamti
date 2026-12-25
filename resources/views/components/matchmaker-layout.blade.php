@@ -85,6 +85,15 @@
                           {{ request()->routeIs('matchmaker.clients.create') ? 'bg-pink-700 text-white' : 'text-pink-100 hover:bg-pink-800' }}">
                     <span class="text-base">➕</span> {{ __('db.Add Client') }}
                 </a>
+                @if (\App\Support\CustomerService::isCsr(auth()->user()))
+                @php $csrWaiting = rescue(fn () => \App\Support\ProfileVerification::queue()->count(), 0, false); @endphp
+                <a href="{{ route('matchmaker.csr.queue') }}"
+                    class="flex items-center gap-3 px-3 py-2 rounded-lg transition
+                          {{ request()->routeIs('matchmaker.csr.*') ? 'bg-pink-700 text-white' : 'text-pink-100 hover:bg-pink-800' }}">
+                    <span class="text-base">🛡️</span> {{ __('db.Verify queue') }}
+                    @if ($csrWaiting)<span class="ml-auto bg-yellow-400 text-gray-900 text-xs font-bold px-2 rounded-full">{{ $csrWaiting }}</span>@endif
+                </a>
+                @endif
 
                 <p class="text-pink-400 text-xs uppercase tracking-widest px-3 pt-4 pb-1">{{ __('db.Nikah Profiles') }}</p>
 

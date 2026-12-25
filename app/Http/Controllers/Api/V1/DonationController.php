@@ -77,6 +77,11 @@ class DonationController extends Controller
 
     public function store(Request $request): JsonResponse
     {
+        // Spam (audit S1, 25 Dec 2026): at most 3 donations a day per account.
+        if (\App\Support\SpamGuard::tooManyDonations($request)) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['amount' => __('db.You have already sent 3 donations today. If this is a real payment, please WhatsApp us the receipt on 0339 1114962.')]);
+        }
+
         $validated = $request->validate([
             'amount' => ['required', 'numeric', 'min:100'],
             'payment_method' => ['required', 'in:bank_transfer,international'],

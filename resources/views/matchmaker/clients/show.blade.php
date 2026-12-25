@@ -26,7 +26,10 @@
 
         {{-- Owner, 28 Nov 2026: same strong marker as the NC app — a client
              customer service hasn't verified yet is not worked. --}}
-        @if ($verificationState !== 'verified' && !$canManageTeam)
+        {{-- Customer service gets the Verify panel instead of the "ask customer service" banner (audit CS1/CS2, 25 Dec 2026). --}}
+        @if (\App\Support\CustomerService::isCsr(auth()->user()) && $lead->nikahProfile)
+            @include('matchmaker.customer-service._panel', ['profile' => $lead->nikahProfile])
+        @elseif ($verificationState !== 'verified' && !$canManageTeam && !\App\Support\CustomerService::isCsr(auth()->user()))
         <div class="rounded-xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3 text-white" style="background: {{ $verificationState === 'rejected' ? '#dc2626' : '#d97706' }};">
             <div>
                 <p class="font-bold">
@@ -273,7 +276,7 @@
 
                 @if ($lead->nikah_profile_id)
                 {{-- Locked for counselors (customer service collects the fee) — see services.nikah.nc_collects_verification_fee --}}
-                @if (config('services.nikah.nc_collects_verification_fee'))
+                @if (\App\Support\CustomerService::canCollectFee(auth()->user()) && !\App\Support\CustomerService::isCsr(auth()->user()))
                 <div class="mt-6 pt-6 border-t">
                     @include('matchmaker.nikah._payment-form', ['profile' => $lead->nikahProfile])
                 </div>

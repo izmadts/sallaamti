@@ -167,6 +167,11 @@ class CounselingBookingController extends Controller
             return redirect()->route('counseling.book.start');
         }
 
+        // Spam (audit S3, 25 Dec 2026): one open request at a time.
+        if (\App\Support\SpamGuard::hasOpenCounselingBooking(auth()->id())) {
+            return redirect()->route('counseling.bookings.index')->with('error', __('db.' . \App\Support\SpamGuard::OPEN_BOOKING_MESSAGE));
+        }
+
         $data = $this->wizardAllData();
 
         // The 'slot' wizard step already checked availability, but that

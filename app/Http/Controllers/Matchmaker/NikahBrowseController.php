@@ -114,6 +114,10 @@ class NikahBrowseController extends Controller
         if (auth()->user()->hasRole('admin') || auth()->user()->can('leads.manage')) {
             return;
         }
+        // Customer service verifies every client, so she opens any profile.
+        if (\App\Support\CustomerService::isCsr(auth()->user())) {
+            return;
+        }
 
         // Owner, 24 Dec 2026: only their own client's profile, or a
         // candidate tied to (or matching) one of their verified clients.
@@ -171,7 +175,9 @@ class NikahBrowseController extends Controller
     // and from the client's page in the Match Maker Desk (both point here).
     public function submitPayment(Request $request, NikahProfile $profile)
     {
-        abort_unless(config('services.nikah.nc_collects_verification_fee'), 403, 'The verification fee is collected by customer service, not by Nikah Counselors.');
+        // Same rule as the NC app (audit CS4): customer service always may,
+        // a counselor only while services.nikah.nc_collects_verification_fee is on.
+        abort_unless(auth()->user()->hasRole('admin') || \App\Support\CustomerService::canCollectFee(auth()->user()), 403, 'The verification fee is collected by customer service, not by Nikah Counselors.');
         $this->authorizePaymentSubmission($profile);
 
         abort_if($profile->payment_status === 'confirmed', 422, 'Payment is already confirmed for this profile.');
@@ -244,6 +250,10 @@ class NikahBrowseController extends Controller
 
     private function authorizePaymentSubmission(NikahProfile $profile): void
     {
+        // Customer service uploads receipts for any client (office staff).
+        if (\App\Support\CustomerService::isCsr(auth()->user())) {
+            return;
+        }
         $this->authorizeActionOnBehalf($profile);
     }
 }

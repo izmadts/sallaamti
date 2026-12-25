@@ -10,6 +10,53 @@
 
     <div class="space-y-6 max-w-7xl">
 
+        {{-- ===== AAJ KA KAAM (audit D1/D2, 25 Dec 2026): every queue that waits on the office ===== --}}
+        @php
+            $tones = ['blue' => 'border-blue-500 bg-blue-50 text-blue-800', 'red' => 'border-red-500 bg-red-50 text-red-800', 'amber' => 'border-amber-500 bg-amber-50 text-amber-800', 'gray' => 'border-gray-400 bg-gray-50 text-gray-800', 'green' => 'border-green-500 bg-green-50 text-green-800', 'purple' => 'border-purple-500 bg-purple-50 text-purple-800', 'teal' => 'border-teal-500 bg-teal-50 text-teal-800', 'pink' => 'border-pink-500 bg-pink-50 text-pink-800'];
+            $waiting = collect($inbox)->where('count', '>', 0);
+            $clear = collect($inbox)->where('count', 0);
+        @endphp
+        <section>
+            <div class="flex items-center justify-between mb-2">
+                <p class="text-sm font-bold text-gray-700">📌 Aaj ka kaam <span class="font-normal text-gray-400">(tap to open)</span></p>
+                <span class="text-xs text-gray-400">{{ now()->format('d M, h:i A') }}</span>
+            </div>
+            @if ($waiting->isEmpty())
+                <p class="bg-green-50 text-green-800 rounded-xl p-4 text-sm">✅ Sab kaam mukammal. Nothing is waiting.</p>
+            @else
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
+                    @foreach ($waiting as $item)
+                        <a href="{{ $item['url'] }}" class="flex items-center gap-3 rounded-xl border-l-4 px-4 py-3 shadow-sm hover:-translate-y-0.5 hover:shadow transition {{ $tones[$item['tone']] ?? $tones['gray'] }}">
+                            <span class="text-xl">{{ $item['icon'] }}</span>
+                            <span class="flex-1 text-sm font-semibold">{{ $item['label'] }}</span>
+                            <span class="text-2xl font-bold">{{ number_format($item['count']) }}</span>
+                            <span class="text-gray-400">›</span>
+                        </a>
+                    @endforeach
+                </div>
+            @endif
+            @if ($clear->isNotEmpty())
+                <p class="text-xs text-gray-400 mt-2">✓ Clear: {{ $clear->pluck('label')->implode(' · ') }}</p>
+            @endif
+        </section>
+
+        {{-- ===== THIS WEEK ===== --}}
+        <section>
+            <p class="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-2">Last 7 days</p>
+            <div class="grid grid-cols-2 xl:grid-cols-4 gap-3">
+                @foreach ($week as $w)
+                    <div class="bg-white rounded-xl shadow-sm p-4">
+                        <p class="text-2xl font-bold text-teal-700">{{ number_format($w['value']) }}</p>
+                        <p class="text-xs text-gray-500">{{ $w['label'] }}</p>
+                    </div>
+                @endforeach
+            </div>
+        </section>
+
+        <details class="group">
+            <summary class="cursor-pointer select-none text-sm font-semibold text-gray-600 bg-white rounded-xl shadow-sm px-4 py-3 hover:bg-gray-50">📊 All numbers (users, courses, live classes, donations, volunteers…) <span class="text-gray-400 group-open:hidden">› open</span></summary>
+            <div class="space-y-6 mt-4">
+
         {{-- ===== USERS ===== --}}
         <section>
             <p class="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-2">Users</p>
@@ -317,5 +364,7 @@
             </div>
         </section>
 
+        </div>
+        </details>
     </div>
 </x-admin-layout>

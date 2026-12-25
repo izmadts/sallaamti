@@ -206,14 +206,14 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::prefix('donations')->name('donations.')->group(function () {
             Route::get('meta', [DonationController::class, 'meta'])->name('meta');
             Route::get('/', [DonationController::class, 'index'])->name('index');
-            Route::post('/', [DonationController::class, 'store'])->name('store');
+            Route::post('/', [DonationController::class, 'store'])->middleware('throttle:5,60')->name('store');
         });
 
         Route::prefix('counseling')->name('counseling.')->group(function () {
             Route::get('meta', [CounselingController::class, 'meta'])->name('meta');
             Route::get('slots', [CounselingController::class, 'slots'])->name('slots');
             Route::get('bookings', [CounselingController::class, 'index'])->name('bookings.index');
-            Route::post('bookings', [CounselingController::class, 'store'])->name('bookings.store');
+            Route::post('bookings', [CounselingController::class, 'store'])->middleware('throttle:5,60')->name('bookings.store');
             Route::get('bookings/{booking}', [CounselingController::class, 'show'])->name('bookings.show');
             Route::post('bookings/{booking}/cancel', [CounselingController::class, 'cancel'])->name('bookings.cancel');
             Route::post('bookings/{booking}/reply', [CounselingController::class, 'reply'])->name('bookings.reply');
@@ -272,7 +272,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             // as a post id lookup — same ordering the web routes need.
             Route::get('mine', [PostController::class, 'mine'])->name('mine');
             Route::get('/', [PostController::class, 'index'])->name('index');
-            Route::post('/', [PostController::class, 'store'])->name('store');
+            Route::post('/', [PostController::class, 'store'])->middleware('throttle:5,60')->name('store');
             // Bound on id, not the model's slug route key — the app addresses
             // every other resource by id, and the slug is in the payload for
             // building the public share URL anyway.
@@ -294,7 +294,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         // the same hosting constraint).
         Route::prefix('support-messages')->name('support-messages.')->group(function () {
             Route::get('/', [SupportMessageController::class, 'index'])->name('index');
-            Route::post('/', [SupportMessageController::class, 'store'])->name('store');
+            Route::post('/', [SupportMessageController::class, 'store'])->middleware('throttle:10,1')->name('store');
         });
 
         Route::prefix('testimonials')->name('testimonials.')->group(function () {

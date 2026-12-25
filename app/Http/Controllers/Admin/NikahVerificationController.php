@@ -660,15 +660,7 @@ class NikahVerificationController extends Controller
 
     public function approve(NikahProfile $profile)
     {
-        abort_unless($profile->payment_status === 'confirmed', 403, 'Payment must be confirmed first.');
-
-        $profile->update(['verification_status' => 'verified', 'rejection_reason' => null, 'matchmaking_opt_in_at' => now()]);
-
-        try {
-            $profile->user->notify(new \App\Notifications\NikahProfileVerified());
-        } catch (\Throwable $e) {
-            \Log::error('NikahProfileVerified notification failed: ' . $e->getMessage());
-        }
+        \App\Support\ProfileVerification::approve($profile, auth()->user());
 
         return back()->with('status', 'Profile approved.');
     }
@@ -676,13 +668,7 @@ class NikahVerificationController extends Controller
     public function reject(Request $request, NikahProfile $profile)
     {
         $request->validate(['rejection_reason' => 'required|string|max:500']);
-        $profile->update(['verification_status' => 'rejected', 'rejection_reason' => $request->rejection_reason, 'matchmaking_opt_in_at' => null]);
-
-        try {
-            $profile->user->notify(new \App\Notifications\NikahProfileRejected($request->rejection_reason));
-        } catch (\Throwable $e) {
-            \Log::error('NikahProfileRejected notification failed: ' . $e->getMessage());
-        }
+        \App\Support\ProfileVerification::reject($profile, $request->rejection_reason, auth()->user());
 
         return back()->with('status', 'Profile rejected.');
     }

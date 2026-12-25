@@ -85,6 +85,9 @@ class AdminDashboardController extends Controller
             'counseling_cancelled' => CounselingBooking::whereIn('status', ['cancelled', 'no_show'])->count(),
         ];
 
-        return view('admin.dashboard', compact('stats'));
+        $inbox = \App\Support\AdminInbox::items();
+        $week = \App\Support\AdminInbox::week();
+
+        return view('admin.dashboard', compact('stats', 'inbox', 'week'));
     }
 }

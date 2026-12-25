@@ -164,26 +164,24 @@ class LeadController extends Controller
         // filter; every other filter (search, city, counselor ...) applies.
         $without = fn (array $keys) => $this->filteredLeadsQuery($request->duplicate(collect($request->query())->except($keys)->all()))->reorder();
         $base = $without(['status', 'page']);
-        $byStatus = (clone $base)->selectRaw('status, COUNT(*) as n')->groupBy('status')->pluck('n', 'status');
+        // One grouped query for the status cards + "Calls Due Today" + "Package
+        // Payment Due" (were three; audit F3, 25 Dec 2026: /admin/leads hit 504s).
+        $tomorrow = now()->addDay()->startOfDay()->toDateTimeString();
+        $noDue = implode(',', array_fill(0, count($dueStatuses), '?'));
+        $agg = (clone $base)
+            ->selectRaw(
+                "status, COUNT(*) as n,
+                 SUM(CASE WHEN next_follow_up_at IS NOT NULL AND next_follow_up_at < ? AND status NOT IN ({$noDue}) THEN 1 ELSE 0 END) as due,
+                 SUM(CASE WHEN package_payment_status = 'submitted' THEN 1 ELSE 0 END) as pay",
+                array_merge([$tomorrow], $dueStatuses)
+            )
+            ->groupBy('status')
+            ->get();
+        $byStatus = $agg->pluck('n', 'status');
         $interestCounts = $without(['interest', 'page'])->selectRaw('interest, COUNT(*) as n')->groupBy('interest')->pluck('n', 'interest')->all();
         $stats = collect(Lead::statusKeys())->mapWithKeys(fn ($k) => [$k => (int) ($byStatus[$k] ?? 0)])->all() + [
-            // Owner (21 Nov 2026): the old card set only ever showed
-            // 'registered' and a 'payment_due' figure that was actually
-            // counting matchmaking PACKAGE payments (package_payment_status),
-            // not Nikah profile verification-fee payments — a completely
-            // different thing with a confusingly similar name. Replaced
-            // with the real live pipeline: account created (no profile
-            // yet) -> profile registered -> verification fee pending ->
-            // verified (fee-free, e.g. widowed/divorced) -> paid+verified.
-            // These mirror Lead::statusFromProfile() exactly, so they stay
-            // accurate as profiles/payments change (see syncForProfile()/
-            // syncForUser(), called from NikahProfile/User observers).
-            'follow_ups_due' => (clone $base)->whereDate('next_follow_up_at', '<=', $today)->whereNotIn('status', $dueStatuses)->count(),
-            // Renamed in the view to "Package Payment Due" — kept as its
-            // own figure since it's a real, separate thing (a matchmaking
-            // package payment awaiting admin review), just no longer
-            // confusable with the Nikah verification-fee stats above.
-            'payment_due' => (clone $base)->where('package_payment_status', 'submitted')->count(),
+            'follow_ups_due' => (int) $agg->sum('due'),
+            'payment_due' => (int) $agg->sum('pay'),
         ];
         $statusCounts = $byStatus->all();
 
@@ -199,14 +197,16 @@ class LeadController extends Controller
         // city's count of still-open leads (New / Follow-up / Registered
         // (Account) / Pending Payment) — the ones batch-assignment actually
         // cares about moving, not the whole lead history for that city.
-        $openStatuses = ['new', 'contacted', 'account_registered', 'pending_payment'];
+        // Open = anything not Verified / dead-end (audit L3: Contacted and No WhatsApp were missing).
+        $openStatuses = array_values(array_diff(Lead::statusKeys(), array_merge(['verified'], Lead::INACTIVE_STATUSES)));
         $cityPlaceholders = implode(',', array_fill(0, count($openStatuses), '?'));
-        $cities = Lead::query()
+        // The city list changes slowly: 10 minutes cache (audit F3).
+        $cities = \Illuminate\Support\Facades\Cache::remember('admin.leads.city-counts', 600, fn () => Lead::query()
             ->whereNotNull('city')->where('city', '!=', '')
             ->selectRaw("city, COUNT(*) as total, SUM(CASE WHEN status IN ({$cityPlaceholders}) THEN 1 ELSE 0 END) as open_count", $openStatuses)
             ->groupBy('city')
             ->orderByRaw('LOWER(TRIM(city))')
-            ->get();
+            ->get());
 
         return view('admin.leads.index', compact('leads', 'stats', 'matchmakers', 'statusCounts', 'statuses', 'sort', 'cities', 'interestCounts'));
     }
