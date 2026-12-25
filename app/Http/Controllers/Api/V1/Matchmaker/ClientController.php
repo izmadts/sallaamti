@@ -124,7 +124,10 @@ class ClientController extends Controller
             $query->orderByFollowUpPriority();
         }
 
-        $clients = $query->paginate(15)->withQueryString();
+        // One subquery instead of a count per card (listPayload reads it).
+        $clients = $query
+            ->withCount(['clientMessages as unread_message_count' => fn ($q) => $q->where('sender_id', '!=', auth()->id())->where('is_read', false)])
+            ->paginate(15)->withQueryString();
 
         $mine = $this->baseQuery();
         $stats = [
@@ -838,7 +841,9 @@ class ClientController extends Controller
             'created_at' => $lead->created_at->toIso8601String(),
             // 25 Dec 2026: an open (or recently decided) close request, else null.
             'close_request' => $lead->visibleCloseRequest()?->apiPayload(),
-            'unread_message_count' => $lead->clientMessages()->where('sender_id', '!=', auth()->id())->where('is_read', false)->count(),
+            'unread_message_count' => array_key_exists('unread_message_count', $lead->getAttributes())
+                ? (int) $lead->unread_message_count
+                : $lead->clientMessages()->where('sender_id', '!=', auth()->id())->where('is_read', false)->count(),
         ];
     }
 

@@ -34,21 +34,18 @@ class Setting extends Model
     {
         $all = static::allCached();
 
-        if (array_key_exists($key, $all)) {
-            return $all[$key];
-        }
+        // The snapshot holds every row: set() and any model save/delete clear
+        // it (booted() below), and so does `optimize:clear` after a deploy.
+        // A key that is not in it has no row. Until 25 Dec 2026 such a key
+        // ran its own query on every call, 35-60 queries on each page for
+        // the optional settings nobody has filled in.
+        return array_key_exists($key, $all) ? $all[$key] : $default;
+    }
 
-        // Key not in the bulk snapshot (e.g. row created after the snapshot
-        // was cached) — look it up once and refresh the snapshot for next time.
-        $setting = static::where('key', $key)->first();
-
-        if (!$setting) {
-            return $default;
-        }
-
-        static::forgetCache();
-
-        return static::maybeDecrypt($key, $setting->value);
+    protected static function booted(): void
+    {
+        static::saved(fn () => static::forgetCache());
+        static::deleted(fn () => static::forgetCache());
     }
 
     protected static function allCached(): array
