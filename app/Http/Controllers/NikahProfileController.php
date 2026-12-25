@@ -277,15 +277,19 @@ class NikahProfileController extends Controller
         // Match % depends on comparing every candidate against the viewer's
         // preferences in PHP, so we cap the working set instead of loading
         // the entire filtered table into memory as the profile count grows.
-        $profiles = $query->orderByDesc('created_at')->limit(300)->get();
+        // 25 Dec 2026: the working set is the 1,000 most recently active profiles
+        // (was the 300 newest, so older profiles never showed), ordered by the
+        // Sallaamti Score (match + Quran courses + complete profile + activity).
+        $profiles = $query->orderByDesc('last_active_at')->orderByDesc('created_at')->limit(1000)->get();
 
-        // Calculate match % and sort descending
         $profiles = $profiles->map(function ($profile) use ($myProfile) {
             $breakdown = $profile->matchBreakdownWith($myProfile);
             $profile->match_percentage = $breakdown['percentage'];
             $profile->match_criteria = $breakdown['criteria'];
             return $profile;
-        })->sortByDesc('match_percentage');
+        });
+        $profiles = \App\Support\NikahScore::rank($profiles, Auth::id());
+        $scoreGuide = \App\Support\NikahScore::guideFor($myProfile);
 
         // Manual pagination after sorting
         $page = $request->get('page', 1);
@@ -315,7 +319,7 @@ class NikahProfileController extends Controller
         $countries = CountryStates::countries();
         $countryStates = CountryStates::map();
 
-        return view('nikah.browse', compact('paginated', 'sentInterestIds', 'savedProfileIds', 'myProfile', 'countries', 'countryStates'));
+        return view('nikah.browse', compact('paginated', 'sentInterestIds', 'savedProfileIds', 'myProfile', 'countries', 'countryStates', 'scoreGuide'));
     }
 
     public function toggleSave(NikahProfile $profile)

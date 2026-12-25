@@ -8,6 +8,7 @@ use App\Models\NikahInterest;
 use App\Models\NikahProfile;
 use App\Models\NikahProfileView;
 use App\Models\NikahSavedProfile;
+use App\Support\NikahScore;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -88,20 +89,22 @@ class NikahBrowseController extends Controller
             $query->where('open_to_polygamy', true);
         }
 
-        $profiles = $query->orderByDesc('created_at')->limit(300)->get();
+        // 25 Dec 2026: 1,000 most recently active (was the 300 newest), ordered
+        // by the Sallaamti Score — see App\Support\NikahScore.
+        $profiles = $query->orderByDesc('last_active_at')->orderByDesc('created_at')->limit(1000)->get();
 
         // No profile yet means nothing to compare preferences against —
-        // every card is an equal, unranked teaser rather than a 0% match
-        // (which would read as "none of these suit you" instead of "create
-        // a profile to see compatibility").
-        $profiles = $myProfile
-            ? $profiles->map(function ($profile) use ($myProfile) {
-                $breakdown = $profile->matchBreakdownWith($myProfile);
-                $profile->match_percentage = $breakdown['percentage'];
+        // every card is an equal teaser rather than a 0% match (which would
+        // read as "none of these suit you" instead of "create a profile to
+        // see compatibility"); the rest of the score still orders them.
+        if ($myProfile) {
+            $profiles = $profiles->map(function ($profile) use ($myProfile) {
+                $profile->match_percentage = $profile->matchBreakdownWith($myProfile)['percentage'];
 
                 return $profile;
-            })->sortByDesc('match_percentage')->values()
-            : $profiles;
+            });
+        }
+        $profiles = NikahScore::rank($profiles, $user->id);
 
         $page = max(1, (int) $request->input('page', 1));
         $perPage = 9;
@@ -115,7 +118,22 @@ class NikahBrowseController extends Controller
             'current_page' => $page,
             'has_more' => ($page * $perPage) < $profiles->count(),
             'total' => $profiles->count(),
+            // New in Dec 2026 (extra key; older builds ignore it): the viewer's
+            // own score and how to raise it, shown above the list from build
+            // SCORE_FROM_BUILD on.
+            'my_score' => $myProfile ? NikahScore::guideFor($myProfile) : null,
         ]);
+    }
+
+    // The member's own Sallaamti Score and next steps (for the app's Score screen).
+    public function myScore(Request $request): JsonResponse
+    {
+        $myProfile = $request->user()->nikahProfile;
+        if (! $myProfile) {
+            return response()->json(['code' => 'no_profile', 'message' => __('db.Create your Nikah profile first to explore matches.')], 409);
+        }
+
+        return response()->json(NikahScore::guideFor($myProfile));
     }
 
     public function show(Request $request, NikahProfile $profile): JsonResponse
@@ -280,6 +298,10 @@ class NikahBrowseController extends Controller
             'photo_url' => $profile->photo ? route('api.v1.nikah.file', [$profile, 'photo']) : null,
             'created_at' => $profile->created_at?->toIso8601String(),
             'last_active_at' => $profile->last_active_at?->toIso8601String(),
+            // Dec 2026, extra keys (older builds ignore them): why this card is high.
+            'sallaamti_score' => $profile->sallaamti_score ?? null,
+            'quran_courses_done' => $profile->quran_courses_done ?? [],
+            'quran_courses_progress' => $profile->quran_courses_progress ?? [],
         ];
 
         if ($detailed) {

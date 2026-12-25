@@ -149,6 +149,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::post('payment', [NikahPaymentController::class, 'store'])->name('payment.store');
 
             Route::get('browse', [NikahBrowseController::class, 'index'])->name('browse.index');
+            Route::get('my-score', [NikahBrowseController::class, 'myScore'])->name('my-score');
             Route::get('saved', [NikahBrowseController::class, 'savedProfiles'])->name('saved.index');
             Route::get('who-viewed-me', [NikahBrowseController::class, 'whoViewedMe'])->name('who-viewed-me');
             Route::get('profile/{profile}', [NikahBrowseController::class, 'show'])->name('browse.show');
