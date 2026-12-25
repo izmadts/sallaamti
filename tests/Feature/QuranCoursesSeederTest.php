@@ -54,7 +54,7 @@ test('the three quran courses are seeded hidden with a pdf and quiz per lesson',
     Course::where('slug', 'adab-e-quran')->update(['thumbnail' => 'courses/thumbnails/admin-upload.webp']);
     $this->seed(QuranCoursesSeeder::class);
     expect(Course::where('slug', 'adab-e-quran')->value('thumbnail'))->toBe('courses/thumbnails/admin-upload.webp');
-    expect(Course::count())->toBe(11)->and(Lesson::count())->toBe(95); // + Surahs of Salah, Ramadan, Nikah & Family, Duas, Words of the Quran, Luqman (6 lessons each, 25 Dec)
+    expect(Course::count())->toBe(12)->and(Lesson::count())->toBe(101); // + 7 new Quran courses of 6 lessons each (25 Dec)
 });
 
 // Owner (9 Dec 2026): two para-by-para courses with every command (451
@@ -222,6 +222,25 @@ test('the advice of luqman course covers surah luqman 12 to 19 with sahih hadith
         expect($all)->toContain(htmlspecialchars($ayat["31:{$v}"]['arabic'], ENT_QUOTES))->toContain("https://quran.com/31/{$v}");
     }
     foreach (['bukhari:32', 'bukhari:6114', 'muslim:91'] as $h) {
+        expect($all)->toContain("sunnah.com/{$h}");
+    }
+});
+
+test('the surah al-hujurat course covers its social verses with sahih hadith', function () {
+    Storage::fake('public');
+    User::factory()->create();
+
+    $this->seed(QuranCoursesSeeder::class);
+
+    $course = Course::where('slug', 'surah-hujurat-akhlaq-aur-muashra')->firstOrFail();
+    expect($course->is_published)->toBeFalse()->and($course->lessons()->count())->toBe(6)->and($course->quiz)->not->toBeNull();
+
+    $ayat = json_decode(file_get_contents(database_path('data/courses/_source/ayat.json')), true);
+    $all = $course->lessons()->pluck('content')->implode("\n");
+    foreach (['49:1', '49:6', '49:9', '49:10', '49:11', '49:12', '49:13', '49:15'] as $key) {
+        expect($all)->toContain(htmlspecialchars($ayat[$key]['arabic'], ENT_QUOTES));
+    }
+    foreach (['bukhari:6018', 'bukhari:13', 'bukhari:6064', 'muslim:2589', 'muslim:2564'] as $h) {
         expect($all)->toContain("sunnah.com/{$h}");
     }
 });

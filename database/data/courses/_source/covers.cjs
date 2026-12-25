@@ -43,6 +43,9 @@ const covers = [
   { slug: 'luqman-ki-naseehatein', bg1: '#14261a', bg2: '#3f6212', accent: '#fef08a',
     en: 'THE ADVICE\nOF LUQMAN', enSub: 'Raising children with the Quran (31:12-19)',
     ur: 'نصیحتِ لقمان', urSub: 'بچوں کی تربیت قرآن سے', lessons: 6, icon: 'tree', urTop: 18 },
+  { slug: 'surah-hujurat-akhlaq-aur-muashra', bg1: '#0c1a2e', bg2: '#0f766e', accent: '#a7f3d0',
+    en: 'SURAH\nAL-HUJURAT', enSub: 'Character and society for the social media age',
+    ur: 'اخلاق اور معاشرہ', urSub: 'سورۃ الحجرات کی روشنی میں', lessons: 6, icon: 'people' },
 ];
 
 const pattern = (c) => `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" style="position:absolute;inset:0;opacity:.10">
@@ -52,6 +55,7 @@ const pattern = (c) => `<svg xmlns="http://www.w3.org/2000/svg" width="1200" hei
 <rect width="1200" height="675" fill="url(#p)"/></svg>`;
 
 const icons = {
+  people: (c) => `<svg width="230" height="230" viewBox="0 0 100 100"><g fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><circle cx="30" cy="34" r="9"/><circle cx="70" cy="34" r="9"/><circle cx="50" cy="26" r="10"/><path d="M14 74 C14 58 22 50 30 50 C34 50 37 51 40 53"/><path d="M86 74 C86 58 78 50 70 50 C66 50 63 51 60 53"/><path d="M30 82 C30 62 39 44 50 44 C61 44 70 62 70 82 Z"/></g></svg>`,
   tree: (c) => `<svg width="230" height="230" viewBox="0 0 100 100"><g fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M50 90 V48"/><path d="M50 62 L38 52 M50 56 L62 46"/><circle cx="50" cy="34" r="20"/><circle cx="32" cy="42" r="11"/><circle cx="68" cy="42" r="11"/><path d="M36 90 H64"/></g></svg>`,
   hands: (c) => `<svg width="230" height="230" viewBox="0 0 100 100"><g fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M47 84 C36 84 26 74 24 60 L20 36 C19 31 25 29 27 34 L31 48 L30 24 C30 19 36 19 36 24 L37 44 L38 20 C38 15 44 15 44 20 L44 46 C44 40 50 40 50 46 L50 70 C50 78 49 84 47 84 Z" transform="translate(-2 0)"/><path d="M53 84 C64 84 74 74 76 60 L80 36 C81 31 75 29 73 34 L69 48 L70 24 C70 19 64 19 64 24 L63 44 L62 20 C62 15 56 15 56 20 L56 46 C56 40 50 40 50 46 L50 70 C50 78 51 84 53 84 Z" transform="translate(2 0)"/><circle cx="50" cy="8" r="2.6" fill="${c}"/></g></svg>`,
   home: (c) => `<svg width="230" height="230" viewBox="0 0 100 100"><g fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M14 48 L50 18 L86 48"/><path d="M24 42 V84 H76 V42"/><path d="M50 74 C40 66 36 61 36 55 C36 50 40 47 44 47 C47 47 49 49 50 51 C51 49 53 47 56 47 C60 47 64 50 64 55 C64 61 60 66 50 74 Z" fill="${c}"/></g></svg>`,

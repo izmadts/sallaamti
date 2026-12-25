@@ -44,6 +44,7 @@ class QuranCoursesSeeder extends Seeder
         'quran-ki-duain' => ['category' => 'Duas'],
         'quran-ke-alfaz-samjhein' => ['category' => 'Quran Tarjuma'],
         'luqman-ki-naseehatein' => ['category' => 'Tarbiyat'],
+        'surah-hujurat-akhlaq-aur-muashra' => ['category' => 'Akhlaq'],
     ];
 
     public function run(): void
