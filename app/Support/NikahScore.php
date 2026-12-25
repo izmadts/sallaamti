@@ -183,6 +183,7 @@ class NikahScore
         $pct = collect($q['progress'])->pluck('percent', 'title');
         $next = $all->reject(fn ($c) => in_array(static::shortTitle($c->title), $doneTitles))
             ->map(fn ($c) => [
+                'id' => $c->id,
                 'title' => static::shortTitle($c->title),
                 'slug' => $c->slug,
                 'url' => route('courses.show', $c->slug),
