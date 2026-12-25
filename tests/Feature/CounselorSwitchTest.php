@@ -163,3 +163,30 @@ test('leads:link-profiles joins profiles made before the rule', function () {
     $this->artisan('leads:link-profiles')->assertSuccessful();
     expect($lead->fresh()->nikah_profile_id)->toBe($profile->id);
 });
+
+test('owner scenario: fee confirmed with NC1 stays NC1, then after an approved switch the package goes to NC2', function () {
+    $admin = switchUser('admin');
+    $nc1 = switchUser('matchmaker');
+    $nc2 = switchUser('matchmaker');
+    [$lead, $member, $profile] = officeLeadAndMember($admin, $nc1);
+
+    // verification with NC1
+    $this->actingAs($nc1, 'sanctum')->postJson("/api/v1/matchmaker/clients/{$lead->id}/profile/payment", [
+        'payment_method' => 'jazzcash', 'payment_reference' => 'TID1', 'payment_screenshot' => UploadedFile::fake()->image('r.jpg', 300, 500),
+    ])->assertOk();
+    $this->actingAs($admin)->post(route('admin.nikah.payments.confirm', $profile))->assertRedirect();
+
+    // the member moves to NC2 and the admin approves
+    $this->actingAs($member, 'sanctum')->postJson('/api/v1/nikah/hire-counselor', ['counselor_id' => $nc2->id])->assertStatus(422);
+    $this->actingAs($admin)->post(route('admin.leads.counselor-changes.approve', CounselorChangeRequest::first()))->assertRedirect();
+
+    // a package bought now earns NC2
+    $package = \App\Models\NikahPackage::create(['name' => 'Gold', 'slug' => 'gold-switch', 'price' => 12000]);
+    $lead->fresh()->forceFill(['pending_package_id' => $package->id, 'package_payment_status' => 'submitted', 'package_payment_method' => 'jazzcash'])->save();
+    $this->actingAs($admin)->post(route('admin.leads.package-payment.confirm', $lead))->assertRedirect();
+
+    $verified = CommissionLedgerEntry::where('rule_type', 'verified_profile')->get();
+    $package = CommissionLedgerEntry::where('rule_type', 'package')->get();
+    expect($verified)->toHaveCount(1)->and($verified->first()->matchmaker_id)->toBe($nc1->id)
+        ->and($package)->toHaveCount(1)->and($package->first()->matchmaker_id)->toBe($nc2->id);
+});
