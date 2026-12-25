@@ -18,10 +18,10 @@
  @csrf
  @method('patch')
  <div>
- <x-input-label for=" avatar" value="{{ __('db.Profile Photo') }}" />
+ <x-input-label for="avatar" value="{{ __('db.Profile Photo') }}" />
  <div class="flex items-center gap-4 mt-2">
  <img src="{{ $user->avatarUrl() }}" class="w-16 h-16 rounded-full object-cover">
- <input type="file" id="avatar" name="avatar" accept="image/*" class="text-sm">
+ <input type="file" id="avatar" name="avatar" accept="image/*" class="text-sm w-full max-w-full min-w-0">
  </div>
  <x-input-error class="mt-2" :messages="$errors->get('avatar')" />
  </div>
