@@ -54,9 +54,9 @@
                 <h2>{{ __('db.3. Third-Party Services') }}</h2>
                 <p>{{ __('db.We use a limited number of third-party services to operate Sallaamti:') }}</p>
                 <ul>
-                    <li><strong>{{ __('db.Google & Facebook Sign-In') }}</strong> — {{ __('db.optional one-tap login. We only receive the profile fields these providers share with your consent.') }}</li>
-                    <li><strong>{{ __('db.Analytics (e.g. Google Tag Manager)') }}</strong> — {{ __('db.helps us understand aggregate site usage. This may set cookies in your browser.') }}</li>
-                    <li><strong>{{ __('db.Email delivery') }}</strong> — {{ __('db.used to send verification codes, notifications, and password resets.') }}</li>
+                    <li><strong>{{ __('db.Google & Facebook Sign-In') }}</strong>: {{ __('db.optional one-tap login. We only receive the profile fields these providers share with your consent.') }}</li>
+                    <li><strong>{{ __('db.Analytics (e.g. Google Tag Manager)') }}</strong>: {{ __('db.helps us understand aggregate site usage. This may set cookies in your browser.') }}</li>
+                    <li><strong>{{ __('db.Email delivery') }}</strong>: {{ __('db.used to send verification codes, notifications, and password resets.') }}</li>
                 </ul>
 
                 <h2>{{ __('db.4. How We Share Information') }}</h2>

@@ -183,7 +183,7 @@
                             @foreach ([
                             ['🌍', __('db.Global Impact'), __('db.Reach Muslims in 20+ countries')],
                             ['📜', __('db.Official Certificate'), __('db.Volunteer recognition certificate')],
-                            ['🤝', __('db.Muslim Community'), __('db.Join a dedicated team of believers')],
+                            ['🤝', __('db.Muslim Community'), __('db.Join a team of believers who give their time')],
                             ['🎓', __('db.Skill Development'), __('db.Grow while serving the Ummah')],
                             ['🤲', __('db.Sadaqah Jariyah'), __('db.Ongoing reward even after you stop')],
                             ] as $w)

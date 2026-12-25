@@ -42,13 +42,13 @@
                         @else
                         <div class="w-full h-48 flex items-center justify-center text-5xl" style="background: var(--teal-light)">📝</div>
                         @endif
-                        <div class="absolute top-0 right-0 text-white text-xs font-semibold px-3 py-2" style="background: var(--teal)">{{ $post->published_at?->format('d M Y') }}</div>
+                        <div class="absolute top-0 right-0 text-white text-xs font-semibold px-3 py-2" style="background: var(--teal)">{{ $post->published_at?->translatedFormat('d M Y') }}</div>
                     </a>
                     <div class="p-6">
                         <div class="flex items-center gap-4 text-xs text-gray-400 mb-3">
                             <span><i class="fas fa-user mr-1"></i> {{ $post->author?->name ?? 'Sallaamti' }}</span>
                             @if ($post->category)
-                            <span><i class="fas fa-tag mr-1"></i> {{ $post->category }}</span>
+                            <span><i class="fas fa-tag mr-1"></i> {{ $post->category ? __('db.' . $post->category) : '' }}</span>
                             @endif
                         </div>
                         <a href="{{ route('blog.show', $post) }}" class="block text-lg font-bold text-gray-800 mb-3 hover:text-teal-700 leading-snug">{{ $post->title }}</a>

@@ -26,7 +26,7 @@
                 <div class="flex justify-between items-center border-b py-2 last:border-0 text-sm">
                     <div>
                         <span class="font-medium">{{ ucfirst(str_replace('_', ' ', $a->type)) }}</span>
-                        <span class="text-gray-400 ml-2">{{ $a->assessment_date->format('d M Y') }}</span>
+                        <span class="text-gray-400 ml-2">{{ $a->assessment_date->translatedFormat('d M Y') }}</span>
                     </div>
                     <div class="flex items-center gap-3">
                         <span class="text-gray-600">{{ $a->score }}/100</span>

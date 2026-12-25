@@ -20,7 +20,7 @@
                         <p class="text-xs text-red-600 mt-1.5">{{ __('db.Reason: :reason', ['reason' => $post->rejection_reason]) }}</p>
                         @endif
                         <p class="text-xs text-gray-400 mt-1.5">
-                            {{ $post->created_at->format('d M Y') }}
+                            {{ $post->created_at->translatedFormat('d M Y') }}
                             @if ($post->status === 'published') · {{ __('db.:count views', ['count' => $post->views_count]) }} @endif
                         </p>
                     </div>

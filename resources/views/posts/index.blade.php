@@ -33,7 +33,7 @@
                         <div class="flex items-center gap-2 mt-4 pt-3 border-t border-gray-100">
                             <img src="{{ $post->author->avatarUrl() }}" class="w-6 h-6 rounded-full" alt="{{ $post->author->name }}">
                             <span class="text-xs text-gray-600">{{ $post->author->name }}</span>
-                            <span class="text-xs text-gray-400 ml-auto">{{ $post->published_at?->format('d M Y') }}</span>
+                            <span class="text-xs text-gray-400 ml-auto">{{ $post->published_at?->translatedFormat('d M Y') }}</span>
                         </div>
                     </div>
                 </a>

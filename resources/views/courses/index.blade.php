@@ -71,7 +71,7 @@
                     class="flex-shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200 border-2
                 {{ $active ? 'text-white border-transparent' : 'border-gray-200 text-gray-600 hover:border-teal-500 hover:text-teal-700' }}"
                     style="{{ $active ? 'background: #0d6b6b; border-color: #0d6b6b' : '' }}">
-                    {{ $icon }} {{ $cat }}
+                    {{ $icon }} {{ __('db.' . $cat) }}
                 </a>
                 @endforeach
             </div>
@@ -89,7 +89,7 @@
                 <p class="text-sm text-gray-500">
                     {{ __('db.Showing') }} <strong class="text-gray-800">{{ $courses->total() }}</strong> {{ __('db.course(s)') }}
                     @if (request('category'))
-                    {{ __('db.in') }} <strong class="text-gray-800">{{ request('category') }}</strong>
+                    {{ __('db.in') }} <strong class="text-gray-800">{{ __('db.' . request('category')) }}</strong>
                     <a href="{{ route('courses.index') }}" class="ml-2 text-xs text-red-400 hover:text-red-600">✕ {{ __('db.Clear filter') }}</a>
                     @endif
                 </p>
@@ -135,7 +135,7 @@
                         <div class="absolute top-3 left-3">
                             <span class="text-xs font-bold px-2.5 py-1 rounded-full text-white shadow-sm"
                                 style="background: {{ $color }}">
-                                {{ $course->category ?? __('db.Course') }}
+                                {{ $course->category ? __('db.' . $course->category) : __('db.Course') }}
                             </span>
                         </div>
 
@@ -178,7 +178,7 @@
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                                 </svg>
-                                {{ $course->level }}
+                                {{ __('db.' . $course->level) }}
                             </span>
                             @endif
                             <span class="flex items-center gap-1">
@@ -248,7 +248,7 @@
                     <h3 class="text-xl font-bold text-gray-700 mb-2">{{ __('db.No Courses Found') }}</h3>
                     <p class="text-gray-400 mb-6">
                         @if (request('category'))
-                        {{ __('db.No courses in the') }} <strong>{{ request('category') }}</strong> {{ __('db.category yet.') }}
+                        {{ __('db.No courses in the') }} <strong>{{ __('db.' . request('category')) }}</strong> {{ __('db.category yet.') }}
                         @else
                         {{ __('db.No courses published yet. Check back soon!') }}
                         @endif

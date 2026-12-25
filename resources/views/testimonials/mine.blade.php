@@ -23,7 +23,7 @@
                         @if ($testimonial->status === 'rejected' && $testimonial->rejection_reason)
                         <p class="text-xs text-red-600 mt-1.5">{{ __('db.Reason: :reason', ['reason' => $testimonial->rejection_reason]) }}</p>
                         @endif
-                        <p class="text-xs text-gray-400 mt-1.5">{{ $testimonial->created_at->format('d M Y') }}</p>
+                        <p class="text-xs text-gray-400 mt-1.5">{{ $testimonial->created_at->translatedFormat('d M Y') }}</p>
                     </div>
 
                     <div class="flex flex-col items-end gap-2">

@@ -45,7 +45,7 @@
                     @if ($e->workPhotoUrl())<a href="{{ $e->workPhotoUrl() }}" target="_blank"><img src="{{ $e->workPhotoUrl() }}" alt="" loading="lazy" class="w-16 h-16 rounded-lg object-cover"></a>@endif
                     <div class="flex-1 min-w-0">
                         <p class="text-gray-800">{{ $e->title() }}</p>
-                        <p class="text-xs text-gray-500">{{ $e->spent_on->format('d M Y') }} · {{ $e->fund?->name() }}</p>
+                        <p class="text-xs text-gray-500">{{ $e->spent_on->translatedFormat('d M Y') }} · {{ $e->fund?->name() }}</p>
                     </div>
                     <div class="text-right whitespace-nowrap">
                         <p class="font-semibold">Rs {{ number_format($e->amount) }}</p>

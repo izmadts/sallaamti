@@ -19,7 +19,7 @@
                 <div class="lg:col-span-2">
                     <div class="bg-white rounded-2xl shadow-sm p-8" style="border-top: 4px solid #b8962e">
                         <h3 class="font-bold text-xl text-gray-800 mb-1">{{ __('db.Nikah Counselor Application') }}</h3>
-                        <p class="text-sm text-gray-500 mb-6">درخواست فارم — تمام معلومات درست پُر کریں</p>
+                        <p class="text-sm text-gray-500 mb-6">{{ __('db.Application form: please fill in every detail correctly') }}</p>
 
                         @if ($errors->any())
                         <div class="mb-6 p-4 rounded-xl text-red-700 text-sm" style="background: #fef2f2; border: 1px solid #fecaca">

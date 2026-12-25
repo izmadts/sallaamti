@@ -1,0 +1,95 @@
+{
+ "new": {
+  "Aqeedah": "عقیدہ",
+  "Quran Ahkam": "قرآن کے احکام",
+  "Quran Adab": "قرآن کے آداب",
+  "Women": "خواتین",
+  "Nikah & Family": "نکاح اور گھرانہ",
+  "Duas & Adhkar": "دعائیں اور اذکار",
+  "Family & Parenting": "گھرانہ اور بچوں کی تربیت",
+  "Halal Earning": "حلال کمائی",
+  "Seerah": "سیرت",
+  "Quran Tarjuma": "قرآن کا ترجمہ",
+  "Ibadat": "عبادات",
+  "Tarbiyat": "تربیت",
+  "Akhlaq": "اخلاق",
+  "Qasas-ul-Quran": "قصص القرآن",
+  "Tafseer": "تفسیر",
+  "Kids": "بچے",
+  "CMS Developement": "ویب سائٹ بنانا (CMS)",
+  "SEO": "ایس ای او (SEO)",
+  "Video Editing": "ویڈیو ایڈیٹنگ",
+  "Computer Basics": "کمپیوٹر کی بنیادی باتیں",
+  "AI Tools": "اے آئی ٹولز",
+  "MS Office": "ایم ایس آفس",
+  "Social Media Marketing": "سوشل میڈیا مارکیٹنگ",
+  "Freelancing": "فری لانسنگ",
+  "E-commerce": "آن لائن کاروبار (ای کامرس)",
+  "Web Development": "ویب ڈیولپمنٹ",
+  "Mobile Apps": "موبائل ایپس",
+  "Beginner": "ابتدائی",
+  "Intermediate": "درمیانہ",
+  "Advanced": "ماہر",
+  "Nazrah": "ناظرہ",
+  "Quran Hifz": "حفظِ قرآن",
+  "Tajweed": "تجوید",
+  "Quran Nazra": "ناظرہ قرآن",
+  "Founder": "بانی",
+  "Nikah Counselors": "نکاح کاؤنسلرز",
+  "Pagination Navigation": "صفحات",
+  "to": "سے",
+  "of": "میں سے",
+  "results": "نتائج",
+  "« Previous": "« پچھلا",
+  "Next »": "اگلا »",
+  "Application form: please fill in every detail correctly": "درخواست فارم: ساری معلومات درست بھریں",
+  "Join a team of believers who give their time": "ان مومنوں کی ٹیم میں شامل ہوں جو اپنا وقت دیتے ہیں",
+  "Start with Sallaamti today. It's free to join.": "آج ہی سلامتی سے جڑیں۔ شامل ہونا مفت ہے۔"
+ },
+ "fix": {
+  "Auto-assign me the next available counselor": {
+   "old": "مجھے اگلا دستیاب مشیر خودکار طور پر تفویض کریں",
+   "new": "جو کاؤنسلر پہلے فارغ ہو، وہی مجھے دے دیں"
+  },
+  "Counselor to be assigned": {
+   "old": "مشیر تفویض کیا جانا باقی ہے",
+   "new": "کاؤنسلر ملنا ابھی باقی ہے"
+  },
+  "To be assigned": {
+   "old": "تفویض کیا جانا باقی ہے",
+   "new": "ابھی کسی کو نہیں دیا گیا"
+  },
+  "Course Enrollments": {
+   "old": "کورس اندراجات",
+   "new": "کورسز میں داخلے"
+  },
+  "Enrollments": {
+   "old": "اندراجات",
+   "new": "داخلے"
+  },
+  "Deactivate Account": {
+   "old": "اکاؤنٹ غیر فعال کریں",
+   "new": "اکاؤنٹ بند کریں"
+  },
+  "Last updated": {
+   "old": "آخری تازہ کاری",
+   "new": "آخری بار بدلا گیا"
+  },
+  "No counselors listed by name yet, auto-assign will still work once one is available.": {
+   "old": "ابھی تک نام سے کوئی مشیر درج نہیں، دستیاب ہوتے ہی خودکار تفویض کام کرے گی۔",
+   "new": "ابھی کسی کاؤنسلر کا نام نہیں لکھا گیا، لیکن کاؤنسلر فارغ ہوتے ہی آپ کو خود مل جائے گا۔"
+  },
+  "Not sure who to pick? Let us assign the next available counselor for you.": {
+   "old": "یقین نہیں کہ کسے منتخب کریں؟ ہمیں اگلا دستیاب مشیر تفویض کرنے دیں۔",
+   "new": "سمجھ نہیں آ رہا کسے چنیں؟ جو کاؤنسلر پہلے فارغ ہو، ہم وہی آپ کو دے دیں گے۔"
+  },
+  "Once a client is assigned to you, whichever path you used. Everything from here happens inside your \"My Clients\" area.": {
+   "old": "ایک بار کلائنٹ آپ کو تفویض ہو جائے، چاہے کسی بھی طریقے سے، اس کے بعد سب کچھ آپ کے \"مائی کلائنٹس\" سیکشن میں ہوتا ہے۔",
+   "new": "کلائنٹ کسی بھی طریقے سے آپ کو ملے، اس کے بعد سارا کام آپ کے \"میرے کلائنٹس\" والے حصے میں ہوتا ہے۔"
+  },
+  "Paid when a matchmaking package is purchased or renewed by a client assigned to you, \"First Purchase\" the first time, \"Renewal\" every time after that. The same rate applies to every package type.": {
+   "old": "یہ اس وقت ادا ہوتا ہے جب آپ کے کسی تفویض شدہ کلائنٹ کے ذریعے میچ میکنگ پیکج خریدا یا تجدید کیا جائے، پہلی بار \"فرسٹ پرچیز\"، اس کے بعد ہر بار \"رینیول\"۔ یہی شرح ہر پیکج پر لاگو ہوتی ہے۔",
+   "new": "جب آپ کا کلائنٹ رشتہ پیکج خریدے یا دوبارہ لے تب یہ کمیشن ملتا ہے: پہلی بار \"پہلی خریداری\" اور اس کے بعد ہر بار \"تجدید\"۔ ہر پیکج پر یہی ریٹ ہے۔"
+  }
+ }
+}

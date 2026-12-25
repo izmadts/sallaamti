@@ -66,7 +66,7 @@
                     <div class="p-5">
                         <span class="text-xs font-bold px-2.5 py-1 rounded-full text-white shadow-sm"
                             style="background: {{ $color }}">
-                            {{ $course->category ?? __('db.Live Class') }}
+                            {{ $course->category ? __('db.' . $course->category) : __('db.Live Class') }}
                         </span>
                         @if ($course->min_age || $course->max_age)
                         <span class="text-xs font-bold px-2.5 py-1 rounded-full ml-1" style="background: var(--teal-light); color: var(--teal)">

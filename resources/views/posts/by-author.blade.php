@@ -26,7 +26,7 @@
                     <div class="p-5 flex-1 flex flex-col">
                         <h2 class="font-bold text-gray-800 mb-2 line-clamp-2">{{ $post->title }}</h2>
                         <p class="text-sm text-gray-500 line-clamp-3 flex-1">{{ $post->excerpt }}</p>
-                        <p class="text-xs text-gray-400 mt-3">{{ $post->published_at?->format('d M Y') }}</p>
+                        <p class="text-xs text-gray-400 mt-3">{{ $post->published_at?->translatedFormat('d M Y') }}</p>
                     </div>
                 </a>
                 @endforeach

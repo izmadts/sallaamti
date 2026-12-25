@@ -15,7 +15,7 @@
                 <div class="flex justify-between items-start gap-3">
                     <div>
                         <p class="font-medium">Rs. {{ number_format($donation->amount) }} · {{ $donation->fund?->name() ?? $donation->purpose }}</p>
-                        <p class="text-xs text-gray-400">{{ $donation->donation_number }} | {{ $donation->created_at->format('d M Y') }}</p>
+                        <p class="text-xs text-gray-400">{{ $donation->donation_number }} | {{ $donation->created_at->translatedFormat('d M Y') }}</p>
                     </div>
                     <span class="text-xs px-2 py-1 rounded-full {{ $donation->payment_status === 'confirmed' ? 'bg-green-100 text-green-800' : ($donation->payment_status === 'rejected' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800') }}">
                         {{ __('db.' . ucfirst($donation->payment_status)) }}
@@ -32,7 +32,7 @@
                         <ul class="mt-3 space-y-1.5">
                             @foreach ($u['items'] as $i)
                             <li class="text-sm text-gray-700 flex justify-between gap-3">
-                                <span>{{ \Illuminate\Support\Carbon::parse($i['date'])->format('d M Y') }} · {{ $i['title'] }}</span>
+                                <span>{{ \Illuminate\Support\Carbon::parse($i['date'])->translatedFormat('d M Y') }} · {{ $i['title'] }}</span>
                                 <span class="whitespace-nowrap">Rs {{ number_format($i['amount']) }}
                                     @if ($i['receipt_url']) · <a href="{{ $i['receipt_url'] }}" target="_blank" class="text-teal-700 underline">{{ __('db.Receipt') }}</a>@endif</span>
                             </li>

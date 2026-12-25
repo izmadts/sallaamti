@@ -239,7 +239,7 @@
                             @endif
                             <div class="p-3">
                                 <strong class="text-sm text-gray-800 block truncate">{{ $course->title }}</strong>
-                                <small class="text-xs text-gray-400">{{ $course->category }}</small>
+                                <small class="text-xs text-gray-400">{{ $course->category ? __('db.' . $course->category) : '' }}</small>
                             </div>
                         </div>
                         @endforeach
