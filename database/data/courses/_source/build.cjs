@@ -8,6 +8,7 @@ const D = __dirname;
 const ayat = require('./ayat.json');
 const hadith = require('./hadith.json');
 const words = require('./words.json');
+const audio = fs.existsSync(path.join(__dirname, 'audio.json')) ? require('./audio.json') : {};
 const tafsir = fs.existsSync(path.join(__dirname, 'tafsir.json')) ? require('./tafsir.json') : {};
 const chUr = Object.fromEntries(require('./chapters_ur.json').chapters.map((c) => [c.id, c]));
 const chEn = Object.fromEntries(require('./chapters_en.json').chapters.map((c) => [c.id, c]));
@@ -97,6 +98,15 @@ ${paras.map((x) => `<p class="ur" dir="rtl" lang="ur">${esc(x)}</p>`).join('\n')
 </blockquote>`;
 }
 
+// Listen buttons for a whole surah (kids' hifz course): recitation links from
+// api.quran.com (audio.json via fetch_audio.cjs).
+function audioBlock(surah) {
+  const list = audio[surah];
+  if (!list || !list.length) throw new Error('missing audio ' + surah);
+  return `<div class="audio">${list.map((a) => `<p class="ur" dir="rtl" lang="ur">🎧 <a href="${a.url}">سنیں · Listen: ${esc(a.reciter)}</a></p>
+<audio controls preload="none" src="${a.url}"></audio>`).join('\n')}</div>`;
+}
+
 function lessonBody(lesson) {
   let html = `<p class="ur" dir="rtl" lang="ur"><strong>${esc(lesson.intro_ur)}</strong></p>
 <p class="en" dir="ltr" lang="en"><strong>${esc(lesson.intro_en)}</strong></p>\n`;
@@ -104,6 +114,7 @@ function lessonBody(lesson) {
     const lab = p.type ? LABEL[p.type] : null;
     html += `<h3 dir="rtl">${i + 1}. ${lab ? `<span class="tag ${p.type}">${lab[0]} · ${lab[1]}</span> ` : ''}${esc(fillWords(p.ur))}</h3>
 <p class="en" dir="ltr" lang="en">${i + 1}. ${lab ? `<strong>${lab[1]}:</strong> ` : ''}${esc(fillWords(p.en))}</p>\n`;
+    if (p.audio) html += audioBlock(p.audio) + '\n';
     if (p.words) html += wordsBlock(p.words) + '\n';
     for (const k of p.ayat || []) html += ayahBlock(k) + '\n';
     for (const k of p.hadith || []) html += hadithBlock(k) + '\n';
@@ -136,6 +147,8 @@ h1.en { font-size: 18px; text-align: left; margin-bottom: 10px; }
 h3 { font-size: 16px; line-height: 2.2; text-align: right; color: #065f46; margin: 18px 0 2px; }
 blockquote { margin: 8px 0 12px; padding: 8px 12px; border-radius: 8px; page-break-inside: avoid; }
 blockquote.ayah { background: #f0fdf4; border-right: 4px solid #059669; }
+.audio { background: #fff7ed; border-radius: 8px; padding: 6px 12px; margin: 6px 0 12px; }
+.audio audio { width: 100%; }
 blockquote.tafsir { background: #f5f3ff; border-right: 4px solid #7c3aed; }
 blockquote.hadith { background: #fffbeb; border-right: 4px solid #d4a017; }
 .ref { font-size: 11px; color: #6b7280; text-align: left; }

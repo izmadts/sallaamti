@@ -52,6 +52,9 @@ const covers = [
   { slug: 'juz-amma-mukhtasar-tafseer', bg1: '#0b1a33', bg2: '#3730a3', accent: '#c7d2fe',
     en: "JUZ 'AMMA", enSub: 'A short tafsir with Bayan ul Quran (Dr. Israr Ahmad)',
     ur: 'پارہ عم کی تفسیر', urSub: 'بیان القرآن کے ساتھ', lessons: 6, icon: 'book', urTop: 34, urSize: 52 },
+  { slug: 'bachon-ke-liye-chhoti-suratein-hifz', bg1: '#0e3a5c', bg2: '#0891b2', accent: '#fde047',
+    en: 'SHORT SURAHS\nFOR KIDS', enSub: 'Listen, understand, memorise',
+    ur: 'بچوں کی سورتیں', urSub: 'سنیں، سمجھیں، یاد کریں', lessons: 6, icon: 'star' },
 ];
 
 const pattern = (c) => `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" style="position:absolute;inset:0;opacity:.10">

@@ -1,0 +1,103 @@
+{
+ "slug": "bachon-ke-liye-chhoti-suratein-hifz",
+ "title_ur": "بچوں کے لیے چھوٹی سورتیں: سنیں، سمجھیں، یاد کریں",
+ "title_en": "Short Surahs for Children: Listen, Understand, Memorise",
+ "description_ur": "بچوں کے لیے چھ چھوٹی سورتیں، آسان طریقے سے: پہلے قاری صاحب کی آواز میں سنیں (بچوں کے ساتھ دہرائی والی تلاوت)، پھر مطلب سمجھیں، پھر تھوڑا تھوڑا یاد کریں۔ والدین کے لیے ہر سبق میں رہنمائی۔",
+ "description_en": "Six short surahs for children, the easy way: first listen to the reciter (a recitation with children repeating), then understand the meaning, then memorise a little at a time. Guidance for parents in every lesson.",
+ "final_quiz_title_ur": "چھوٹی سورتیں: آخری امتحان",
+ "final_quiz_title_en": "Short Surahs: Final Test",
+ "lessons": [
+  {
+   "title_ur": "سورۃ الفاتحہ: ہماری روز کی دعا",
+   "title_en": "Surah Al-Fatihah: our daily prayer",
+   "intro_ur": "پیارے بچو! سورۃ الفاتحہ ہم ہر نماز میں پڑھتے ہیں۔ اس میں ہم اللہ کا شکر کرتے ہیں اور سیدھا راستہ مانگتے ہیں۔ آئیں پہلے سنیں، پھر یاد کریں۔",
+   "intro_en": "Dear children! We read Surah Al-Fatihah in every prayer. In it we thank Allah and ask for the straight path. Let's listen first, then learn it.",
+   "points": [
+    {"ur": "پہلے سنیں: قاری صاحب پڑھیں گے اور بچے دہرائیں گے، آپ بھی ساتھ دہرائیں۔", "en": "Listen first: the reciter reads and children repeat; you repeat too.", "audio": "1"},
+    {"ur": "پوری سورت، ترجمے کے ساتھ:", "en": "The whole surah with its meaning:", "ayat": ["1:1", "1:2", "1:3", "1:4", "1:5", "1:6", "1:7"]},
+    {"ur": "یاد کرنے کا طریقہ: ایک آیت پانچ بار سنیں اور پانچ بار پڑھیں، پھر اگلی آیت۔ آج کی نماز میں یہی سورت پڑھیں۔", "en": "How to memorise: listen to one verse five times and read it five times, then the next verse. Read this surah in today's prayer."},
+    {"ur": "والدین کے لیے: نبی ﷺ نے فرمایا تم میں بہترین وہ ہے جو قرآن سیکھے اور سکھائے۔ بچے کے ساتھ بیٹھ کر سنیں، اور یاد ہونے پر شاباش دیں۔", "en": "For parents: the Prophet ﷺ said the best of you are those who learn the Quran and teach it. Sit and listen with your child, and praise them when they learn it.", "hadith": ["bukhari:5027"]}
+   ],
+   "quiz": [
+    {"q_ur": "سورۃ الفاتحہ ہم کب پڑھتے ہیں؟", "q_en": "When do we read Surah Al-Fatihah?", "options": [["ہر نماز میں", "In every prayer"], ["صرف عید پر", "Only on Eid"], ["کبھی نہیں", "Never"], ["صرف رات کو", "Only at night"]], "correct": 0},
+    {"q_ur": "سورۃ الفاتحہ (1:6) میں ہم اللہ سے کیا مانگتے ہیں؟", "q_en": "In 1:6, what do we ask Allah for?", "options": [["سیدھا راستہ", "The straight path"], ["کھلونے", "Toys"], ["چھٹی", "A holiday"], ["مٹھائی", "Sweets"]], "correct": 0}
+   ]
+  },
+  {
+   "title_ur": "سورۃ الاخلاص: اللہ ایک ہے",
+   "title_en": "Surah Al-Ikhlas: Allah is One",
+   "intro_ur": "یہ سورت بتاتی ہے کہ اللہ ایک ہے، اسے کسی کی ضرورت نہیں، نہ اس کا کوئی بیٹا ہے نہ باپ، اور کوئی اس جیسا نہیں۔ یہ قرآن کے ایک تہائی کے برابر ہے!",
+   "intro_en": "This surah tells us Allah is One, He needs no one, He has no son and no father, and no one is like Him. It equals a third of the Quran!",
+   "points": [
+    {"ur": "پہلے سنیں اور ساتھ دہرائیں:", "en": "Listen first and repeat along:", "audio": "112"},
+    {"ur": "پوری سورت، ترجمے کے ساتھ:", "en": "The whole surah with its meaning:", "ayat": ["112:1", "112:2", "112:3", "112:4"]},
+    {"ur": "نبی ﷺ نے فرمایا: یہ سورت قرآن کے ایک تہائی کے برابر ہے۔", "en": "The Prophet ﷺ said: this surah equals a third of the Quran.", "hadith": ["bukhari:5013"]},
+    {"ur": "یاد کرنے کا طریقہ: چار چھوٹی آیتیں ہیں، ہر روز ایک آیت۔ سونے سے پہلے پڑھیں۔", "en": "How to memorise: four short verses, one verse a day. Read it before sleeping."}
+   ],
+   "quiz": [
+    {"q_ur": "سورۃ الاخلاص (112:1) کے مطابق اللہ کتنے ہیں؟", "q_en": "According to 112:1, how many is Allah?", "options": [["ایک", "One"], ["دو", "Two"], ["تین", "Three"], ["بہت سے", "Many"]], "correct": 0},
+    {"q_ur": "صحیح بخاری 5013 کے مطابق سورۃ الاخلاص قرآن کے کتنے حصے کے برابر ہے؟", "q_en": "According to Sahih al-Bukhari 5013, Al-Ikhlas equals what part of the Quran?", "options": [["ایک تہائی", "One third"], ["آدھا", "Half"], ["سارا", "All of it"], ["کچھ نہیں", "Nothing"]], "correct": 0}
+   ]
+  },
+  {
+   "title_ur": "سورۃ الفلق: صبح کے رب کی پناہ",
+   "title_en": "Surah Al-Falaq: refuge in the Lord of the dawn",
+   "intro_ur": "جب ڈر لگے، اندھیرا ہو یا کوئی حسد کرے، ہم یہ سورت پڑھ کر اللہ کی پناہ مانگتے ہیں۔",
+   "intro_en": "When we are afraid, when it is dark or when someone is jealous, we read this surah and ask Allah to protect us.",
+   "points": [
+    {"ur": "پہلے سنیں اور ساتھ دہرائیں:", "en": "Listen first and repeat along:", "audio": "113"},
+    {"ur": "پوری سورت، ترجمے کے ساتھ:", "en": "The whole surah with its meaning:", "ayat": ["113:1", "113:2", "113:3", "113:4", "113:5"]},
+    {"ur": "نبی ﷺ ہر رات سونے سے پہلے اخلاص، فلق اور ناس پڑھ کر ہاتھوں میں پھونکتے اور جسم پر پھیرتے تھے۔ آپ بھی آج رات کریں!", "en": "Every night before sleeping the Prophet ﷺ read Al-Ikhlas, Al-Falaq and An-Nas, blew into his hands and wiped his body. Do it tonight too!", "hadith": ["bukhari:5017"]}
+   ],
+   "quiz": [
+    {"q_ur": "سورۃ الفلق (113:1) میں ہم کس کی پناہ مانگتے ہیں؟", "q_en": "In 113:1, in whom do we seek refuge?", "options": [["صبح کے رب کی", "The Lord of the dawn"], ["دوستوں کی", "Friends"], ["کسی کی نہیں", "No one"], ["بادشاہ کی", "A king"]], "correct": 0},
+    {"q_ur": "صحیح بخاری 5017 کے مطابق نبی ﷺ یہ سورتیں کب پڑھتے تھے؟", "q_en": "According to Sahih al-Bukhari 5017, when did the Prophet ﷺ read these surahs?", "options": [["ہر رات سونے سے پہلے", "Every night before sleeping"], ["صرف جمعہ کو", "Only on Friday"], ["کبھی نہیں", "Never"], ["صرف سفر میں", "Only when travelling"]], "correct": 0}
+   ]
+  },
+  {
+   "title_ur": "سورۃ الناس: لوگوں کے رب کی پناہ",
+   "title_en": "Surah An-Nas: refuge in the Lord of mankind",
+   "intro_ur": "یہ قرآن کی آخری سورت ہے۔ اس میں ہم شیطان کے برے خیالوں (وسوسوں) سے اللہ کی پناہ مانگتے ہیں۔",
+   "intro_en": "This is the last surah of the Quran. In it we ask Allah to protect us from Shaytan's bad whispers.",
+   "points": [
+    {"ur": "پہلے سنیں اور ساتھ دہرائیں:", "en": "Listen first and repeat along:", "audio": "114"},
+    {"ur": "پوری سورت، ترجمے کے ساتھ:", "en": "The whole surah with its meaning:", "ayat": ["114:1", "114:2", "114:3", "114:4", "114:5", "114:6"]},
+    {"ur": "یاد کرنے کا طریقہ: پہلی تین آیتیں ایک جیسی ختم ہوتی ہیں، انہیں ایک ساتھ یاد کریں؛ پھر آخری تین۔", "en": "How to memorise: the first three verses end the same way, learn them together; then the last three."}
+   ],
+   "quiz": [
+    {"q_ur": "سورۃ الناس (114:5) کے مطابق وسوسہ ڈالنے والا کہاں وسوسے ڈالتا ہے؟", "q_en": "According to 114:5, where does the whisperer whisper?", "options": [["لوگوں کے دلوں میں", "Into people's hearts"], ["کتابوں میں", "Into books"], ["کھیل میں", "Into games"], ["کہیں نہیں", "Nowhere"]], "correct": 0},
+    {"q_ur": "سورۃ الناس قرآن کی کون سی سورت ہے؟", "q_en": "Which surah of the Quran is An-Nas?", "options": [["آخری", "The last"], ["پہلی", "The first"], ["دسویں", "The tenth"], ["درمیانی", "The middle one"]], "correct": 0}
+   ]
+  },
+  {
+   "title_ur": "سورۃ الکوثر: سب سے چھوٹی سورت",
+   "title_en": "Surah Al-Kawthar: the shortest surah",
+   "intro_ur": "سورۃ الکوثر قرآن کی سب سے چھوٹی سورت ہے، صرف تین آیتیں! اس میں اللہ نے نبی ﷺ کو کوثر دینے کی خوشخبری دی۔",
+   "intro_en": "Surah Al-Kawthar is the shortest surah of the Quran, only three verses! In it Allah gave the Prophet ﷺ the good news of al-Kawthar.",
+   "points": [
+    {"ur": "پہلے سنیں اور ساتھ دہرائیں:", "en": "Listen first and repeat along:", "audio": "108"},
+    {"ur": "پوری سورت، ترجمے کے ساتھ:", "en": "The whole surah with its meaning:", "ayat": ["108:1", "108:2", "108:3"]},
+    {"ur": "یہ سورت نازل ہوئی تو نبی ﷺ مسکراتے ہوئے اٹھے اور صحابہ کو سنائی۔", "en": "When it was revealed, the Prophet ﷺ raised his head smiling and recited it to his companions.", "hadith": ["muslim:400"]}
+   ],
+   "quiz": [
+    {"q_ur": "سورۃ الکوثر میں کتنی آیتیں ہیں؟", "q_en": "How many verses are in Surah Al-Kawthar?", "options": [["تین", "Three"], ["سات", "Seven"], ["دس", "Ten"], ["ایک", "One"]], "correct": 0},
+    {"q_ur": "سورۃ الکوثر (108:2) میں کس بات کا حکم ہے؟", "q_en": "What does 108:2 command?", "options": [["اپنے رب کے لیے نماز اور قربانی", "Pray to your Lord and sacrifice"], ["کھیلنا", "To play"], ["سونا", "To sleep"], ["کچھ نہیں", "Nothing"]], "correct": 0}
+   ]
+  },
+  {
+   "title_ur": "سورۃ العصر: وقت قیمتی ہے",
+   "title_en": "Surah Al-Asr: time is precious",
+   "intro_ur": "اللہ نے وقت کی قسم کھائی ہے۔ جو بچے ایمان لاتے، اچھے کام کرتے، سچ بولتے اور صبر کرتے ہیں وہ کامیاب ہیں۔",
+   "intro_en": "Allah swears by time. Children who believe, do good, tell the truth and are patient are the successful ones.",
+   "points": [
+    {"ur": "پہلے سنیں اور ساتھ دہرائیں:", "en": "Listen first and repeat along:", "audio": "103"},
+    {"ur": "پوری سورت، ترجمے کے ساتھ:", "en": "The whole surah with its meaning:", "ayat": ["103:1", "103:2", "103:3"]},
+    {"ur": "آج کا کام: ایک اچھا کام کریں، ایک بار سچ بولیں جب مشکل ہو، اور ایک بار صبر کریں۔ گھر والوں کو بتائیں!", "en": "Today's task: do one good deed, tell the truth once when it is hard, and be patient once. Tell your family!"}
+   ],
+   "quiz": [
+    {"q_ur": "سورۃ العصر (103:1) میں اللہ نے کس کی قسم کھائی؟", "q_en": "In 103:1, by what does Allah swear?", "options": [["زمانے (وقت) کی", "Time"], ["سورج کی", "The sun"], ["پہاڑ کی", "A mountain"], ["سمندر کی", "The sea"]], "correct": 0},
+    {"q_ur": "سورۃ العصر (103:3) کے مطابق نقصان سے کون بچتے ہیں؟", "q_en": "According to 103:3, who are saved from loss?", "options": [["جو ایمان لائیں، نیک کام کریں، حق اور صبر کی تلقین کریں", "Those who believe, do good, and urge truth and patience"], ["جو زیادہ کھیلیں", "Those who play most"], ["جو سب سے امیر ہوں", "The richest"], ["کوئی نہیں", "No one"]], "correct": 0}
+   ]
+  }
+ ]
+}

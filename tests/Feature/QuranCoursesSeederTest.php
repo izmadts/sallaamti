@@ -54,7 +54,7 @@ test('the three quran courses are seeded hidden with a pdf and quiz per lesson',
     Course::where('slug', 'adab-e-quran')->update(['thumbnail' => 'courses/thumbnails/admin-upload.webp']);
     $this->seed(QuranCoursesSeeder::class);
     expect(Course::where('slug', 'adab-e-quran')->value('thumbnail'))->toBe('courses/thumbnails/admin-upload.webp');
-    expect(Course::count())->toBe(14)->and(Lesson::count())->toBe(113); // + 9 new Quran courses of 6 lessons each (25 Dec)
+    expect(Course::count())->toBe(15)->and(Lesson::count())->toBe(119); // + 10 new Quran courses of 6 lessons each (25 Dec)
 });
 
 // Owner (9 Dec 2026): two para-by-para courses with every command (451
@@ -281,4 +281,27 @@ test('the juz amma course quotes bayan ul quran from quran.com under the right v
     // quran.com groups 96:1-3 with 95:8; that text must not appear under Al-Alaq
     $wrong = collect($tafsir['96:1']['paragraphs'])->first();
     expect($all)->not->toContain(htmlspecialchars($wrong, ENT_QUOTES));
+});
+
+test('the kids hifz course carries the ayat, the hadith link and the recitation audio', function () {
+    Storage::fake('public');
+    User::factory()->create();
+
+    $this->seed(QuranCoursesSeeder::class);
+
+    $course = Course::where('slug', 'bachon-ke-liye-chhoti-suratein-hifz')->firstOrFail();
+    expect($course->is_published)->toBeFalse()->and($course->lessons()->count())->toBe(6)->and($course->quiz)->not->toBeNull();
+
+    $ayat = json_decode(file_get_contents(database_path('data/courses/_source/ayat.json')), true);
+    $audio = json_decode(file_get_contents(database_path('data/courses/_source/audio.json')), true);
+    $all = $course->lessons()->pluck('content')->implode("\n");
+    foreach (['1:1', '112:1', '113:1', '114:1', '108:1', '103:3'] as $key) {
+        expect($all)->toContain(htmlspecialchars($ayat[$key]['arabic'], ENT_QUOTES));
+    }
+    foreach (['1', '112', '113', '114', '108', '103'] as $surah) {
+        foreach ($audio[$surah] as $a) {
+            expect($all)->toContain($a['url']);
+        }
+    }
+    expect($all)->toContain('sunnah.com/bukhari:5027');
 });
