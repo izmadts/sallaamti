@@ -41,6 +41,15 @@ class UserDeletionService
 
             DB::table('sessions')->where('user_id', $user->id)->delete();
 
+            // course_fee_payments has no foreign key (errno 150 on the live
+            // database), so it is cleared here with its receipt files.
+            foreach (\App\Models\CourseFeePayment::where('user_id', $user->id)->get() as $payment) {
+                if ($payment->payment_screenshot) {
+                    Storage::disk('private')->delete($payment->payment_screenshot);
+                }
+                $payment->delete();
+            }
+
             $user->syncRoles([]);
             $user->syncPermissions([]);
             $user->delete();

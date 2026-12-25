@@ -24,8 +24,8 @@
                 <div class="bg-white rounded-xl shadow-sm p-4">
                     <div class="flex flex-wrap justify-between gap-3">
                         <div>
-                            <p class="font-semibold">{{ $p->user->name }} <span class="text-xs text-gray-400">{{ $p->user->email }}</span></p>
-                            <p class="text-sm text-gray-600">{{ $p->course->title }}</p>
+                            <p class="font-semibold">{{ $p->user?->name ?? "(deleted account)" }} <span class="text-xs text-gray-400">{{ $p->user?->email }}</span></p>
+                            <p class="text-sm text-gray-600">{{ $p->course?->title ?? "(deleted course)" }}</p>
                             <p class="text-sm text-gray-600">Rs {{ number_format($p->amount) }} · {{ ucfirst(str_replace('_', ' ', $p->payment_method)) }} @if ($p->payment_reference) · Ref {{ $p->payment_reference }} @endif</p>
                             <p class="text-xs text-gray-400 mt-1">{{ $p->created_at->format('d M Y, h:i A') }}
                                 @if ($p->reviewed_at) · {{ ucfirst($p->status) }} by {{ $p->reviewer?->name }} {{ $p->reviewed_at->format('d M Y') }} @endif</p>

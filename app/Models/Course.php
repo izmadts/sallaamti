@@ -18,6 +18,12 @@ class Course extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        // course_fee_payments has no foreign key (errno 150 on the live database).
+        static::deleted(fn (Course $course) => CourseFeePayment::where('course_id', $course->id)->delete());
+    }
+
     public function lessons()
     {
         return $this->hasMany(Lesson::class)->orderBy('order');
