@@ -1,0 +1,98 @@
+{
+ "slug": "qasas-ul-quran-pichli-qaumon-ke-waqiat",
+ "title_ur": "قصص القرآن: پچھلی قوموں کے واقعات",
+ "title_en": "Stories of the Quran: Lessons from Past Nations",
+ "description_ur": "قرآن کے سچے قصے اور ان کے سبق: قومِ عاد کا غرور، قومِ ثمود کی سرکشی، اصحابِ کہف کا ایمان، قارون کا مال، اور خندق والوں کے سامنے اہل ایمان کا صبر۔ صرف قرآن کی آیات سے، کسی نبی کی تصویر کے بغیر۔",
+ "description_en": "The true stories of the Quran and their lessons: the pride of 'Ad, the defiance of Thamud, the faith of the People of the Cave, the wealth of Qarun, and the patience of the believers before the People of the Ditch. From the verses of the Quran only.",
+ "final_quiz_title_ur": "قصص القرآن: آخری امتحان",
+ "final_quiz_title_en": "Stories of the Quran: Final Test",
+ "lessons": [
+  {
+   "title_ur": "قرآن قصے کیوں سناتا ہے؟",
+   "title_en": "Why does the Quran tell stories?",
+   "intro_ur": "قرآن کے قصے کہانیاں نہیں، سچے واقعات ہیں جن میں ہمارے لیے عبرت ہے۔ ہر قصے میں ہم دیکھیں گے: کیا ہوا، کیوں ہوا، اور آج ہمارے لیے کیا سبق ہے۔",
+   "intro_en": "The Quran's stories are not tales but true events with lessons for us. In each story we will see what happened, why, and what it teaches us today.",
+   "points": [
+    {"ur": "ہم آپ کو قرآن کے ذریعے بہترین قصہ سناتے ہیں۔", "en": "We relate to you the best of stories through this Quran.", "ayat": ["12:3"]},
+    {"ur": "ان کے قصوں میں عقل والوں کے لیے عبرت ہے؛ یہ گھڑی ہوئی بات نہیں بلکہ ہدایت اور رحمت ہے۔", "en": "In their stories is a lesson for people of understanding; it is not invented speech but guidance and mercy.", "ayat": ["12:111"]}
+   ],
+   "quiz": [
+    {"q_ur": "سورۃ یوسف (12:111) کے مطابق قرآن کے قصوں میں کس کے لیے عبرت ہے؟", "q_en": "According to 12:111, for whom is there a lesson in the Quran's stories?", "options": [["عقل والوں کے لیے", "People of understanding"], ["صرف بچوں کے لیے", "Only children"], ["کسی کے لیے نہیں", "No one"], ["صرف بادشاہوں کے لیے", "Only kings"]], "correct": 0},
+    {"q_ur": "سورۃ یوسف (12:111) کے مطابق قرآن کے قصے کیا ہیں؟", "q_en": "According to 12:111, what are the Quran's stories?", "options": [["ہدایت اور رحمت، گھڑی ہوئی بات نہیں", "Guidance and mercy, not invented"], ["صرف تفریح", "Only entertainment"], ["افسانے", "Fiction"], ["پرانی رسمیں", "Old customs"]], "correct": 0}
+   ]
+  },
+  {
+   "title_ur": "قومِ عاد: طاقت کا غرور",
+   "title_en": "The people of 'Ad: the pride of strength",
+   "intro_ur": "عاد بہت طاقتور قوم تھی۔ انہوں نے کہا: ہم سے زیادہ طاقتور کون ہے؟ وہ بھول گئے کہ جس اللہ نے انہیں پیدا کیا وہ ان سے کہیں زیادہ طاقتور ہے۔",
+   "intro_en": "'Ad were a mighty people. They said: who is stronger than us? They forgot that Allah who created them is far stronger.",
+   "points": [
+    {"ur": "عاد کی طرف ان کے بھائی ہود بھیجے گئے: اللہ ہی کی عبادت کرو، اس کے سوا تمہارا کوئی معبود نہیں۔", "en": "To 'Ad was sent their brother Hud: worship Allah; you have no god other than Him.", "ayat": ["7:65"]},
+    {"ur": "انہوں نے زمین میں ناحق غرور کیا اور کہا ہم سے زیادہ طاقتور کون ہے؟", "en": "They were arrogant in the land without right and said: who is greater than us in strength?", "ayat": ["41:15"]},
+    {"ur": "انجام: سات رات اور آٹھ دن تیز آندھی، اور وہ کھجور کے کھوکھلے تنوں کی طرح گر گئے۔ سبق: طاقت، مال یا عہدے پر غرور نہ کریں۔", "en": "The end: a furious wind for seven nights and eight days, and they lay like hollow palm trunks. Lesson: never be proud of strength, wealth or position.", "ayat": ["69:6", "69:7"]}
+   ],
+   "quiz": [
+    {"q_ur": "سورۃ حٰم السجدہ (41:15) کے مطابق قومِ عاد نے کیا کہا؟", "q_en": "According to 41:15, what did 'Ad say?", "options": [["ہم سے زیادہ طاقتور کون ہے؟", "Who is stronger than us?"], ["ہم کمزور ہیں", "We are weak"], ["ہمیں معاف کر دو", "Forgive us"], ["کچھ نہیں کہا", "They said nothing"]], "correct": 0},
+    {"q_ur": "سورۃ الحاقہ (69:7) کے مطابق آندھی کتنے دن چلی؟", "q_en": "According to 69:7, how long did the wind blow?", "options": [["سات رات اور آٹھ دن", "Seven nights and eight days"], ["ایک دن", "One day"], ["تین دن", "Three days"], ["ایک مہینہ", "One month"]], "correct": 0},
+    {"q_ur": "سورۃ الاعراف (7:65) کے مطابق قومِ عاد کی طرف کون بھیجے گئے؟", "q_en": "According to 7:65, who was sent to 'Ad?", "options": [["ان کے بھائی ہود", "Their brother Hud"], ["صالح", "Salih"], ["موسیٰ", "Musa"], ["کوئی نہیں", "No one"]], "correct": 0}
+   ]
+  },
+  {
+   "title_ur": "قومِ ثمود: نشانی کے بعد سرکشی",
+   "title_en": "The people of Thamud: defiance after a clear sign",
+   "intro_ur": "ثمود کو اللہ نے اونٹنی کی کھلی نشانی دی اور صالح علیہ السلام نے سمجھایا کہ اسے نقصان نہ پہنچاؤ۔ مگر سب سے بدبخت آدمی اٹھا اور سب نے اسے نہ روکا۔",
+   "intro_en": "Allah gave Thamud the clear sign of the she-camel, and Salih (AS) warned them not to harm it. But the most wretched man rose up, and they did not stop him.",
+   "points": [
+    {"ur": "ثمود کی طرف صالح بھیجے گئے: اللہ کی عبادت کرو؛ یہ اللہ کی اونٹنی تمہارے لیے نشانی ہے، اسے چرنے دو اور برائی سے ہاتھ نہ لگاؤ۔", "en": "To Thamud was sent Salih: worship Allah; this she-camel of Allah is a sign for you, let her graze and do not harm her.", "ayat": ["7:73"]},
+    {"ur": "ثمود نے سرکشی سے جھٹلایا، سب سے بدبخت اٹھا، انہوں نے اونٹنی کی کونچیں کاٹ دیں اور ان کے گناہ پر عذاب آیا۔ سبق: برائی ہوتے دیکھ کر خاموش رہنا بھی شرکت ہے۔", "en": "Thamud denied in their transgression, the most wretched rose, they hamstrung the she-camel, and punishment came for their sin. Lesson: staying silent as wrong is done is also taking part.", "ayat": ["91:11", "91:12", "91:13", "91:14"]}
+   ],
+   "quiz": [
+    {"q_ur": "سورۃ الاعراف (7:73) کے مطابق ثمود کے لیے اللہ کی نشانی کیا تھی؟", "q_en": "According to 7:73, what was Allah's sign for Thamud?", "options": [["اللہ کی اونٹنی", "The she-camel of Allah"], ["ایک پہاڑ", "A mountain"], ["ایک دریا", "A river"], ["ایک کتاب", "A book"]], "correct": 0},
+    {"q_ur": "سورۃ الشمس (91:14) کے مطابق انہوں نے اونٹنی کے ساتھ کیا کیا؟", "q_en": "According to 91:14, what did they do to the she-camel?", "options": [["اس کی کونچیں کاٹ دیں", "They hamstrung her"], ["اسے آزاد چھوڑا", "They set her free"], ["اسے پانی پلایا", "They gave her water"], ["اسے بیچ دیا", "They sold her"]], "correct": 0}
+   ]
+  },
+  {
+   "title_ur": "اصحابِ کہف: جوانوں کا ایمان",
+   "title_en": "The People of the Cave: the faith of the young",
+   "intro_ur": "چند نوجوان جو اپنے رب پر ایمان لائے، اللہ نے ان کی ہدایت بڑھا دی اور ان کے دل مضبوط کر دیے۔ غار میں جاتے ہوئے انہوں نے ایک خوبصورت دعا کی۔",
+   "intro_en": "A few young men believed in their Lord; Allah increased their guidance and strengthened their hearts. Entering the cave, they made a beautiful dua.",
+   "points": [
+    {"ur": "غار میں جاتے ہوئے دعا: اے ہمارے رب! اپنی طرف سے ہم پر رحمت نازل فرما اور ہمارے کام میں درستی مہیا کر۔", "en": "Their dua entering the cave: Our Lord, grant us mercy from Yourself and prepare for us right guidance in our affair.", "ayat": ["18:10"]},
+    {"ur": "وہ جوان تھے جو اپنے رب پر ایمان لائے، اللہ نے ان کی ہدایت بڑھائی اور دل مضبوط کیے؛ انہوں نے کہا ہمارا رب آسمانوں اور زمین کا رب ہے۔ سبق: جوانی میں ایمان پر جمے رہنا۔", "en": "They were youths who believed in their Lord; Allah increased their guidance and strengthened their hearts; they said our Lord is the Lord of the heavens and the earth. Lesson: holding firm to faith in youth.", "ayat": ["18:13", "18:14"]}
+   ],
+   "quiz": [
+    {"q_ur": "سورۃ الکہف (18:10) میں اصحابِ کہف نے کیا دعا کی؟", "q_en": "What did the People of the Cave pray for in 18:10?", "options": [["رحمت اور کام میں درستی", "Mercy and right guidance in their affair"], ["دولت", "Wealth"], ["بادشاہی", "Kingship"], ["دشمن کی ہلاکت", "Their enemy's ruin"]], "correct": 0},
+    {"q_ur": "سورۃ الکہف (18:13) کے مطابق اللہ نے ان جوانوں کو کیا دیا؟", "q_en": "According to 18:13, what did Allah give those youths?", "options": [["اور زیادہ ہدایت", "More guidance"], ["خزانہ", "Treasure"], ["فوج", "An army"], ["کچھ نہیں", "Nothing"]], "correct": 0}
+   ]
+  },
+  {
+   "title_ur": "قارون: مال کا غرور",
+   "title_en": "Qarun: the pride of wealth",
+   "intro_ur": "قارون کے پاس اتنے خزانے تھے کہ ان کی چابیاں ایک طاقتور جماعت مشکل سے اٹھاتی۔ اس کی قوم نے اسے پانچ اچھی نصیحتیں کیں، مگر وہ نہ مانا۔",
+   "intro_en": "Qarun had so many treasures that their keys were a burden for a strong group. His people gave him good advice, but he would not listen.",
+   "points": [
+    {"ur": "قارون کو بے شمار خزانے دیے گئے؛ قوم نے کہا: اترائیے مت، اللہ اترانے والوں کو پسند نہیں کرتا۔", "en": "Qarun was given vast treasures; his people said: do not exult; Allah does not like the exultant.", "ayat": ["28:76"]},
+    {"ur": "اللہ کے دیے مال سے آخرت تلاش کرو، دنیا سے اپنا حصہ نہ بھولو، لوگوں سے بھلائی کرو جیسے اللہ نے تم سے کی، اور زمین میں فساد نہ چاہو۔", "en": "Seek the Hereafter with what Allah has given you, do not forget your share of this world, do good as Allah has done good to you, and do not seek corruption in the land.", "ayat": ["28:77"]},
+    {"ur": "انجام: اللہ نے اسے اور اس کے گھر کو زمین میں دھنسا دیا، کوئی مددگار کام نہ آیا۔", "en": "The end: Allah caused the earth to swallow him and his home, and no one could help him.", "ayat": ["28:81"]}
+   ],
+   "quiz": [
+    {"q_ur": "سورۃ القصص (28:77) میں مال کے بارے میں کیا نصیحت ہے؟", "q_en": "What advice about wealth is in 28:77?", "options": [["اس سے آخرت تلاش کرو اور دنیا کا حصہ نہ بھولو", "Seek the Hereafter with it and do not forget your share of the world"], ["سب جمع رکھو", "Hoard it all"], ["سب ضائع کر دو", "Waste it all"], ["صرف دکھاوا کرو", "Only show it off"]], "correct": 0},
+    {"q_ur": "سورۃ القصص (28:81) کے مطابق قارون کا کیا انجام ہوا؟", "q_en": "According to 28:81, what was Qarun's end?", "options": [["زمین میں دھنسا دیا گیا", "The earth swallowed him"], ["بادشاہ بن گیا", "He became king"], ["مشہور ہو گیا", "He became famous"], ["کچھ نہیں ہوا", "Nothing happened"]], "correct": 0}
+   ]
+  },
+  {
+   "title_ur": "خندق والے: ایمان پر ثابت قدمی",
+   "title_en": "The People of the Ditch: steadfast in faith",
+   "intro_ur": "کچھ ظالموں نے آگ کی خندقیں کھودیں اور ایمان والوں کو صرف اس لیے ستایا کہ وہ اللہ پر ایمان لائے تھے۔ اللہ نے ظالموں کو ہلاک کر دیا اور ایمان والوں کے صبر کو یاد رکھا۔",
+   "intro_en": "Some tyrants dug ditches of fire and tormented the believers only because they believed in Allah. Allah destroyed the tyrants and honoured the believers' patience.",
+   "points": [
+    {"ur": "خندقوں والے ہلاک کیے گئے، آگ کی خندقیں جن میں ایندھن تھا، وہ کناروں پر بیٹھے ایمان والوں پر ظلم دیکھ رہے تھے۔", "en": "Destroyed were the People of the Ditch, the fire full of fuel, as they sat by it watching what they did to the believers.", "ayat": ["85:4", "85:5", "85:6", "85:7"]},
+    {"ur": "انہیں ایمان والوں سے صرف یہ بات بری لگتی تھی کہ وہ غالب اور تعریف کے لائق اللہ پر ایمان لائے تھے۔ سبق: سچائی پر قائم رہنا، چاہے دنیا مخالف ہو۔", "en": "They resented the believers only because they believed in Allah, the Mighty, the Praiseworthy. Lesson: stand firm on the truth even when the world opposes you.", "ayat": ["85:8"]}
+   ],
+   "quiz": [
+    {"q_ur": "سورۃ البروج (85:8) کے مطابق ظالموں کو ایمان والوں کی کون سی بات بری لگتی تھی؟", "q_en": "According to 85:8, what did the tyrants resent about the believers?", "options": [["کہ وہ اللہ پر ایمان لائے تھے", "That they believed in Allah"], ["ان کا مال", "Their wealth"], ["ان کی زمین", "Their land"], ["ان کا لباس", "Their clothes"]], "correct": 0},
+    {"q_ur": "سورۃ البروج (85:4) کے مطابق خندقوں والوں کا کیا ہوا؟", "q_en": "According to 85:4, what happened to the People of the Ditch?", "options": [["وہ ہلاک کیے گئے", "They were destroyed"], ["وہ جیت گئے", "They won"], ["وہ بادشاہ بنے", "They became kings"], ["کچھ نہیں", "Nothing"]], "correct": 0}
+   ]
+  }
+ ]
+}

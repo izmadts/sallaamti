@@ -7,6 +7,9 @@ const path = require('path');
 const D = __dirname;
 const ayat = require('./ayat.json');
 const hadith = require('./hadith.json');
+const words = require('./words.json');
+const audio = fs.existsSync(path.join(__dirname, 'audio.json')) ? require('./audio.json') : {};
+const tafsir = fs.existsSync(path.join(__dirname, 'tafsir.json')) ? require('./tafsir.json') : {};
 const chUr = Object.fromEntries(require('./chapters_ur.json').chapters.map((c) => [c.id, c]));
 const chEn = Object.fromEntries(require('./chapters_en.json').chapters.map((c) => [c.id, c]));
 
@@ -56,16 +59,75 @@ function hadithBlock(key) {
 </blockquote>`;
 }
 
+// Word-by-word table (Words of the Quran course): Arabic word and its Urdu and
+// English meaning, all from api.quran.com (words.json via fetch_words.cjs).
+function wordsBlock(keys) {
+  const rows = keys.map((k) => {
+    const w = words[k];
+    if (!w) throw new Error('missing word ' + k);
+    const [s, v] = k.split(':').map(Number);
+    const r = surahRef(`${s}:${v}`);
+    return `<tr><td class="ar-w" dir="rtl" lang="ar">${esc(w.ar)}</td><td class="ur" dir="rtl" lang="ur">${esc(w.ur)}</td><td class="en" dir="ltr" lang="en">${esc(w.en)}</td><td class="ref"><a href="${r.url}">${s}:${v}</a></td></tr>`;
+  }).join('\n');
+  return `<table class="words"><tr><th>عربی · Arabic</th><th>اردو</th><th>English</th><th>آیت · Verse</th></tr>\n${rows}\n</table>`;
+}
+
+// {w:1:2:1} in course text becomes that Arabic word from words.json, so no
+// Arabic is ever typed by hand.
+const fillWords = (t) => String(t).replace(/\{w:(\d+:\d+:\d+)\}/g, (_, k) => { if (!words[k]) throw new Error('missing word ' + k); return words[k].ar; });
+
+// Tafsir Bayan ul Quran (Dr. Israr Ahmad) excerpt for one verse, exactly as
+// quran.com serves it: only the paragraphs that start at this verse's own
+// "آیت N" marker (quran.com groups verses, sometimes with the previous surah's
+// last verse, so anything else is left out rather than shown under the wrong verse).
+function tafsirBlock(key) {
+  const t = tafsir[key];
+  if (!t) throw new Error('missing tafsir ' + key);
+  const v = key.split(':')[1];
+  const start = t.paragraphs.findIndex((x) => x.startsWith(`آیت ${v}{`) || x.startsWith(`آیت ${v} {`));
+  if (start < 0) throw new Error('tafsir for ' + key + ' does not start at its own verse');
+  const paras = [];
+  for (let i = start; i < t.paragraphs.length; i++) {
+    if (i > start && /^آیت \d+/.test(t.paragraphs[i])) break;
+    paras.push(t.paragraphs[i]);
+  }
+  const r = surahRef(key);
+  return `<blockquote class="tafsir">
+${paras.map((x) => `<p class="ur" dir="rtl" lang="ur">${esc(x)}</p>`).join('\n')}
+<p class="ref"><a href="${t.source}">تفسیر بیان القرآن، ڈاکٹر اسرار احمد · Tafsir Bayan ul Quran (Dr. Israr Ahmad), ${esc(r.en)}</a></p>
+</blockquote>`;
+}
+
+// Listen buttons for a whole surah (kids' hifz course): recitation links from
+// api.quran.com (audio.json via fetch_audio.cjs).
+function audioBlock(surah) {
+  const list = audio[surah];
+  if (!list || !list.length) throw new Error('missing audio ' + surah);
+  return `<div class="audio">${list.map((a) => `<p class="ur" dir="rtl" lang="ur">🎧 <a href="${a.url}">سنیں · Listen: ${esc(a.reciter)}</a></p>
+<audio controls preload="none" src="${a.url}"></audio>`).join('\n')}</div>`;
+}
+
 function lessonBody(lesson) {
   let html = `<p class="ur" dir="rtl" lang="ur"><strong>${esc(lesson.intro_ur)}</strong></p>
 <p class="en" dir="ltr" lang="en"><strong>${esc(lesson.intro_en)}</strong></p>\n`;
   lesson.points.forEach((p, i) => {
     const lab = p.type ? LABEL[p.type] : null;
-    html += `<h3 dir="rtl">${i + 1}. ${lab ? `<span class="tag ${p.type}">${lab[0]} · ${lab[1]}</span> ` : ''}${esc(p.ur)}</h3>
-<p class="en" dir="ltr" lang="en">${i + 1}. ${lab ? `<strong>${lab[1]}:</strong> ` : ''}${esc(p.en)}</p>\n`;
+    html += `<h3 dir="rtl">${i + 1}. ${lab ? `<span class="tag ${p.type}">${lab[0]} · ${lab[1]}</span> ` : ''}${esc(fillWords(p.ur))}</h3>
+<p class="en" dir="ltr" lang="en">${i + 1}. ${lab ? `<strong>${lab[1]}:</strong> ` : ''}${esc(fillWords(p.en))}</p>\n`;
+    if (p.audio) html += audioBlock(p.audio) + '\n';
+    if (p.words) html += wordsBlock(p.words) + '\n';
     for (const k of p.ayat || []) html += ayahBlock(k) + '\n';
     for (const k of p.hadith || []) html += hadithBlock(k) + '\n';
+    for (const k of p.tafsir || []) html += tafsirBlock(k) + '\n';
   });
+  if (lesson.points.some((p) => p.tafsir)) {
+    html += `<p class="src" dir="rtl" lang="ur">تفسیر: «بیان القرآن» از ڈاکٹر اسرار احمد، Quran.com سے بغیر کسی تبدیلی کے (ہر اقتباس کے ساتھ لنک)۔</p>
+<p class="src" dir="ltr" lang="en">Tafsir: Bayan ul Quran by Dr. Israr Ahmad, from Quran.com, unchanged (link beside each excerpt).</p>\n`;
+  }
+  if (lesson.points.some((p) => p.words)) {
+    html += `<p class="src" dir="rtl" lang="ur">الفاظ کے معانی: Quran.com کا لفظ بہ لفظ ترجمہ (اردو اور انگریزی)۔</p>
+<p class="src" dir="ltr" lang="en">Word meanings: Quran.com word-by-word translation (Urdu and English).</p>\n`;
+  }
   html += `<p class="src" dir="rtl" lang="ur">ماخذ: آیات کا متن اور ترجمہ Quran.com سے (اردو: مولانا فتح محمد جالندھری، انگریزی: Saheeh International)۔ احادیث کا حوالہ Sunnah.com کی نمبرنگ کے مطابق، ہر حدیث کے ساتھ لنک موجود ہے۔</p>
 <p class="src" dir="ltr" lang="en">Sources: verse text and translations from Quran.com (Urdu: Maulana Fateh Muhammad Jalandhari; English: Saheeh International). Hadith references follow Sunnah.com numbering, with a link beside each hadith.</p>`;
   return html;
@@ -85,12 +147,19 @@ h1.en { font-size: 18px; text-align: left; margin-bottom: 10px; }
 h3 { font-size: 16px; line-height: 2.2; text-align: right; color: #065f46; margin: 18px 0 2px; }
 blockquote { margin: 8px 0 12px; padding: 8px 12px; border-radius: 8px; page-break-inside: avoid; }
 blockquote.ayah { background: #f0fdf4; border-right: 4px solid #059669; }
+.audio { background: #fff7ed; border-radius: 8px; padding: 6px 12px; margin: 6px 0 12px; }
+.audio audio { width: 100%; }
+blockquote.tafsir { background: #f5f3ff; border-right: 4px solid #7c3aed; }
 blockquote.hadith { background: #fffbeb; border-right: 4px solid #d4a017; }
 .ref { font-size: 11px; color: #6b7280; text-align: left; }
 .ref a { color: #065f46; text-decoration: none; }
 .tag { font-family: 'Noto Sans', Arial, sans-serif; font-size: 11px; padding: 1px 8px; border-radius: 10px; }
 .tag.do { background: #d1fae5; color: #065f46; }
 .tag.dont { background: #fee2e2; color: #991b1b; }
+table.words { width: 100%; border-collapse: collapse; margin: 8px 0 12px; page-break-inside: avoid; }
+table.words th { background: #065f46; color: #fff; font-size: 11px; padding: 4px 6px; }
+table.words td { border-bottom: 1px solid #d1fae5; padding: 4px 6px; vertical-align: middle; }
+.ar-w { font-family: 'Amiri Quran', 'Amiri', serif; font-size: 22px; color: #064e3b; text-align: right; }
 .src { font-size: 10.5px; color: #6b7280; margin-top: 14px; }
 .head { border-bottom: 2px solid #065f46; padding-bottom: 6px; margin-bottom: 12px; display: flex; justify-content: space-between; font-size: 11px; color: #6b7280; }
 .quiz { margin-top: 18px; border-top: 1px dashed #9ca3af; padding-top: 8px; }
@@ -114,6 +183,7 @@ ${lessonBody(lesson)}
 // Deterministic shuffle so the right answer is not always the first option.
 function seeded(str) { let h = 2166136261; for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296; }
 function shuffleQuestion(q) {
+  q = { ...q, q_ur: fillWords(q.q_ur), q_en: fillWords(q.q_en) };
   const rnd = seeded(q.q_en);
   const idx = q.options.map((_, i) => i);
   for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
@@ -128,7 +198,7 @@ function shuffleQuestion(q) {
 const outDir = path.join(D, 'out');
 fs.mkdirSync(outDir, { recursive: true });
 const counts = [];
-for (const file of ['course_tawheed.json', 'course_amr.json', 'course_adab.json']) {
+for (const file of (process.argv[2] ? process.argv.slice(2) : ['course_tawheed.json', 'course_amr.json', 'course_adab.json'])) {
   const c = require(path.join(D, file));
   const cdir = path.join(outDir, c.slug);
   fs.mkdirSync(cdir, { recursive: true });

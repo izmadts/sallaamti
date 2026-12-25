@@ -36,6 +36,18 @@ class QuranCoursesSeeder extends Seeder
         // Quran, para by para (451 and 229 verses, reviewed verse by verse).
         'quran-ke-ahkam-kya-karein-para-ba-para' => ['category' => 'Quran Ahkam'],
         'quran-ki-mamnuat-kya-na-karein-para-ba-para' => ['category' => 'Quran Ahkam'],
+        // Owner (25 Dec 2026, new Quran courses one by one): Al-Fatihah and the
+        // last ten surahs recited in Salah.
+        'namaz-ki-suraton-ka-tarjuma' => ['category' => 'Quran Tarjuma'],
+        'ramazan-aur-roza-quran-ki-roshni-mein' => ['category' => 'Ibadat'],
+        'quran-mein-nikah-aur-khandan' => ['category' => 'Nikah & Family'],
+        'quran-ki-duain' => ['category' => 'Duas'],
+        'quran-ke-alfaz-samjhein' => ['category' => 'Quran Tarjuma'],
+        'luqman-ki-naseehatein' => ['category' => 'Tarbiyat'],
+        'surah-hujurat-akhlaq-aur-muashra' => ['category' => 'Akhlaq'],
+        'qasas-ul-quran-pichli-qaumon-ke-waqiat' => ['category' => 'Qasas-ul-Quran'],
+        'juz-amma-mukhtasar-tafseer' => ['category' => 'Tafseer'],
+        'bachon-ke-liye-chhoti-suratein-hifz' => ['category' => 'Kids'],
     ];
 
     public function run(): void

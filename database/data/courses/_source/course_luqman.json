@@ -1,0 +1,454 @@
+{
+ "slug": "luqman-ki-naseehatein",
+ "title_ur": "لقمان کی نصیحتیں: بچوں کی تربیت قرآن سے",
+ "title_en": "The Advice of Luqman: Raising Children with the Quran",
+ "description_ur": "سورۃ لقمان (آیات 12 تا 19) میں ایک دانا باپ کی اپنے بیٹے کو نصیحتیں: شکر، توحید، والدین کا حق، اللہ ہر چیز دیکھتا ہے، نماز اور صبر، اور عاجزی و اچھے اخلاق۔ والدین اور نوجوانوں دونوں کے لیے، صحیح احادیث کے ساتھ۔",
+ "description_en": "In Surah Luqman (verses 12-19) a wise father advises his son: gratitude, Tawheed, the rights of parents, Allah sees everything, prayer and patience, and humility and good manners. For parents and young people alike, with authentic hadith.",
+ "final_quiz_title_ur": "لقمان کی نصیحتیں: آخری امتحان",
+ "final_quiz_title_en": "The Advice of Luqman: Final Test",
+ "lessons": [
+  {
+   "title_ur": "حکمت اور شکر",
+   "title_en": "Wisdom and gratitude",
+   "intro_ur": "اللہ نے لقمان کو حکمت (دانائی) دی، اور حکمت کی پہلی بات شکر ہے۔ شکر کرنے والا اپنا ہی فائدہ کرتا ہے۔",
+   "intro_en": "Allah gave Luqman wisdom, and the first lesson of wisdom is gratitude. Whoever is grateful benefits only himself.",
+   "points": [
+    {
+     "ur": "ہم نے لقمان کو دانائی دی کہ اللہ کا شکر کرو؛ جو شکر کرتا ہے اپنے ہی فائدے کے لیے کرتا ہے، اور اللہ بے نیاز اور تعریف کے لائق ہے۔",
+     "en": "We gave Luqman wisdom: be grateful to Allah; whoever is grateful is grateful for his own good, and Allah is Free of need, Praiseworthy.",
+     "ayat": [
+      "31:12"
+     ]
+    },
+    {
+     "ur": "گھر میں: بچوں کے سامنے ہر نعمت پر اللہ کا شکر زبان سے ادا کرنے کی عادت ڈالیں؛ شکر سکھانا تربیت کی پہلی اینٹ ہے۔",
+     "en": "At home: thank Allah aloud for every blessing in front of children; teaching gratitude is the first brick of upbringing.",
+     "ayat": [
+      "31:12"
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "q_ur": "سورۃ لقمان (31:12) کے مطابق اللہ نے لقمان کو کیا دیا؟",
+     "q_en": "According to 31:12, what did Allah give Luqman?",
+     "options": [
+      [
+       "دانائی (حکمت)",
+       "Wisdom"
+      ],
+      [
+       "بادشاہی",
+       "A kingdom"
+      ],
+      [
+       "خزانہ",
+       "Treasure"
+      ],
+      [
+       "فوج",
+       "An army"
+      ]
+     ],
+     "correct": 0
+    },
+    {
+     "q_ur": "سورۃ لقمان (31:12) کے مطابق شکر کرنے والا کس کا فائدہ کرتا ہے؟",
+     "q_en": "According to 31:12, whom does the grateful person benefit?",
+     "options": [
+      [
+       "اپنا ہی",
+       "Himself"
+      ],
+      [
+       "اللہ کا",
+       "Allah"
+      ],
+      [
+       "کسی کا نہیں",
+       "No one"
+      ],
+      [
+       "صرف دوسروں کا",
+       "Only others"
+      ]
+     ],
+     "correct": 0
+    }
+   ]
+  },
+  {
+   "title_ur": "پہلی نصیحت: شرک نہ کرنا",
+   "title_en": "The first advice: never associate partners with Allah",
+   "intro_ur": "لقمان نے بیٹے کو سب سے پہلے توحید سکھائی: اللہ کے ساتھ کسی کو شریک نہ کرو، شرک بہت بڑا ظلم ہے۔ نبی ﷺ نے بھی صحابہ کو یہی آیت یاد دلائی۔",
+   "intro_en": "Luqman first taught his son Tawheed: do not associate anything with Allah, for shirk is a great wrong. The Prophet ﷺ also reminded the companions of this verse.",
+   "points": [
+    {
+     "ur": "بیٹا! اللہ کے ساتھ شرک نہ کرنا، بے شک شرک بہت بڑا ظلم ہے۔",
+     "en": "O my son, do not associate anything with Allah; indeed, shirk is a great wrong.",
+     "ayat": [
+      "31:13"
+     ]
+    },
+    {
+     "ur": "جب ایمان کے ساتھ «ظلم» نہ ملانے کی آیت اتری تو صحابہ پریشان ہوئے؛ تب اللہ نے بتایا کہ شرک ہی بڑا ظلم ہے، یعنی لقمان کی بات۔",
+     "en": "When the verse about not mixing faith with 'wrong' came, the companions worried; then Allah showed that shirk is the great wrong, the words of Luqman.",
+     "hadith": [
+      "bukhari:32"
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "q_ur": "سورۃ لقمان (31:13) میں لقمان کی پہلی نصیحت کیا ہے؟",
+     "q_en": "What is Luqman's first advice in 31:13?",
+     "options": [
+      [
+       "اللہ کے ساتھ شرک نہ کرنا",
+       "Do not associate partners with Allah"
+      ],
+      [
+       "زیادہ کمانا",
+       "Earn more"
+      ],
+      [
+       "سفر کرنا",
+       "Travel"
+      ],
+      [
+       "خاموش رہنا",
+       "Stay silent"
+      ]
+     ],
+     "correct": 0
+    },
+    {
+     "q_ur": "سورۃ لقمان (31:13) کے مطابق شرک کیا ہے؟",
+     "q_en": "According to 31:13, what is shirk?",
+     "options": [
+      [
+       "بہت بڑا ظلم",
+       "A great wrong"
+      ],
+      [
+       "چھوٹی غلطی",
+       "A small mistake"
+      ],
+      [
+       "جائز",
+       "Permissible"
+      ],
+      [
+       "کچھ نہیں",
+       "Nothing"
+      ]
+     ],
+     "correct": 0
+    }
+   ]
+  },
+  {
+   "title_ur": "والدین کا حق",
+   "title_en": "The rights of parents",
+   "intro_ur": "لقمان کی نصیحتوں کے بیچ اللہ نے خود والدین کا حق بیان کیا: ماں نے تکلیف اٹھائی، اللہ کا اور والدین کا شکر کرو۔ اور اگر وہ شرک پر مجبور کریں تو بات نہ مانو، مگر دنیا میں اچھا سلوک جاری رکھو۔",
+   "intro_en": "Within Luqman's advice Allah Himself states the rights of parents: the mother bore hardship, so thank Allah and your parents. If they push you to shirk, do not obey, but keep treating them well in this world.",
+   "points": [
+    {
+     "ur": "ماں نے کمزوری پر کمزوری سہہ کر پیٹ میں رکھا؛ میرا اور اپنے والدین کا شکر کرو، لوٹنا میری ہی طرف ہے۔",
+     "en": "His mother carried him in weakness upon weakness; be grateful to Me and to your parents; to Me is the return.",
+     "ayat": [
+      "31:14"
+     ]
+    },
+    {
+     "ur": "اگر والدین شرک پر مجبور کریں تو ان کی بات نہ ماننا، لیکن دنیا میں ان کے ساتھ اچھی طرح رہنا۔",
+     "en": "If parents push you to associate partners with Me, do not obey them, but accompany them in this world with kindness.",
+     "ayat": [
+      "31:15"
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "q_ur": "سورۃ لقمان (31:14) کے مطابق کس کا شکر کرنے کا حکم ہے؟",
+     "q_en": "According to 31:14, whom are we told to thank?",
+     "options": [
+      [
+       "اللہ کا اور والدین کا",
+       "Allah and our parents"
+      ],
+      [
+       "صرف دوستوں کا",
+       "Only friends"
+      ],
+      [
+       "صرف اساتذہ کا",
+       "Only teachers"
+      ],
+      [
+       "کسی کا نہیں",
+       "No one"
+      ]
+     ],
+     "correct": 0
+    },
+    {
+     "q_ur": "سورۃ لقمان (31:15) کے مطابق اگر والدین شرک پر مجبور کریں تو کیا کریں؟",
+     "q_en": "According to 31:15, what if parents push you to shirk?",
+     "options": [
+      [
+       "بات نہ مانیں مگر دنیا میں اچھا سلوک رکھیں",
+       "Do not obey, but treat them well in this world"
+      ],
+      [
+       "ان سے قطع تعلق کریں",
+       "Cut them off"
+      ],
+      [
+       "ان کی بات مان لیں",
+       "Obey them"
+      ],
+      [
+       "ان سے سخت بات کریں",
+       "Speak harshly to them"
+      ]
+     ],
+     "correct": 0
+    }
+   ]
+  },
+  {
+   "title_ur": "اللہ ہر چیز دیکھتا ہے",
+   "title_en": "Allah sees everything",
+   "intro_ur": "لقمان نے بیٹے کے دل میں یہ بات بٹھائی کہ کوئی عمل رائی کے دانے جتنا چھوٹا ہو اور پتھر کے اندر چھپا ہو، اللہ اسے بھی لے آئے گا۔ یہی احساس بچے کو اکیلے میں بھی سچا رکھتا ہے۔",
+   "intro_en": "Luqman taught his son that even a deed as small as a mustard seed, hidden inside a rock, Allah will bring forth. This awareness keeps a child honest even when alone.",
+   "points": [
+    {
+     "ur": "بیٹا! اگر کوئی عمل رائی کے دانے کے برابر ہو، چٹان کے اندر ہو یا آسمانوں یا زمین میں، اللہ اسے لے آئے گا؛ اللہ باریک بین اور خبردار ہے۔",
+     "en": "O my son, if a deed is the weight of a mustard seed, inside a rock or in the heavens or the earth, Allah will bring it forth; Allah is Subtle, Aware.",
+     "ayat": [
+      "31:16"
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "q_ur": "سورۃ لقمان (31:16) میں چھوٹے عمل کو کس چیز سے تشبیہ دی گئی ہے؟",
+     "q_en": "In 31:16, a small deed is compared to what?",
+     "options": [
+      [
+       "رائی کا دانہ",
+       "A mustard seed"
+      ],
+      [
+       "پہاڑ",
+       "A mountain"
+      ],
+      [
+       "دریا",
+       "A river"
+      ],
+      [
+       "ستارہ",
+       "A star"
+      ]
+     ],
+     "correct": 0
+    },
+    {
+     "q_ur": "سورۃ لقمان (31:16) کے مطابق اللہ کیسا ہے؟",
+     "q_en": "According to 31:16, how is Allah described?",
+     "options": [
+      [
+       "باریک بین اور خبردار",
+       "Subtle and Aware"
+      ],
+      [
+       "بے خبر",
+       "Unaware"
+      ],
+      [
+       "دور",
+       "Distant"
+      ],
+      [
+       "تھکا ہوا",
+       "Tired"
+      ]
+     ],
+     "correct": 0
+    }
+   ]
+  },
+  {
+   "title_ur": "نماز، نیکی کا حکم اور صبر",
+   "title_en": "Prayer, enjoining good, and patience",
+   "intro_ur": "لقمان کی نصیحت میں تین کام ایک ساتھ: نماز قائم کرنا، اچھائی کا کہنا اور برائی سے روکنا، اور مصیبت پر صبر۔ غصے پر قابو بھی صبر ہی ہے۔",
+   "intro_en": "Luqman's advice joins three things: establishing prayer, enjoining good and forbidding evil, and patience in hardship. Controlling anger is also patience.",
+   "points": [
+    {
+     "ur": "بیٹا! نماز قائم کر، نیکی کا حکم دے اور برائی سے روک، اور جو مصیبت آئے اس پر صبر کر؛ یہ ہمت کے کام ہیں۔",
+     "en": "O my son, establish prayer, enjoin good and forbid evil, and be patient over what befalls you; these are matters of resolve.",
+     "ayat": [
+      "31:17"
+     ]
+    },
+    {
+     "ur": "طاقتور وہ نہیں جو لوگوں کو پچھاڑ دے، بلکہ وہ ہے جو غصے میں خود پر قابو رکھے۔",
+     "en": "The strong one is not the one who overpowers people, but the one who controls himself when angry.",
+     "hadith": [
+      "bukhari:6114"
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "q_ur": "سورۃ لقمان (31:17) میں کون سے کام بتائے گئے؟",
+     "q_en": "Which actions are mentioned in 31:17?",
+     "options": [
+      [
+       "نماز، نیکی کا حکم، برائی سے روکنا اور صبر",
+       "Prayer, enjoining good, forbidding evil and patience"
+      ],
+      [
+       "کھیل اور آرام",
+       "Play and rest"
+      ],
+      [
+       "صرف تجارت",
+       "Only trade"
+      ],
+      [
+       "صرف سفر",
+       "Only travel"
+      ]
+     ],
+     "correct": 0
+    },
+    {
+     "q_ur": "صحیح بخاری 6114 کے مطابق طاقتور کون ہے؟",
+     "q_en": "According to Sahih al-Bukhari 6114, who is strong?",
+     "options": [
+      [
+       "جو غصے میں خود پر قابو رکھے",
+       "One who controls himself when angry"
+      ],
+      [
+       "جو کشتی جیتے",
+       "One who wins wrestling"
+      ],
+      [
+       "جو امیر ہو",
+       "One who is rich"
+      ],
+      [
+       "جو زور سے بولے",
+       "One who speaks loudly"
+      ]
+     ],
+     "correct": 0
+    }
+   ]
+  },
+  {
+   "title_ur": "عاجزی، چال اور آواز",
+   "title_en": "Humility, the way we walk and the way we speak",
+   "intro_ur": "آخری نصیحتیں اخلاق کی ہیں: لوگوں سے منہ نہ پھیرو، اکڑ کر نہ چلو، چال میں میانہ روی اور آواز دھیمی رکھو۔ اور نبی ﷺ نے فرمایا کہ ذرہ برابر تکبر بھی جنت سے روک دیتا ہے۔",
+   "intro_en": "The last advice is about manners: do not turn your cheek from people, do not walk arrogantly, be moderate in your pace and lower your voice. And the Prophet ﷺ said that even a mustard seed of pride keeps one from Paradise.",
+   "points": [
+    {
+     "ur": "لوگوں سے غرور سے منہ نہ پھیرو اور زمین میں اکڑ کر نہ چلو؛ اللہ کسی اترانے والے شیخی خور کو پسند نہیں کرتا۔",
+     "en": "Do not turn your cheek from people in pride nor walk arrogantly on earth; Allah does not like the self-deluded and boastful.",
+     "ayat": [
+      "31:18"
+     ]
+    },
+    {
+     "ur": "اپنی چال میں میانہ روی رکھو اور آواز نیچی رکھو۔",
+     "en": "Be moderate in your pace and lower your voice.",
+     "ayat": [
+      "31:19"
+     ]
+    },
+    {
+     "ur": "جس کے دل میں رائی برابر تکبر ہو وہ جنت میں نہیں جائے گا؛ اللہ خوبصورت ہے اور خوبصورتی پسند کرتا ہے، تکبر حق کو ٹھکرانا اور لوگوں کو حقیر سمجھنا ہے۔",
+     "en": "Whoever has a mustard seed's weight of pride in his heart will not enter Paradise; Allah is beautiful and loves beauty; pride is rejecting the truth and looking down on people.",
+     "hadith": [
+      "muslim:91"
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "q_ur": "سورۃ لقمان (31:18) کے مطابق اللہ کسے پسند نہیں کرتا؟",
+     "q_en": "According to 31:18, whom does Allah not like?",
+     "options": [
+      [
+       "اترانے والے شیخی خور کو",
+       "The self-deluded and boastful"
+      ],
+      [
+       "عاجز کو",
+       "The humble"
+      ],
+      [
+       "صبر کرنے والے کو",
+       "The patient"
+      ],
+      [
+       "شکر کرنے والے کو",
+       "The grateful"
+      ]
+     ],
+     "correct": 0
+    },
+    {
+     "q_ur": "سورۃ لقمان (31:19) میں آواز کے بارے میں کیا نصیحت ہے؟",
+     "q_en": "What is the advice about the voice in 31:19?",
+     "options": [
+      [
+       "آواز نیچی رکھو",
+       "Lower your voice"
+      ],
+      [
+       "زور سے بولو",
+       "Speak loudly"
+      ],
+      [
+       "کبھی نہ بولو",
+       "Never speak"
+      ],
+      [
+       "چیخو",
+       "Shout"
+      ]
+     ],
+     "correct": 0
+    },
+    {
+     "q_ur": "صحیح مسلم 91 کے مطابق تکبر کیا ہے؟",
+     "q_en": "According to Sahih Muslim 91, what is pride?",
+     "options": [
+      [
+       "حق کو ٹھکرانا اور لوگوں کو حقیر سمجھنا",
+       "Rejecting the truth and looking down on people"
+      ],
+      [
+       "اچھے کپڑے پہننا",
+       "Wearing fine clothes"
+      ],
+      [
+       "صاف رہنا",
+       "Being clean"
+      ],
+      [
+       "خوش رہنا",
+       "Being happy"
+      ]
+     ],
+     "correct": 0
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,99 @@
+{
+ "slug": "surah-hujurat-akhlaq-aur-muashra",
+ "title_ur": "سورۃ الحجرات: اخلاق اور معاشرہ",
+ "title_en": "Surah Al-Hujurat: Character and Society",
+ "description_ur": "سورۃ الحجرات کے معاشرتی آداب: رسول ﷺ کا ادب، خبر کی تحقیق، صلح، مذاق اور برے نام، بدگمانی، جاسوسی اور غیبت، اور تقویٰ کی بنیاد پر عزت۔ سوشل میڈیا کے دور کے لیے قرآن کی رہنمائی، صحیح احادیث کے ساتھ۔",
+ "description_en": "The social manners of Surah Al-Hujurat: respect for the Messenger ﷺ, verifying news, making peace, mockery and nicknames, suspicion, spying and backbiting, and honour based on taqwa. The Quran's guidance for the age of social media, with authentic hadith.",
+ "final_quiz_title_ur": "سورۃ الحجرات: آخری امتحان",
+ "final_quiz_title_en": "Surah Al-Hujurat: Final Test",
+ "lessons": [
+  {
+   "title_ur": "اللہ اور رسول ﷺ کا ادب",
+   "title_en": "Respect for Allah and His Messenger ﷺ",
+   "intro_ur": "سورت کی شروعات ادب سے ہوتی ہے: اللہ اور رسول ﷺ کی بات سے آگے نہ بڑھو، اور آواز نیچی رکھو۔ آج اس کا مطلب ہے: دین کی بات پر اپنی رائے کو آگے نہ رکھنا۔",
+   "intro_en": "The surah opens with respect: do not put yourselves before Allah and His Messenger ﷺ, and lower your voices. Today it means not putting our own opinion before the teachings of the religion.",
+   "points": [
+    {"ur": "اللہ اور اس کے رسول سے آگے نہ بڑھو، اور اللہ سے ڈرو؛ اللہ سنتا جانتا ہے۔", "en": "Do not put yourselves before Allah and His Messenger, and fear Allah; Allah hears and knows.", "ayat": ["49:1"]},
+    {"ur": "نبی ﷺ کے سامنے آواز اونچی نہ کرو؛ جو ادب سے دھیمی آواز رکھتے ہیں ان کے دل اللہ نے تقویٰ کے لیے پرکھ لیے، ان کے لیے مغفرت اور بڑا اجر ہے۔", "en": "Do not raise your voices above the Prophet's ﷺ; those who lower their voices out of respect, Allah has tested their hearts for taqwa; for them is forgiveness and a great reward.", "ayat": ["49:2", "49:3"]}
+   ],
+   "quiz": [
+    {"q_ur": "سورۃ الحجرات (49:1) کا پہلا حکم کیا ہے؟", "q_en": "What is the first command of 49:1?", "options": [["اللہ اور رسول سے آگے نہ بڑھو", "Do not put yourselves before Allah and His Messenger"], ["سفر کرو", "Travel"], ["تجارت کرو", "Trade"], ["خاموش رہو", "Stay silent"]], "correct": 0},
+    {"q_ur": "سورۃ الحجرات (49:3) کے مطابق دھیمی آواز رکھنے والوں کے لیے کیا ہے؟", "q_en": "According to 49:3, what is for those who lower their voices?", "options": [["مغفرت اور بڑا اجر", "Forgiveness and a great reward"], ["کچھ نہیں", "Nothing"], ["سزا", "Punishment"], ["صرف تعریف", "Only praise"]], "correct": 0}
+   ]
+  },
+  {
+   "title_ur": "خبر کی تحقیق: فارورڈ کرنے سے پہلے",
+   "title_en": "Verify the news: before you forward",
+   "intro_ur": "واٹس ایپ اور سوشل میڈیا پر ہر خبر آگے بھیجنے سے پہلے یہ آیت یاد رکھیں: غلط خبر پر عمل کر کے کسی کو نقصان پہنچا دیا تو پچھتانا پڑے گا۔",
+   "intro_en": "Before forwarding any news on WhatsApp or social media, remember this verse: acting on false news can harm people and leave you full of regret.",
+   "points": [
+    {"ur": "اگر کوئی بدکردار کوئی خبر لائے تو خوب تحقیق کر لو، کہیں نادانی میں کسی قوم کو نقصان نہ پہنچا دو اور پھر اپنے کیے پر پچھتاؤ۔", "en": "If a wrongdoer brings you news, verify it, lest you harm a people in ignorance and then regret what you have done.", "ayat": ["49:6"]},
+    {"ur": "جو اللہ اور آخرت پر ایمان رکھتا ہو وہ اچھی بات کہے یا خاموش رہے۔", "en": "Whoever believes in Allah and the Last Day should speak good or keep quiet.", "hadith": ["bukhari:6018"]}
+   ],
+   "quiz": [
+    {"q_ur": "سورۃ الحجرات (49:6) کے مطابق بدکردار کی لائی ہوئی خبر کے ساتھ کیا کریں؟", "q_en": "According to 49:6, what should we do with news brought by a wrongdoer?", "options": [["خوب تحقیق کریں", "Verify it carefully"], ["فوراً آگے بھیجیں", "Forward it at once"], ["سب کو بتائیں", "Tell everyone"], ["یقین کر لیں", "Believe it"]], "correct": 0},
+    {"q_ur": "صحیح بخاری 6018 کے مطابق ایمان والا کیا کرے؟", "q_en": "According to Sahih al-Bukhari 6018, what should a believer do?", "options": [["اچھی بات کہے یا خاموش رہے", "Speak good or keep quiet"], ["جو چاہے کہے", "Say whatever he likes"], ["سب کی باتیں پھیلائے", "Spread everyone's talk"], ["بحث کرے", "Argue"]], "correct": 0}
+   ]
+  },
+  {
+   "title_ur": "مومن بھائی بھائی ہیں: صلح کراؤ",
+   "title_en": "Believers are brothers: make peace",
+   "intro_ur": "جب دو مسلمان یا دو گروہ لڑ پڑیں تو تماشا دیکھنے کی بجائے انصاف کے ساتھ صلح کرانا قرآن کا حکم ہے۔",
+   "intro_en": "When two Muslims or two groups quarrel, the Quran commands us to make peace between them with justice instead of watching the fight.",
+   "points": [
+    {"ur": "اگر مومنوں کے دو گروہ لڑ پڑیں تو ان میں صلح کرا دو، اور انصاف سے کام لو؛ اللہ انصاف کرنے والوں کو پسند کرتا ہے۔", "en": "If two groups of believers fight, make peace between them, and act justly; Allah loves those who are just.", "ayat": ["49:9"]},
+    {"ur": "مومن تو آپس میں بھائی بھائی ہیں، اپنے بھائیوں میں صلح کرا دو اور اللہ سے ڈرو تاکہ تم پر رحم کیا جائے۔", "en": "The believers are but brothers, so make peace between your brothers and fear Allah that you may receive mercy.", "ayat": ["49:10"]},
+    {"ur": "تم میں سے کوئی مومن نہیں جب تک اپنے بھائی کے لیے وہی پسند نہ کرے جو اپنے لیے پسند کرتا ہے۔", "en": "None of you truly believes until he wishes for his brother what he wishes for himself.", "hadith": ["bukhari:13"]}
+   ],
+   "quiz": [
+    {"q_ur": "سورۃ الحجرات (49:10) کے مطابق مومن آپس میں کیا ہیں؟", "q_en": "According to 49:10, what are the believers to one another?", "options": [["بھائی بھائی", "Brothers"], ["حریف", "Rivals"], ["اجنبی", "Strangers"], ["دشمن", "Enemies"]], "correct": 0},
+    {"q_ur": "صحیح بخاری 13 کے مطابق ایمان کی نشانی کیا ہے؟", "q_en": "According to Sahih al-Bukhari 13, what is a sign of faith?", "options": [["بھائی کے لیے وہی پسند کرنا جو اپنے لیے", "Wishing for your brother what you wish for yourself"], ["صرف اپنی فکر", "Caring only for yourself"], ["زیادہ مال", "More wealth"], ["شہرت", "Fame"]], "correct": 0}
+   ]
+  },
+  {
+   "title_ur": "مذاق، طعنے اور برے نام",
+   "title_en": "Mockery, taunts and nicknames",
+   "intro_ur": "کسی کا مذاق اڑانا، طعنہ دینا اور برے ناموں سے پکارنا، چاہے گھر میں ہو یا کمنٹس میں، قرآن اسے صاف منع کرتا ہے۔ ہو سکتا ہے جس کا مذاق اڑایا جا رہا ہے وہی بہتر ہو۔",
+   "intro_en": "Mocking, taunting and calling people by bad names, at home or in comments, the Quran clearly forbids. The one being mocked may well be better.",
+   "points": [
+    {"ur": "کوئی قوم کسی قوم کا مذاق نہ اڑائے، ہو سکتا ہے وہ ان سے بہتر ہوں؛ نہ عورتیں عورتوں کا؛ ایک دوسرے کو طعنہ نہ دو اور نہ برے نام رکھو؛ جو توبہ نہ کریں وہی ظالم ہیں۔", "en": "Let no people mock another, perhaps they are better; nor women other women; do not taunt one another or call each other by bad names; those who do not repent are the wrongdoers.", "ayat": ["49:11"]}
+   ],
+   "quiz": [
+    {"q_ur": "سورۃ الحجرات (49:11) کے مطابق جس کا مذاق اڑایا جائے وہ کیسا ہو سکتا ہے؟", "q_en": "According to 49:11, what may the one who is mocked be?", "options": [["مذاق اڑانے والوں سے بہتر", "Better than those who mock"], ["ہمیشہ برا", "Always worse"], ["کم عقل", "Foolish"], ["کچھ نہیں کہا", "Nothing is said"]], "correct": 0},
+    {"q_ur": "سورۃ الحجرات (49:11) کے مطابق توبہ نہ کرنے والے کون ہیں؟", "q_en": "According to 49:11, who are those who do not repent?", "options": [["ظالم", "The wrongdoers"], ["نیک", "The righteous"], ["عقلمند", "The wise"], ["معصوم", "The innocent"]], "correct": 0}
+   ]
+  },
+  {
+   "title_ur": "بدگمانی، جاسوسی اور غیبت",
+   "title_en": "Suspicion, spying and backbiting",
+   "intro_ur": "قرآن غیبت کو مردہ بھائی کا گوشت کھانے جیسا کہتا ہے۔ نبی ﷺ نے بتایا کہ غیبت سچی بات بھی ہو تو غیبت ہے، اور جھوٹی ہو تو بہتان۔",
+   "intro_en": "The Quran likens backbiting to eating a dead brother's flesh. The Prophet ﷺ explained that backbiting is so even if true, and if false it is slander.",
+   "points": [
+    {"ur": "بہت گمان سے بچو، بعض گمان گناہ ہیں؛ جاسوسی نہ کرو اور غیبت نہ کرو؛ کیا کوئی اپنے مرے ہوئے بھائی کا گوشت کھانا پسند کرے گا؟", "en": "Avoid much suspicion, some suspicion is sin; do not spy and do not backbite; would any of you like to eat the flesh of his dead brother?", "ayat": ["49:12"]},
+    {"ur": "بدگمانی سے بچو، بدگمانی سب سے جھوٹی بات ہے؛ عیب نہ ڈھونڈو، جاسوسی نہ کرو، حسد نہ کرو، اور اللہ کے بندے بھائی بھائی بن جاؤ۔", "en": "Beware of suspicion, for it is the most false of talk; do not look for faults, do not spy, do not envy, and be brothers, O servants of Allah.", "hadith": ["bukhari:6064"]},
+    {"ur": "غیبت یہ ہے کہ اپنے بھائی کا ایسا ذکر کرو جو اسے ناپسند ہو؛ اگر وہ بات اس میں ہے تو غیبت ہے، اور اگر نہیں ہے تو بہتان۔", "en": "Backbiting is mentioning your brother in a way he dislikes; if it is true of him it is backbiting, and if not it is slander.", "hadith": ["muslim:2589"]}
+   ],
+   "quiz": [
+    {"q_ur": "سورۃ الحجرات (49:12) میں غیبت کو کس سے تشبیہ دی گئی ہے؟", "q_en": "In 49:12, backbiting is likened to what?", "options": [["مرے ہوئے بھائی کا گوشت کھانا", "Eating a dead brother's flesh"], ["پانی پینا", "Drinking water"], ["سفر کرنا", "Travelling"], ["سونا", "Sleeping"]], "correct": 0},
+    {"q_ur": "صحیح مسلم 2589 کے مطابق اگر بات سچی ہو تب بھی پیٹھ پیچھے کہنا کیا ہے؟", "q_en": "According to Sahih Muslim 2589, what is it if the thing said behind his back is true?", "options": [["غیبت", "Backbiting"], ["جائز", "Permissible"], ["نصیحت", "Advice"], ["کچھ نہیں", "Nothing"]], "correct": 0},
+    {"q_ur": "صحیح بخاری 6064 کے مطابق بدگمانی کیا ہے؟", "q_en": "According to Sahih al-Bukhari 6064, what is suspicion?", "options": [["سب سے جھوٹی بات", "The most false of talk"], ["عقلمندی", "Wisdom"], ["احتیاط", "Caution"], ["نیکی", "A good deed"]], "correct": 0}
+   ]
+  },
+  {
+   "title_ur": "عزت کی بنیاد: تقویٰ",
+   "title_en": "The basis of honour: taqwa",
+   "intro_ur": "ذات، برادری، رنگ اور قوم پہچان کے لیے ہیں، فخر کے لیے نہیں۔ اللہ کے نزدیک سب سے عزت والا وہ ہے جو سب سے زیادہ پرہیزگار ہے۔ رشتوں میں بھی یہی اصول یاد رکھیں۔",
+   "intro_en": "Caste, clan, colour and nation are for recognition, not pride. The most honoured with Allah is the most God-conscious. Keep this principle in marriage choices too.",
+   "points": [
+    {"ur": "اے لوگو! ہم نے تمہیں ایک مرد اور ایک عورت سے پیدا کیا اور قومیں اور قبیلے بنائے تاکہ پہچانو؛ اللہ کے نزدیک سب سے عزت والا وہ ہے جو سب سے زیادہ پرہیزگار ہے۔", "en": "O people, We created you from a male and a female and made you nations and tribes that you may know one another; the most noble of you with Allah is the most righteous.", "ayat": ["49:13"]},
+    {"ur": "مسلمان مسلمان کا بھائی ہے، نہ اس پر ظلم کرے نہ اسے حقیر سمجھے؛ تقویٰ یہاں ہے (دل کی طرف اشارہ)؛ کسی کے لیے یہی برائی کافی ہے کہ وہ اپنے مسلمان بھائی کو حقیر جانے۔", "en": "A Muslim is the brother of a Muslim; he does not wrong him or look down on him; taqwa is here (pointing to the chest); it is evil enough to look down on one's Muslim brother.", "hadith": ["muslim:2564"]},
+    {"ur": "اصل ایمان: اللہ اور رسول پر ایمان لا کر شک نہ کرنا اور اللہ کی راہ میں مال و جان سے کوشش کرنا؛ یہی سچے ہیں۔", "en": "True faith: believing in Allah and His Messenger without doubt and striving with wealth and self in Allah's way; these are the truthful.", "ayat": ["49:14", "49:15"]}
+   ],
+   "quiz": [
+    {"q_ur": "سورۃ الحجرات (49:13) کے مطابق قومیں اور قبیلے کیوں بنائے گئے؟", "q_en": "According to 49:13, why were nations and tribes made?", "options": [["تاکہ ایک دوسرے کو پہچانو", "That you may know one another"], ["تاکہ فخر کرو", "So you can boast"], ["تاکہ لڑو", "So you can fight"], ["کچھ نہیں کہا", "Nothing is said"]], "correct": 0},
+    {"q_ur": "سورۃ الحجرات (49:13) کے مطابق اللہ کے نزدیک سب سے عزت والا کون ہے؟", "q_en": "According to 49:13, who is most honoured with Allah?", "options": [["جو سب سے زیادہ پرہیزگار ہو", "The most righteous"], ["جو سب سے امیر ہو", "The richest"], ["جو بڑی ذات کا ہو", "The highest caste"], ["جو سب سے مشہور ہو", "The most famous"]], "correct": 0},
+    {"q_ur": "صحیح مسلم 2564 کے مطابق کسی کے لیے کون سی برائی کافی ہے؟", "q_en": "According to Sahih Muslim 2564, what evil is enough for a person?", "options": [["اپنے مسلمان بھائی کو حقیر سمجھنا", "Looking down on his Muslim brother"], ["کم کھانا", "Eating little"], ["کم سونا", "Sleeping little"], ["خاموش رہنا", "Staying silent"]], "correct": 0}
+   ]
+  }
+ ]
+}

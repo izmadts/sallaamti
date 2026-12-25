@@ -1,0 +1,112 @@
+{
+ "slug": "quran-ki-duain",
+ "title_ur": "قرآن کی دعائیں",
+ "title_en": "Duas from the Quran",
+ "description_ur": "قرآن کی وہ دعائیں جو انبیاء اور نیک لوگوں نے مانگیں: دنیا و آخرت کی بھلائی، ہدایت، معافی، علم، والدین اور اولاد، اور مشکل میں اللہ کو پکارنا۔ ہر دعا کا عربی متن، ترجمہ اور حوالہ۔",
+ "description_en": "The duas of the Quran made by prophets and the righteous: good in this world and the next, guidance, forgiveness, knowledge, parents and children, and calling on Allah in hardship. Each dua with Arabic text, translation and reference.",
+ "final_quiz_title_ur": "قرآن کی دعائیں: آخری امتحان",
+ "final_quiz_title_en": "Duas from the Quran: Final Test",
+ "lessons": [
+  {
+   "title_ur": "دعا کیا ہے؟",
+   "title_en": "What is dua?",
+   "intro_ur": "دعا اللہ سے بات کرنا ہے۔ اللہ خود فرماتا ہے: مجھے پکارو، میں قبول کروں گا۔ اور نبی ﷺ نے فرمایا: دعا ہی عبادت ہے۔",
+   "intro_en": "Dua is speaking to Allah. Allah Himself says: call upon Me, I will respond. And the Prophet ﷺ said: dua is worship.",
+   "points": [
+    {"ur": "تمہارے رب نے فرمایا: مجھ سے دعا کرو، میں قبول کروں گا۔", "en": "Your Lord has said: call upon Me, I will respond to you.", "ayat": ["40:60"]},
+    {"ur": "اپنے رب کو عاجزی سے اور چپکے چپکے پکارو۔", "en": "Call upon your Lord humbly and privately.", "ayat": ["7:55"]},
+    {"ur": "اللہ قریب ہے اور پکارنے والے کی دعا قبول کرتا ہے۔", "en": "Allah is near and answers the one who calls upon Him.", "ayat": ["2:186"]},
+    {"ur": "نبی ﷺ نے فرمایا: دعا ہی عبادت ہے۔", "en": "The Prophet ﷺ said: dua is worship itself.", "hadith": ["abudawud:1479"]},
+    {"ur": "دعا قبول ہوتی ہے جب تک بندہ جلدی نہ کرے اور یہ نہ کہے کہ میں نے دعا کی مگر قبول نہیں ہوئی۔", "en": "A dua is answered as long as one is not impatient and does not say: I prayed but was not answered.", "hadith": ["bukhari:6340"]}
+   ],
+   "quiz": [
+    {"q_ur": "سورۃ غافر (40:60) میں اللہ کیا فرماتا ہے؟", "q_en": "What does Allah say in 40:60?", "options": [["مجھ سے دعا کرو، میں قبول کروں گا", "Call upon Me, I will respond"], ["دعا کی ضرورت نہیں", "There is no need for dua"], ["صرف رمضان میں دعا کرو", "Make dua only in Ramadan"], ["کسی واسطے سے دعا کرو", "Make dua only through someone"]], "correct": 0},
+    {"q_ur": "سورۃ الاعراف (7:55) کے مطابق دعا کیسے مانگیں؟", "q_en": "According to 7:55, how should we make dua?", "options": [["عاجزی سے اور چپکے چپکے", "Humbly and privately"], ["غرور سے", "With pride"], ["دکھاوے کے لیے", "To show off"], ["ناراضگی سے", "In anger"]], "correct": 0},
+    {"q_ur": "سنن ابی داؤد 1479 کے مطابق دعا کیا ہے؟", "q_en": "According to Sunan Abi Dawud 1479, what is dua?", "options": [["عبادت", "Worship"], ["صرف رسم", "Only a custom"], ["مجبوری", "A compulsion"], ["کچھ نہیں", "Nothing"]], "correct": 0},
+    {"q_ur": "صحیح بخاری 6340 کے مطابق دعا کب تک قبول ہوتی ہے؟", "q_en": "According to Sahih al-Bukhari 6340, when is a dua answered?", "options": [["جب تک بندہ جلدی نہ کرے", "As long as one is not impatient"], ["صرف ایک بار", "Only once"], ["کبھی نہیں", "Never"], ["صرف جمعہ کو", "Only on Friday"]], "correct": 0}
+   ]
+  },
+  {
+   "title_ur": "دنیا اور آخرت کی بھلائی، اور ہدایت پر قائم رہنا",
+   "title_en": "Good in this world and the next, and staying guided",
+   "intro_ur": "سب سے جامع دعا دنیا اور آخرت دونوں کی بھلائی ہے، اور نبی ﷺ یہی دعا سب سے زیادہ مانگتے تھے۔ ساتھ ہی دل ہدایت پر قائم رہے، اس کی دعا۔",
+   "intro_en": "The most complete dua asks for good in both worlds, and it was the Prophet's most frequent dua. Alongside it, a dua that our hearts stay guided.",
+   "points": [
+    {"ur": "اے ہمارے رب! ہمیں دنیا میں بھی بھلائی دے اور آخرت میں بھی بھلائی دے اور ہمیں آگ کے عذاب سے بچا۔", "en": "Our Lord, give us good in this world and good in the Hereafter, and protect us from the punishment of the Fire.", "ayat": ["2:201"]},
+    {"ur": "نبی ﷺ کی سب سے زیادہ مانگی جانے والی دعا یہی تھی۔", "en": "This was the Prophet's ﷺ most frequent dua.", "hadith": ["bukhari:6389"]},
+    {"ur": "اے ہمارے رب! ہدایت دینے کے بعد ہمارے دلوں کو ٹیڑھا نہ کر، اور اپنی طرف سے رحمت عطا فرما۔", "en": "Our Lord, do not let our hearts deviate after You have guided us, and grant us mercy from Yourself.", "ayat": ["3:8"]},
+    {"ur": "اے ہمارے رب! ہم پر صبر ڈال دے اور ہمارے قدم جما دے۔", "en": "Our Lord, pour upon us patience and make our feet firm.", "ayat": ["2:250"]}
+   ],
+   "quiz": [
+    {"q_ur": "صحیح بخاری 6389 کے مطابق نبی ﷺ کی سب سے زیادہ دعا کون سی تھی؟", "q_en": "According to Sahih al-Bukhari 6389, what was the Prophet's ﷺ most frequent dua?", "options": [["دنیا اور آخرت میں بھلائی، اور آگ سے بچاؤ", "Good in this world and the Hereafter, and protection from the Fire"], ["صرف مال کی دعا", "Only for wealth"], ["لمبی عمر کی دعا", "For a long life"], ["دشمن کی بربادی کی دعا", "For an enemy's ruin"]], "correct": 0},
+    {"q_ur": "سورۃ آل عمران (3:8) میں ہدایت کے بعد کیا مانگا گیا ہے؟", "q_en": "In 3:8, what is asked for after guidance?", "options": [["دل ٹیڑھے نہ ہوں", "That our hearts do not deviate"], ["مزید دولت", "More wealth"], ["شہرت", "Fame"], ["آرام", "Rest"]], "correct": 0},
+    {"q_ur": "سورۃ البقرہ (2:250) کی دعا میں کیا مانگا گیا؟", "q_en": "What is asked in the dua of 2:250?", "options": [["صبر اور ثابت قدمی", "Patience and firm feet"], ["سونا چاندی", "Gold and silver"], ["آسان زندگی بغیر محنت", "An easy life without effort"], ["کچھ نہیں", "Nothing"]], "correct": 0}
+   ]
+  },
+  {
+   "title_ur": "معافی کی دعائیں",
+   "title_en": "Duas for forgiveness",
+   "intro_ur": "غلطی ہر انسان سے ہوتی ہے۔ آدم علیہ السلام سے لے کر صحابہ تک، اللہ کے نیک بندے اپنی غلطی مان کر اللہ سے معافی مانگتے رہے۔",
+   "intro_en": "Every human makes mistakes. From Adam (AS) to the companions, Allah's righteous servants admitted their mistakes and asked Him for forgiveness.",
+   "points": [
+    {"ur": "آدم علیہ السلام اور حوا کی دعا: اے ہمارے رب! ہم نے اپنی جانوں پر ظلم کیا، اگر تو نے نہ بخشا اور رحم نہ کیا تو ہم نقصان اٹھانے والوں میں ہوں گے۔", "en": "The dua of Adam and Hawwa: Our Lord, we have wronged ourselves; if You do not forgive us and have mercy on us, we will be among the losers.", "ayat": ["7:23"]},
+    {"ur": "اے ہمارے رب! ہمارے گناہ اور ہمارے کاموں میں زیادتی معاف فرما اور ہمارے قدم جما دے۔", "en": "Our Lord, forgive our sins and our excesses in our affairs, and make our feet firm.", "ayat": ["3:147"]},
+    {"ur": "اے ہمارے رب! ہمیں اور ہم سے پہلے کے ایمان والے بھائیوں کو بخش دے، اور ہمارے دلوں میں مومنوں کے لیے کینہ نہ رکھ۔", "en": "Our Lord, forgive us and our brothers who preceded us in faith, and put no resentment in our hearts toward the believers.", "ayat": ["59:10"]},
+    {"ur": "اللہ کسی پر اس کی طاقت سے زیادہ بوجھ نہیں ڈالتا؛ اے ہمارے رب! بھول چوک پر ہماری پکڑ نہ کر، ہمیں معاف کر، بخش دے اور ہم پر رحم کر۔", "en": "Allah does not burden a soul beyond its capacity; our Lord, do not take us to account if we forget or err; pardon us, forgive us and have mercy on us.", "ayat": ["2:286"]}
+   ],
+   "quiz": [
+    {"q_ur": "سورۃ الاعراف (7:23) کی دعا کس نے مانگی؟", "q_en": "Who made the dua of 7:23?", "options": [["آدم علیہ السلام اور حوا", "Adam and Hawwa"], ["فرعون", "Pharaoh"], ["قارون", "Qarun"], ["معلوم نہیں", "Unknown"]], "correct": 0},
+    {"q_ur": "سورۃ الحشر (59:10) میں دلوں کے بارے میں کیا مانگا گیا؟", "q_en": "In 59:10, what is asked about our hearts?", "options": [["مومنوں کے لیے کینہ نہ ہو", "No resentment toward the believers"], ["سب سے آگے نکلنا", "To beat everyone"], ["کسی کی پروا نہ ہو", "To care for no one"], ["کچھ نہیں", "Nothing"]], "correct": 0},
+    {"q_ur": "سورۃ البقرہ (2:286) کے مطابق اللہ کسی پر کتنا بوجھ ڈالتا ہے؟", "q_en": "According to 2:286, how much does Allah burden a soul?", "options": [["طاقت سے زیادہ نہیں", "Not beyond its capacity"], ["طاقت سے زیادہ", "Beyond its capacity"], ["کوئی حد نہیں", "Without limit"], ["سب پر برابر", "Equally on all"]], "correct": 0}
+   ]
+  },
+  {
+   "title_ur": "علم، آسانی اور شکر کی دعائیں",
+   "title_en": "Duas for knowledge, ease and gratitude",
+   "intro_ur": "طالب علم ہو، کام کرنے والا ہو یا والدین: قرآن ہمیں علم میں اضافے، کام کی آسانی اور شکر کی دعائیں سکھاتا ہے۔",
+   "intro_en": "Student, worker or parent: the Quran teaches us duas for more knowledge, ease in our tasks and gratitude.",
+   "points": [
+    {"ur": "اے میرے رب! میرے علم میں اضافہ فرما۔", "en": "My Lord, increase me in knowledge.", "ayat": ["20:114"]},
+    {"ur": "موسیٰ علیہ السلام کی دعا: اے میرے رب! میرا سینہ کھول دے، میرا کام آسان کر دے، اور میری زبان کی گرہ کھول دے تاکہ لوگ میری بات سمجھیں۔", "en": "The dua of Musa (AS): My Lord, expand my chest, ease my task, and untie the knot from my tongue so they understand my speech.", "ayat": ["20:25", "20:26", "20:27", "20:28"]},
+    {"ur": "اے میرے رب! مجھے توفیق دے کہ تیری نعمتوں کا شکر کروں جو تو نے مجھ پر اور میرے والدین پر کیں، اور ایسے نیک عمل کروں جو تجھے پسند ہوں، اور میری اولاد کو بھی نیک بنا۔", "en": "My Lord, enable me to be grateful for Your favour on me and my parents, to do righteous deeds that please You, and make my offspring righteous.", "ayat": ["46:15"]}
+   ],
+   "quiz": [
+    {"q_ur": "سورۃ طٰہٰ (20:114) کی دعا کیا ہے؟", "q_en": "What is the dua of 20:114?", "options": [["میرے علم میں اضافہ فرما", "Increase me in knowledge"], ["مجھے امیر کر", "Make me rich"], ["مجھے مشہور کر", "Make me famous"], ["مجھے آرام دے", "Give me rest"]], "correct": 0},
+    {"q_ur": "سورۃ طٰہٰ (20:26) میں موسیٰ علیہ السلام نے کیا مانگا؟", "q_en": "What did Musa (AS) ask for in 20:26?", "options": [["میرا کام آسان کر دے", "Ease my task"], ["فرعون کی بادشاہی", "Pharaoh's kingdom"], ["خزانہ", "Treasure"], ["لمبی عمر", "A long life"]], "correct": 0},
+    {"q_ur": "سورۃ الاحقاف (46:15) کی دعا میں کس کا شکر ادا کرنے کی توفیق مانگی گئی؟", "q_en": "In the dua of 46:15, gratitude for what is asked?", "options": [["اللہ کی نعمتوں کا جو مجھ پر اور میرے والدین پر ہوئیں", "Allah's favour on me and my parents"], ["اپنی محنت کا", "My own effort"], ["دوستوں کا", "Friends"], ["کچھ نہیں", "Nothing"]], "correct": 0}
+   ]
+  },
+  {
+   "title_ur": "والدین اور اولاد کے لیے دعائیں",
+   "title_en": "Duas for parents and children",
+   "intro_ur": "ابراہیم علیہ السلام نے اپنی اولاد کے لیے نماز کی اور اپنے والدین کے لیے مغفرت کی دعا مانگی۔ قرآن ہمیں والدین پر رحمت اور اولاد سے آنکھوں کی ٹھنڈک کی دعا بھی سکھاتا ہے۔",
+   "intro_en": "Ibrahim (AS) asked that his offspring keep up prayer and that his parents be forgiven. The Quran also teaches us to pray for mercy on our parents and for children who are a comfort to the eyes.",
+   "points": [
+    {"ur": "اے میرے رب! مجھے اور میری اولاد کو نماز قائم کرنے والا بنا، اور میری دعا قبول فرما؛ حساب کے دن مجھے، میرے والدین کو اور سب مومنوں کو بخش دے۔", "en": "My Lord, make me and my offspring establish prayer, and accept my dua; forgive me, my parents and the believers on the Day of Reckoning.", "ayat": ["14:40", "14:41"]},
+    {"ur": "اے میرے رب! ان دونوں پر رحم فرما جیسے انہوں نے مجھے بچپن میں پالا۔", "en": "My Lord, have mercy on them both as they raised me when I was small.", "ayat": ["17:24"]},
+    {"ur": "اے ہمارے رب! ہمیں ہماری بیویوں اور اولاد سے آنکھوں کی ٹھنڈک دے اور ہمیں پرہیزگاروں کا امام بنا۔", "en": "Our Lord, grant us from our spouses and offspring comfort to our eyes, and make us leaders of the righteous.", "ayat": ["25:74"]}
+   ],
+   "quiz": [
+    {"q_ur": "سورۃ ابراہیم (14:40) میں ابراہیم علیہ السلام نے اولاد کے لیے کیا مانگا؟", "q_en": "In 14:40, what did Ibrahim (AS) ask for his offspring?", "options": [["کہ وہ نماز قائم کریں", "That they establish prayer"], ["کہ وہ امیر ہوں", "That they become rich"], ["کہ وہ مشہور ہوں", "That they become famous"], ["کچھ نہیں", "Nothing"]], "correct": 0},
+    {"q_ur": "سورۃ بنی اسرائیل (17:24) میں والدین کے لیے کیا دعا ہے؟", "q_en": "What is the dua for parents in 17:24?", "options": [["ان پر رحم فرما جیسے انہوں نے بچپن میں پالا", "Have mercy on them as they raised me when small"], ["انہیں دولت دے", "Give them wealth"], ["انہیں لمبی عمر دے", "Give them a long life"], ["کوئی دعا نہیں", "No dua"]], "correct": 0}
+   ]
+  },
+  {
+   "title_ur": "مشکل میں اللہ کو پکارنا",
+   "title_en": "Calling on Allah in hardship",
+   "intro_ur": "بیماری ہو، پریشانی ہو یا اندھیرا: یونس علیہ السلام اور ایوب علیہ السلام نے سخت مشکل میں اللہ کو پکارا اور اللہ نے سنا۔",
+   "intro_en": "Illness, worry or darkness: Yunus (AS) and Ayyub (AS) called on Allah in great hardship, and Allah answered.",
+   "points": [
+    {"ur": "یونس علیہ السلام نے اندھیروں میں پکارا: تیرے سوا کوئی معبود نہیں، تو پاک ہے، بے شک میں ہی قصوروار تھا۔", "en": "Yunus (AS) called out in the darkness: there is no god but You, glory be to You, indeed I was of the wrongdoers.", "ayat": ["21:87"]},
+    {"ur": "نبی ﷺ نے فرمایا: ذوالنون (یونس) کی یہ دعا جو مسلمان کسی بھی معاملے میں مانگے، اللہ اس کی دعا قبول کرتا ہے۔", "en": "The Prophet ﷺ said: no Muslim makes this dua of Dhun-Nun (Yunus) about any matter except that Allah answers him.", "hadith": ["tirmidhi:3505"]},
+    {"ur": "ایوب علیہ السلام کی دعا: مجھے تکلیف پہنچی ہے اور تو سب رحم کرنے والوں سے بڑھ کر رحم کرنے والا ہے۔", "en": "The dua of Ayyub (AS): adversity has touched me, and You are the Most Merciful of the merciful.", "ayat": ["21:83"]},
+    {"ur": "ڈر کے وقت ایمان والوں نے کہا: ہمیں اللہ کافی ہے اور وہ بہترین کارساز ہے۔", "en": "When frightened, the believers said: Allah is sufficient for us, and He is the best Disposer of affairs.", "ayat": ["3:173"]}
+   ],
+   "quiz": [
+    {"q_ur": "سورۃ الانبیاء (21:87) کی دعا کس نبی کی ہے؟", "q_en": "Whose dua is in 21:87?", "options": [["یونس علیہ السلام (ذوالنون)", "Yunus (Dhun-Nun)"], ["نوح علیہ السلام", "Nuh"], ["سلیمان علیہ السلام", "Sulayman"], ["داؤد علیہ السلام", "Dawud"]], "correct": 0},
+    {"q_ur": "سورۃ الانبیاء (21:83) میں ایوب علیہ السلام نے اللہ کو کس صفت سے پکارا؟", "q_en": "In 21:83, by which attribute did Ayyub (AS) call on Allah?", "options": [["سب سے بڑھ کر رحم کرنے والا", "The Most Merciful of the merciful"], ["سب سے امیر", "The richest"], ["سب سے دور", "The most distant"], ["کوئی نہیں", "None"]], "correct": 0},
+    {"q_ur": "سورۃ آل عمران (3:173) میں ڈر کے وقت ایمان والوں نے کیا کہا؟", "q_en": "In 3:173, what did the believers say when frightened?", "options": [["ہمیں اللہ کافی ہے اور وہ بہترین کارساز ہے", "Allah is sufficient for us and the best Disposer of affairs"], ["ہم بھاگ جاتے ہیں", "We run away"], ["ہم ہار گئے", "We are defeated"], ["کچھ نہیں کہا", "They said nothing"]], "correct": 0}
+   ]
+  }
+ ]
+}
