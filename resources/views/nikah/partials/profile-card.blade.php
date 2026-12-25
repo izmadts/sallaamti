@@ -70,6 +70,25 @@
     </div>
 
     <div class="p-4">
+        {{-- Sallaamti Score (25 Dec 2026): the Quran courses that lift this card --}}
+        @php
+            $qDone = $profile->quran_courses_done ?? [];
+            $qProg = $profile->quran_courses_progress ?? [];
+        @endphp
+        @if ($qDone || $qProg)
+        <div class="relative z-10 mb-3 rounded-xl px-3 py-2 text-xs" style="background:#ecfdf5; border:1px solid #a7f3d0">
+            <div class="font-bold text-emerald-800 mb-1">📖 {{ __('db.Quran courses') }}@if (isset($profile->sallaamti_score)) <span class="font-semibold text-emerald-600">· {{ __('db.Score') }} {{ (int) round($profile->sallaamti_score) }}</span>@endif</div>
+            <div class="flex flex-wrap gap-1">
+                @foreach ($qDone as $t)
+                <span class="bg-emerald-600 text-white px-2 py-0.5 rounded-full">✓ {{ $t }}</span>
+                @endforeach
+                @foreach ($qProg as $c)
+                <span class="bg-white text-emerald-700 border border-emerald-300 px-2 py-0.5 rounded-full">{{ $c['title'] }} {{ $c['percent'] }}%</span>
+                @endforeach
+            </div>
+        </div>
+        @endif
+
         {{-- Match bar --}}
         @if ($profile->match_percentage > 0)
         <div class="mb-3">

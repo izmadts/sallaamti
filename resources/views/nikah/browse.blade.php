@@ -119,11 +119,51 @@
                 </form>
             </details>
 
+            {{-- Sallaamti Score guide (owner, 25 Dec 2026): how the order works and how to rise --}}
+            @if (!empty($scoreGuide))
+            <details class="rounded-2xl p-4 shadow-sm" style="background: linear-gradient(135deg,#ecfdf5,#fffbeb); border:1px solid #a7f3d0" {{ $scoreGuide['score'] < 25 ? 'open' : '' }}>
+                <summary class="cursor-pointer flex items-center justify-between gap-3">
+                    <span class="font-bold text-emerald-900">⭐ {{ __('db.Your Sallaamti Score') }}: {{ (int) round($scoreGuide['score']) }} / {{ $scoreGuide['max'] }}</span>
+                    <span class="text-xs font-semibold text-emerald-700">{{ __('db.How to move up?') }}</span>
+                </summary>
+                <div class="mt-3 space-y-3 text-sm">
+                    <p class="text-gray-700">{{ __('db.Browse shows profiles by Sallaamti Score: match with you, Quran courses, a complete profile and recent activity. Money cannot buy a higher place.') }}</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        @foreach ($scoreGuide['parts'] as $part)
+                        <div class="bg-white rounded-xl p-3 border border-emerald-100">
+                            <div class="text-xs text-gray-500">{{ $part['label'] }}</div>
+                            <div class="font-bold text-emerald-800">{{ $part['points'] }} / {{ $part['max'] }}</div>
+                            <div class="h-1.5 bg-gray-100 rounded-full mt-1"><div class="h-1.5 rounded-full bg-emerald-500" style="width: {{ $part['max'] ? min(100, round($part['points'] / $part['max'] * 100)) : 0 }}%"></div></div>
+                        </div>
+                        @endforeach
+                    </div>
+                    @if ($scoreGuide['next_courses'])
+                    <div>
+                        <div class="font-semibold text-emerald-900 mb-1">📖 {{ __('db.Next Quran course for you') }}</div>
+                        <div class="flex flex-wrap gap-2">
+                            @foreach ($scoreGuide['next_courses'] as $c)
+                            <a href="{{ $c['url'] }}" class="text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow-sm hover:-translate-y-0.5 transition" style="background: var(--teal)">{{ $c['title'] }}@if ($c['percent']) · {{ $c['percent'] }}%@endif · +{{ $c['points'] }}</a>
+                            @endforeach
+                        </div>
+                    </div>
+                    @endif
+                    @if ($scoreGuide['tips'])
+                    <ul class="list-disc ps-5 text-gray-700 space-y-0.5">
+                        @foreach ($scoreGuide['tips'] as $tip)
+                        <li>{{ $tip }}</li>
+                        @endforeach
+                    </ul>
+                    @endif
+                    <p class="text-xs text-gray-500">{{ $scoreGuide['match_note'] }}</p>
+                </div>
+            </details>
+            @endif
+
             {{-- Results --}}
             <div class="flex items-center justify-between">
                 <p class="text-sm font-medium text-gray-600">
                     <span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-white text-xs font-bold me-1" style="background: var(--teal)">{{ $paginated->total() }}</span>
-                    {{ __('db.profiles found, sorted by match %') }}
+                    {{ __('db.profiles found, sorted by Sallaamti Score') }}
                 </p>
             </div>
 
