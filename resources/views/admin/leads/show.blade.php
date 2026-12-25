@@ -57,7 +57,7 @@
                         <form method="POST" action="{{ route('admin.leads.convert', $lead) }}">
                             @csrf
                             <button class="text-sm font-semibold px-3 py-1.5 rounded-lg text-white hover:opacity-90" style="background: #be185d"
-                                onclick="return confirm('Start registering {{ $lead->name }} as a real Sallaamti account? You\'ll continue in the walk-in wizard with their details pre-filled.')">
+                                onclick="return confirm({{ \Illuminate\Support\Js::from('Start registering ' . ($lead->name) . ' as a real Sallaamti account? You\'ll continue in the walk-in wizard with their details pre-filled.') }})">
                                 Convert to Client →
                             </button>
                         </form>

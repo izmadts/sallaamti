@@ -54,9 +54,9 @@
 
         {{-- ===== SIDEBAR ===== --}}
         <aside
-            class="fixed inset-y-0 left-0 z-30 w-64 bg-pink-900 text-white flex flex-col transform transition-transform duration-200 ease-in-out
+            class="fixed inset-y-0 left-0 z-30 w-64 bg-pink-900 text-white flex flex-col transform -translate-x-full transition-transform duration-200 ease-in-out
                    lg:static lg:translate-x-0"
-            :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'">
+            :class="{ '-translate-x-full': !sidebarOpen, 'translate-x-0': sidebarOpen }">
 
             {{-- Logo --}}
             <div class="flex items-center gap-3 px-5 py-5 border-b border-pink-700">

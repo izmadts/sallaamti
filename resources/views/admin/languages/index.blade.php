@@ -42,7 +42,7 @@
 
         @foreach ($languages->filter(fn ($l) => !$l->is_default) as $language)
         <form method="POST" action="{{ route('admin.languages.destroy', $language) }}"
-            onsubmit="return confirm('Delete {{ $language->name }}? Its translations will remain but be unreachable.')" class="hidden"
+            onsubmit="return confirm({{ \Illuminate\Support\Js::from('Delete ' . ($language->name) . '? Its translations will remain but be unreachable.') }})" class="hidden"
             id="delete-language-{{ $language->id }}">
             @csrf @method('DELETE')
         </form>

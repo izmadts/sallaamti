@@ -144,7 +144,7 @@
                             </form>
                             @endif
                             @if ($entry->status === 'approved')
-                            <form method="POST" action="{{ route('admin.commissions.pay', $entry) }}" onsubmit="return confirm('Confirm you have already sent Rs. {{ number_format($entry->commission_amount, 2) }} to {{ $entry->matchmaker->name ?? 'this account' }}?')">
+                            <form method="POST" action="{{ route('admin.commissions.pay', $entry) }}" onsubmit="return confirm({{ \Illuminate\Support\Js::from('Confirm you have already sent Rs. ' . (number_format($entry->commission_amount, 2)) . ' to ' . ($entry->matchmaker->name ?? 'this account') . '?') }})">
                                 @csrf
                                 <button class="text-xs font-semibold px-2.5 py-1 rounded-lg text-white hover:opacity-90" style="background: #b8962e">Mark Paid</button>
                             </form>

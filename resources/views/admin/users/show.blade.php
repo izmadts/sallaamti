@@ -109,7 +109,7 @@
                 <div class="mt-4 pt-4 border-t border-gray-100">
                     <p class="text-xs font-semibold text-amber-700 mb-2">🛡️ Set Password Directly (Super Admin)</p>
                     <form method="POST" action="{{ route('admin.users.set-password', $user) }}" class="space-y-2" id="set-password-form"
-                        onsubmit="return confirm('Set a new password for {{ $user->name }}? Their current password stops working immediately.')">
+                        onsubmit="return confirm({{ \Illuminate\Support\Js::from('Set a new password for ' . ($user->name) . '? Their current password stops working immediately.') }})">
                         @csrf @method('PUT')
                         <div class="flex flex-wrap gap-2 items-end">
                             <div>
@@ -222,7 +222,7 @@
                 <p class="text-sm text-red-600 mb-3">Permanently delete this user and everything tied to their account — profile, posts, enrollments, admissions, certificates, messages, and uploaded files. This cannot be undone.</p>
                 @php $confirmToken = $user->email ?: $user->phone; @endphp
                 <form method="POST" action="{{ route('admin.users.destroy', $user) }}" class="space-y-2"
-                    onsubmit="return confirm('Are you absolutely sure? This permanently deletes ALL data for {{ $user->name }}.')">
+                    onsubmit="return confirm({{ \Illuminate\Support\Js::from('Are you absolutely sure? This permanently deletes ALL data for ' . ($user->name) . '.') }})">
                     @csrf @method('DELETE')
                     <label for="delete-confirm-input" class="block text-xs text-red-700">Type <strong>{{ $confirmToken }}</strong> to confirm</label>
                     <input type="text" id="delete-confirm-input" autocomplete="off" class="border-red-300 rounded-md text-sm w-full sm:w-80">
