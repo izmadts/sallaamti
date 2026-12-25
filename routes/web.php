@@ -586,6 +586,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/leads/close-requests', [\App\Http\Controllers\Admin\LeadCloseRequestController::class, 'index'])->name('leads.close-requests.index');
     Route::post('/leads/close-requests/{closeRequest}/approve', [\App\Http\Controllers\Admin\LeadCloseRequestController::class, 'approve'])->name('leads.close-requests.approve');
     Route::post('/leads/close-requests/{closeRequest}/reject', [\App\Http\Controllers\Admin\LeadCloseRequestController::class, 'reject'])->name('leads.close-requests.reject');
+    Route::get('/leads/counselor-changes', [\App\Http\Controllers\Admin\CounselorChangeRequestController::class, 'index'])->name('leads.counselor-changes.index');
+    Route::post('/leads/counselor-changes/{changeRequest}/approve', [\App\Http\Controllers\Admin\CounselorChangeRequestController::class, 'approve'])->name('leads.counselor-changes.approve');
+    Route::post('/leads/counselor-changes/{changeRequest}/reject', [\App\Http\Controllers\Admin\CounselorChangeRequestController::class, 'reject'])->name('leads.counselor-changes.reject');
     Route::get('/leads/by-counselor', [\App\Http\Controllers\Admin\LeadController::class, 'byCounselorReport'])->name('leads.by-counselor');
     Route::resource('leads', \App\Http\Controllers\Admin\LeadController::class)->except(['edit']);
     Route::post('/leads/bulk-assign', [\App\Http\Controllers\Admin\LeadController::class, 'bulkAssign'])->name('leads.bulk-assign');

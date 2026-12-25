@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Notifications\MatchmakerClientHired;
 use App\Notifications\NewPackagePaymentSubmitted;
 use App\Services\ImageOptimizer;
+use App\Support\CounselorSwitch;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -40,7 +41,12 @@ class NikahHireCounselorController extends Controller
         $profile = $this->myProfile();
         $user = Auth::user();
 
-        $lead = Lead::where('nikah_profile_id', $profile->id)->first();
+        // Same rule as the app (App\Support\CounselorSwitch, 25 Dec 2026).
+        $lead = CounselorSwitch::leadFor($profile);
+
+        if ($lead && ! CounselorSwitch::memberMayChange($lead, $counselor->id)) {
+            CounselorSwitch::requestAndStop($lead, $user, $counselor);
+        }
 
         if ($lead) {
             $lead->update(['assigned_to' => $counselor->id]);
@@ -79,13 +85,17 @@ class NikahHireCounselorController extends Controller
     public function release()
     {
         $profile = $this->myProfile();
-        $lead = Lead::where('nikah_profile_id', $profile->id)->whereNotNull('assigned_to')->first();
+        $lead = CounselorSwitch::assignedLeadFor($profile);
         abort_unless($lead, 409, 'You have not hired a Nikah Counselor.');
         abort_if(
             in_array($lead->package_payment_status, ['submitted', 'confirmed'], true),
             422,
             'You have a package payment in progress with this counselor — contact support to change counselors.'
         );
+
+        if (! CounselorSwitch::memberMayChange($lead, null)) {
+            CounselorSwitch::requestAndStop($lead, Auth::user(), null);
+        }
 
         $counselorName = $lead->assignedTo?->name ?? 'your counselor';
         $lead->update(['assigned_to' => null]);
@@ -98,7 +108,7 @@ class NikahHireCounselorController extends Controller
     public function submitPackage(Request $request)
     {
         $profile = $this->myProfile();
-        $lead = Lead::where('nikah_profile_id', $profile->id)->whereNotNull('assigned_to')->first();
+        $lead = CounselorSwitch::assignedLeadFor($profile);
         abort_unless($lead, 409, 'Hire a Nikah Counselor first.');
         abort_if($lead->package_payment_status === 'submitted', 422, 'A package payment is already awaiting review.');
 

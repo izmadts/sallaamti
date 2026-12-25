@@ -309,6 +309,7 @@
                                 @if ($facts['fee'] === 'today')<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-green-600 text-white">💵 Aaj fee</span>
                                 @elseif ($facts['fee'] === 'week')<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-green-100 text-green-800">💵 Is hafte fee</span>@endif
                             </div>
+                            <x-lead-profile-links :lead="$lead" class="mt-2" />
                         </div>
                     </div>
                     <div class="mt-2 text-sm text-gray-600">
@@ -367,6 +368,7 @@
                                     <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ml-1" style="background:#f3f4f6;color:#6b7280">Profile deleted</span>
                                 @endif
                                 @endif
+                                <x-lead-profile-links :lead="$lead" class="mt-1.5" />
                             </td>
                             {{-- Same 💬 WhatsApp link + copy icon as the Nikah profile pages; stopPropagation keeps a tap on
                                  them from also opening the lead (the whole row is a link). --}}

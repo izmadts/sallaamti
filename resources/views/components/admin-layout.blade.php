@@ -147,6 +147,15 @@
                     <span class="bg-amber-400 text-amber-900 text-xs font-bold px-1.5 py-0.5 rounded-full" title="Counselors waiting for approval to close a lead">{{ $pendingCloseRequests }}</span>
                     @endif
                 </a>
+                @php $pendingCounselorChanges = \App\Support\AdminBadges::count('pendingCounselorChanges', fn () => \App\Models\CounselorChangeRequest::pending()->count()); @endphp
+                <a href="{{ route('admin.leads.counselor-changes.index') }}"
+                    class="flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition
+                          {{ request()->routeIs('admin.leads.counselor-changes*') ? 'bg-teal-700 text-white' : 'text-teal-100 hover:bg-teal-800' }}">
+                    <span class="flex items-center gap-3"><span class="text-base">🔁</span> Counselor Changes</span>
+                    @if ($pendingCounselorChanges > 0)
+                    <span class="bg-amber-400 text-amber-900 text-xs font-bold px-1.5 py-0.5 rounded-full" title="Members waiting for approval to change counselor">{{ $pendingCounselorChanges }}</span>
+                    @endif
+                </a>
                 <a href="{{ route('admin.nikah.profiles') }}"
                     class="flex items-center gap-3 px-3 py-2 rounded-lg transition
                           {{ request()->routeIs('admin.nikah.profiles') ? 'bg-teal-700 text-white' : 'text-teal-100 hover:bg-teal-800' }}">

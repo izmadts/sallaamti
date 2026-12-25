@@ -40,10 +40,21 @@ trait RecordsCommission
         // Owner, 20 Dec 2026: whoever got the client to pay and uploaded the
         // receipt from the NC app (a CSR or a counselor) earns it first. A
         // receipt the member uploaded themselves leaves this null.
+        //
+        // Owner, 25 Dec 2026, which comes before that: "receipt jo bhi upload
+        // kary commision usi NC1 ko hi jana chahy". When the office gave this
+        // member's lead to a counselor, that counselor earns it, whoever
+        // uploaded the receipt (App\Support\CounselorSwitch).
+        $lead = \App\Support\CounselorSwitch::leadFor($profile);
+        $officeId = $lead ? \App\Support\CounselorSwitch::officeCounselorId($lead) : null;
+        $office = $officeId ? User::find($officeId) : null;
+
         $uploader = $profile->paymentSubmittedBy;
-        $matchmaker = ($uploader && MatchmakerStageAccess::stageFor($uploader) !== null)
-            ? $uploader
-            : $profile->createdBy;
+        $matchmaker = match (true) {
+            $office && MatchmakerStageAccess::stageFor($office) !== null => $office,
+            $uploader && MatchmakerStageAccess::stageFor($uploader) !== null => $uploader,
+            default => $profile->createdBy,
+        };
 
         if (! $matchmaker) {
             $referral = MatchmakerReferral::where('referred_user_id', $profile->user_id)->first();

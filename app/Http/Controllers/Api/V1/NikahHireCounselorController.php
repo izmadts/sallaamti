@@ -15,6 +15,7 @@ use App\Notifications\MatchmakerClientHired;
 use App\Notifications\NewLeadMessageReportFiled;
 use App\Notifications\NewPackagePaymentSubmitted;
 use App\Services\ImageOptimizer;
+use App\Support\CounselorSwitch;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -97,7 +98,13 @@ class NikahHireCounselorController extends Controller
         $profile = $this->myProfile($request);
         $user = $request->user();
 
-        $lead = Lead::where('nikah_profile_id', $profile->id)->first();
+        // The office's lead with this phone counts too (no second lead), and
+        // a lead the office gave a counselor moves only with the admin's OK.
+        $lead = CounselorSwitch::leadFor($profile);
+
+        if ($lead && ! CounselorSwitch::memberMayChange($lead, $counselor->id)) {
+            CounselorSwitch::requestAndStop($lead, $user, $counselor);
+        }
 
         if ($lead) {
             $lead->update(['assigned_to' => $counselor->id]);
@@ -129,7 +136,9 @@ class NikahHireCounselorController extends Controller
     public function myLead(Request $request): JsonResponse
     {
         $profile = $this->myProfile($request);
-        $lead = Lead::where('nikah_profile_id', $profile->id)->whereNotNull('assigned_to')->first();
+        // The office lead with the member's phone counts too (25 Dec 2026).
+        $lead = CounselorSwitch::leadFor($profile);
+        $lead = $lead && $lead->assigned_to ? $lead : null;
 
         return response()->json(['lead' => $lead ? $this->leadPayload($lead) : null]);
     }
@@ -143,13 +152,17 @@ class NikahHireCounselorController extends Controller
     public function release(Request $request): JsonResponse
     {
         $profile = $this->myProfile($request);
-        $lead = Lead::where('nikah_profile_id', $profile->id)->whereNotNull('assigned_to')->first();
+        $lead = CounselorSwitch::assignedLeadFor($profile);
         abort_unless($lead, 409, 'You have not hired a Nikah Counselor.');
         abort_if(
             in_array($lead->package_payment_status, ['submitted', 'confirmed'], true),
             422,
             'You have a package payment in progress with this counselor — contact support to change counselors.'
         );
+
+        if (! CounselorSwitch::memberMayChange($lead, null)) {
+            CounselorSwitch::requestAndStop($lead, $request->user(), null);
+        }
 
         $counselorName = $lead->assignedTo?->name ?? 'your counselor';
         $lead->update(['assigned_to' => null]);
@@ -173,6 +186,8 @@ class NikahHireCounselorController extends Controller
             'nikah_package_id' => $lead->nikah_package_id,
             'package_payment_status' => $lead->package_payment_status,
             'package_payment_rejection_reason' => $lead->package_payment_rejection_reason,
+            // Dec 2026, extra key: a counselor change waiting for the admin, else null.
+            'counselor_change_request' => CounselorSwitch::pendingFor($lead)?->load('toCounselor')->apiPayload(),
             // The is_read column was already written on every send
             // (messages()/sendMessage()) but never surfaced anywhere —
             // this is the first consumer, for an unread badge on the
@@ -214,7 +229,7 @@ class NikahHireCounselorController extends Controller
     public function submitPackage(Request $request): JsonResponse
     {
         $profile = $this->myProfile($request);
-        $lead = Lead::where('nikah_profile_id', $profile->id)->whereNotNull('assigned_to')->first();
+        $lead = CounselorSwitch::assignedLeadFor($profile);
         abort_unless($lead, 409, 'Hire a Nikah Counselor first.');
         abort_if($lead->package_payment_status === 'submitted', 422, 'A package payment is already awaiting review.');
 

@@ -437,8 +437,43 @@ class Lead extends Model
         })->get();
     }
 
+    // Owner, 25 Dec 2026 ("Duplicate lead na bane"): when a member registers a
+    // profile with the phone of an office lead, that lead is joined to the
+    // profile, so the app's counselor flow and the commission find the
+    // office's lead instead of making a second one. The oldest open lead
+    // wins, one that a counselor already holds first.
+    public static function linkProfile(NikahProfile $profile): ?self
+    {
+        $linked = self::where('nikah_profile_id', $profile->id)->orderBy('id')->first();
+        if ($linked) {
+            return $linked;
+        }
+
+        $key = self::phoneKey($profile->user?->phone);
+        if (! $key) {
+            return null;
+        }
+
+        $lead = self::whereNull('nikah_profile_id')
+            ->where('interest', 'nikah')
+            ->where('phone', 'like', '%' . $key)
+            ->whereNotIn('status', \App\Support\LeadGuard::CLOSING_STATUSES)
+            ->orderByRaw('assigned_to IS NULL')
+            ->orderBy('id')
+            ->first();
+        if (! $lead) {
+            return null;
+        }
+
+        $lead->forceFill(['nikah_profile_id' => $profile->id])->saveQuietly();
+        MatchmakingTimelineEvent::log($lead, $profile, 'profile_linked', 'Joined to ' . ($profile->user?->name ?? 'the member') . "'s Nikah profile (same phone number).");
+
+        return $lead;
+    }
+
     public static function syncForProfile(NikahProfile $profile): void
     {
+        self::linkProfile($profile);
         $status = self::statusFromProfile($profile, true);
         foreach (self::forProfile($profile) as $lead) {
             $lead->applyAutoStatus($status);
