@@ -806,30 +806,33 @@
                 </div>
 
                 <button @click="prev()"
-                    class="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-0 sm:-translate-x-2 w-10 h-10 rounded-full flex items-center justify-center text-white transition-all duration-200 border border-white/20 hover:border-white/50 hover:bg-white/10 focus:outline-none z-20">
+                    class="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-0 sm:-translate-x-2 w-11 h-11 rounded-full flex items-center justify-center text-white transition-all duration-200 border border-white/20 hover:border-white/50 hover:bg-white/10 focus:outline-none z-20">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                     </svg>
                 </button>
 
                 <button @click="next()"
-                    class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-0 sm:translate-x-2 w-10 h-10 rounded-full flex items-center justify-center text-white transition-all duration-200 border border-white/20 hover:border-white/50 hover:bg-white/10 focus:outline-none z-20">
+                    class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-0 sm:translate-x-2 w-11 h-11 rounded-full flex items-center justify-center text-white transition-all duration-200 border border-white/20 hover:border-white/50 hover:bg-white/10 focus:outline-none z-20">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                     </svg>
                 </button>
 
                 <div class="mt-10 flex flex-col items-center gap-3">
-                    <div class="flex items-center gap-2">
+                    <div class="flex items-center">
                         @foreach ($testimonials as $i => $t)
+                        {{-- The dot stays small; the button around it is a 44px tap target. --}}
                         <button
                             @click="goTo({{ $i }})"
-                            :class="active === {{ $i }}
-                            ? 'w-7 opacity-100 scale-100'
-                            : 'w-2 opacity-30 hover:opacity-60 scale-75'"
-                            class="h-2 rounded-full transition-all duration-400 focus:outline-none"
-                            style="background: #b8962e"
+                            class="h-11 min-w-[2.75rem] px-1 flex items-center justify-center focus:outline-none"
                             :aria-label="`Go to testimonial {{ $i + 1 }}`">
+                            <span
+                                :class="active === {{ $i }}
+                                ? 'w-7 opacity-100 scale-100'
+                                : 'w-2 opacity-30 hover:opacity-60 scale-75'"
+                                class="block h-2 rounded-full transition-all duration-400"
+                                style="background: #b8962e"></span>
                         </button>
                         @endforeach
                     </div>
@@ -1029,9 +1032,10 @@
         }
 
         /* Social Buttons */
+        /* 44px: the smallest comfortable tap target on a phone */
         .social-btn {
-            width: 40px;
-            height: 40px;
+            width: 44px;
+            height: 44px;
             border-radius: 10px;
             display: inline-flex;
             align-items: center;
@@ -1049,8 +1053,8 @@
         }
 
         .social-btn-sm {
-            width: 30px;
-            height: 30px;
+            width: 44px;
+            height: 44px;
             border-radius: 8px;
             display: inline-flex;
             align-items: center;
@@ -1106,10 +1110,6 @@
                 min-height: 250px !important;
             }
 
-            .social-btn {
-                width: 35px;
-                height: 35px;
-            }
         }
     </style>
 
