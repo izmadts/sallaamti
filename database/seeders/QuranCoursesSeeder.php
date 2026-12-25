@@ -40,6 +40,7 @@ class QuranCoursesSeeder extends Seeder
         // last ten surahs recited in Salah.
         'namaz-ki-suraton-ka-tarjuma' => ['category' => 'Quran Tarjuma'],
         'ramazan-aur-roza-quran-ki-roshni-mein' => ['category' => 'Ibadat'],
+        'quran-mein-nikah-aur-khandan' => ['category' => 'Nikah & Family'],
     ];
 
     public function run(): void

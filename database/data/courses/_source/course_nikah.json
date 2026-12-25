@@ -1,0 +1,105 @@
+{
+ "slug": "quran-mein-nikah-aur-khandan",
+ "title_ur": "قرآن میں نکاح اور خاندان",
+ "title_en": "Nikah and Family in the Quran",
+ "description_ur": "نکاح اللہ کی نشانی اور نبی ﷺ کی سنت، رشتہ کیسے چنیں، مہر اور دعا، میاں بیوی کا حسن سلوک، والدین اور اولاد کے حقوق، اور اختلاف میں صلح: قرآن کی آیات اور صحیح احادیث سے۔ طلاق، خلع اور عدت کے مسائل کے لیے اپنے عالم سے پوچھیں۔",
+ "description_en": "Nikah as a sign of Allah and the Sunnah of the Prophet ﷺ, choosing a spouse, mahr and dua, kindness between husband and wife, the rights of parents and children, and reconciliation in disputes: from Quran verses and authentic hadith. For talaq, khula and iddah, ask your scholar.",
+ "final_quiz_title_ur": "قرآن میں نکاح اور خاندان: آخری امتحان",
+ "final_quiz_title_en": "Nikah and Family in the Quran: Final Test",
+ "lessons": [
+  {
+   "title_ur": "نکاح: اللہ کی نشانی اور سنت",
+   "title_en": "Nikah: a sign of Allah and a Sunnah",
+   "intro_ur": "قرآن نکاح کو اللہ کی نشانی کہتا ہے: سکون، محبت اور رحمت۔ اور نبی ﷺ نے نکاح کو اپنی سنت فرمایا۔",
+   "intro_en": "The Quran calls marriage a sign of Allah: tranquillity, love and mercy. And the Prophet ﷺ called marriage his Sunnah.",
+   "points": [
+    {"ur": "اللہ کی نشانیوں میں سے ہے کہ اس نے تمہارے لیے تمہاری ہی جنس سے جوڑے بنائے تاکہ ان سے سکون پاؤ، اور تمہارے درمیان محبت اور رحمت رکھ دی۔", "en": "Among His signs is that He created for you spouses from among yourselves to find tranquillity in them, and placed between you affection and mercy.", "ayat": ["30:21"]},
+    {"ur": "سب انسان ایک جان سے پیدا ہوئے اور اسی سے اس کا جوڑا بنایا؛ اللہ سے ڈرو اور رشتوں کا خیال رکھو۔", "en": "All people were created from one soul and from it its mate; fear Allah and honour the ties of kinship.", "ayat": ["4:1"]},
+    {"ur": "نبی ﷺ نے فرمایا: میں روزہ بھی رکھتا ہوں اور چھوڑتا بھی ہوں، سوتا بھی ہوں اور نکاح بھی کرتا ہوں؛ جو میری سنت سے منہ موڑے وہ مجھ سے نہیں۔", "en": "The Prophet ﷺ said: I fast and break my fast, I sleep and I marry women; whoever turns away from my Sunnah is not from me.", "hadith": ["bukhari:5063"]}
+   ],
+   "quiz": [
+    {"q_ur": "سورۃ الروم (30:21) کے مطابق اللہ نے میاں بیوی کے درمیان کیا رکھا؟", "q_en": "According to 30:21, what did Allah place between spouses?", "options": [["محبت اور رحمت", "Affection and mercy"], ["مقابلہ", "Competition"], ["دوری", "Distance"], ["کچھ نہیں", "Nothing"]], "correct": 0},
+    {"q_ur": "سورۃ النساء (4:1) کے مطابق سب انسان کہاں سے پیدا ہوئے؟", "q_en": "According to 4:1, from what were all people created?", "options": [["ایک جان سے", "From one soul"], ["الگ الگ قوموں سے", "From separate nations"], ["پانی اور آگ سے", "From water and fire"], ["معلوم نہیں", "Unknown"]], "correct": 0},
+    {"q_ur": "صحیح بخاری 5063 کے مطابق نکاح کے بارے میں نبی ﷺ نے کیا فرمایا؟", "q_en": "According to Sahih al-Bukhari 5063, what did the Prophet ﷺ say about marriage?", "options": [["نکاح میری سنت ہے، جو منہ موڑے وہ مجھ سے نہیں", "It is my Sunnah; whoever turns away is not from me"], ["نکاح نہ کرنا بہتر ہے", "Not marrying is better"], ["نکاح صرف امیروں کے لیے ہے", "Marriage is only for the rich"], ["کچھ نہیں فرمایا", "He said nothing"]], "correct": 0}
+   ]
+  },
+  {
+   "title_ur": "رشتہ کیسے چنیں؟",
+   "title_en": "How to choose a spouse",
+   "intro_ur": "رشتے میں سب سے پہلے دین اور ایمان دیکھیں۔ مال، خاندان اور خوبصورتی بعد کی باتیں ہیں۔ اور جو اکیلے ہیں ان کے نکاح میں مدد کرنا قرآن کا حکم ہے۔",
+   "intro_en": "In choosing a spouse look first at faith and religion; wealth, family and beauty come after. And helping single people marry is a command of the Quran.",
+   "points": [
+    {"ur": "مومن (عورت یا مرد) مشرک سے بہتر ہے، چاہے وہ تمہیں کتنا ہی اچھا لگے۔", "en": "A believer (woman or man) is better than a polytheist, however much the latter may please you.", "ayat": ["2:221"]},
+    {"ur": "اپنے میں سے بے نکاح لوگوں کے نکاح کرو؛ اگر وہ غریب ہوں تو اللہ اپنے فضل سے غنی کر دے گا۔", "en": "Marry off the unmarried among you; if they are poor, Allah will enrich them from His bounty.", "ayat": ["24:32"]},
+    {"ur": "عورت سے چار چیزوں کی وجہ سے نکاح کیا جاتا ہے: مال، خاندان، خوبصورتی اور دین؛ دین والی کو چنو۔", "en": "A woman is married for four things: her wealth, her family, her beauty and her religion; choose the religious one.", "hadith": ["bukhari:5090"]}
+   ],
+   "quiz": [
+    {"q_ur": "صحیح بخاری 5090 کے مطابق رشتے میں کس چیز کو ترجیح دیں؟", "q_en": "According to Sahih al-Bukhari 5090, what should be preferred in choosing a spouse?", "options": [["دین", "Religion"], ["مال", "Wealth"], ["خوبصورتی", "Beauty"], ["خاندان کی شہرت", "Family fame"]], "correct": 0},
+    {"q_ur": "سورۃ النور (24:32) کے مطابق اگر بے نکاح لوگ غریب ہوں تو کیا ہوگا؟", "q_en": "According to 24:32, what if the unmarried are poor?", "options": [["اللہ اپنے فضل سے انہیں غنی کر دے گا", "Allah will enrich them from His bounty"], ["نکاح نہ کرو", "Do not marry them"], ["پہلے امیر ہوں", "They must get rich first"], ["کچھ نہیں کہا", "Nothing is said"]], "correct": 0},
+    {"q_ur": "سورۃ البقرہ (2:221) کے مطابق نکاح میں کون بہتر ہے؟", "q_en": "According to 2:221, who is better in marriage?", "options": [["مومن، چاہے دوسرا زیادہ اچھا لگے", "A believer, even if the other pleases you more"], ["جو زیادہ امیر ہو", "The richer one"], ["جو زیادہ خوبصورت ہو", "The more beautiful one"], ["کوئی فرق نہیں", "No difference"]], "correct": 0}
+   ]
+  },
+  {
+   "title_ur": "مہر اور نیک خاندان کی دعا",
+   "title_en": "Mahr and the dua for a righteous family",
+   "intro_ur": "مہر عورت کا حق ہے جو خوش دلی سے دیا جائے۔ اور قرآن ہمیں نیک بیوی بچوں کی دعا سکھاتا ہے۔",
+   "intro_en": "Mahr is the woman's right, to be given willingly. And the Quran teaches us a dua for a righteous spouse and children.",
+   "points": [
+    {"ur": "عورتوں کو ان کے مہر خوشی سے دو؛ ہاں اگر وہ اپنی خوشی سے کچھ چھوڑ دیں تو وہ تمہارے لیے جائز ہے۔", "en": "Give women their mahr willingly; but if they give up some of it of their own accord, it is lawful for you.", "ayat": ["4:4"]},
+    {"ur": "دعا: اے ہمارے رب! ہمیں ہماری بیویوں اور اولاد سے آنکھوں کی ٹھنڈک عطا فرما اور ہمیں پرہیزگاروں کا امام بنا۔", "en": "Dua: Our Lord, grant us from our spouses and offspring comfort to our eyes and make us leaders of the righteous.", "ayat": ["25:74"]}
+   ],
+   "quiz": [
+    {"q_ur": "سورۃ النساء (4:4) کے مطابق مہر کیسے دیا جائے؟", "q_en": "According to 4:4, how should mahr be given?", "options": [["خوشی سے", "Willingly"], ["مجبوری میں", "Grudgingly"], ["کبھی نہیں", "Never"], ["صرف طلاق پر", "Only at divorce"]], "correct": 0},
+    {"q_ur": "سورۃ الفرقان (25:74) کی دعا میں بیوی بچوں سے کیا مانگا گیا ہے؟", "q_en": "In the dua of 25:74, what is asked from spouses and children?", "options": [["آنکھوں کی ٹھنڈک", "Comfort to our eyes"], ["دولت", "Wealth"], ["شہرت", "Fame"], ["زیادہ گھر", "More houses"]], "correct": 0}
+   ]
+  },
+  {
+   "title_ur": "میاں بیوی: لباس، حسن سلوک اور بھلائی",
+   "title_en": "Husband and wife: garments, kindness and goodness",
+   "intro_ur": "قرآن میاں بیوی کو ایک دوسرے کا لباس کہتا ہے اور اچھے سلوک کا حکم دیتا ہے۔ نبی ﷺ نے فرمایا: تم میں بہتر وہ ہے جو اپنے گھر والوں کے لیے بہتر ہو۔",
+   "intro_en": "The Quran calls spouses garments for each other and commands kind treatment. The Prophet ﷺ said: the best of you is the best to his family.",
+   "points": [
+    {"ur": "وہ تمہارا لباس ہیں اور تم ان کا لباس ہو۔", "en": "They are a garment for you and you are a garment for them.", "ayat": ["2:187"]},
+    {"ur": "ان کے ساتھ اچھی طرح رہو سہو؛ اگر کوئی بات ناپسند ہو تو ہو سکتا ہے اللہ نے اسی میں بہت بھلائی رکھی ہو۔", "en": "Live with them in kindness; if you dislike something about them, perhaps Allah has placed much good in it.", "ayat": ["4:19"]},
+    {"ur": "تم میں سب سے بہتر وہ ہے جو اپنے گھر والوں کے لیے بہتر ہو، اور میں اپنے گھر والوں کے لیے تم سب سے بہتر ہوں۔", "en": "The best of you is the best to his wives, and I am the best of you to my wives.", "hadith": ["tirmidhi:3895"]}
+   ],
+   "quiz": [
+    {"q_ur": "سورۃ البقرہ (2:187) میں میاں بیوی کو ایک دوسرے کا کیا کہا گیا ہے؟", "q_en": "What does 2:187 call spouses for each other?", "options": [["لباس", "A garment"], ["مقابل", "Rivals"], ["مہمان", "Guests"], ["اجنبی", "Strangers"]], "correct": 0},
+    {"q_ur": "سورۃ النساء (4:19) میں عورتوں کے ساتھ کیسے رہنے کا حکم ہے؟", "q_en": "How does 4:19 command living with women?", "options": [["اچھی طرح (حسن سلوک سے)", "In kindness"], ["سختی سے", "Harshly"], ["دور رہ کر", "At a distance"], ["کوئی حکم نہیں", "No command"]], "correct": 0},
+    {"q_ur": "جامع ترمذی 3895 کے مطابق تم میں سب سے بہتر کون ہے؟", "q_en": "According to Jami' at-Tirmidhi 3895, who is the best of you?", "options": [["جو اپنے گھر والوں کے لیے بہتر ہو", "The best to his family"], ["جو سب سے امیر ہو", "The richest"], ["جو سب سے طاقتور ہو", "The strongest"], ["جو سب سے مشہور ہو", "The most famous"]], "correct": 0}
+   ]
+  },
+  {
+   "title_ur": "والدین اور اولاد",
+   "title_en": "Parents and children",
+   "intro_ur": "اللہ کی عبادت کے فوراً بعد قرآن والدین سے بھلائی کا حکم دیتا ہے۔ اور ہر شخص اپنے گھر والوں کا نگہبان ہے۔",
+   "intro_en": "Right after the worship of Allah, the Quran commands kindness to parents. And everyone is a guardian responsible for his family.",
+   "points": [
+    {"ur": "اللہ کے سوا کسی کی عبادت نہ کرو اور ماں باپ سے بھلائی کرو؛ بڑھاپے میں انہیں اُف تک نہ کہو، ادب سے بات کرو اور ان کے لیے رحمت کی دعا کرو۔", "en": "Worship none but Allah and be good to parents; in their old age do not say 'uff' to them, speak to them with respect, and pray for mercy for them.", "ayat": ["17:23", "17:24"]},
+    {"ur": "ماں نے تکلیف پر تکلیف اٹھا کر پیٹ میں رکھا؛ اللہ کا اور ماں باپ کا شکر کرو۔", "en": "His mother carried him in weakness upon weakness; be grateful to Allah and to your parents.", "ayat": ["31:14"]},
+    {"ur": "سب سے زیادہ حسن سلوک کی حقدار ماں ہے، پھر ماں، پھر ماں، پھر باپ۔", "en": "The one most deserving of good companionship is your mother, then your mother, then your mother, then your father.", "hadith": ["bukhari:5971"]},
+    {"ur": "اپنے آپ کو اور اپنے گھر والوں کو آگ سے بچاؤ؛ تم میں سے ہر ایک نگہبان ہے اور مرد اپنے گھر والوں کا ذمہ دار ہے۔", "en": "Protect yourselves and your families from the Fire; each of you is a guardian, and a man is responsible for his family.", "ayat": ["66:6"], "hadith": ["bukhari:893"]}
+   ],
+   "quiz": [
+    {"q_ur": "سورۃ بنی اسرائیل (17:23) کے مطابق بوڑھے والدین کو کیا نہ کہیں؟", "q_en": "According to 17:23, what must not be said to elderly parents?", "options": [["اُف تک نہیں", "Not even 'uff'"], ["سلام", "Salam"], ["شکریہ", "Thank you"], ["دعا", "A prayer"]], "correct": 0},
+    {"q_ur": "صحیح بخاری 5971 کے مطابق حسن سلوک کی سب سے زیادہ حقدار کون ہے؟", "q_en": "According to Sahih al-Bukhari 5971, who most deserves good companionship?", "options": [["ماں (تین بار)، پھر باپ", "Mother (three times), then father"], ["دوست", "Friends"], ["پڑوسی", "Neighbours"], ["بھائی", "Brothers"]], "correct": 0},
+    {"q_ur": "سورۃ التحریم (66:6) میں کیا حکم ہے؟", "q_en": "What does 66:6 command?", "options": [["اپنے آپ کو اور گھر والوں کو آگ سے بچاؤ", "Protect yourselves and your families from the Fire"], ["صرف اپنی فکر کرو", "Care only for yourself"], ["گھر چھوڑ دو", "Leave your home"], ["کچھ نہیں", "Nothing"]], "correct": 0}
+   ]
+  },
+  {
+   "title_ur": "اختلاف میں صلح",
+   "title_en": "Reconciliation in disagreement",
+   "intro_ur": "ہر گھر میں اختلاف ہو سکتا ہے۔ قرآن طلاق سے پہلے صلح کا راستہ دکھاتا ہے: دونوں خاندانوں سے ایک ایک منصف۔ طلاق، خلع اور عدت کے مسائل اپنے عالم سے پوچھیں۔",
+   "intro_en": "Disagreements can happen in any home. Before separation the Quran shows the way of reconciliation: one arbiter from each family. Ask your scholar about talaq, khula and iddah.",
+   "points": [
+    {"ur": "اگر میاں بیوی میں ان بن کا ڈر ہو تو ایک منصف مرد کے خاندان سے اور ایک عورت کے خاندان سے مقرر کرو؛ اگر وہ صلح چاہیں گے تو اللہ موافقت پیدا کر دے گا۔", "en": "If you fear a breach between them, appoint an arbiter from his family and one from hers; if they want reconciliation, Allah will bring harmony.", "ayat": ["4:35"]},
+    {"ur": "اگر عورت کو شوہر کی بے رخی کا ڈر ہو تو دونوں آپس میں صلح کر لیں؛ صلح بہتر ہے۔", "en": "If a wife fears her husband's aversion, there is no blame on them to reconcile; reconciliation is best.", "ayat": ["4:128"]},
+    {"ur": "اپنے گھر میں صلح کی کوشش کریں؛ ضرورت ہو تو کسی بااعتماد عالم یا خاندانی مشیر (جیسے سلامتی فیملی سپورٹ) سے رازداری کے ساتھ مشورہ کریں۔", "en": "Work for peace at home; when needed, seek confidential advice from a trusted scholar or family counsellor (such as Sallaamti Family Support).", "ayat": ["4:35"]}
+   ],
+   "quiz": [
+    {"q_ur": "سورۃ النساء (4:35) کے مطابق میاں بیوی کے اختلاف میں کیا کیا جائے؟", "q_en": "According to 4:35, what should be done when spouses disagree?", "options": [["دونوں خاندانوں سے ایک ایک منصف", "One arbiter from each family"], ["فوراً جدائی", "Separate at once"], ["خاموش رہنا", "Stay silent"], ["عدالت پہلے", "Court first"]], "correct": 0},
+    {"q_ur": "سورۃ النساء (4:128) کے مطابق کیا بہتر ہے؟", "q_en": "According to 4:128, what is best?", "options": [["صلح", "Reconciliation"], ["ضد", "Stubbornness"], ["جھگڑا", "Quarrelling"], ["جدائی", "Separation"]], "correct": 0}
+   ]
+  }
+ ]
+}

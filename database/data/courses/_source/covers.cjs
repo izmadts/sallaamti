@@ -31,6 +31,9 @@ const covers = [
   { slug: 'ramazan-aur-roza-quran-ki-roshni-mein', bg1: '#1a0b2e', bg2: '#4c1d95', accent: '#fcd34d',
     en: 'RAMADAN &\nFASTING', enSub: 'In the light of the Quran and Sahih al-Bukhari',
     ur: 'رمضان اور روزہ', urSub: 'قرآن کی روشنی میں', lessons: 6, icon: 'crescent' },
+  { slug: 'quran-mein-nikah-aur-khandan', bg1: '#3b0a1e', bg2: '#9d174d', accent: '#fde68a',
+    en: 'NIKAH &\nFAMILY', enSub: 'Marriage, parents and children in the Quran',
+    ur: 'نکاح اور خاندان', urSub: 'قرآن کی روشنی میں', lessons: 6, icon: 'home' },
 ];
 
 const pattern = (c) => `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" style="position:absolute;inset:0;opacity:.10">
@@ -40,6 +43,7 @@ const pattern = (c) => `<svg xmlns="http://www.w3.org/2000/svg" width="1200" hei
 <rect width="1200" height="675" fill="url(#p)"/></svg>`;
 
 const icons = {
+  home: (c) => `<svg width="230" height="230" viewBox="0 0 100 100"><g fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M14 48 L50 18 L86 48"/><path d="M24 42 V84 H76 V42"/><path d="M50 74 C40 66 36 61 36 55 C36 50 40 47 44 47 C47 47 49 49 50 51 C51 49 53 47 56 47 C60 47 64 50 64 55 C64 61 60 66 50 74 Z" fill="${c}"/></g></svg>`,
   crescent: (c) => `<svg width="230" height="230" viewBox="0 0 100 100"><g fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round"><path d="M62 14 A36 36 0 1 0 86 66 A28 28 0 1 1 62 14 Z"/><path d="M74 30 l2.5 6 6 .5 -4.6 4 1.5 6 -5.4 -3.2 -5.4 3.2 1.5 -6 -4.6 -4 6 -.5 Z" fill="${c}"/></g></svg>`,
   mihrab: (c) => `<svg width="230" height="230" viewBox="0 0 100 100"><g fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round"><path d="M22 88 V44 C22 26 36 14 50 8 C64 14 78 26 78 44 V88 Z"/><path d="M34 88 V50 C34 40 42 32 50 28 C58 32 66 40 66 50 V88"/><path d="M14 88 H86"/><circle cx="50" cy="18" r="2.4" fill="${c}"/><path d="M40 70 h20 M40 78 h20" stroke-width="1.6" opacity=".7"/></g></svg>`,
   star: (c) => `<svg width="230" height="230" viewBox="0 0 100 100"><g fill="none" stroke="${c}" stroke-width="2.4"><rect x="20" y="20" width="60" height="60"/><rect x="20" y="20" width="60" height="60" transform="rotate(45 50 50)"/><circle cx="50" cy="50" r="16"/><circle cx="50" cy="50" r="4" fill="${c}"/></g></svg>`,
