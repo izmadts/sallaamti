@@ -6,7 +6,7 @@
             <span class="section-eyebrow" style="color: rgba(255,255,255,0.7)">{{ __('db.The People Behind Sallaamti') }}</span>
             <h1 class="text-4xl md:text-5xl font-extrabold text-white mt-2 mb-3">{{ __('db.Our Team') }}</h1>
             <p class="text-white/70 text-lg max-w-xl mx-auto">
-                {{ __('db.Dedicated volunteers, qualified teachers and passionate individuals serving the Muslim Ummah.') }}
+                {{ __('db.Volunteers, teachers and other good people who give their time to serve the Ummah.') }}
             </p>
             <nav class="flex justify-center gap-2 mt-6 text-sm text-white/50">
                 <a href="{{ url('/') }}" class="hover:text-white">{{ __('db.Home') }}</a>
@@ -118,7 +118,7 @@
     <section class="py-16 final-cta-section">
         <div class="max-w-3xl mx-auto px-4 text-center">
             <h2 class="final-cta-title">{{ __('db.Join Our Team') }}</h2>
-            <p class="final-cta-sub">{{ __('db.Whether you\'re a teacher, counselor, developer or organizer. Your skills are needed.') }}</p>
+            <p class="final-cta-sub">{{ __('db.Teacher, counselor, developer or organizer, there\'s work here for you.') }}</p>
             <a href="{{ route('volunteer.create') }}" class="btn-base btn-gold px-8 py-3 font-semibold mt-6 inline-block">
                 {{ __('db.Apply as Volunteer →') }}
             </a>

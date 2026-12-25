@@ -15,7 +15,7 @@
                         {{ __('db.Digital Skills Training') }}
                     </h1>
                     <p class="text-white/70 text-lg max-w-xl">
-                        {{ __('db.Practical, job-ready skills for a dignified livelihood: Web Development, Graphic Design, Digital Marketing, Mobile Apps & Computer Skills. Learn at your own pace, earn a certificate.') }}
+                        {{ __('db.Skills that help you earn a halal living: Web Development, Graphic Design, Digital Marketing, Mobile Apps and Computer Skills. Learn at your own pace and get a certificate.') }}
                     </p>
                 </div>
                 <div class="hidden lg:flex justify-end gap-4">

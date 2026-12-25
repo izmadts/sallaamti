@@ -5,7 +5,7 @@
 
             <div class="text-center mb-6 sm:mb-10">
                 <h1 class="text-2xl sm:text-3xl font-bold text-gray-800">{{ __('db.Nikah Counseling Packages') }}</h1>
-                <p class="text-sm sm:text-base text-gray-500 mt-2 max-w-2xl mx-auto">{{ __('db.Whether you want to manage your own search or have a dedicated consultant do the work for you. Choose the level of support that fits you.') }}</p>
+                <p class="text-sm sm:text-base text-gray-500 mt-2 max-w-2xl mx-auto">{{ __('db.Search for a rishta yourself, or let a consultant do the searching for you. Pick the help you need.') }}</p>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 items-start">

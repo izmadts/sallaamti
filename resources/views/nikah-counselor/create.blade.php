@@ -275,7 +275,7 @@
                             ['🤲', __('db.Sadaqah Jariyah'), __('db.Help families find a halal spouse. A continuous reward, in this life and the next')],
                             ['💰', __('db.Earn Commission'), __('db.Get paid for every verified profile and Nikah counseling service you help deliver')],
                             ['📜', __('db.Official Certification'), __('db.A real Sallaamti Nikah Counselor ID, publicly verifiable, builds trust in your community')],
-                            ['🌍', __('db.Build Your Standing'), __('db.Become the trusted representative for your area, respected work, not just a side hustle')],
+                            ['🌍', __('db.Build Your Standing'), __('db.Be the person families in your area trust for rishtas. It\'s respected work.')],
                             ['📈', __('db.Grow With Us'), __('db.Certified counselors advance to Senior and Regional levels as they perform')],
                             ] as $w)
                             <div class="flex items-start gap-3">

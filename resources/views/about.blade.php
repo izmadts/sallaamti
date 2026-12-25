@@ -14,7 +14,7 @@
             <span class="section-eyebrow">{{ __('db.Who We Are') }}</span>
             <h1 class="text-4xl md:text-5xl font-extrabold text-white mt-2 mb-4">{{ __('db.About Sallaamti') }}</h1>
             <p class="text-white/70 text-lg max-w-2xl mx-auto">
-                {{ __('db.A grassroots Islamic platform dedicated to knowledge, compassion, community and the revival of Quranic values in everyday Muslim life.') }}
+                {{ __('db.A small, community-run Islamic platform from Multan, here to help Muslims learn the Quran and live by it every day.') }}
             </p>
             <nav class="flex justify-center gap-2 mt-6 text-sm text-white/50">
                 <a href="{{ url('/') }}" class="hover:text-white">{{ __('db.Home') }}</a>
@@ -77,7 +77,7 @@
                     <div class="rounded-xl p-4 flex items-center gap-4 mb-8" style="background: var(--cream); border: 1px solid #e5e5e5">
                         <img src="{{ asset('img/about-child.jpg') }}" loading="lazy" class="w-16 h-16 rounded-full object-cover flex-shrink-0" alt="A child learning the Quran">
                         <div class="flex-1 text-sm text-gray-600">
-                            {{ __('db.To continue our vital work educating youth and supporting families, we need your generous support. Your donation creates lasting change.') }}
+                            {{ __('db.We teach young people and help families going through hard times. Your donation keeps that work going.') }}
                         </div>
                         <div class="text-center flex-shrink-0">
                             <div class="text-2xl font-extrabold" style="color: var(--teal)">{{ setting('donate_goal_text', 'PKR 50K') }}</div>
@@ -104,7 +104,7 @@
                     </div>
                     <div class="lg:col-span-7 text-center lg:text-left">
                         <h2 class="text-2xl md:text-3xl font-extrabold text-white leading-tight">
-                            {{ __('db.Every Muslim Needs to Realise the Importance of Quranic Education') }}
+                            {{ __('db.Why Learning the Quran Matters for Every Muslim') }}
                         </h2>
                         <p class="text-white/70 mt-2">اقرأ، افهم، وطبّق — {{ __('db.Read, Understand & Implement Quran in Your Life') }}</p>
                     </div>
@@ -165,14 +165,14 @@
             <div class="text-center mb-12">
                 <span class="section-eyebrow">{{ __('db.What Drives Us') }}</span>
                 <h2 class="section-title">{{ __('db.Our Core Values') }}</h2>
-                <p class="section-subtitle">{{ __('db.Every decision at Sallaamti is guided by these principles drawn from the Quran and Sunnah.') }}</p>
+                <p class="section-subtitle">{{ __('db.These principles come from the Quran and Sunnah, and we try to follow them in everything we do.') }}</p>
             </div>
             <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 @foreach ([
                 ['📖', __('db.Knowledge (Ilm)'), __('db.Spreading authentic Quranic and Islamic knowledge to every Muslim, young and old, near and far.'), 'var(--teal)'],
                 ['🤝', __('db.Brotherhood (Ukhuwwah)'), __('db.Building a community where every Muslim cares for their brother and sister in faith.'), 'var(--gold)'],
-                ['💚', __('db.Compassion (Rahmah)'), __('db.Serving the needy, the orphan, the widow and the less fortunate with genuine care.'), '#16a34a'],
-                ['🛡️', __('db.Trust (Amanah)'), __('db.Maintaining complete transparency and trust in all our programs, finances and relationships.'), '#1a5276'],
+                ['💚', __('db.Compassion (Rahmah)'), __('db.Helping the poor, orphans, widows and anyone going through a hard time.'), '#16a34a'],
+                ['🛡️', __('db.Trust (Amanah)'), __('db.Being open about our programs and our money, so people can trust us.'), '#1a5276'],
                 ] as $val)
                 <div class="value-card text-center p-8 bg-white rounded-2xl shadow-sm border-t-4 hover:-translate-y-1 transition-transform duration-300" style="border-color: {{ $val[3] }}">
                     <div class="text-4xl mb-4">{{ $val[0] }}</div>
@@ -296,7 +296,7 @@
                     <div>
                         <span class="section-eyebrow">{{ __('db.Islamic Matrimonial') }}</span>
                         <h3 class="text-2xl font-bold mb-4">{{ __('db.Find a Halal Match: Properly') }}</h3>
-                        <p class="text-gray-500 mb-6">{{ __('db.No casual swiping. Every profile is CNIC-verified. Guardian-mediated contact only. Your photo is private until both sides accept.') }}</p>
+                        <p class="text-gray-500 mb-6">{{ __('db.This is not a swiping app. Every profile is checked against a CNIC, families talk through guardians, and your photo stays private until both sides say yes.') }}</p>
                         <div class="space-y-3 my-6">
                             @foreach ([['🔒', __('db.CNIC Verified'), __('db.Every profile reviewed by our team')], ['👨‍👩‍👧', __('db.Guardian Mediated'), __('db.Contact only through guardian channels')], ['📸', __('db.Private Photos'), __('db.Photos visible only after mutual acceptance')], ['💳', __('db.Serious Members Only'), __('db.Small verification fee filters out non-serious')], ['🌍', __('db.Global Platform'), __('db.Muslims from Pakistan and worldwide')]] as $item)
                             <div class="flex items-start gap-3">
@@ -369,7 +369,7 @@
             <div class="text-center mb-12">
                 <span class="section-eyebrow">{{ __('db.Activities') }}</span>
                 <h2 class="section-title">{{ __('db.What We Do at Sallaamti') }}</h2>
-                <p class="section-subtitle">{{ __('db.From Quranic education to matrimonial services, family support to community giving. Everything in one trusted platform.') }}</p>
+                <p class="section-subtitle">{{ __('db.Quran classes, rishta help, family support and giving, all in one place you can trust.') }}</p>
             </div>
             <div class="grid lg:grid-cols-2 xl:grid-cols-3 gap-6">
                 @foreach ([
@@ -438,7 +438,7 @@
                 'color' => 'text-teal',
                 'emoji' => '🤝',
                 'title' => __('db.Volunteer with Us'),
-                'desc' => __('db.Join as a Quran teacher, counselor, developer or outreach volunteer. Earn Sadaqah Jariyah while serving the Ummah.'),
+                'desc' => __('db.Help as a Quran teacher, counselor, developer or outreach volunteer, and earn Sadaqah Jariyah for it.'),
                 'url' => route('volunteer.create'),
                 'btn' => __('db.Apply as Volunteer'),
                 'badge' => __('db.Live'),
@@ -529,7 +529,7 @@
             <div class="text-center mb-12 wow fadeIn" data-wow-delay="0.1s">
                 <span class="section-eyebrow">{{ __('db.Our Team') }}</span>
                 <h2 class="section-title">{{ __('db.Meet the People Behind Sallaamti') }}</h2>
-                <p class="section-subtitle">{{ __('db.Dedicated volunteers and professionals committed to serving the Ummah.') }}</p>
+                <p class="section-subtitle">{{ __('db.The volunteers and professionals who keep Sallaamti running.') }}</p>
             </div>
 
             @php
@@ -664,15 +664,15 @@
                     <span class="section-eyebrow">{{ __('db.Why Choose Us') }}</span>
                     <h2 class="section-title mb-6">{{ __('db.What Makes Sallaamti Different') }}</h2>
                     <p class="text-gray-600 mb-8 leading-relaxed">
-                        {{ __('db.Unlike generic online platforms, every feature of Sallaamti is built specifically for the Muslim community: with Islamic values, privacy, and trust at the core.') }}
+                        {{ __('db.Sallaamti was built for Muslims from day one, so privacy, modesty and trust are part of how every feature works.') }}
                     </p>
                     <div class="flex flex-col gap-4">
                         @foreach ([
-                        ['✅', __('db.Completely Islamic'), __('db.Every module, from education to matrimonial, is built on Quranic principles and verified by Islamic scholars.')],
+                        ['✅', __('db.Completely Islamic'), __('db.Every part of Sallaamti, from courses to Nikah, is built on the Quran and Sunnah and checked by Islamic scholars.')],
                         ['🔒', __('db.Privacy First'), __('db.No public photos on Nikah until mutual acceptance. CNIC verified members only. Your data is protected.')],
                         ['🌍', __('db.Truly Global'), __('db.Students from Pakistan, Middle East, UK, USA and beyond. All in one trusted community.')],
                         ['📜', __('db.Certified Learning'), __('db.Structured curriculum with weekly quizzes, monthly tests, and internationally recognized certificates.')],
-                        ['🤲', __('db.Community Driven'), __('db.Volunteer teachers, counselors and supporters who genuinely care, not just a business transaction.')],
+                        ['🤲', __('db.Community Driven'), __('db.Many of our teachers and counselors are volunteers. They do this because they care, not for business.')],
                         ] as $why)
                         <div class="flex gap-4 items-start">
                             <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg flex-shrink-0" style="background: var(--teal-light)">{{ $why[0] }}</div>
@@ -869,7 +869,7 @@
         <div class="max-w-7xl mx-auto px-4 text-center">
             <div class="text-4xl mb-4">🕌</div>
             <h2 class="final-cta-title">{{ __('db.Be Part of the Sallaamti Family') }}</h2>
-            <p class="final-cta-sub">{{ __('db.Join thousands of Muslims already learning, growing and connecting. Free to join, and your first step could change your life.') }}</p>
+            <p class="final-cta-sub">{{ __('db.Muslims in Pakistan and abroad are already learning here. It\'s free to join, so why not start today?') }}</p>
             <div class="flex gap-4 justify-center flex-wrap mt-8">
                 @guest
                 <a href="{{ route('register') }}" class="btn-base btn-gold text-lg px-10 py-4 font-semibold">

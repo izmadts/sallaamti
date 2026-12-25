@@ -115,7 +115,7 @@
             </label>
         </div>
         <p class="text-[11px] text-gray-400 mt-2 leading-relaxed">
-            💡 {{ __('db.Tap an icon anytime to turn that module on or off. Nothing is ever deleted, and you can always change this again later from your profile or the topbar.') }}
+            💡 {{ __('db.You can turn any of these on or off later from your profile or the top bar. Nothing gets deleted.') }}
         </p>
     </div>
 

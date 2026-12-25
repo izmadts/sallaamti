@@ -7,7 +7,7 @@
         <span class="text-3xl">🎓</span>
         <div>
             <p class="font-bold text-gray-800">{{ __('db.Presented by IZMA Digital Technology & Security') }}</p>
-            <p class="text-sm text-gray-500">{{ __('db.A digital agency sharing their expertise so more people can learn, free.') }}</p>
+            <p class="text-sm text-gray-500">{{ __('db.A digital agency that teaches what it knows, free, so more people can learn.') }}</p>
         </div>
     </div>
     <div class="flex gap-2 flex-wrap">

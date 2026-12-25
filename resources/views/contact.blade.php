@@ -13,7 +13,7 @@
             <span class="section-eyebrow" style="color: rgba(255,255,255,0.7)">{{ __('db.We\'d Love to Hear From You') }}</span>
             <h1 class="text-4xl md:text-5xl font-extrabold text-white mt-2 mb-3">{{ __('db.Contact Sallaamti') }}</h1>
             <p class="text-white/70 text-lg max-w-xl mx-auto">
-                {{ __('db.Questions about our courses, Nikah platform, volunteering or donations? We\'re here to help.') }}
+                {{ __('db.Got a question about courses, Nikah, volunteering or donating? Ask us.') }}
             </p>
             <nav class="flex justify-center gap-2 mt-6 text-sm text-white/50">
                 <a href="{{ url('/') }}" class="hover:text-white transition-colors">{{ __('db.Home') }}</a>
@@ -238,7 +238,7 @@
                     <div class="rounded-2xl p-6 text-center" style="background: linear-gradient(135deg, #25D366 0%, #128C7E 100%)">
                         <div class="text-4xl mb-3">💬</div>
                         <h5 class="font-bold text-white mb-2">{{ __('db.Prefer WhatsApp?') }}</h5>
-                        <p class="text-white/80 text-sm mb-4">{{ __('db.Chat with us directly, faster responses for urgent queries.') }}</p>
+                        <p class="text-white/80 text-sm mb-4">{{ __('db.Message us directly. It\'s the quickest way to reach us.') }}</p>
                         <a href="{{ whatsapp_link() }}" target="_blank"
                             class="btn-base inline-block px-6 py-2.5 font-semibold text-sm"
                             style="background: #fff; color: #128C7E; border-color: #fff; border-radius: 0.5rem;">
@@ -253,7 +253,7 @@
                             @foreach ([
                             [__('db.Is Sallaamti free to join?'), __('db.Yes! Creating an account and browsing courses is completely free. Some programs like Nikah verification and Live Classes have a small fee.')],
                             [__('db.How do I enroll in a Quran course?'), __('db.Register for a free account, go to Quran Courses, click Enroll, and start learning immediately.')],
-                            [__('db.Is the Nikah platform safe?'), __('db.Absolutely. Every profile is CNIC-verified by our team. Photos are private until mutual acceptance.')],
+                            [__('db.Is the Nikah platform safe?'), __('db.Yes. Our team checks every profile against a CNIC, and photos stay private until both sides accept.')],
                             [__('db.Can I volunteer from abroad?'), __('db.Yes! We welcome volunteers from any country. Most volunteering is done online.')],
                             [__('db.How long does donation confirmation take?'), __('db.Our team confirms your payment within 24–48 hours after submission.')],
                             ] as $i => $faq)
@@ -331,7 +331,7 @@
         <div class="max-w-7xl mx-auto px-4 text-center">
             <div class="text-4xl mb-4">🤲</div>
             <h2 class="final-cta-title">{{ __('db.Ready to Join the Sallaamti Family?') }}</h2>
-            <p class="final-cta-sub">{{ __('db.Don\'t just reach out, become part of a global Muslim community learning, growing and connecting together.') }}</p>
+            <p class="final-cta-sub">{{ __('db.Don\'t just send a message. Join Muslims from Pakistan and abroad who learn and help each other here.') }}</p>
             <div class="flex gap-4 justify-center flex-wrap mt-8">
                 @guest
                 <a href="{{ route('register') }}" class="btn-base btn-gold text-lg px-10 py-4 font-semibold">

@@ -283,7 +283,7 @@
                 {{ __('db.Ready to Start Learning?') }}
             </h2>
             <p class="text-white/70 mb-6">
-                {{ __('db.Join thousands of Muslims learning Quran online. Create a free account and enroll in any course instantly.') }}
+                {{ __('db.Create a free account and start any Quran course today.') }}
             </p>
             <div class="flex gap-3 justify-center flex-wrap">
                 <a href="{{ route('register') }}" class="btn-base btn-gold px-8 py-3 font-semibold">
