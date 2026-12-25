@@ -103,3 +103,12 @@ test('a free digital course (fee 0) works like before', function () {
     expect($course->isCertificateFeeClearedFor($u))->toBeTrue();
     $this->actingAs($u, 'sanctum')->getJson("/api/v1/learning/courses/{$course->id}/quiz")->assertOk();
 });
+
+test('a student who got the certificate before the fee came in is not asked for it', function () {
+    [$course, $u] = feeCourse('skills', 4000);
+    \App\Models\Certificate::create(['certificate_number' => 'SC-TEST-1', 'user_id' => $u->id, 'course_id' => $course->id, 'title' => 'Done', 'status' => 'approved', 'issued_at' => now()]);
+
+    expect($course->certificateFeeStatusFor($u))->toBe('not_required');
+    $this->actingAs($u, 'sanctum')->getJson("/api/v1/learning/courses/{$course->id}")
+        ->assertOk()->assertJsonPath('certificate_fee.status', 'not_required')->assertJsonPath('final_quiz_unlocked', true);
+});

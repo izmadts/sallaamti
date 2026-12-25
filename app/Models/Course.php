@@ -106,7 +106,21 @@ class Course extends Model
             return 'not_required';
         }
 
-        return $this->feePaymentFor($user)?->status ?? 'unpaid';
+        $status = $this->feePaymentFor($user)?->status;
+        if ($status === null && $this->passedBeforeTheFee($user)) {
+            return 'not_required';
+        }
+
+        return $status ?? 'unpaid';
+    }
+
+    // Students who passed the final test, or got the certificate, before the
+    // fee came in (25 Dec 2026) are not asked for it afterwards. The test now
+    // opens only after the fee, so a pass without a payment came before it.
+    private function passedBeforeTheFee(User $user): bool
+    {
+        return Certificate::where('user_id', $user->id)->where('course_id', $this->id)->exists()
+            || ($this->quiz && $this->quiz->isPassedBy($user));
     }
 
     public function isCertificateFeeClearedFor(User $user): bool
