@@ -41,6 +41,7 @@ class QuranCoursesSeeder extends Seeder
         'namaz-ki-suraton-ka-tarjuma' => ['category' => 'Quran Tarjuma'],
         'ramazan-aur-roza-quran-ki-roshni-mein' => ['category' => 'Ibadat'],
         'quran-mein-nikah-aur-khandan' => ['category' => 'Nikah & Family'],
+        'quran-ki-duain' => ['category' => 'Duas'],
     ];
 
     public function run(): void

@@ -34,6 +34,9 @@ const covers = [
   { slug: 'quran-mein-nikah-aur-khandan', bg1: '#3b0a1e', bg2: '#9d174d', accent: '#fde68a',
     en: 'NIKAH &\nFAMILY', enSub: 'Marriage, parents and children in the Quran',
     ur: 'نکاح اور خاندان', urSub: 'قرآن کی روشنی میں', lessons: 6, icon: 'home' },
+  { slug: 'quran-ki-duain', bg1: '#052e2b', bg2: '#0e7490', accent: '#fde047',
+    en: 'DUAS FROM\nTHE QURAN', enSub: 'Prayers of the prophets and the righteous',
+    ur: 'قرآن کی دعائیں', urSub: 'عربی، ترجمہ اور حوالہ', lessons: 6, icon: 'hands' },
 ];
 
 const pattern = (c) => `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" style="position:absolute;inset:0;opacity:.10">
@@ -43,6 +46,7 @@ const pattern = (c) => `<svg xmlns="http://www.w3.org/2000/svg" width="1200" hei
 <rect width="1200" height="675" fill="url(#p)"/></svg>`;
 
 const icons = {
+  hands: (c) => `<svg width="230" height="230" viewBox="0 0 100 100"><g fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M47 84 C36 84 26 74 24 60 L20 36 C19 31 25 29 27 34 L31 48 L30 24 C30 19 36 19 36 24 L37 44 L38 20 C38 15 44 15 44 20 L44 46 C44 40 50 40 50 46 L50 70 C50 78 49 84 47 84 Z" transform="translate(-2 0)"/><path d="M53 84 C64 84 74 74 76 60 L80 36 C81 31 75 29 73 34 L69 48 L70 24 C70 19 64 19 64 24 L63 44 L62 20 C62 15 56 15 56 20 L56 46 C56 40 50 40 50 46 L50 70 C50 78 51 84 53 84 Z" transform="translate(2 0)"/><circle cx="50" cy="8" r="2.6" fill="${c}"/></g></svg>`,
   home: (c) => `<svg width="230" height="230" viewBox="0 0 100 100"><g fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M14 48 L50 18 L86 48"/><path d="M24 42 V84 H76 V42"/><path d="M50 74 C40 66 36 61 36 55 C36 50 40 47 44 47 C47 47 49 49 50 51 C51 49 53 47 56 47 C60 47 64 50 64 55 C64 61 60 66 50 74 Z" fill="${c}"/></g></svg>`,
   crescent: (c) => `<svg width="230" height="230" viewBox="0 0 100 100"><g fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round"><path d="M62 14 A36 36 0 1 0 86 66 A28 28 0 1 1 62 14 Z"/><path d="M74 30 l2.5 6 6 .5 -4.6 4 1.5 6 -5.4 -3.2 -5.4 3.2 1.5 -6 -4.6 -4 6 -.5 Z" fill="${c}"/></g></svg>`,
   mihrab: (c) => `<svg width="230" height="230" viewBox="0 0 100 100"><g fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round"><path d="M22 88 V44 C22 26 36 14 50 8 C64 14 78 26 78 44 V88 Z"/><path d="M34 88 V50 C34 40 42 32 50 28 C58 32 66 40 66 50 V88"/><path d="M14 88 H86"/><circle cx="50" cy="18" r="2.4" fill="${c}"/><path d="M40 70 h20 M40 78 h20" stroke-width="1.6" opacity=".7"/></g></svg>`,

@@ -54,7 +54,7 @@ test('the three quran courses are seeded hidden with a pdf and quiz per lesson',
     Course::where('slug', 'adab-e-quran')->update(['thumbnail' => 'courses/thumbnails/admin-upload.webp']);
     $this->seed(QuranCoursesSeeder::class);
     expect(Course::where('slug', 'adab-e-quran')->value('thumbnail'))->toBe('courses/thumbnails/admin-upload.webp');
-    expect(Course::count())->toBe(8)->and(Lesson::count())->toBe(77); // + Surahs of Salah, Ramadan & Fasting, Nikah & Family (6 lessons each, 25 Dec)
+    expect(Course::count())->toBe(9)->and(Lesson::count())->toBe(83); // + Surahs of Salah, Ramadan & Fasting, Nikah & Family, Duas (6 lessons each, 25 Dec)
 });
 
 // Owner (9 Dec 2026): two para-by-para courses with every command (451
@@ -165,6 +165,25 @@ test('the nikah and family course is seeded hidden with verses and authentic had
         expect($all)->toContain(htmlspecialchars($ayat[$key]['arabic'], ENT_QUOTES));
     }
     foreach (['bukhari:5063', 'bukhari:5090', 'bukhari:5971', 'bukhari:893', 'tirmidhi:3895'] as $h) {
+        expect($all)->toContain("sunnah.com/{$h}");
+    }
+});
+
+test('the duas from the quran course is seeded hidden with every dua verse and graded hadith', function () {
+    Storage::fake('public');
+    User::factory()->create();
+
+    $this->seed(QuranCoursesSeeder::class);
+
+    $course = Course::where('slug', 'quran-ki-duain')->firstOrFail();
+    expect($course->is_published)->toBeFalse()->and($course->lessons()->count())->toBe(6)->and($course->quiz)->not->toBeNull();
+
+    $ayat = json_decode(file_get_contents(database_path('data/courses/_source/ayat.json')), true);
+    $all = $course->lessons()->pluck('content')->implode("\n");
+    foreach (['40:60', '7:55', '2:201', '3:8', '7:23', '59:10', '2:286', '20:114', '20:25', '46:15', '14:40', '21:87', '21:83', '3:173'] as $key) {
+        expect($all)->toContain(htmlspecialchars($ayat[$key]['arabic'], ENT_QUOTES));
+    }
+    foreach (['abudawud:1479', 'bukhari:6340', 'bukhari:6389', 'tirmidhi:3505'] as $h) {
         expect($all)->toContain("sunnah.com/{$h}");
     }
 });
