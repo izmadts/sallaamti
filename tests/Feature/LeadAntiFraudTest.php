@@ -260,6 +260,30 @@ class LeadAntiFraudTest extends TestCase
         Notification::assertNotSentTo($idle, \App\Notifications\CounselorLeadsReminder::class);
     }
 
+    public function test_staff_cannot_hand_a_lead_on_and_then_close_it(): void
+    {
+        \Spatie\Permission\Models\Permission::firstOrCreate(['name' => 'leads.manage', 'guard_name' => 'web']);
+        $staff = $this->user('manager');
+        $staff->givePermissionTo('leads.manage');
+        $otherStaff = $this->user('manager');
+        $otherStaff->givePermissionTo('leads.manage');
+        $nc = $this->user('matchmaker');
+        $admin = $this->user('admin');
+
+        $lead = $this->lead($nc, ['assigned_to' => $staff->id, 'created_by' => $admin->id]);
+        $this->assertFalse(\App\Support\LeadGuard::trusted($lead, $staff));
+
+        // Staff hands it to the counselor...
+        $this->actingAs($staff);
+        $lead->update(['assigned_to' => $nc->id]);
+        $this->assertDatabaseHas('matchmaking_timeline_events', ['lead_id' => $lead->id, 'event_type' => 'assignment_changed', 'matchmaker_id' => $staff->id]);
+
+        // ...but it is still "their own" lead: a close needs the admin.
+        $this->assertFalse(\App\Support\LeadGuard::trusted($lead->fresh(), $staff));
+        // Staff who never held it can still decide.
+        $this->assertTrue(\App\Support\LeadGuard::trusted($lead->fresh(), $otherStaff));
+    }
+
     public function test_web_panel_close_goes_to_the_admin(): void
     {
         $nc = $this->user('matchmaker');

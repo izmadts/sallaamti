@@ -53,8 +53,27 @@ class LeadGuard
             return true;
         }
 
-        return $user->can('leads.manage')
-            && (!$lead || ((int) $lead->assigned_to !== (int) $user->id && (int) $lead->created_by !== (int) $user->id));
+        if (!$user->can('leads.manage')) {
+            return false;
+        }
+        if (!$lead) {
+            return true;
+        }
+        if ((int) $lead->assigned_to === (int) $user->id || (int) $lead->created_by === (int) $user->id) {
+            return false;
+        }
+
+        // Owner, 25 Dec 2026: a lead that was ever theirs stays their own, so
+        // they can't hand it to someone else and then close it themselves.
+        return !self::everHeld($lead, $user);
+    }
+
+    public static function everHeld(Lead $lead, User $user): bool
+    {
+        return $lead->heldByCache[$user->id] ??= MatchmakingTimelineEvent::where('lead_id', $lead->id)
+            ->where('event_type', 'assignment_changed')
+            ->where(fn ($q) => $q->where('meta->from', $user->id)->orWhere('meta->to', $user->id))
+            ->exists();
     }
 
     // 0345•••4567: a counselor sees the number like this and contacts the

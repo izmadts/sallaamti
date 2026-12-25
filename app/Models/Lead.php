@@ -486,6 +486,9 @@ class Lead extends Model
     // account side again. Checking once right at creation closes that gap
     // for every Lead::create() call site at once, rather than patching the
     // 7 separate places a lead gets created.
+    // LeadGuard::everHeld() per user, for this request only (not a column).
+    public array $heldByCache = [];
+
     protected static function booted(): void
     {
         // Admin sidebar badges are cached for 30s; a change here shows at once.
@@ -547,6 +550,22 @@ class Lead extends Model
             if ($lead->meta_lead_id && ($lead->wasRecentlyCreated || $lead->wasChanged(['status', 'meta_lead_id']))) {
                 $lead->reportStageToMeta();
             }
+        });
+
+        // Owner, 25 Dec 2026: every change of counselor is on the timeline,
+        // from every screen (single edit, bulk assign, app), with who did it.
+        // LeadGuard::trusted() reads it: someone who once held the lead stays
+        // "own lead" for them, so they can't hand it on and then close it.
+        static::updated(function (Lead $lead) {
+            if (!$lead->wasChanged('assigned_to')) {
+                return;
+            }
+            $from = $lead->getOriginal('assigned_to');
+            $to = $lead->assigned_to;
+            $names = User::whereIn('id', array_filter([$from, $to]))->pluck('name', 'id');
+            MatchmakingTimelineEvent::log($lead, null, 'assignment_changed',
+                'Counselor changed from ' . ($names[$from] ?? 'nobody') . ' to ' . ($names[$to] ?? 'nobody') . ' by ' . (auth()->user()?->name ?? 'the system') . '.',
+                ['from' => $from ? (int) $from : null, 'to' => $to ? (int) $to : null, 'by' => auth()->id()]);
         });
     }
 
