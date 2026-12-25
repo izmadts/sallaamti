@@ -128,11 +128,11 @@
                           {{ request()->routeIs('admin.leads*') ? 'bg-teal-700 text-white' : 'text-teal-100 hover:bg-teal-800' }}">
                     <span class="flex items-center gap-3"><span class="text-base">📞</span> Leads</span>
                     <span class="flex items-center gap-1">
-                        @php $followUpsDue = \App\Models\Lead::whereDate('next_follow_up_at', '<=', now())->whereNotIn('status', \App\Models\Lead::NO_FOLLOW_UP_STATUSES)->count(); @endphp
+                        @php $followUpsDue = \App\Support\AdminBadges::count('followUpsDue', fn () => \App\Models\Lead::whereDate('next_follow_up_at', '<=', now())->whereNotIn('status', \App\Models\Lead::NO_FOLLOW_UP_STATUSES)->count()); @endphp
                         @if ($followUpsDue > 0)
                         <span class="bg-red-400 text-red-900 text-xs font-bold px-1.5 py-0.5 rounded-full" title="Calls due today: leads whose next follow-up date is today or earlier, any status (not the 'Follow-up' status count)">{{ $followUpsDue }}</span>
                         @endif
-                        @php $pendingPackagePayments = \App\Models\Lead::where('package_payment_status', 'submitted')->count(); @endphp
+                        @php $pendingPackagePayments = \App\Support\AdminBadges::count('pendingPackagePayments', fn () => \App\Models\Lead::where('package_payment_status', 'submitted')->count()); @endphp
                         @if ($pendingPackagePayments > 0)
                         <span class="bg-purple-400 text-purple-900 text-xs font-bold px-1.5 py-0.5 rounded-full" title="Package payments awaiting review">💵{{ $pendingPackagePayments }}</span>
                         @endif
@@ -147,7 +147,7 @@
                     class="flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition
                           {{ request()->routeIs('admin.nikah.payments*') ? 'bg-teal-700 text-white' : 'text-teal-100 hover:bg-teal-800' }}">
                     <span class="flex items-center gap-3"><span class="text-base">💳</span> Payments</span>
-                    @php $pendingPayments = \App\Models\NikahProfile::where('payment_status','submitted')->count(); @endphp
+                    @php $pendingPayments = \App\Support\AdminBadges::count('pendingPayments', fn () => \App\Models\NikahProfile::where('payment_status','submitted')->count()); @endphp
                     @if ($pendingPayments > 0)
                     <span class="bg-yellow-400 text-yellow-900 text-xs font-bold px-1.5 py-0.5 rounded-full">{{ $pendingPayments }}</span>
                     @endif
@@ -156,7 +156,7 @@
                     class="flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition
                           {{ request()->routeIs('admin.nikah.verifications*') ? 'bg-teal-700 text-white' : 'text-teal-100 hover:bg-teal-800' }}">
                     <span class="flex items-center gap-3"><span class="text-base">✅</span> Verifications</span>
-                    @php $pendingVerif = \App\Models\NikahProfile::where('payment_status','confirmed')->where('verification_status','pending')->count(); @endphp
+                    @php $pendingVerif = \App\Support\AdminBadges::count('pendingVerif', fn () => \App\Models\NikahProfile::where('payment_status','confirmed')->where('verification_status','pending')->count()); @endphp
                     @if ($pendingVerif > 0)
                     <span class="bg-pink-400 text-pink-900 text-xs font-bold px-1.5 py-0.5 rounded-full">{{ $pendingVerif }}</span>
                     @endif
@@ -165,7 +165,7 @@
                     class="flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition
                           {{ request()->routeIs('admin.nikah.reports*') ? 'bg-teal-700 text-white' : 'text-teal-100 hover:bg-teal-800' }}">
                     <span class="flex items-center gap-3"><span class="text-base">🚩</span> Reports</span>
-                    @php $pendingReports = \App\Models\NikahReport::where('status','pending')->count(); @endphp
+                    @php $pendingReports = \App\Support\AdminBadges::count('pendingReports', fn () => \App\Models\NikahReport::where('status','pending')->count()); @endphp
                     @if ($pendingReports > 0)
                     <span class="bg-red-400 text-red-900 text-xs font-bold px-1.5 py-0.5 rounded-full">{{ $pendingReports }}</span>
                     @endif
@@ -174,7 +174,7 @@
                     class="flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition
                           {{ request()->routeIs('admin.nikah.contact-requests*') ? 'bg-teal-700 text-white' : 'text-teal-100 hover:bg-teal-800' }}">
                     <span class="flex items-center gap-3"><span class="text-base">🤝</span> Matchmaker Requests</span>
-                    @php $pendingContactRequests = \App\Models\NikahContactRequest::where('status','pending')->count(); @endphp
+                    @php $pendingContactRequests = \App\Support\AdminBadges::count('pendingContactRequests', fn () => \App\Models\NikahContactRequest::where('status','pending')->count()); @endphp
                     @if ($pendingContactRequests > 0)
                     <span class="bg-orange-400 text-orange-900 text-xs font-bold px-1.5 py-0.5 rounded-full">{{ $pendingContactRequests }}</span>
                     @endif
@@ -188,7 +188,7 @@
                     class="flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition
                           {{ request()->routeIs('admin.matchmaker-applications*') ? 'bg-teal-700 text-white' : 'text-teal-100 hover:bg-teal-800' }}">
                     <span class="flex items-center gap-3"><span class="text-base">💍</span> Nikah Counselors</span>
-                    @php $pendingCounselors = \App\Models\MatchmakerApplication::where('status', 'applied')->count(); @endphp
+                    @php $pendingCounselors = \App\Support\AdminBadges::count('pendingCounselors', fn () => \App\Models\MatchmakerApplication::where('status', 'applied')->count()); @endphp
                     @if ($pendingCounselors > 0)
                     <span class="bg-blue-400 text-blue-900 text-xs font-bold px-1.5 py-0.5 rounded-full">{{ $pendingCounselors }}</span>
                     @endif
@@ -198,7 +198,7 @@
                     class="flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition
                           {{ request()->routeIs('admin.proposal-batches*') ? 'bg-teal-700 text-white' : 'text-teal-100 hover:bg-teal-800' }}">
                     <span class="flex items-center gap-3"><span class="text-base">📋</span> Batches Awaiting Approval</span>
-                    @php $pendingBatches = \App\Models\ProposalBatch::where('status', 'pending_approval')->count(); @endphp
+                    @php $pendingBatches = \App\Support\AdminBadges::count('pendingBatches', fn () => \App\Models\ProposalBatch::where('status', 'pending_approval')->count()); @endphp
                     @if ($pendingBatches > 0)
                     <span class="bg-blue-400 text-blue-900 text-xs font-bold px-1.5 py-0.5 rounded-full">{{ $pendingBatches }}</span>
                     @endif
@@ -232,7 +232,7 @@
                     class="flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition
                           {{ request()->routeIs('admin.quran-live*') ? 'bg-teal-700 text-white' : 'text-teal-100 hover:bg-teal-800' }}">
                     <span class="flex items-center gap-3"><span class="text-base">🎥</span> Live Classes</span>
-                    @php $pendingLiveSubs = \App\Models\QuranSubscription::where('payment_status','submitted')->count(); @endphp
+                    @php $pendingLiveSubs = \App\Support\AdminBadges::count('pendingLiveSubs', fn () => \App\Models\QuranSubscription::where('payment_status','submitted')->count()); @endphp
                     @if ($pendingLiveSubs > 0)
                     <span class="bg-purple-400 text-purple-900 text-xs font-bold px-1.5 py-0.5 rounded-full">{{ $pendingLiveSubs }}</span>
                     @endif
@@ -253,7 +253,7 @@
                     class="flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition
                           {{ request()->routeIs('admin.wall*') ? 'bg-teal-700 text-white' : 'text-teal-100 hover:bg-teal-800' }}">
                     <span class="flex items-center gap-3"><span class="text-base">🤲</span> Sallaamti Wall</span>
-                    @php $pendingDuas = \App\Models\DuaRequest::where('status','pending')->count(); @endphp
+                    @php $pendingDuas = \App\Support\AdminBadges::count('pendingDuas', fn () => \App\Models\DuaRequest::where('status','pending')->count()); @endphp
                     @if ($pendingDuas > 0)
                     <span class="bg-yellow-400 text-yellow-900 text-xs font-bold px-1.5 py-0.5 rounded-full">{{ $pendingDuas }}</span>
                     @endif
@@ -263,7 +263,7 @@
                     class="flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition
                           {{ request()->routeIs('admin.volunteers*') ? 'bg-teal-700 text-white' : 'text-teal-100 hover:bg-teal-800' }}">
                     <span class="flex items-center gap-3"><span class="text-base">🤝</span> Volunteers</span>
-                    @php $pendingVols = \App\Models\VolunteerApplication::where('status','pending')->count(); @endphp
+                    @php $pendingVols = \App\Support\AdminBadges::count('pendingVols', fn () => \App\Models\VolunteerApplication::where('status','pending')->count()); @endphp
                     @if ($pendingVols > 0)
                     <span class="bg-blue-400 text-blue-900 text-xs font-bold px-1.5 py-0.5 rounded-full">{{ $pendingVols }}</span>
                     @endif
@@ -273,7 +273,7 @@
                     class="flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition
                           {{ request()->routeIs('admin.posts*') ? 'bg-teal-700 text-white' : 'text-teal-100 hover:bg-teal-800' }}">
                     <span class="flex items-center gap-3"><span class="text-base">📝</span> Public Posts</span>
-                    @php $pendingPosts = \App\Models\Post::where('status','pending')->count(); @endphp
+                    @php $pendingPosts = \App\Support\AdminBadges::count('pendingPosts', fn () => \App\Models\Post::where('status','pending')->count()); @endphp
                     @if ($pendingPosts > 0)
                     <span class="bg-yellow-400 text-yellow-900 text-xs font-bold px-1.5 py-0.5 rounded-full">{{ $pendingPosts }}</span>
                     @endif
@@ -282,7 +282,7 @@
                     class="flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition
                           {{ request()->routeIs('admin.support-messages*') ? 'bg-teal-700 text-white' : 'text-teal-100 hover:bg-teal-800' }}">
                     <span class="flex items-center gap-3"><span class="text-base">💬</span> Member Messages</span>
-                    @php $unreadSupportMessages = \App\Models\AdminMessage::whereColumn('sender_id', 'user_id')->where('is_read', false)->count(); @endphp
+                    @php $unreadSupportMessages = \App\Support\AdminBadges::count('unreadSupportMessages', fn () => \App\Models\AdminMessage::whereColumn('sender_id', 'user_id')->where('is_read', false)->count()); @endphp
                     @if ($unreadSupportMessages > 0)
                     <span class="bg-yellow-400 text-yellow-900 text-xs font-bold px-1.5 py-0.5 rounded-full">{{ $unreadSupportMessages }}</span>
                     @endif
@@ -291,7 +291,7 @@
                     class="flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition
                           {{ request()->routeIs('admin.questions*') ? 'bg-teal-700 text-white' : 'text-teal-100 hover:bg-teal-800' }}">
                     <span class="flex items-center gap-3"><span class="text-base">❓</span> Member Q&amp;A</span>
-                    @php $pendingQuestions = \App\Models\Question::where('status','pending')->count(); @endphp
+                    @php $pendingQuestions = \App\Support\AdminBadges::count('pendingQuestions', fn () => \App\Models\Question::where('status','pending')->count()); @endphp
                     @if ($pendingQuestions > 0)
                     <span class="bg-yellow-400 text-yellow-900 text-xs font-bold px-1.5 py-0.5 rounded-full">{{ $pendingQuestions }}</span>
                     @endif
@@ -305,7 +305,7 @@
                     class="flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition
                           {{ request()->routeIs('admin.donations*') ? 'bg-teal-700 text-white' : 'text-teal-100 hover:bg-teal-800' }}">
                     <span class="flex items-center gap-3"><span class="text-base">💰</span> Donations</span>
-                    @php $pendingDonations = \App\Models\Donation::where('payment_status', 'submitted')->count(); @endphp
+                    @php $pendingDonations = \App\Support\AdminBadges::count('pendingDonations', fn () => \App\Models\Donation::where('payment_status', 'submitted')->count()); @endphp
                     @if ($pendingDonations > 0)
                     <span class="bg-green-400 text-green-900 text-xs font-bold px-1.5 py-0.5 rounded-full">{{ $pendingDonations }}</span>
                     @endif
@@ -322,7 +322,7 @@
                     class="flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition
                           {{ request()->routeIs('admin.counseling-bookings*') ? 'bg-teal-700 text-white' : 'text-teal-100 hover:bg-teal-800' }}">
                     <span class="flex items-center gap-3"><span class="text-base">🗓️</span> Counseling Bookings</span>
-                    @php $pendingBookings = \App\Models\CounselingBooking::where('status', 'requested')->count(); @endphp
+                    @php $pendingBookings = \App\Support\AdminBadges::count('pendingBookings', fn () => \App\Models\CounselingBooking::where('status', 'requested')->count()); @endphp
                     @if ($pendingBookings > 0)
                     <span class="bg-yellow-400 text-yellow-900 text-xs font-bold px-1.5 py-0.5 rounded-full">{{ $pendingBookings }}</span>
                     @endif

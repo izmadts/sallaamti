@@ -258,6 +258,10 @@ class NikahProfile extends Model
     // birth date instead of a self-reported number.
     protected static function booted(): void
     {
+        // Admin sidebar badges are cached for 30s; a change here shows at once.
+        static::saved(fn () => \App\Support\AdminBadges::flush());
+        static::deleted(fn () => \App\Support\AdminBadges::flush());
+
         // A son/daughter account's profile starts with the parent as the
         // guardian (name, phone, Father/Mother), editable in the wizard.
         static::creating(function (NikahProfile $profile) {

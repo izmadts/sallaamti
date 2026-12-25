@@ -107,6 +107,8 @@ class ClientController extends Controller
 
     public function create()
     {
+        $canManageTeam = $this->canManageTeam();
+
         // Found live (16 Nov 2026) — same gap as the admin side: a
         // Training/Assessed/Probation counselor (matchmaker_trainee) was
         // invisible to a senior counselor reassigning within their team.

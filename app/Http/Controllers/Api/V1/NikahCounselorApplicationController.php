@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Auth\Concerns\RegistersMinimalUsers;
 use App\Http\Controllers\Controller;
 use App\Models\MatchmakerApplication;
-use App\Models\User;
 use App\Services\ImageOptimizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -79,6 +78,9 @@ class NikahCounselorApplicationController extends Controller
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
+        // Before the selfie is stored, so a phone/password mismatch leaves no file behind.
+        $existingUser = $this->existingApplicantAccount($validated['email'], $validated['mobile_number'], $validated['password']);
+
         if ($request->hasFile('selfie_photo')) {
             $validated['selfie_photo'] = ImageOptimizer::store($request->file('selfie_photo'), 'matchmaker-applications/selfies', 'private');
         } else {
@@ -97,7 +99,6 @@ class NikahCounselorApplicationController extends Controller
 
         // This endpoint is guest-only (no auth:sanctum), unlike the web
         // controller — so there's no "already signed in" case to check here.
-        $existingUser = User::where('email', $validated['email'])->first();
         $validated['user_id'] = $existingUser
             ? $existingUser->id
             : $this->createMinimalUser($validated['full_name'], $validated['email'], $validated['mobile_number'], $validated['password'])->id;

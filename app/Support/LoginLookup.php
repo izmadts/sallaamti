@@ -92,6 +92,22 @@ class LoginLookup
             ->exists();
     }
 
+    // The account that already has this number, in any spelling.
+    public static function userWithPhone(string $phone): ?User
+    {
+        $variants = self::phoneVariants($phone);
+        if ($variants === []) {
+            return null;
+        }
+
+        $placeholders = implode(',', array_fill(0, count($variants), '?'));
+
+        return User::whereNotNull('phone')
+            ->whereRaw("REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(phone, ' ', ''), '-', ''), '+', ''), '(', ''), ')', '') IN ({$placeholders})", $variants)
+            ->orderBy('id')
+            ->first();
+    }
+
     // Every way the same Pakistani mobile is commonly written, digits only:
     // 03451234567 / 923451234567 / 3451234567 (and 00923… typed as such).
     // Anything that isn't a PK mobile just gets its bare digits.

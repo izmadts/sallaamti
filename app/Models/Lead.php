@@ -487,6 +487,10 @@ class Lead extends Model
     // 7 separate places a lead gets created.
     protected static function booted(): void
     {
+        // Admin sidebar badges are cached for 30s; a change here shows at once.
+        static::saved(fn () => \App\Support\AdminBadges::flush());
+        static::deleted(fn () => \App\Support\AdminBadges::flush());
+
         static::creating(function (Lead $lead) {
             $lead->interest ??= 'nikah';
             $lead->origin ??= self::detectOrigin();

@@ -32,6 +32,35 @@ trait RegistersMinimalUsers
         return $user;
     }
 
+    // Live log, 24-25 Dec 2026: a Nikah Counselor application whose mobile
+    // number was already on a member account (under another email) tried to
+    // create a second account with the same phone and failed with a 500 on
+    // users_phone_unique, again on every retry. Returns the account the
+    // applicant already has: by email as before, else by phone (any
+    // spelling). A phone match counts only when the password typed on the
+    // form is that account's password, so nobody can attach an application
+    // to someone else's number. A wrong password gets a clear form error.
+    protected function existingApplicantAccount(string $email, string $phone, string $password): ?User
+    {
+        $byEmail = User::where('email', $email)->first();
+        if ($byEmail) {
+            return $byEmail;
+        }
+
+        $byPhone = \App\Support\LoginLookup::userWithPhone($phone);
+        if (!$byPhone) {
+            return null;
+        }
+
+        if (!$byPhone->password || !Hash::check($password, $byPhone->password)) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'mobile_number' => __('db.This mobile number already has a Sallaamti account. Enter that account\'s password here, or use a different number.'),
+            ]);
+        }
+
+        return $byPhone;
+    }
+
     // Same charset the "Client Login Password" Blade sections already
     // generate client-side (see admin/leads/show.blade.php and matchmaker/
     // clients/show.blade.php's 🎲 Generate button) — no ambiguous-looking
