@@ -37,6 +37,9 @@ const covers = [
   { slug: 'quran-ki-duain', bg1: '#052e2b', bg2: '#0e7490', accent: '#fde047',
     en: 'DUAS FROM\nTHE QURAN', enSub: 'Prayers of the prophets and the righteous',
     ur: 'قرآن کی دعائیں', urSub: 'عربی، ترجمہ اور حوالہ', lessons: 6, icon: 'hands' },
+  { slug: 'quran-ke-alfaz-samjhein', bg1: '#1c1917', bg2: '#92400e', accent: '#fcd34d',
+    en: 'WORDS OF\nTHE QURAN', enSub: 'Word by word, from the surahs we recite',
+    ur: 'قرآن کے الفاظ', urSub: 'لفظی ترجمہ اور معانی', lessons: 6, icon: 'book' },
 ];
 
 const pattern = (c) => `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" style="position:absolute;inset:0;opacity:.10">

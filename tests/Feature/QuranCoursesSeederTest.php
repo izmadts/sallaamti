@@ -54,7 +54,7 @@ test('the three quran courses are seeded hidden with a pdf and quiz per lesson',
     Course::where('slug', 'adab-e-quran')->update(['thumbnail' => 'courses/thumbnails/admin-upload.webp']);
     $this->seed(QuranCoursesSeeder::class);
     expect(Course::where('slug', 'adab-e-quran')->value('thumbnail'))->toBe('courses/thumbnails/admin-upload.webp');
-    expect(Course::count())->toBe(9)->and(Lesson::count())->toBe(83); // + Surahs of Salah, Ramadan & Fasting, Nikah & Family, Duas (6 lessons each, 25 Dec)
+    expect(Course::count())->toBe(10)->and(Lesson::count())->toBe(89); // + Surahs of Salah, Ramadan, Nikah & Family, Duas, Words of the Quran (6 lessons each, 25 Dec)
 });
 
 // Owner (9 Dec 2026): two para-by-para courses with every command (451
@@ -186,4 +186,23 @@ test('the duas from the quran course is seeded hidden with every dua verse and g
     foreach (['abudawud:1479', 'bukhari:6340', 'bukhari:6389', 'tirmidhi:3505'] as $h) {
         expect($all)->toContain("sunnah.com/{$h}");
     }
+});
+
+test('the words of the quran course shows each word with its quran.com meaning', function () {
+    Storage::fake('public');
+    User::factory()->create();
+
+    $this->seed(QuranCoursesSeeder::class);
+
+    $course = Course::where('slug', 'quran-ke-alfaz-samjhein')->firstOrFail();
+    expect($course->is_published)->toBeFalse()->and($course->lessons()->count())->toBe(6)->and($course->quiz)->not->toBeNull();
+
+    $words = json_decode(file_get_contents(database_path('data/courses/_source/words.json')), true);
+    $all = $course->lessons()->pluck('content')->implode("\n");
+    foreach (['1:1:1', '1:2:1', '1:5:2', '1:6:3', '112:1:4', '113:1:2', '2:201:8', '20:114:17', '2:43:2', '103:3:9'] as $k) {
+        expect($all)->toContain(htmlspecialchars($words[$k]['ar'], ENT_QUOTES))->toContain(htmlspecialchars($words[$k]['ur'], ENT_QUOTES));
+    }
+    // quiz questions carry the real word, never the {w:...} placeholder
+    $questions = \App\Models\QuizQuestion::whereIn('quiz_id', Quiz::where('course_id', $course->id)->pluck('id'))->pluck('question')->implode("\n");
+    expect($questions)->not->toContain('{w:')->toContain($words['1:2:1']['ar']);
 });

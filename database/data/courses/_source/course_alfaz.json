@@ -1,0 +1,711 @@
+{
+ "slug": "quran-ke-alfaz-samjhein",
+ "title_ur": "قرآن کے الفاظ سمجھیں",
+ "title_en": "Understand the Words of the Quran",
+ "description_ur": "نماز اور روزمرہ کی سورتوں کے اہم عربی الفاظ، لفظ بہ لفظ: ہر لفظ کا اردو اور انگریزی معنی Quran.com کے لفظی ترجمے سے، اور پوری آیت کے ساتھ۔ تاکہ تلاوت کرتے ہوئے الفاظ پہچان میں آئیں۔",
+ "description_en": "Key Arabic words from the surahs of Salah and daily recitation, word by word: each word's Urdu and English meaning from Quran.com's word-by-word translation, with the full verse, so you recognise the words as you recite.",
+ "final_quiz_title_ur": "قرآن کے الفاظ: آخری امتحان",
+ "final_quiz_title_en": "Words of the Quran: Final Test",
+ "lessons": [
+  {
+   "title_ur": "اللہ کے نام اور صفات",
+   "title_en": "The names and attributes of Allah",
+   "intro_ur": "ہر نماز اور ہر کام بسم اللہ سے شروع ہوتا ہے۔ اس سبق میں سورۃ الفاتحہ کے پہلے الفاظ: اللہ، رحمٰن، رحیم، رب اور مالک۔",
+   "intro_en": "Every prayer and every task begins with Bismillah. This lesson covers the first words of Al-Fatihah: Allah, Ar-Rahman, Ar-Rahim, Rabb and Malik.",
+   "points": [
+    {
+     "ur": "بسم اللہ کے چار الفاظ:",
+     "en": "The four words of the Bismillah (1:1):",
+     "words": [
+      "1:1:1",
+      "1:1:2",
+      "1:1:3",
+      "1:1:4"
+     ],
+     "ayat": [
+      "1:1"
+     ]
+    },
+    {
+     "ur": "سورۃ الفاتحہ کی دوسری آیت کے الفاظ: تعریف، رب اور جہان:",
+     "en": "The words of Al-Fatihah 1:2: praise, Lord and the worlds:",
+     "words": [
+      "1:2:1",
+      "1:2:2",
+      "1:2:3",
+      "1:2:4"
+     ],
+     "ayat": [
+      "1:2"
+     ]
+    },
+    {
+     "ur": "سورۃ الفاتحہ کی چوتھی آیت کے الفاظ: مالک، دن اور بدلہ:",
+     "en": "The words of Al-Fatihah 1:4: master, day and recompense:",
+     "words": [
+      "1:4:1",
+      "1:4:2",
+      "1:4:3"
+     ],
+     "ayat": [
+      "1:4"
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "q_ur": "لفظ «{w:1:2:1}» (1:2) کا معنی کیا ہے؟",
+     "q_en": "What does «{w:1:2:1}» (1:2) mean?",
+     "options": [
+      [
+       "سب تعریف",
+       "All praise"
+      ],
+      [
+       "مدد",
+       "Help"
+      ],
+      [
+       "راستہ",
+       "Path"
+      ],
+      [
+       "دن",
+       "Day"
+      ]
+     ],
+     "correct": 0
+    },
+    {
+     "q_ur": "لفظ «{w:1:4:2}» (1:4) کا معنی کیا ہے؟",
+     "q_en": "What does «{w:1:4:2}» (1:4) mean?",
+     "options": [
+      [
+       "دن",
+       "Day"
+      ],
+      [
+       "رات",
+       "Night"
+      ],
+      [
+       "رب",
+       "Lord"
+      ],
+      [
+       "راستہ",
+       "Path"
+      ]
+     ],
+     "correct": 0
+    },
+    {
+     "q_ur": "لفظ «{w:1:2:4}» (1:2) کا معنی کیا ہے؟",
+     "q_en": "What does «{w:1:2:4}» (1:2) mean?",
+     "options": [
+      [
+       "تمام جہان",
+       "The worlds / universe"
+      ],
+      [
+       "تمام انسان",
+       "All people"
+      ],
+      [
+       "آسمان",
+       "The sky"
+      ],
+      [
+       "فرشتے",
+       "Angels"
+      ]
+     ],
+     "correct": 0
+    }
+   ]
+  },
+  {
+   "title_ur": "عبادت، مدد اور ہدایت کے الفاظ",
+   "title_en": "Words of worship, help and guidance",
+   "intro_ur": "ہر رکعت میں ہم یہ وعدہ کرتے ہیں: صرف تیری عبادت، صرف تجھ سے مدد۔ اور سیدھے راستے کی دعا۔ ان الفاظ کو پہچانیں۔",
+   "intro_en": "In every unit of prayer we promise: You alone we worship, You alone we ask for help, and we ask for the straight path. Learn these words.",
+   "points": [
+    {
+     "ur": "پانچویں آیت: عبادت اور مدد کا وعدہ:",
+     "en": "Verse 1:5: the promise of worship and seeking help:",
+     "words": [
+      "1:5:1",
+      "1:5:2",
+      "1:5:3",
+      "1:5:4"
+     ],
+     "ayat": [
+      "1:5"
+     ]
+    },
+    {
+     "ur": "چھٹی آیت: سیدھے راستے کی دعا:",
+     "en": "Verse 1:6: the prayer for the straight path:",
+     "words": [
+      "1:6:1",
+      "1:6:2",
+      "1:6:3"
+     ],
+     "ayat": [
+      "1:6"
+     ]
+    },
+    {
+     "ur": "ساتویں آیت: جن پر انعام ہوا، جن پر غضب ہوا، اور جو گمراہ ہوئے:",
+     "en": "Verse 1:7: those favoured, those who earned anger, and those astray:",
+     "words": [
+      "1:7:3",
+      "1:7:6",
+      "1:7:9"
+     ],
+     "ayat": [
+      "1:7"
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "q_ur": "لفظ «{w:1:5:2}» (1:5) کا معنی کیا ہے؟",
+     "q_en": "What does «{w:1:5:2}» (1:5) mean?",
+     "options": [
+      [
+       "ہم عبادت کرتے ہیں",
+       "We worship"
+      ],
+      [
+       "ہم کھاتے ہیں",
+       "We eat"
+      ],
+      [
+       "ہم سوتے ہیں",
+       "We sleep"
+      ],
+      [
+       "ہم لکھتے ہیں",
+       "We write"
+      ]
+     ],
+     "correct": 0
+    },
+    {
+     "q_ur": "لفظ «{w:1:5:4}» (1:5) کا معنی کیا ہے؟",
+     "q_en": "What does «{w:1:5:4}» (1:5) mean?",
+     "options": [
+      [
+       "ہم مدد چاہتے ہیں",
+       "We ask for help"
+      ],
+      [
+       "ہم شکر کرتے ہیں",
+       "We thank"
+      ],
+      [
+       "ہم جاتے ہیں",
+       "We go"
+      ],
+      [
+       "ہم دیکھتے ہیں",
+       "We see"
+      ]
+     ],
+     "correct": 0
+    },
+    {
+     "q_ur": "لفظ «{w:1:6:3}» (1:6) کا معنی کیا ہے؟",
+     "q_en": "What does «{w:1:6:3}» (1:6) mean?",
+     "options": [
+      [
+       "سیدھا",
+       "Straight"
+      ],
+      [
+       "لمبا",
+       "Long"
+      ],
+      [
+       "پرانا",
+       "Old"
+      ],
+      [
+       "تنگ",
+       "Narrow"
+      ]
+     ],
+     "correct": 0
+    }
+   ]
+  },
+  {
+   "title_ur": "توحید اور پناہ کے الفاظ",
+   "title_en": "Words of Tawheed and refuge",
+   "intro_ur": "سورۃ الاخلاص، الفلق اور الناس ہم روز پڑھتے ہیں۔ اس سبق میں ان کے اہم الفاظ: کہنا، ایک، بے نیاز، پناہ مانگنا، شر اور انسان۔",
+   "intro_en": "We recite Al-Ikhlas, Al-Falaq and An-Nas every day. This lesson covers their key words: say, One, the Eternal Refuge, seeking refuge, evil and mankind.",
+   "points": [
+    {
+     "ur": "سورۃ الاخلاص (112:1-2) کے الفاظ:",
+     "en": "The words of Al-Ikhlas (112:1-2):",
+     "words": [
+      "112:1:1",
+      "112:1:2",
+      "112:1:4",
+      "112:2:2"
+     ],
+     "ayat": [
+      "112:1",
+      "112:2"
+     ]
+    },
+    {
+     "ur": "سورۃ الفلق (113:1-2) کے الفاظ:",
+     "en": "The words of Al-Falaq (113:1-2):",
+     "words": [
+      "113:1:2",
+      "113:1:4",
+      "113:2:2",
+      "113:2:4"
+     ],
+     "ayat": [
+      "113:1",
+      "113:2"
+     ]
+    },
+    {
+     "ur": "سورۃ الناس (114:1-4) کے الفاظ:",
+     "en": "The words of An-Nas (114:1-4):",
+     "words": [
+      "114:1:4",
+      "114:2:1",
+      "114:3:1",
+      "114:4:3"
+     ],
+     "ayat": [
+      "114:1",
+      "114:2",
+      "114:3",
+      "114:4"
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "q_ur": "لفظ «{w:112:1:1}» (112:1) کا معنی کیا ہے؟",
+     "q_en": "What does «{w:112:1:1}» (112:1) mean?",
+     "options": [
+      [
+       "کہہ دیجئے",
+       "Say"
+      ],
+      [
+       "سنو",
+       "Listen"
+      ],
+      [
+       "پڑھو",
+       "Read"
+      ],
+      [
+       "جاؤ",
+       "Go"
+      ]
+     ],
+     "correct": 0
+    },
+    {
+     "q_ur": "لفظ «{w:113:1:2}» (113:1) کا معنی کیا ہے؟",
+     "q_en": "What does «{w:113:1:2}» (113:1) mean?",
+     "options": [
+      [
+       "میں پناہ چاہتا ہوں",
+       "I seek refuge"
+      ],
+      [
+       "میں شکر کرتا ہوں",
+       "I give thanks"
+      ],
+      [
+       "میں جانتا ہوں",
+       "I know"
+      ],
+      [
+       "میں سوتا ہوں",
+       "I sleep"
+      ]
+     ],
+     "correct": 0
+    },
+    {
+     "q_ur": "لفظ «{w:114:1:4}» (114:1) کا معنی کیا ہے؟",
+     "q_en": "What does «{w:114:1:4}» (114:1) mean?",
+     "options": [
+      [
+       "انسان",
+       "Mankind"
+      ],
+      [
+       "آگ",
+       "Fire"
+      ],
+      [
+       "صبح",
+       "Dawn"
+      ],
+      [
+       "پانی",
+       "Water"
+      ]
+     ],
+     "correct": 0
+    }
+   ]
+  },
+  {
+   "title_ur": "دعا کے الفاظ",
+   "title_en": "Words of dua",
+   "intro_ur": "قرآن کی دعاؤں میں بار بار آنے والے الفاظ سیکھیں، جیسے «اے ہمارے رب»، «ہمیں دے» اور «میرا علم بڑھا»، تاکہ دعا مانگتے ہوئے دل اور زبان ساتھ ہوں۔",
+   "intro_en": "Learn the words that recur in the Quran's duas, such as 'our Lord', 'give us' and 'increase me in knowledge', so heart and tongue go together when you pray.",
+   "points": [
+    {
+     "ur": "سورۃ البقرہ (2:201) کی دعا کے الفاظ:",
+     "en": "The words of the dua in 2:201:",
+     "words": [
+      "2:201:4",
+      "2:201:5",
+      "2:201:7",
+      "2:201:8",
+      "2:201:10",
+      "2:201:12",
+      "2:201:13",
+      "2:201:14"
+     ],
+     "ayat": [
+      "2:201"
+     ]
+    },
+    {
+     "ur": "سورۃ طٰہٰ (20:114) کی دعا کے الفاظ:",
+     "en": "The words of the dua in 20:114:",
+     "words": [
+      "20:114:15",
+      "20:114:16",
+      "20:114:17"
+     ],
+     "ayat": [
+      "20:114"
+     ]
+    },
+    {
+     "ur": "سورۃ البقرہ (2:286) کے آخر کی دعا کے الفاظ:",
+     "en": "The words of the dua at the end of 2:286:",
+     "words": [
+      "2:286:39",
+      "2:286:41",
+      "2:286:43"
+     ],
+     "ayat": [
+      "2:286"
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "q_ur": "لفظ «{w:2:201:4}» (2:201) کا معنی کیا ہے؟",
+     "q_en": "What does «{w:2:201:4}» (2:201) mean?",
+     "options": [
+      [
+       "اے ہمارے رب",
+       "Our Lord"
+      ],
+      [
+       "اے لوگو",
+       "O people"
+      ],
+      [
+       "ہم نے",
+       "We"
+      ],
+      [
+       "تم سب",
+       "All of you"
+      ]
+     ],
+     "correct": 0
+    },
+    {
+     "q_ur": "لفظ «{w:2:201:8}» (2:201) کا معنی کیا ہے؟",
+     "q_en": "What does «{w:2:201:8}» (2:201) mean?",
+     "options": [
+      [
+       "بھلائی",
+       "Good"
+      ],
+      [
+       "آگ",
+       "Fire"
+      ],
+      [
+       "دنیا",
+       "World"
+      ],
+      [
+       "عذاب",
+       "Punishment"
+      ]
+     ],
+     "correct": 0
+    },
+    {
+     "q_ur": "لفظ «{w:20:114:17}» (20:114) کا معنی کیا ہے؟",
+     "q_en": "What does «{w:20:114:17}» (20:114) mean?",
+     "options": [
+      [
+       "علم",
+       "Knowledge"
+      ],
+      [
+       "مال",
+       "Wealth"
+      ],
+      [
+       "عمر",
+       "Life"
+      ],
+      [
+       "گھر",
+       "Home"
+      ]
+     ],
+     "correct": 0
+    }
+   ]
+  },
+  {
+   "title_ur": "ایمان، نماز، روزہ اور زکوٰۃ",
+   "title_en": "Faith, prayer, fasting and zakat",
+   "intro_ur": "قرآن میں بار بار آنے والے الفاظ: ایمان لانا، نماز قائم کرنا، زکوٰۃ دینا، اور روزہ۔",
+   "intro_en": "Words that come again and again in the Quran: believing, establishing prayer, giving zakat, and fasting.",
+   "points": [
+    {
+     "ur": "ایمان والوں کو پکار اور روزے کا حکم (2:183):",
+     "en": "The call to the believers and the command to fast (2:183):",
+     "words": [
+      "2:183:1",
+      "2:183:3",
+      "2:183:6",
+      "2:183:14"
+     ],
+     "ayat": [
+      "2:183"
+     ]
+    },
+    {
+     "ur": "نماز اور زکوٰۃ کا حکم (2:43):",
+     "en": "The command of prayer and zakat (2:43):",
+     "words": [
+      "2:43:1",
+      "2:43:2",
+      "2:43:4",
+      "2:43:5"
+     ],
+     "ayat": [
+      "2:43"
+     ]
+    },
+    {
+     "ur": "نماز اور قربانی (108:2):",
+     "en": "Prayer and sacrifice (108:2):",
+     "words": [
+      "108:2:1",
+      "108:2:2",
+      "108:2:3"
+     ],
+     "ayat": [
+      "108:2"
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "q_ur": "لفظ «{w:2:183:6}» (2:183) کا معنی کیا ہے؟",
+     "q_en": "What does «{w:2:183:6}» (2:183) mean?",
+     "options": [
+      [
+       "روزے",
+       "Fasting"
+      ],
+      [
+       "نماز",
+       "Prayer"
+      ],
+      [
+       "حج",
+       "Hajj"
+      ],
+      [
+       "زکوٰۃ",
+       "Zakat"
+      ]
+     ],
+     "correct": 0
+    },
+    {
+     "q_ur": "لفظ «{w:2:43:2}» (2:43) کا معنی کیا ہے؟",
+     "q_en": "What does «{w:2:43:2}» (2:43) mean?",
+     "options": [
+      [
+       "نماز",
+       "Prayer"
+      ],
+      [
+       "روزہ",
+       "Fast"
+      ],
+      [
+       "کتاب",
+       "Book"
+      ],
+      [
+       "سفر",
+       "Journey"
+      ]
+     ],
+     "correct": 0
+    },
+    {
+     "q_ur": "لفظ «{w:2:183:3}» (2:183) کا معنی کیا ہے؟",
+     "q_en": "What does «{w:2:183:3}» (2:183) mean?",
+     "options": [
+      [
+       "جو ایمان لائے",
+       "Who believed"
+      ],
+      [
+       "جو سو گئے",
+       "Who slept"
+      ],
+      [
+       "جو چلے گئے",
+       "Who left"
+      ],
+      [
+       "جو ہنسے",
+       "Who laughed"
+      ]
+     ],
+     "correct": 0
+    }
+   ]
+  },
+  {
+   "title_ur": "سورۃ العصر: کامیابی کے چار الفاظ",
+   "title_en": "Surah Al-Asr: four words of success",
+   "intro_ur": "تین آیتوں کی سورت جس میں کامیابی کا پورا نقشہ ہے: ایمان، نیک عمل، حق کی تلقین اور صبر کی تلقین۔ ہر لفظ سمجھیں۔",
+   "intro_en": "A three-verse surah holding the whole map of success: faith, good deeds, urging truth and urging patience. Understand every word.",
+   "points": [
+    {
+     "ur": "زمانہ، انسان اور نقصان (103:1-2):",
+     "en": "Time, mankind and loss (103:1-2):",
+     "words": [
+      "103:1:1",
+      "103:2:2",
+      "103:2:4"
+     ],
+     "ayat": [
+      "103:1",
+      "103:2"
+     ]
+    },
+    {
+     "ur": "کامیاب لوگوں کی چار صفات (103:3):",
+     "en": "The four qualities of the successful (103:3):",
+     "words": [
+      "103:3:1",
+      "103:3:3",
+      "103:3:5",
+      "103:3:6",
+      "103:3:7",
+      "103:3:9"
+     ],
+     "ayat": [
+      "103:3"
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "q_ur": "لفظ «{w:103:2:4}» (103:2) کا معنی کیا ہے؟",
+     "q_en": "What does «{w:103:2:4}» (103:2) mean?",
+     "options": [
+      [
+       "نقصان (خسارہ)",
+       "Loss"
+      ],
+      [
+       "فائدہ",
+       "Profit"
+      ],
+      [
+       "خوشی",
+       "Joy"
+      ],
+      [
+       "راستہ",
+       "Path"
+      ]
+     ],
+     "correct": 0
+    },
+    {
+     "q_ur": "لفظ «{w:103:3:9}» (103:3) کا معنی کیا ہے؟",
+     "q_en": "What does «{w:103:3:9}» (103:3) mean?",
+     "options": [
+      [
+       "صبر کی",
+       "Of patience"
+      ],
+      [
+       "غصے کی",
+       "Of anger"
+      ],
+      [
+       "دولت کی",
+       "Of wealth"
+      ],
+      [
+       "کھانے کی",
+       "Of food"
+      ]
+     ],
+     "correct": 0
+    },
+    {
+     "q_ur": "سورۃ العصر (103:3) کے مطابق نقصان سے کون بچتے ہیں؟",
+     "q_en": "According to 103:3, who are saved from loss?",
+     "options": [
+      [
+       "جو ایمان لائے، نیک عمل کیے، حق اور صبر کی تلقین کی",
+       "Those who believe, do good, and urge truth and patience"
+      ],
+      [
+       "جو امیر ہیں",
+       "The rich"
+      ],
+      [
+       "جو طاقتور ہیں",
+       "The powerful"
+      ],
+      [
+       "سب انسان",
+       "All people"
+      ]
+     ],
+     "correct": 0
+    }
+   ]
+  }
+ ]
+}

@@ -7,6 +7,7 @@ const path = require('path');
 const D = __dirname;
 const ayat = require('./ayat.json');
 const hadith = require('./hadith.json');
+const words = require('./words.json');
 const chUr = Object.fromEntries(require('./chapters_ur.json').chapters.map((c) => [c.id, c]));
 const chEn = Object.fromEntries(require('./chapters_en.json').chapters.map((c) => [c.id, c]));
 
@@ -56,16 +57,38 @@ function hadithBlock(key) {
 </blockquote>`;
 }
 
+// Word-by-word table (Words of the Quran course): Arabic word and its Urdu and
+// English meaning, all from api.quran.com (words.json via fetch_words.cjs).
+function wordsBlock(keys) {
+  const rows = keys.map((k) => {
+    const w = words[k];
+    if (!w) throw new Error('missing word ' + k);
+    const [s, v] = k.split(':').map(Number);
+    const r = surahRef(`${s}:${v}`);
+    return `<tr><td class="ar-w" dir="rtl" lang="ar">${esc(w.ar)}</td><td class="ur" dir="rtl" lang="ur">${esc(w.ur)}</td><td class="en" dir="ltr" lang="en">${esc(w.en)}</td><td class="ref"><a href="${r.url}">${s}:${v}</a></td></tr>`;
+  }).join('\n');
+  return `<table class="words"><tr><th>عربی · Arabic</th><th>اردو</th><th>English</th><th>آیت · Verse</th></tr>\n${rows}\n</table>`;
+}
+
+// {w:1:2:1} in course text becomes that Arabic word from words.json, so no
+// Arabic is ever typed by hand.
+const fillWords = (t) => String(t).replace(/\{w:(\d+:\d+:\d+)\}/g, (_, k) => { if (!words[k]) throw new Error('missing word ' + k); return words[k].ar; });
+
 function lessonBody(lesson) {
   let html = `<p class="ur" dir="rtl" lang="ur"><strong>${esc(lesson.intro_ur)}</strong></p>
 <p class="en" dir="ltr" lang="en"><strong>${esc(lesson.intro_en)}</strong></p>\n`;
   lesson.points.forEach((p, i) => {
     const lab = p.type ? LABEL[p.type] : null;
-    html += `<h3 dir="rtl">${i + 1}. ${lab ? `<span class="tag ${p.type}">${lab[0]} · ${lab[1]}</span> ` : ''}${esc(p.ur)}</h3>
-<p class="en" dir="ltr" lang="en">${i + 1}. ${lab ? `<strong>${lab[1]}:</strong> ` : ''}${esc(p.en)}</p>\n`;
+    html += `<h3 dir="rtl">${i + 1}. ${lab ? `<span class="tag ${p.type}">${lab[0]} · ${lab[1]}</span> ` : ''}${esc(fillWords(p.ur))}</h3>
+<p class="en" dir="ltr" lang="en">${i + 1}. ${lab ? `<strong>${lab[1]}:</strong> ` : ''}${esc(fillWords(p.en))}</p>\n`;
+    if (p.words) html += wordsBlock(p.words) + '\n';
     for (const k of p.ayat || []) html += ayahBlock(k) + '\n';
     for (const k of p.hadith || []) html += hadithBlock(k) + '\n';
   });
+  if (lesson.points.some((p) => p.words)) {
+    html += `<p class="src" dir="rtl" lang="ur">الفاظ کے معانی: Quran.com کا لفظ بہ لفظ ترجمہ (اردو اور انگریزی)۔</p>
+<p class="src" dir="ltr" lang="en">Word meanings: Quran.com word-by-word translation (Urdu and English).</p>\n`;
+  }
   html += `<p class="src" dir="rtl" lang="ur">ماخذ: آیات کا متن اور ترجمہ Quran.com سے (اردو: مولانا فتح محمد جالندھری، انگریزی: Saheeh International)۔ احادیث کا حوالہ Sunnah.com کی نمبرنگ کے مطابق، ہر حدیث کے ساتھ لنک موجود ہے۔</p>
 <p class="src" dir="ltr" lang="en">Sources: verse text and translations from Quran.com (Urdu: Maulana Fateh Muhammad Jalandhari; English: Saheeh International). Hadith references follow Sunnah.com numbering, with a link beside each hadith.</p>`;
   return html;
@@ -91,6 +114,10 @@ blockquote.hadith { background: #fffbeb; border-right: 4px solid #d4a017; }
 .tag { font-family: 'Noto Sans', Arial, sans-serif; font-size: 11px; padding: 1px 8px; border-radius: 10px; }
 .tag.do { background: #d1fae5; color: #065f46; }
 .tag.dont { background: #fee2e2; color: #991b1b; }
+table.words { width: 100%; border-collapse: collapse; margin: 8px 0 12px; page-break-inside: avoid; }
+table.words th { background: #065f46; color: #fff; font-size: 11px; padding: 4px 6px; }
+table.words td { border-bottom: 1px solid #d1fae5; padding: 4px 6px; vertical-align: middle; }
+.ar-w { font-family: 'Amiri Quran', 'Amiri', serif; font-size: 22px; color: #064e3b; text-align: right; }
 .src { font-size: 10.5px; color: #6b7280; margin-top: 14px; }
 .head { border-bottom: 2px solid #065f46; padding-bottom: 6px; margin-bottom: 12px; display: flex; justify-content: space-between; font-size: 11px; color: #6b7280; }
 .quiz { margin-top: 18px; border-top: 1px dashed #9ca3af; padding-top: 8px; }
@@ -114,6 +141,7 @@ ${lessonBody(lesson)}
 // Deterministic shuffle so the right answer is not always the first option.
 function seeded(str) { let h = 2166136261; for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296; }
 function shuffleQuestion(q) {
+  q = { ...q, q_ur: fillWords(q.q_ur), q_en: fillWords(q.q_en) };
   const rnd = seeded(q.q_en);
   const idx = q.options.map((_, i) => i);
   for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
