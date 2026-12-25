@@ -1,22 +1,34 @@
-<x-app-layout>
+<x-teacher-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800">{{ $group->group_name }}</h2>
+        <div class="flex items-center gap-2 text-sm">
+            <a href="{{ route('teacher.groups.index') }}" class="text-indigo-700 hover:underline">← {{ __('db.My Groups') }}</a>
+            <span class="text-gray-300">/</span>
+            <span class="font-semibold text-gray-800">{{ $group->group_name }}</span>
+        </div>
     </x-slot>
 
-    <div class="py-12">
+    <div class="py-2 sm:py-6">
         <div class="max-w-5xl mx-auto sm:px-6 lg:px-8 space-y-6">
 
+            {{-- Group at a glance (audit T2, 25 Dec 2026) --}}
+            <div class="bg-white rounded-lg shadow-sm p-4 sm:p-6 border-l-4 border-indigo-600 flex flex-wrap justify-between gap-3">
+                <div>
+                    <p class="font-bold text-gray-800">{{ $group->course?->title }}</p>
+                    <p class="text-sm text-gray-500">🗓️ {{ implode(', ', (array) ($group->class_days ?? [])) ?: '—' }} · 🕒 {{ $group->class_time ?: '—' }}{{ $group->timezone ? ' (' . $group->timezone . ')' : '' }}</p>
+                </div>
+                <p class="text-sm font-semibold text-indigo-800">🎓 {{ $students->count() }} {{ __('db.students') }}</p>
+            </div>
 
             {{-- Daily Link --}}
             <div class="bg-white rounded-lg shadow-sm p-6">
                 <h3 class="font-semibold text-gray-700 mb-3">{{ __("db.Today's Class Link (:date)", ['date' => now()->format('d M Y')]) }}</h3>
-                <form method="POST" action="{{ route('teacher.groups.daily-link.store', $group) }}" class="flex gap-3 items-end">
+                <form method="POST" action="{{ route('teacher.groups.daily-link.store', $group) }}" class="flex flex-col sm:flex-row gap-3 sm:items-end">
                     @csrf
                     <div class="flex-1">
                         <x-input-label :value="__('db.Zoom Join URL')" />
                         <x-text-input name="join_url" class="w-full mt-1" :value="$todaysLink?->join_url" required />
                     </div>
-                    <div class="w-32">
+                    <div class="sm:w-32">
                         <x-input-label :value="__('db.Passcode')" />
                         <x-text-input name="passcode" class="w-full mt-1" :value="$todaysLink?->passcode" />
                     </div>
@@ -115,4 +127,4 @@
 
         </div>
     </div>
-</x-app-layout>
+</x-teacher-layout>

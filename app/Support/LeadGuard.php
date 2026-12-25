@@ -262,6 +262,11 @@ class LeadGuard
         if ($status && in_array($status, self::statusesNeedingProfile($lead), true)) {
             throw ValidationException::withMessages(['status' => self::profileStatusMessage()])->errorBag($bag);
         }
+        // Audit L8 (25 Dec 2026): "Verified" by hand while the profile isn't
+        // verified made the lead and the profile disagree.
+        if ($status === 'verified' && $lead->status !== 'verified' && !$lead->nikahProfile?->canInteract()) {
+            throw ValidationException::withMessages(['status' => __('db.Verified is set by the system once the profile fee is confirmed and the profile is verified.')])->errorBag($bag);
+        }
     }
 
     public static function profileStatusMessage(): string

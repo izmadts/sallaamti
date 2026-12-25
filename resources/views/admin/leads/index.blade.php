@@ -50,15 +50,16 @@
 
             {{-- "Lead for" cards (owner, 6 Dec 2026): how many leads each
                  module has, within the other filters; tap one to see only it. --}}
-            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+            {{-- Audit L1 (25 Dec 2026): on phones these scroll sideways in one row instead of 4 rows. --}}
+            <div class="flex sm:grid sm:grid-cols-4 lg:grid-cols-7 gap-2 sm:gap-3 overflow-x-auto pb-1 -mx-1 px-1 snap-x">
                 <a href="{{ route('admin.leads.index', request()->except(['interest', 'page'])) }}"
-                   class="rounded-lg shadow-sm p-3 text-center bg-white hover:bg-gray-50 {{ request()->filled('interest') ? '' : 'ring-2 ring-gray-700' }}">
+                   class="flex-shrink-0 min-w-[92px] snap-start rounded-lg shadow-sm p-2 sm:p-3 text-center bg-white hover:bg-gray-50 {{ request()->filled('interest') ? '' : 'ring-2 ring-gray-700' }}">
                     <p class="text-xl font-bold text-gray-800">{{ array_sum($interestCounts) }}</p>
                     <p class="text-xs text-gray-500">All leads</p>
                 </a>
                 @foreach (\App\Models\Lead::INTERESTS as $value => [$label, $bg, $fg])
                 <a href="{{ route('admin.leads.index', array_merge(request()->except(['interest', 'page']), ['interest' => $value])) }}"
-                   class="rounded-lg shadow-sm p-3 text-center hover:opacity-90 {{ request('interest') === $value ? 'ring-2 ring-gray-700' : '' }}"
+                   class="flex-shrink-0 min-w-[92px] snap-start rounded-lg shadow-sm p-2 sm:p-3 text-center hover:opacity-90 {{ request('interest') === $value ? 'ring-2 ring-gray-700' : '' }}"
                    style="background: {{ $bg }}">
                     <p class="text-xl font-bold" style="color: {{ $fg }}">{{ $interestCounts[$value] ?? 0 }}</p>
                     <p class="text-xs" style="color: {{ $fg }}">{{ $label }}</p>
@@ -69,8 +70,8 @@
                 <p class="text-xs text-gray-500 -mt-3">Numbers below follow the filters you picked. <a href="{{ route('admin.leads.index') }}" class="text-teal-700 underline">Clear filters</a></p>
             @endif
 
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                {{-- One card per lead status, in order (Lead::STATUSES); counts and links keep the other filters. --}}
+            <div class="hidden sm:grid grid-cols-2 sm:grid-cols-5 gap-3">
+                {{-- One card per lead status (desktop; phones use the chip row below, audit L1), in order (Lead::STATUSES); counts and links keep the other filters. --}}
                 @foreach (\App\Models\Lead::STATUSES as $key => $st)
                 <a href="{{ route('admin.leads.index', array_merge(request()->except(['status', 'page']), ['status' => [$key]])) }}" class="bg-white rounded-lg shadow-sm p-3 text-center hover:bg-gray-50">
                     <p class="text-xl font-bold" style="color:{{ $st['fg'] === '#ffffff' ? $st['bg'] : $st['fg'] }}">{{ $stats[$key] ?? 0 }}</p>
@@ -98,14 +99,16 @@
 
             {{-- Status chips (owner, 12 Nov 2026): colour per status, count, one tap = only that status.
                  Ticking several in the form below filters by all of them together. --}}
-            <div class="bg-white p-3 rounded-lg shadow-sm">
-                <div class="flex flex-wrap gap-2">
+            <div class="bg-white p-2 sm:p-3 rounded-lg shadow-sm">
+                <div class="flex flex-nowrap sm:flex-wrap gap-2 overflow-x-auto pb-1">
+                    <a href="{{ route('admin.leads.index', array_merge(request()->except(['follow_ups_due', 'page']), ['follow_ups_due' => 1])) }}"
+                       class="sm:hidden flex-shrink-0 whitespace-nowrap text-xs font-bold px-3 py-2 rounded-full bg-red-50 text-red-700 border-2 {{ request()->boolean('follow_ups_due') ? 'border-red-600' : 'border-transparent' }}">📞 Calls today · {{ $stats['follow_ups_due'] }}</a>
                     <a href="{{ route('admin.leads.index', request()->except(['status', 'page'])) }}"
-                       class="text-xs font-semibold px-3 py-1.5 rounded-full border {{ empty($statuses) ? 'border-gray-700' : 'border-gray-200' }}"
+                       class="flex-shrink-0 whitespace-nowrap text-xs font-semibold px-3 py-2 sm:py-1.5 rounded-full border {{ empty($statuses) ? 'border-gray-700' : 'border-gray-200' }}"
                        style="background:#ffffff;color:#1f2937">All · {{ array_sum($statusCounts) }}</a>
                     @foreach (\App\Models\Lead::STATUSES as $value => $st)
                     <a href="{{ route('admin.leads.index', array_merge(request()->except(['status', 'page']), ['status' => [$value]])) }}"
-                       class="text-xs font-semibold px-3 py-1.5 rounded-full border-2 {{ in_array($value, $statuses, true) ? '' : 'border-transparent' }}"
+                       class="flex-shrink-0 whitespace-nowrap text-xs font-semibold px-3 py-2 sm:py-1.5 rounded-full border-2 {{ in_array($value, $statuses, true) ? '' : 'border-transparent' }}"
                        style="{{ \App\Models\Lead::statusStyle($value) }};{{ in_array($value, $statuses, true) ? 'border-color:#111827' : '' }}"
                        title="{{ $st['auto'] ? 'System sets this automatically from the account/profile' : 'Set by staff' }}">
                         {{ $st['label'] }} · {{ $statusCounts[$value] ?? 0 }}
@@ -114,7 +117,12 @@
                 </div>
             </div>
 
-            <form method="GET" class="bg-white p-4 rounded-lg shadow-sm flex flex-wrap gap-3 items-end">
+            @php $hasFilters = collect(request()->except(['page', 'sort', 'status', 'interest', 'follow_ups_due']))->filter(fn ($v) => filled($v))->isNotEmpty(); @endphp
+            <div x-data="{ f: window.innerWidth >= 768 || @js($hasFilters) }">
+            <button type="button" @click="f = !f" class="md:hidden w-full flex items-center justify-between bg-white rounded-lg shadow-sm px-4 py-3 text-sm font-semibold text-gray-700">
+                <span>🔎 Search &amp; filters {{ $hasFilters ? '(on)' : '' }}</span><span x-text="f ? '▲' : '▼'"></span>
+            </button>
+            <form x-show="f" x-cloak method="GET" class="bg-white p-4 rounded-lg shadow-sm flex flex-wrap gap-3 items-end mt-2 md:mt-0">
                 <div>
                     <label class="text-xs text-gray-500">Search (name, phone, email)</label>
                     <input type="text" name="search" value="{{ request('search') }}" class="border-gray-300 rounded text-sm block w-56">
@@ -191,6 +199,7 @@
                 <button class="bg-gray-800 text-white text-sm px-4 py-2 rounded">Filter</button>
                 <a href="{{ route('admin.leads.index') }}" class="text-sm text-gray-500 px-2">Reset</a>
             </form>
+            </div>
 
             {{-- Bulk City-wise Assignment (SEO Agent backlog #1, 15 Nov 2026):
                  checkbox-select leads below (any filter, but typically a
@@ -319,6 +328,7 @@
                     <div class="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-gray-500">
                         <span>👤 {{ $lead->assignedTo?->name ?? 'Unassigned' }}</span>
                         <span class="{{ $followUpDue ? 'text-red-600 font-semibold' : '' }}">📅 {{ $lead->next_follow_up_at?->format('d M') ?? '—' }}{{ $followUpDue ? ' · due' : '' }}</span>
+                        @if ((int) $lead->follow_up_count > 0)<span class="{{ (int) $lead->follow_up_count >= 3 ? 'text-red-600 font-semibold' : '' }}">🔁 {{ (int) $lead->follow_up_count }}/3</span>@endif
                         <span>🕒 {{ $lead->created_at?->format('d M Y') }}</span>
                     </div>
                     @if ($facts['last_note'])<div class="mt-1 text-xs text-gray-500 italic truncate">📝 {{ \Illuminate\Support\Str::limit($facts['last_note'], 80) }}</div>@endif

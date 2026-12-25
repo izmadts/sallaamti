@@ -62,6 +62,10 @@
                         @endif
                     </div>
 
+                    @if ($lead->isConverted() && $lead->nikahProfile)
+                        <x-admin-profile-summary :profile="$lead->nikahProfile" class="mb-4" />
+                    @endif
+
                     @if (!$lead->isConverted())
                     <div class="mb-4 p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800">
                         Not registered yet. Already have a profile for them (started separately)?
@@ -84,8 +88,21 @@
                             <div>
                                 <x-input-label for="status" value="Status" />
                                 <select id="status" name="status" required x-model="status" class="border-gray-300 rounded-md shadow-sm w-full mt-1">
+                                    {{-- Audit L8 (25 Dec 2026): system statuses can't contradict the profile.
+                                         "Verified" only once the profile is verified; Account / Payment Pending only with a profile. --}}
+                                    @php
+                                        $profileOk = (bool) $lead->nikah_profile_id;
+                                        $verifiedOk = (bool) $lead->nikahProfile?->canInteract();
+                                    @endphp
                                     @foreach (\App\Models\Lead::statusOptions() as $value => $label)
-                                    <option value="{{ $value }}" {{ $lead->status === $value ? 'selected' : '' }}>{{ $label }}</option>
+                                    @php
+                                        $blocked = $lead->status !== $value && (
+                                            ($value === 'verified' && ! $verifiedOk) ||
+                                            (in_array($value, ['account_registered', 'pending_payment'], true) && ! $profileOk && ! auth()->user()->hasRole('admin'))
+                                        );
+                                        $auto = \App\Models\Lead::STATUSES[$value]['auto'] ?? false;
+                                    @endphp
+                                    <option value="{{ $value }}" {{ $lead->status === $value ? 'selected' : '' }} @disabled($blocked)>{{ $label }}{{ $auto ? ' (auto)' : '' }}{{ $blocked ? ' (profile not ready)' : '' }}</option>
                                     @endforeach
                                 </select>
                                 <x-input-error :messages="$errors->get('status')" class="mt-1" />
