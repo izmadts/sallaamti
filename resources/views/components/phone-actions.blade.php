@@ -8,10 +8,7 @@
 @if ($phone && $lead)
 @php
     $digits = preg_replace('/\D+/', '', $phone);
-    $masked = strlen($digits) > 7
-        ? substr($digits, 0, 4) . '•••' . substr($digits, -4)
-        : '•••' . substr($digits, -3);
-    $showFull = \App\Support\LeadGuard::trusted($lead);
+    $shown = \App\Support\LeadGuard::phoneForViewer($lead);
     $contactUrl = route('matchmaker.clients.contact', $lead);
 @endphp
 <span class="inline-flex flex-wrap items-center gap-1.5 align-middle" onclick="event.stopPropagation()"
@@ -24,7 +21,7 @@
             }).catch(() => {});
         }
     }">
-    <span class="font-mono">{{ $showFull ? $phone : $masked }}</span>
+    <span class="font-mono">{{ $shown }}</span>
     <a href="tel:{{ $digits }}" @click="log('call')"
         class="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full text-white shadow-sm hover:-translate-y-0.5 hover:opacity-90 transition"
         style="background: #0d6b6b;" title="{{ __('db.Call') }}">📞 {{ __('db.Call') }}</a>

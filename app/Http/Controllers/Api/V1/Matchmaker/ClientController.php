@@ -812,6 +812,8 @@ class ClientController extends Controller
             'name' => $lead->name,
             'gender' => $lead->gender,
             'phone' => $lead->phone,
+            // Shown on screen; plain counselors see it masked and contact through Call / WhatsApp (logged).
+            'phone_display' => LeadGuard::phoneForViewer($lead),
             'email' => $lead->email,
             'status' => $lead->status,
             'source' => $lead->source,
@@ -844,6 +846,8 @@ class ClientController extends Controller
             'name' => $lead->name,
             'gender' => $lead->gender,
             'phone' => $lead->phone,
+            // Shown on screen; plain counselors see it masked and contact through Call / WhatsApp (logged).
+            'phone_display' => LeadGuard::phoneForViewer($lead),
             'email' => $lead->email,
             'looking_for' => $lead->looking_for,
             'status' => $lead->status,

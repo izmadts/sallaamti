@@ -57,6 +57,23 @@ class LeadGuard
             && (!$lead || ((int) $lead->assigned_to !== (int) $user->id && (int) $lead->created_by !== (int) $user->id));
     }
 
+    // 0345•••4567: a counselor sees the number like this and contacts the
+    // client through the Call / WhatsApp buttons, so every contact is logged.
+    public static function maskPhone(?string $phone): ?string
+    {
+        if (blank($phone)) {
+            return $phone;
+        }
+        $digits = preg_replace('/\D+/', '', $phone);
+
+        return strlen($digits) > 7 ? substr($digits, 0, 4) . '•••' . substr($digits, -4) : '•••' . substr($digits, -3);
+    }
+
+    public static function phoneForViewer(Lead $lead): ?string
+    {
+        return self::trusted($lead) ? $lead->phone : self::maskPhone($lead->phone);
+    }
+
     public static function isClosing(?string $status): bool
     {
         return in_array($status, self::CLOSING_STATUSES, true);

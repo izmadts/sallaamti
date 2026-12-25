@@ -75,6 +75,7 @@ class LeadAntiFraudTest extends TestCase
 
         $detail = $this->actingAs($nc)->getJson("/api/v1/matchmaker/clients/{$lead->id}")->assertOk();
         $this->assertContains('phone', $detail->json('client.locked_fields') ?? $detail->json('locked_fields'));
+        $this->assertSame('0345•••4567', $detail->json('client.phone_display') ?? $detail->json('phone_display'));
     }
 
     public function test_admin_can_still_correct_the_details(): void
