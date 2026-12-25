@@ -128,7 +128,7 @@ function shuffleQuestion(q) {
 const outDir = path.join(D, 'out');
 fs.mkdirSync(outDir, { recursive: true });
 const counts = [];
-for (const file of ['course_tawheed.json', 'course_amr.json', 'course_adab.json']) {
+for (const file of (process.argv[2] ? process.argv.slice(2) : ['course_tawheed.json', 'course_amr.json', 'course_adab.json'])) {
   const c = require(path.join(D, file));
   const cdir = path.join(outDir, c.slug);
   fs.mkdirSync(cdir, { recursive: true });

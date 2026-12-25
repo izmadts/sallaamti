@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const out = path.join(__dirname, 'covers');
 fs.mkdirSync(out, { recursive: true });
-const logo = 'file:///C:/xampp/htdocs/sallaamti/public/images/sallaamti-logo.png';
+const logo = process.env.SALLAAMTI_LOGO || 'file:///C:/xampp/htdocs/sallaamti/public/images/sallaamti-logo.png';
 
 const covers = [
   { slug: 'tawheed-quran-ki-roshni-mein', bg1: '#022c22', bg2: '#065f46', accent: '#e9c46a',
@@ -25,6 +25,9 @@ const covers = [
   { slug: 'quran-ki-mamnuat-kya-na-karein-para-ba-para', bg1: '#3a0a0a', bg2: '#9f1239', accent: '#fca5a5',
     en: "THE QURAN'S\nDON'TS", enSub: 'Every prohibition, para by para: 229 verses',
     ur: 'کیا نہ کریں', urSub: 'قرآن کی ممانعتیں، پارہ بہ پارہ', lessons: 10, icon: 'cross' },
+  { slug: 'namaz-ki-suraton-ka-tarjuma', bg1: '#0b1630', bg2: '#1d4e89', accent: '#fbbf24',
+    en: 'SURAHS OF\nSALAH', enSub: 'Al-Fatihah and the last ten surahs, understood',
+    ur: 'نماز کی سورتیں', urSub: 'ترجمہ اور آسان وضاحت', lessons: 6, icon: 'mihrab' },
 ];
 
 const pattern = (c) => `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" style="position:absolute;inset:0;opacity:.10">
@@ -34,6 +37,7 @@ const pattern = (c) => `<svg xmlns="http://www.w3.org/2000/svg" width="1200" hei
 <rect width="1200" height="675" fill="url(#p)"/></svg>`;
 
 const icons = {
+  mihrab: (c) => `<svg width="230" height="230" viewBox="0 0 100 100"><g fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round"><path d="M22 88 V44 C22 26 36 14 50 8 C64 14 78 26 78 44 V88 Z"/><path d="M34 88 V50 C34 40 42 32 50 28 C58 32 66 40 66 50 V88"/><path d="M14 88 H86"/><circle cx="50" cy="18" r="2.4" fill="${c}"/><path d="M40 70 h20 M40 78 h20" stroke-width="1.6" opacity=".7"/></g></svg>`,
   star: (c) => `<svg width="230" height="230" viewBox="0 0 100 100"><g fill="none" stroke="${c}" stroke-width="2.4"><rect x="20" y="20" width="60" height="60"/><rect x="20" y="20" width="60" height="60" transform="rotate(45 50 50)"/><circle cx="50" cy="50" r="16"/><circle cx="50" cy="50" r="4" fill="${c}"/></g></svg>`,
   check: () => `<svg width="230" height="230" viewBox="0 0 100 100"><g fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="50" r="21" stroke="#4ade80"/><path d="M21 50 l8 8 l14 -16" stroke="#4ade80"/><circle cx="70" cy="50" r="21" stroke="#f87171"/><path d="M62 42 l16 16 M78 42 l-16 16" stroke="#f87171"/></g></svg>`,
   tick: (c) => `<svg width="230" height="230" viewBox="0 0 100 100"><g fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="38"/><path d="M31 51 l13 13 l25 -28"/></g></svg>`,

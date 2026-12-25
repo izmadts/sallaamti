@@ -54,7 +54,7 @@ test('the three quran courses are seeded hidden with a pdf and quiz per lesson',
     Course::where('slug', 'adab-e-quran')->update(['thumbnail' => 'courses/thumbnails/admin-upload.webp']);
     $this->seed(QuranCoursesSeeder::class);
     expect(Course::where('slug', 'adab-e-quran')->value('thumbnail'))->toBe('courses/thumbnails/admin-upload.webp');
-    expect(Course::count())->toBe(5)->and(Lesson::count())->toBe(59);
+    expect(Course::count())->toBe(6)->and(Lesson::count())->toBe(65); // + Surahs of Salah (6 lessons, 25 Dec)
 });
 
 // Owner (9 Dec 2026): two para-by-para courses with every command (451
@@ -101,5 +101,32 @@ test('the para by para do and dont courses are seeded hidden with every verse', 
         }
 
         expect(Quiz::where('course_id', $course->id)->whereNull('lesson_id')->firstOrFail()->questions()->count())->toBe($e['final']);
+    }
+});
+
+// Owner (25 Dec 2026): new Quran course "Surahs of Salah" (Al-Fatihah + the last ten surahs).
+test('the surahs of salah course is seeded hidden with every verse from quran.com', function () {
+    Storage::fake('public');
+    User::factory()->create();
+
+    $this->seed(QuranCoursesSeeder::class);
+
+    $course = Course::where('slug', 'namaz-ki-suraton-ka-tarjuma')->firstOrFail();
+    expect($course->is_published)->toBeFalse()
+        ->and($course->track)->toBe('quran')
+        ->and($course->lessons()->count())->toBe(6)
+        ->and($course->quiz)->not->toBeNull();
+
+    $ayat = json_decode(file_get_contents(database_path('data/courses/_source/ayat.json')), true);
+    $all = $course->lessons()->pluck('content')->implode("\n");
+    foreach (array_merge(['1:1', '1:7'], array_map(fn ($s) => "{$s}:1", range(105, 114))) as $key) {
+        expect($all)->toContain(htmlspecialchars($ayat[$key]['arabic'], ENT_QUOTES))->toContain('https://quran.com/'.str_replace(':', '/', $key));
+    }
+    foreach (['bukhari:756', 'muslim:395', 'bukhari:5013', 'muslim:814', 'bukhari:5017'] as $h) {
+        expect($all)->toContain("sunnah.com/{$h}");
+    }
+    foreach ($course->lessons as $lesson) {
+        expect($lesson->file_path)->toBe("lessons/quran-courses/namaz-ki-suraton-ka-tarjuma/lesson-{$lesson->order}.pdf");
+        Storage::disk('public')->assertExists($lesson->file_path);
     }
 });

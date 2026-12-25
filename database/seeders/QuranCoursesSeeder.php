@@ -36,6 +36,9 @@ class QuranCoursesSeeder extends Seeder
         // Quran, para by para (451 and 229 verses, reviewed verse by verse).
         'quran-ke-ahkam-kya-karein-para-ba-para' => ['category' => 'Quran Ahkam'],
         'quran-ki-mamnuat-kya-na-karein-para-ba-para' => ['category' => 'Quran Ahkam'],
+        // Owner (25 Dec 2026, new Quran courses one by one): Al-Fatihah and the
+        // last ten surahs recited in Salah.
+        'namaz-ki-suraton-ka-tarjuma' => ['category' => 'Quran Tarjuma'],
     ];
 
     public function run(): void
