@@ -1,0 +1,94 @@
+{
+ "slug": "juz-amma-mukhtasar-tafseer",
+ "title_ur": "پارہ عَمَّ: مختصر تفسیر",
+ "title_en": "Juz 'Amma: A Short Tafsir",
+ "description_ur": "پارہ 30 کی وہ آیات جو ہم بار بار سنتے اور پڑھتے ہیں، ڈاکٹر اسرار احمد کی تفسیر «بیان القرآن» کے ساتھ (Quran.com سے، بغیر کسی تبدیلی کے): اقرأ، والضحیٰ، الم نشرح، والتین، الزلزال، القارعہ، التکاثر، العصر، الہمزہ اور العادیات۔",
+ "description_en": "Verses of Juz 30 we hear and recite often, with Dr. Israr Ahmad's Tafsir Bayan ul Quran (from Quran.com, unchanged): Iqra, Ad-Duha, Ash-Sharh, At-Tin, Az-Zalzalah, Al-Qari'ah, At-Takathur, Al-Asr, Al-Humazah and Al-Adiyat.",
+ "final_quiz_title_ur": "پارہ عَمَّ: آخری امتحان",
+ "final_quiz_title_en": "Juz 'Amma: Final Test",
+ "lessons": [
+  {
+   "title_ur": "پہلی وحی: پڑھو اپنے رب کے نام سے",
+   "title_en": "The first revelation: Read in the name of your Lord",
+   "intro_ur": "سورۃ العلق کی پہلی پانچ آیات قرآن کی پہلی وحی ہیں۔ پہلا حکم ہی «پڑھو» ہے، اور اللہ نے قلم کے ذریعے علم سکھایا۔",
+   "intro_en": "The first five verses of Surah Al-Alaq are the first revelation. The very first command is 'Read', and Allah taught by the pen.",
+   "points": [
+    {"ur": "اپنے رب کے نام سے پڑھو جس نے پیدا کیا، انسان کو جمے ہوئے خون سے بنایا؛ پڑھو، تمہارا رب بڑا کریم ہے۔", "en": "Read in the name of your Lord who created, created man from a clinging clot; read, and your Lord is the Most Generous.", "ayat": ["96:1", "96:2", "96:3"]},
+    {"ur": "جس نے قلم سے سکھایا، انسان کو وہ سکھایا جو وہ نہیں جانتا تھا۔", "en": "Who taught by the pen, taught man what he did not know.", "ayat": ["96:4", "96:5"], "tafsir": ["96:4", "96:5"]}
+   ],
+   "quiz": [
+    {"q_ur": "سورۃ العلق (96:1) کا پہلا حکم کیا ہے؟", "q_en": "What is the first command in 96:1?", "options": [["پڑھو", "Read"], ["سو جاؤ", "Sleep"], ["سفر کرو", "Travel"], ["خاموش رہو", "Be silent"]], "correct": 0},
+    {"q_ur": "سورۃ العلق (96:4) کے مطابق اللہ نے کس ذریعے سے علم سکھایا؟", "q_en": "According to 96:4, by what means did Allah teach?", "options": [["قلم", "The pen"], ["تلوار", "The sword"], ["مال", "Wealth"], ["خواب", "Dreams"]], "correct": 0}
+   ]
+  },
+  {
+   "title_ur": "والضحیٰ اور الم نشرح: امید کی سورتیں",
+   "title_en": "Ad-Duha and Ash-Sharh: surahs of hope",
+   "intro_ur": "جب دل اداس ہو تو یہ دو سورتیں پڑھیں: تیرے رب نے تجھے چھوڑا نہیں، اور ہر مشکل کے ساتھ آسانی ہے۔",
+   "intro_en": "When the heart is low, read these two surahs: your Lord has not abandoned you, and with every hardship comes ease.",
+   "points": [
+    {"ur": "تیرے رب نے نہ تجھے چھوڑا نہ ناراض ہوا؛ آخرت تیرے لیے دنیا سے بہتر ہے؛ اور تیرا رب تجھے اتنا دے گا کہ تو خوش ہو جائے گا۔", "en": "Your Lord has not abandoned you nor is He displeased; the Hereafter is better for you than this life; and your Lord will give you until you are pleased.", "ayat": ["93:3", "93:4", "93:5"], "tafsir": ["93:3", "93:5"]},
+    {"ur": "بے شک مشکل کے ساتھ آسانی ہے، بے شک مشکل کے ساتھ آسانی ہے۔", "en": "Indeed, with hardship comes ease; indeed, with hardship comes ease.", "ayat": ["94:5", "94:6"], "tafsir": ["94:6"]}
+   ],
+   "quiz": [
+    {"q_ur": "سورۃ الضحیٰ (93:3) کے مطابق اللہ نے کیا نہیں کیا؟", "q_en": "According to 93:3, what has Allah not done?", "options": [["نہ چھوڑا نہ ناراض ہوا", "Neither abandoned nor become displeased"], ["کچھ نہیں دیا", "Given nothing"], ["دور کر دیا", "Sent away"], ["بھلا دیا", "Forgotten"]], "correct": 0},
+    {"q_ur": "سورۃ الم نشرح (94:6) کے مطابق مشکل کے ساتھ کیا ہے؟", "q_en": "According to 94:6, what comes with hardship?", "options": [["آسانی", "Ease"], ["مزید مشکل", "More hardship"], ["کچھ نہیں", "Nothing"], ["ناکامی", "Failure"]], "correct": 0}
+   ]
+  },
+  {
+   "title_ur": "والتین اور الزلزال: بہترین بناوٹ اور ذرّہ برابر عمل",
+   "title_en": "At-Tin and Az-Zalzalah: the best form, and deeds of an atom's weight",
+   "intro_ur": "اللہ نے انسان کو بہترین بناوٹ میں پیدا کیا، مگر ایمان اور نیک عمل کے بغیر وہ گر جاتا ہے۔ اور قیامت کے دن ذرہ برابر نیکی اور برائی بھی سامنے آ جائے گی۔",
+   "intro_en": "Allah created man in the finest form, yet without faith and good deeds he falls. And on the Day of Judgement even an atom's weight of good or evil will be seen.",
+   "points": [
+    {"ur": "ہم نے انسان کو بہترین بناوٹ میں پیدا کیا، پھر پستی میں لوٹا دیا، سوائے ان کے جو ایمان لائے اور نیک عمل کیے، ان کے لیے نہ ختم ہونے والا اجر ہے۔", "en": "We created man in the best form, then returned him to the lowest of the low, except those who believe and do good; theirs is an unending reward.", "ayat": ["95:4", "95:5", "95:6"], "tafsir": ["95:4", "95:6"]},
+    {"ur": "جس نے ذرہ برابر نیکی کی وہ اسے دیکھ لے گا، اور جس نے ذرہ برابر برائی کی وہ بھی اسے دیکھ لے گا۔", "en": "Whoever does an atom's weight of good will see it, and whoever does an atom's weight of evil will see it.", "ayat": ["99:7", "99:8"], "tafsir": ["99:8"]}
+   ],
+   "quiz": [
+    {"q_ur": "سورۃ التین (95:4) کے مطابق انسان کو کیسا پیدا کیا گیا؟", "q_en": "According to 95:4, how was man created?", "options": [["بہت اچھی صورت میں", "In the best form"], ["کمزور ترین", "The weakest"], ["بے مقصد", "Without purpose"], ["پتھر سے", "From stone"]], "correct": 0},
+    {"q_ur": "سورۃ الزلزال (99:7) کے مطابق ذرہ بھر نیکی کا کیا ہوگا؟", "q_en": "According to 99:7, what of an atom's weight of good?", "options": [["وہ اسے دیکھ لے گا", "He will see it"], ["ضائع ہو جائے گی", "It will be lost"], ["گنی نہیں جائے گی", "It will not count"], ["کچھ نہیں", "Nothing"]], "correct": 0}
+   ]
+  },
+  {
+   "title_ur": "القارعہ اور التکاثر: میزان اور مال کی دوڑ",
+   "title_en": "Al-Qari'ah and At-Takathur: the scales and the race for more",
+   "intro_ur": "قیامت کے دن اعمال تولے جائیں گے۔ اور مال اور اولاد کی دوڑ انسان کو قبر تک غافل رکھتی ہے، حالانکہ ہر نعمت کا حساب ہوگا۔",
+   "intro_en": "On the Day of Judgement deeds will be weighed. And the race for more keeps people heedless until the grave, though every blessing will be asked about.",
+   "points": [
+    {"ur": "جس کے اعمال کا وزن بھاری ہوگا وہ پسندیدہ زندگی میں ہوگا، اور جس کا وزن ہلکا ہوگا اس کا ٹھکانا ہاویہ ہے۔", "en": "Whose scales are heavy will be in a pleasing life, and whose scales are light, his refuge will be an abyss.", "ayat": ["101:6", "101:7", "101:8", "101:9"], "tafsir": ["101:6"]},
+    {"ur": "زیادہ سے زیادہ کی طلب نے تمہیں غافل رکھا یہاں تک کہ تم قبروں تک پہنچ گئے؛ پھر اس دن نعمتوں کے بارے میں ضرور پوچھا جائے گا۔", "en": "The rivalry for more distracted you until you visited the graves; then on that Day you will surely be asked about the blessings.", "ayat": ["102:1", "102:2", "102:8"], "tafsir": ["102:1", "102:8"]}
+   ],
+   "quiz": [
+    {"q_ur": "سورۃ القارعہ (101:6-7) کے مطابق جس کے وزن بھاری ہوں وہ کہاں ہوگا؟", "q_en": "According to 101:6-7, where will the one with heavy scales be?", "options": [["دل پسند عیش (پسندیدہ زندگی) میں", "In a pleasing life"], ["ہاویہ میں", "In the abyss"], ["کہیں نہیں", "Nowhere"], ["دنیا میں واپس", "Back in this world"]], "correct": 0},
+    {"q_ur": "سورۃ التکاثر (102:8) کے مطابق اس دن کس بارے میں پوچھا جائے گا؟", "q_en": "According to 102:8, what will be asked about on that Day?", "options": [["نعمتوں کے بارے میں", "The blessings"], ["کسی چیز کے بارے میں نہیں", "Nothing"], ["صرف موسم", "Only the weather"], ["صرف نام", "Only names"]], "correct": 0}
+   ]
+  },
+  {
+   "title_ur": "العصر اور الہمزہ: وقت کی قدر اور زبان کی حفاظت",
+   "title_en": "Al-Asr and Al-Humazah: value time, guard the tongue",
+   "intro_ur": "زمانے کی قسم: انسان نقصان میں ہے سوائے چار صفات والوں کے۔ اور سورۃ الہمزہ طعنہ دینے اور مال گن گن کر جمع کرنے والوں کو خبردار کرتی ہے۔",
+   "intro_en": "By time: mankind is in loss except those with four qualities. And Surah Al-Humazah warns those who taunt and who hoard and count their wealth.",
+   "points": [
+    {"ur": "زمانے کی قسم! انسان نقصان میں ہے، سوائے ان کے جو ایمان لائے، نیک عمل کیے، اور ایک دوسرے کو حق اور صبر کی تلقین کی۔", "en": "By time! Mankind is in loss, except those who believe, do good, and urge one another to truth and to patience.", "ayat": ["103:1", "103:2", "103:3"], "tafsir": ["103:1", "103:2", "103:3"]},
+    {"ur": "ہر طعنہ دینے والے، عیب جو کی خرابی ہے، جو مال جمع کرتا اور گن گن کر رکھتا ہے۔", "en": "Woe to every taunter and backbiter, who collects wealth and counts it.", "ayat": ["104:1", "104:2"], "tafsir": ["104:1"]}
+   ],
+   "quiz": [
+    {"q_ur": "سورۃ العصر (103:2) کے مطابق انسان کس حال میں ہے؟", "q_en": "According to 103:2, what state is mankind in?", "options": [["نقصان میں", "In loss"], ["ہمیشہ فائدے میں", "Always in profit"], ["محفوظ", "Safe"], ["کچھ نہیں کہا", "Nothing is said"]], "correct": 0},
+    {"q_ur": "سورۃ الہمزہ (104:2) کس کی برائی بیان کرتی ہے؟", "q_en": "Whom does 104:2 condemn?", "options": [["جو مال جمع کرتا اور گن گن کر رکھتا ہے", "One who collects wealth and counts it"], ["جو صدقہ دیتا ہے", "One who gives charity"], ["جو نماز پڑھتا ہے", "One who prays"], ["جو علم سیکھتا ہے", "One who learns"]], "correct": 0}
+   ]
+  },
+  {
+   "title_ur": "العادیات: انسان کی ناشکری",
+   "title_en": "Al-Adiyat: man's ingratitude",
+   "intro_ur": "سورۃ العادیات انسان کی ایک کمزوری بتاتی ہے: وہ اپنے رب کا ناشکرا ہے، خود اس کا گواہ ہے، اور مال کی محبت میں بہت سخت ہے۔ علاج: شکر اور سخاوت۔",
+   "intro_en": "Surah Al-Adiyat points to a human weakness: man is ungrateful to his Lord, is himself a witness to it, and is intense in his love of wealth. The cure: gratitude and generosity.",
+   "points": [
+    {"ur": "بے شک انسان اپنے رب کا ناشکرا ہے، وہ خود اس پر گواہ ہے، اور وہ مال کی محبت میں بہت سخت ہے۔", "en": "Indeed man is ungrateful to his Lord, he is a witness to that, and he is intense in his love of wealth.", "ayat": ["100:6", "100:7", "100:8"], "tafsir": ["100:6", "100:8"]}
+   ],
+   "quiz": [
+    {"q_ur": "سورۃ العادیات (100:6) کے مطابق انسان اپنے رب کا کیسا ہے؟", "q_en": "According to 100:6, how is man toward his Lord?", "options": [["ناشکرا", "Ungrateful"], ["ہمیشہ شکر گزار", "Always grateful"], ["بے خبر نہیں", "Never unaware"], ["کچھ نہیں کہا", "Nothing is said"]], "correct": 0},
+    {"q_ur": "سورۃ العادیات (100:8) کے مطابق انسان کس چیز کی محبت میں سخت ہے؟", "q_en": "According to 100:8, in love of what is man intense?", "options": [["مال", "Wealth"], ["علم", "Knowledge"], ["نماز", "Prayer"], ["سچ", "Truth"]], "correct": 0}
+   ]
+  }
+ ]
+}

@@ -54,7 +54,7 @@ test('the three quran courses are seeded hidden with a pdf and quiz per lesson',
     Course::where('slug', 'adab-e-quran')->update(['thumbnail' => 'courses/thumbnails/admin-upload.webp']);
     $this->seed(QuranCoursesSeeder::class);
     expect(Course::where('slug', 'adab-e-quran')->value('thumbnail'))->toBe('courses/thumbnails/admin-upload.webp');
-    expect(Course::count())->toBe(13)->and(Lesson::count())->toBe(107); // + 8 new Quran courses of 6 lessons each (25 Dec)
+    expect(Course::count())->toBe(14)->and(Lesson::count())->toBe(113); // + 9 new Quran courses of 6 lessons each (25 Dec)
 });
 
 // Owner (9 Dec 2026): two para-by-para courses with every command (451
@@ -259,4 +259,26 @@ test('the stories of the quran course is built from quran verses only', function
     foreach (['12:3', '12:111', '7:65', '41:15', '69:7', '7:73', '91:14', '18:10', '18:13', '28:77', '28:81', '85:8'] as $key) {
         expect($all)->toContain(htmlspecialchars($ayat[$key]['arabic'], ENT_QUOTES));
     }
+});
+
+test('the juz amma course quotes bayan ul quran from quran.com under the right verse', function () {
+    Storage::fake('public');
+    User::factory()->create();
+
+    $this->seed(QuranCoursesSeeder::class);
+
+    $course = Course::where('slug', 'juz-amma-mukhtasar-tafseer')->firstOrFail();
+    expect($course->is_published)->toBeFalse()->and($course->lessons()->count())->toBe(6)->and($course->quiz)->not->toBeNull();
+
+    $tafsir = json_decode(file_get_contents(database_path('data/courses/_source/tafsir.json')), true);
+    $all = $course->lessons()->pluck('content')->implode("\n");
+    foreach (['96:4', '93:3', '94:6', '95:4', '99:8', '101:6', '102:8', '103:3', '104:1', '100:6'] as $key) {
+        $v = explode(':', $key)[1];
+        $first = collect($tafsir[$key]['paragraphs'])->first(fn ($p) => str_starts_with($p, "آیت {$v}{") || str_starts_with($p, "آیت {$v} {"));
+        expect($first)->not->toBeNull();
+        expect($all)->toContain(htmlspecialchars($first, ENT_QUOTES))->toContain(htmlspecialchars($tafsir[$key]['source'], ENT_QUOTES));
+    }
+    // quran.com groups 96:1-3 with 95:8; that text must not appear under Al-Alaq
+    $wrong = collect($tafsir['96:1']['paragraphs'])->first();
+    expect($all)->not->toContain(htmlspecialchars($wrong, ENT_QUOTES));
 });

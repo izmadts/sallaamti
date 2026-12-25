@@ -8,6 +8,7 @@ const D = __dirname;
 const ayat = require('./ayat.json');
 const hadith = require('./hadith.json');
 const words = require('./words.json');
+const tafsir = fs.existsSync(path.join(__dirname, 'tafsir.json')) ? require('./tafsir.json') : {};
 const chUr = Object.fromEntries(require('./chapters_ur.json').chapters.map((c) => [c.id, c]));
 const chEn = Object.fromEntries(require('./chapters_en.json').chapters.map((c) => [c.id, c]));
 
@@ -74,6 +75,28 @@ function wordsBlock(keys) {
 // Arabic is ever typed by hand.
 const fillWords = (t) => String(t).replace(/\{w:(\d+:\d+:\d+)\}/g, (_, k) => { if (!words[k]) throw new Error('missing word ' + k); return words[k].ar; });
 
+// Tafsir Bayan ul Quran (Dr. Israr Ahmad) excerpt for one verse, exactly as
+// quran.com serves it: only the paragraphs that start at this verse's own
+// "آیت N" marker (quran.com groups verses, sometimes with the previous surah's
+// last verse, so anything else is left out rather than shown under the wrong verse).
+function tafsirBlock(key) {
+  const t = tafsir[key];
+  if (!t) throw new Error('missing tafsir ' + key);
+  const v = key.split(':')[1];
+  const start = t.paragraphs.findIndex((x) => x.startsWith(`آیت ${v}{`) || x.startsWith(`آیت ${v} {`));
+  if (start < 0) throw new Error('tafsir for ' + key + ' does not start at its own verse');
+  const paras = [];
+  for (let i = start; i < t.paragraphs.length; i++) {
+    if (i > start && /^آیت \d+/.test(t.paragraphs[i])) break;
+    paras.push(t.paragraphs[i]);
+  }
+  const r = surahRef(key);
+  return `<blockquote class="tafsir">
+${paras.map((x) => `<p class="ur" dir="rtl" lang="ur">${esc(x)}</p>`).join('\n')}
+<p class="ref"><a href="${t.source}">تفسیر بیان القرآن، ڈاکٹر اسرار احمد · Tafsir Bayan ul Quran (Dr. Israr Ahmad), ${esc(r.en)}</a></p>
+</blockquote>`;
+}
+
 function lessonBody(lesson) {
   let html = `<p class="ur" dir="rtl" lang="ur"><strong>${esc(lesson.intro_ur)}</strong></p>
 <p class="en" dir="ltr" lang="en"><strong>${esc(lesson.intro_en)}</strong></p>\n`;
@@ -84,7 +107,12 @@ function lessonBody(lesson) {
     if (p.words) html += wordsBlock(p.words) + '\n';
     for (const k of p.ayat || []) html += ayahBlock(k) + '\n';
     for (const k of p.hadith || []) html += hadithBlock(k) + '\n';
+    for (const k of p.tafsir || []) html += tafsirBlock(k) + '\n';
   });
+  if (lesson.points.some((p) => p.tafsir)) {
+    html += `<p class="src" dir="rtl" lang="ur">تفسیر: «بیان القرآن» از ڈاکٹر اسرار احمد، Quran.com سے بغیر کسی تبدیلی کے (ہر اقتباس کے ساتھ لنک)۔</p>
+<p class="src" dir="ltr" lang="en">Tafsir: Bayan ul Quran by Dr. Israr Ahmad, from Quran.com, unchanged (link beside each excerpt).</p>\n`;
+  }
   if (lesson.points.some((p) => p.words)) {
     html += `<p class="src" dir="rtl" lang="ur">الفاظ کے معانی: Quran.com کا لفظ بہ لفظ ترجمہ (اردو اور انگریزی)۔</p>
 <p class="src" dir="ltr" lang="en">Word meanings: Quran.com word-by-word translation (Urdu and English).</p>\n`;
@@ -108,6 +136,7 @@ h1.en { font-size: 18px; text-align: left; margin-bottom: 10px; }
 h3 { font-size: 16px; line-height: 2.2; text-align: right; color: #065f46; margin: 18px 0 2px; }
 blockquote { margin: 8px 0 12px; padding: 8px 12px; border-radius: 8px; page-break-inside: avoid; }
 blockquote.ayah { background: #f0fdf4; border-right: 4px solid #059669; }
+blockquote.tafsir { background: #f5f3ff; border-right: 4px solid #7c3aed; }
 blockquote.hadith { background: #fffbeb; border-right: 4px solid #d4a017; }
 .ref { font-size: 11px; color: #6b7280; text-align: left; }
 .ref a { color: #065f46; text-decoration: none; }

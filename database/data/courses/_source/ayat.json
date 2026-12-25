@@ -1234,5 +1234,179 @@
   "arabic": "نَحْنُ نَقُصُّ عَلَيْكَ أَحْسَنَ ٱلْقَصَصِ بِمَآ أَوْحَيْنَآ إِلَيْكَ هَـٰذَا ٱلْقُرْءَانَ وَإِن كُنتَ مِن قَبْلِهِۦ لَمِنَ ٱلْغَـٰفِلِينَ",
   "ur": "(اے پیغمبر) ہم اس قرآن کے ذریعے سے جو ہم نے تمہاری طرف بھیجا ہے تمہیں ایک نہایت اچھا قصہ سناتے ہیں اور تم اس سے پہلے بےخبر تھے",
   "en": "We relate to you, [O Muḥammad], the best of stories in what We have revealed to you of this Qur’ān although you were, before it, among the unaware."
+ },
+ "96:1": {
+  "key": "96:1",
+  "arabic": " ٱقْرَأْ بِٱسْمِ رَبِّكَ ٱلَّذِى خَلَقَ",
+  "ur": "(اے محمدﷺ) اپنے پروردگار کا نام لے کر پڑھو جس نے (عالم کو) پیدا کیا",
+  "en": "Recite in the name of your Lord who created"
+ },
+ "96:2": {
+  "key": "96:2",
+  "arabic": "خَلَقَ ٱلْإِنسَـٰنَ مِنْ عَلَقٍ",
+  "ur": "جس نے انسان کو خون کی پھٹکی سے بنایا",
+  "en": "Created man from a clinging substance."
+ },
+ "96:3": {
+  "key": "96:3",
+  "arabic": "ٱقْرَأْ وَرَبُّكَ ٱلْأَكْرَمُ",
+  "ur": "پڑھو اور تمہارا پروردگار بڑا کریم ہے",
+  "en": "Recite, and your Lord is the most Generous -"
+ },
+ "96:4": {
+  "key": "96:4",
+  "arabic": "ٱلَّذِى عَلَّمَ بِٱلْقَلَمِ",
+  "ur": "جس نے قلم کے ذریعے سے علم سکھایا",
+  "en": "Who taught by the pen"
+ },
+ "96:5": {
+  "key": "96:5",
+  "arabic": "عَلَّمَ ٱلْإِنسَـٰنَ مَا لَمْ يَعْلَمْ",
+  "ur": "اور انسان کو وہ باتیں سکھائیں جس کا اس کو علم نہ تھا",
+  "en": "Taught man that which he knew not."
+ },
+ "93:1": {
+  "key": "93:1",
+  "arabic": " وَٱلضُّحَىٰ",
+  "ur": "آفتاب کی روشنی کی قسم",
+  "en": "By the morning brightness"
+ },
+ "93:2": {
+  "key": "93:2",
+  "arabic": "وَٱلَّيْلِ إِذَا سَجَىٰ",
+  "ur": "اور رات (کی تاریکی) کی جب چھا جائے",
+  "en": "And [by] the night when it covers with darkness,"
+ },
+ "93:3": {
+  "key": "93:3",
+  "arabic": "مَا وَدَّعَكَ رَبُّكَ وَمَا قَلَىٰ",
+  "ur": "کہ (اے محمدﷺ) تمہارے پروردگار نے نہ تو تم کو چھوڑا اور نہ( تم سے )ناراض ہوا",
+  "en": "Your Lord has not taken leave of you, [O Muḥammad], nor has He detested [you]."
+ },
+ "93:4": {
+  "key": "93:4",
+  "arabic": "وَلَلْـَٔاخِرَةُ خَيْرٌ لَّكَ مِنَ ٱلْأُولَىٰ",
+  "ur": "اور آخرت تمہارے لیے پہلی (حالت یعنی دنیا) سے کہیں بہتر ہے",
+  "en": "And the Hereafter is better for you than the first [life]."
+ },
+ "93:5": {
+  "key": "93:5",
+  "arabic": "وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَىٰٓ",
+  "ur": "اور تمہیں پروردگار عنقریب وہ کچھ عطا فرمائے گا کہ تم خوش ہو جاؤ گے",
+  "en": "And your Lord is going to give you, and you will be satisfied."
+ },
+ "94:5": {
+  "key": "94:5",
+  "arabic": "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
+  "ur": "ہاں ہاں مشکل کے ساتھ آسانی بھی ہے",
+  "en": "For indeed, with hardship [will be] ease [i.e., relief]."
+ },
+ "94:6": {
+  "key": "94:6",
+  "arabic": "إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
+  "ur": "(اور) بے شک مشکل کے ساتھ آسانی ہے",
+  "en": "Indeed, with hardship [will be] ease."
+ },
+ "95:4": {
+  "key": "95:4",
+  "arabic": "لَقَدْ خَلَقْنَا ٱلْإِنسَـٰنَ فِىٓ أَحْسَنِ تَقْوِيمٍ",
+  "ur": "کہ ہم نے انسان کو بہت اچھی صورت میں پیدا کیا ہے",
+  "en": "We have certainly created man in the best of stature;"
+ },
+ "95:5": {
+  "key": "95:5",
+  "arabic": "ثُمَّ رَدَدْنَـٰهُ أَسْفَلَ سَـٰفِلِينَ",
+  "ur": "پھر (رفتہ رفتہ) اس (کی حالت) کو (بدل کر) پست سے پست کر دیا",
+  "en": "Then We return him to the lowest of the low,"
+ },
+ "95:6": {
+  "key": "95:6",
+  "arabic": "إِلَّا ٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّـٰلِحَـٰتِ فَلَهُمْ أَجْرٌ غَيْرُ مَمْنُونٍ",
+  "ur": "مگر جو لوگ ایمان لائے اور نیک عمل کرتے رہے انکے لیے بےانتہا اجر ہے",
+  "en": "Except for those who believe and do righteous deeds, for they will have a reward uninterrupted."
+ },
+ "99:7": {
+  "key": "99:7",
+  "arabic": "فَمَن يَعْمَلْ مِثْقَالَ ذَرَّةٍ خَيْرًا يَرَهُۥ",
+  "ur": "تو جس نے ذرہ بھر نیکی کی ہو گی وہ اس کو دیکھ لے گا",
+  "en": "So whoever does an atom's weight of good will see it,"
+ },
+ "99:8": {
+  "key": "99:8",
+  "arabic": "وَمَن يَعْمَلْ مِثْقَالَ ذَرَّةٍ شَرًّا يَرَهُۥ",
+  "ur": "اور جس نے ذرہ بھر برائی کی ہوگی وہ اسے دیکھ لے گا",
+  "en": "And whoever does an atom's weight of evil will see it."
+ },
+ "101:6": {
+  "key": "101:6",
+  "arabic": "فَأَمَّا مَن ثَقُلَتْ مَوَٰزِينُهُۥ",
+  "ur": "تو جس کے (اعمال کے) وزن بھاری نکلیں گے",
+  "en": "Then as for one whose scales are heavy [with good deeds],"
+ },
+ "101:7": {
+  "key": "101:7",
+  "arabic": "فَهُوَ فِى عِيشَةٍ رَّاضِيَةٍ",
+  "ur": "وہ دل پسند عیش میں ہو گا",
+  "en": "He will be in a pleasant life."
+ },
+ "101:8": {
+  "key": "101:8",
+  "arabic": "وَأَمَّا مَنْ خَفَّتْ مَوَٰزِينُهُۥ",
+  "ur": "اور جس کے وزن ہلکے نکلیں گے",
+  "en": "But as for one whose scales are light,"
+ },
+ "101:9": {
+  "key": "101:9",
+  "arabic": "فَأُمُّهُۥ هَاوِيَةٌ",
+  "ur": "اس کا مرجع ہاویہ ہے",
+  "en": "His refuge will be an abyss."
+ },
+ "102:1": {
+  "key": "102:1",
+  "arabic": " أَلْهَىٰكُمُ ٱلتَّكَاثُرُ",
+  "ur": "(لوگو) تم کو(مال کی) بہت سی طلب نے غافل کر دیا",
+  "en": "Competition in [worldly] increase diverts you"
+ },
+ "102:2": {
+  "key": "102:2",
+  "arabic": "حَتَّىٰ زُرْتُمُ ٱلْمَقَابِرَ",
+  "ur": "یہاں تک کہ تم نے قبریں جا دیکھیں",
+  "en": "Until you visit the graveyards."
+ },
+ "102:8": {
+  "key": "102:8",
+  "arabic": "ثُمَّ لَتُسْـَٔلُنَّ يَوْمَئِذٍ عَنِ ٱلنَّعِيمِ",
+  "ur": "پھر اس روز تم سے (شکر) نعمت کے بارے میں پرسش ہو گی",
+  "en": "Then you will surely be asked that Day about pleasure."
+ },
+ "104:1": {
+  "key": "104:1",
+  "arabic": " وَيْلٌ لِّكُلِّ هُمَزَةٍ لُّمَزَةٍ",
+  "ur": "ہر طعن آمیز اشارتیں کرنے والے چغل خور کی خرابی ہے",
+  "en": "Woe to every scorner and mocker"
+ },
+ "104:2": {
+  "key": "104:2",
+  "arabic": "ٱلَّذِى جَمَعَ مَالًا وَعَدَّدَهُۥ",
+  "ur": "جو مال جمع کرتا اور اس کو گن گن کر رکھتا ہے",
+  "en": "Who collects wealth and [continuously] counts it."
+ },
+ "100:6": {
+  "key": "100:6",
+  "arabic": "إِنَّ ٱلْإِنسَـٰنَ لِرَبِّهِۦ لَكَنُودٌ",
+  "ur": "کہ انسان اپنے پروردگار کا احسان ناشناس (اور ناشکرا) ہے",
+  "en": "Indeed mankind, to his Lord, is ungrateful."
+ },
+ "100:7": {
+  "key": "100:7",
+  "arabic": "وَإِنَّهُۥ عَلَىٰ ذَٰلِكَ لَشَهِيدٌ",
+  "ur": "اور وہ اس سے آگاہ بھی ہے",
+  "en": "And indeed, he is to that a witness."
+ },
+ "100:8": {
+  "key": "100:8",
+  "arabic": "وَإِنَّهُۥ لِحُبِّ ٱلْخَيْرِ لَشَدِيدٌ",
+  "ur": "وہ تو مال سے سخت محبت کرنے والا ہے",
+  "en": "And indeed he is, in love of wealth, intense."
  }
 }

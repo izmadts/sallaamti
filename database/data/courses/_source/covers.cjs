@@ -49,6 +49,9 @@ const covers = [
   { slug: 'qasas-ul-quran-pichli-qaumon-ke-waqiat', bg1: '#2a1608', bg2: '#9a3412', accent: '#fdba74',
     en: 'STORIES OF\nTHE QURAN', enSub: "'Ad, Thamud, the Cave, Qarun, the Ditch",
     ur: 'قصص القرآن', urSub: 'پچھلی قوموں کے واقعات', lessons: 6, icon: 'scroll' },
+  { slug: 'juz-amma-mukhtasar-tafseer', bg1: '#0b1a33', bg2: '#3730a3', accent: '#c7d2fe',
+    en: "JUZ 'AMMA", enSub: 'A short tafsir with Bayan ul Quran (Dr. Israr Ahmad)',
+    ur: 'پارہ عم کی تفسیر', urSub: 'بیان القرآن کے ساتھ', lessons: 6, icon: 'book', urTop: 34, urSize: 52 },
 ];
 
 const pattern = (c) => `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" style="position:absolute;inset:0;opacity:.10">
@@ -84,7 +87,7 @@ html,body{margin:0;width:1200px;height:675px;overflow:hidden}
 .en{font-size:${two ? 54 : 84}px;font-weight:800;line-height:1.02;white-space:pre-line;text-shadow:0 4px 18px rgba(0,0,0,.35)}
 .ensub{font-size:22px;font-weight:600;opacity:.92;margin-top:8px}
 .ur{font-family:'Noto Nastaliq Urdu',serif;font-weight:700;direction:rtl;text-align:left;font-size:${c.urSize || (two ? 58 : 66)}px;line-height:1.5;color:${c.accent};margin-top:${c.urTop || 4}px}
-.ursub{font-family:'Noto Nastaliq Urdu',serif;font-weight:700;direction:rtl;text-align:left;font-size:26px;line-height:1.8;opacity:.95;margin-top:22px}
+.ursub{font-family:'Noto Nastaliq Urdu',serif;font-weight:700;direction:rtl;text-align:left;font-size:26px;line-height:1.8;opacity:.95;margin-top:${c.urTop ? 30 : 22}px}
 .icon{position:absolute;right:150px;top:${two ? 205 : 190}px;filter:drop-shadow(0 0 26px ${c.accent}55)}
 .badges{position:absolute;left:150px;bottom:72px;display:flex;gap:10px}
 .b{font-size:18px;font-weight:600;padding:7px 15px;border-radius:30px;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.35)}
