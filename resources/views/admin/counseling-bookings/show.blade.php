@@ -1,6 +1,10 @@
 <x-admin-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800">Counseling Booking #{{ $booking->id }}</h2>
+        <div class="flex items-center gap-2 text-sm min-w-0">
+            <a href="{{ route('admin.counseling-bookings.index') }}" class="text-teal-700 hover:underline whitespace-nowrap">← Bookings</a>
+            <span class="text-gray-300">/</span>
+            <span class="font-semibold text-gray-800 truncate" dir="auto">#{{ $booking->id }}</span>
+        </div>
     </x-slot>
     <div class="max-w-3xl space-y-6">
 
