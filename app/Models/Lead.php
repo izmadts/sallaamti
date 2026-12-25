@@ -13,6 +13,7 @@ class Lead extends Model
     use HasFactory;
 
     protected $fillable = [
+        'follow_up_count',
         'name',
         'gender',
         'phone',
@@ -536,6 +537,10 @@ class Lead extends Model
             if (in_array($lead->status, self::NO_FOLLOW_UP_STATUSES, true)) {
                 $lead->next_follow_up_at = null;
             }
+            // A new stage starts a fresh set of 3 follow-ups (LeadGuard).
+            if ($lead->isDirty('status') && in_array($lead->status, \App\Support\LeadGuard::PROGRESS_STATUSES, true)) {
+                $lead->follow_up_count = 0;
+            }
         });
 
         static::saved(function (Lead $lead) {
@@ -642,6 +647,29 @@ class Lead extends Model
     public function shortlistItems()
     {
         return $this->hasMany(LeadShortlistItem::class);
+    }
+
+    // A counselor's requests to close this lead (App\Support\LeadGuard).
+    public function closeRequests()
+    {
+        return $this->hasMany(LeadCloseRequest::class)->latest('id');
+    }
+
+    public function latestCloseRequest()
+    {
+        return $this->hasOne(LeadCloseRequest::class)->latestOfMany();
+    }
+
+    // The request the counselor should still see: open, or decided in the
+    // last 14 days (so a rejection note reaches them).
+    public function visibleCloseRequest(): ?LeadCloseRequest
+    {
+        $request = $this->latestCloseRequest;
+        if (!$request || $request->state === 'cancelled') {
+            return null;
+        }
+
+        return $request->state === 'pending' || $request->reviewed_at?->gt(now()->subDays(14)) ? $request : null;
     }
 
     public function timelineEvents()

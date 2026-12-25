@@ -83,7 +83,7 @@
                     <span class="text-[11px] px-2 py-0.5 rounded-full font-semibold whitespace-nowrap" style="{{ \App\Models\Lead::statusStyle($lead->status) }}">{{ \App\Models\Lead::statusLabel($lead->status, true) }}</span>
                 </div>
                 <div class="mt-1.5 text-sm text-gray-600">
-                    @if ($lead->phone)<x-phone-actions :phone="$lead->phone" />@else{{ $lead->email ?: '—' }}@endif
+                    @if ($lead->phone)<x-phone-actions :phone="$lead->phone" :lead="$lead" />@else{{ $lead->email ?: '—' }}@endif
                 </div>
                 <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-gray-500">
                     <x-follow-up-date :lead="$lead" />
@@ -127,7 +127,7 @@
                         <tr class="hover:bg-gray-50">
                             <td class="px-4 py-3">
                                 <p class="font-medium text-gray-800">{{ $lead->name }}</p>
-                                <p class="text-xs text-gray-500 mt-0.5">@if ($lead->phone)<x-phone-actions :phone="$lead->phone" />@else{{ $lead->email ?: '—' }}@endif</p>
+                                <p class="text-xs text-gray-500 mt-0.5">@if ($lead->phone)<x-phone-actions :phone="$lead->phone" :lead="$lead" />@else{{ $lead->email ?: '—' }}@endif</p>
                                 @unless (in_array($lead->status, \App\Models\Lead::NO_FOLLOW_UP_STATUSES, true))
                                 <x-lead-quick-update :lead="$lead" />
                                 @endunless

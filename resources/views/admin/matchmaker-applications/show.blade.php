@@ -54,6 +54,35 @@
                 <p class="text-xs text-gray-400 mt-3">{{ $activity['contacted'] }} followed up · {{ $activity['registered'] }} registered
                     @if ($activity['last_activity']) · last activity {{ \Illuminate\Support\Carbon::parse($activity['last_activity'])->diffForHumans() }} @endif
                 </p>
+
+                {{-- Owner, 25 Dec 2026: every Call/WhatsApp tap, detail change
+                     and close request by this NC, from the lead timeline. --}}
+                <h5 class="font-semibold text-gray-700 mt-5 mb-2 text-sm">Last {{ $activity['days'] }} days</h5>
+                <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center">
+                    <div class="rounded-lg p-2 text-white" style="background:#0d6b6b"><div class="text-lg font-bold">{{ $activity['calls'] }}</div><div class="text-[11px]">📞 Calls</div></div>
+                    <div class="rounded-lg p-2 text-white" style="background:#16a34a"><div class="text-lg font-bold">{{ $activity['whatsapps'] }}</div><div class="text-[11px]">💬 WhatsApp</div></div>
+                    <div class="rounded-lg p-2 text-white" style="background:#ea580c"><div class="text-lg font-bold">{{ $activity['calls_due'] }}</div><div class="text-[11px]">⏰ Calls due</div></div>
+                    <div class="rounded-lg p-2 text-white" style="background:#7c3aed"><div class="text-lg font-bold">{{ $activity['details_changed'] }}</div><div class="text-[11px]">✏️ Details changed</div></div>
+                    <div class="rounded-lg p-2 text-white" style="background:#d97706"><div class="text-lg font-bold">{{ $activity['close_pending'] }}</div><div class="text-[11px]">🔒 Close pending</div></div>
+                    <div class="rounded-lg p-2 text-white" style="background:#dc2626"><div class="text-lg font-bold">{{ $activity['close_approved'] }}/{{ $activity['close_rejected'] }}</div><div class="text-[11px]">Closes ok/rejected</div></div>
+                </div>
+
+                @if ($activity['recent']->isNotEmpty())
+                <h5 class="font-semibold text-gray-700 mt-5 mb-2 text-sm">Latest actions</h5>
+                <ul class="divide-y text-sm">
+                    @foreach ($activity['recent'] as $event)
+                    <li class="py-2 flex flex-col sm:flex-row sm:items-start sm:gap-3">
+                        <span class="text-xs text-gray-400 sm:w-28 shrink-0">{{ $event->created_at?->diffForHumans() }}</span>
+                        <span class="text-gray-700 leading-snug">
+                            @if ($event->lead)
+                                <a href="{{ route('admin.leads.show', $event->lead) }}" class="font-semibold hover:underline" style="color:#0d6b6b">#{{ $event->lead->id }} {{ $event->lead->name }}</a> ·
+                            @endif
+                            {{ $event->description }}
+                        </span>
+                    </li>
+                    @endforeach
+                </ul>
+                @endif
             </div>
             @endif
 

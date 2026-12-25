@@ -71,7 +71,7 @@
                             <div class="min-w-0">
                                 <a href="{{ route('matchmaker.clients.show', $lead) }}" class="font-medium text-gray-800 hover:underline">{{ $lead->name }}</a>
                                 <span class="ml-1 text-[11px] px-2 py-0.5 rounded-full font-semibold" style="{{ \App\Models\Lead::statusStyle($lead->status) }}">{{ \App\Models\Lead::statusLabel($lead->status, true) }}</span>
-                                <p class="text-xs text-gray-500 mt-1">@if ($lead->phone)<x-phone-actions :phone="$lead->phone" />@else{{ $lead->email ?: '—' }}@endif</p>
+                                <p class="text-xs text-gray-500 mt-1">@if ($lead->phone)<x-phone-actions :phone="$lead->phone" :lead="$lead" />@else{{ $lead->email ?: '—' }}@endif</p>
                             </div>
                             <div class="text-right text-xs">
                                 <p class="mb-1"><x-follow-up-date :lead="$lead" /></p>

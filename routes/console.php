@@ -24,6 +24,8 @@ Schedule::command('matchmaker:promote-eligible-counselors')->dailyAt('02:00');
 // leads:release-stale --dry-run` on the server shows a sane count.
 // Schedule::command('leads:release-stale')->dailyAt('03:00');
 Schedule::command('nikah:send-payment-deadline-reminders')->dailyAt('09:00');
+// Owner, 25 Dec 2026: each Nikah Counselor gets a morning nudge to finish their leads.
+Schedule::command('leads:remind-counselors')->dailyAt('10:00');
 
 // Admin-configurable via Settings (Admin > Integrations) — read fresh on
 // every schedule:run tick, so a changed batch size/time takes effect

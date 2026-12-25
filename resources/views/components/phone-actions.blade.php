@@ -1,4 +1,38 @@
-@props(['phone'])
+@props(['phone', 'lead' => null])
+
+{{-- Owner, 25 Dec 2026 ("NC koi fraud na kar paye"): pass :lead in the
+     Nikah Counselor panel. Then every Call / WhatsApp tap is logged on the
+     lead's timeline (and a New lead becomes Contacted), and a counselor who
+     is not office staff sees the number masked (0345•••4567) with only the
+     Call and WhatsApp buttons, so every contact goes through the log. --}}
+@if ($phone && $lead)
+@php
+    $digits = preg_replace('/\D+/', '', $phone);
+    $masked = strlen($digits) > 7
+        ? substr($digits, 0, 4) . '•••' . substr($digits, -4)
+        : '•••' . substr($digits, -3);
+    $showFull = \App\Support\LeadGuard::trusted($lead);
+    $contactUrl = route('matchmaker.clients.contact', $lead);
+@endphp
+<span class="inline-flex flex-wrap items-center gap-1.5 align-middle" onclick="event.stopPropagation()"
+    x-data="{
+        log(action) {
+            fetch(@js($contactUrl), {
+                method: 'POST', keepalive: true,
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]')?.content },
+                body: JSON.stringify({ action })
+            }).catch(() => {});
+        }
+    }">
+    <span class="font-mono">{{ $showFull ? $phone : $masked }}</span>
+    <a href="tel:{{ $digits }}" @click="log('call')"
+        class="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full text-white shadow-sm hover:-translate-y-0.5 hover:opacity-90 transition"
+        style="background: #0d6b6b;" title="{{ __('db.Call') }}">📞 {{ __('db.Call') }}</a>
+    <a href="{{ whatsapp_link(null, $phone) }}" target="_blank" rel="noopener" @click="log('whatsapp')"
+        class="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full text-white shadow-sm hover:-translate-y-0.5 hover:opacity-90 transition"
+        style="background: #25D366;" title="{{ __('db.Open in WhatsApp') }}">💬 WhatsApp</a>
+</span>
+@elseif ($phone)
 
 {{-- A phone number shown anywhere staff work with clients (admin Nikah/lead
      pages and the Nikah Counselor panel). Owner, 24 Dec 2026: tapping the
@@ -7,7 +41,6 @@
      whatsapp_link()/normalize_whatsapp_number() keep the digit handling
      (local 0XXX vs +92, spaces/dashes) in one place.
      Clicks stop here, so it is safe inside a clickable row or card. --}}
-@if ($phone)
 <span class="inline-flex flex-wrap items-center gap-1.5 align-middle" onclick="event.stopPropagation()">
     <button type="button"
         x-data="{ copied: false }"

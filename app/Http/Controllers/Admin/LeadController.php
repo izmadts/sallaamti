@@ -295,7 +295,7 @@ class LeadController extends Controller
         $nav = $this->leadNavigation(request(), $lead);
 
         $lead->load([
-            'assignedTo', 'createdBy', 'nikahProfile.user', 'nikahPackage', 'pendingPackage',
+            'assignedTo', 'createdBy', 'latestCloseRequest', 'nikahProfile.user', 'nikahPackage', 'pendingPackage',
             'shortlistItems.nikahProfile.user', 'shortlistItems.createdBy', 'timelineEvents.matchmaker',
             'consents.recordedBy', 'consents.revokedBy', 'consentRequests.requestedBy',
             'proposalBatches.proposals.candidate.user',
@@ -364,11 +364,29 @@ class LeadController extends Controller
             'nikah_package_id' => ['nullable', 'exists:nikah_packages,id'],
             'package_price' => ['nullable', 'numeric', 'min:0'],
             'package_started_at' => ['nullable', 'date'],
+            'close_reason' => ['nullable', 'string', 'max:1000'],
         ], [
             'next_follow_up_at.required_if' => 'Status is Follow-up: pick the date of the next call.',
         ]);
+        $closeReason = trim((string) ($validated['close_reason'] ?? ''));
+        unset($validated['close_reason']);
+
+        // 25 Dec 2026: staff closing a lead assigned to (or created by)
+        // themselves goes through the admin like a counselor (LeadGuard).
+        $closeRequested = false;
+        if ($validated['status'] !== $lead->status && \App\Support\LeadGuard::isClosing($validated['status']) && !\App\Support\LeadGuard::trusted($lead)) {
+            if (mb_strlen($closeReason) < 10) {
+                throw \App\Support\LeadGuard::reasonError();
+            }
+            \App\Support\LeadGuard::requestClose($lead, $validated['status'], $closeReason);
+            $validated['status'] = $lead->status;
+            unset($validated['next_follow_up_at']);
+            $closeRequested = true;
+        }
 
         $validated['city'] = Lead::normalizeCity($validated['city'] ?? null);
+        // Staff here may change name/phone/email/source; the change is still logged (LeadIdentityLock).
+        [$validated, $identityChanges] = \App\Support\LeadIdentityLock::apply($lead, $validated);
         $packageChanged = ($validated['nikah_package_id'] ?? null) != $lead->nikah_package_id;
 
         // Price/dates are derived from the chosen package by default (an
@@ -407,6 +425,7 @@ class LeadController extends Controller
         $statusChanged = $lead->status !== $validated['status'];
         $previousAssignedTo = $lead->assigned_to;
         $lead->update($validated);
+        \App\Support\LeadIdentityLock::log($lead, $identityChanges);
 
         if ($lead->assigned_to && $lead->assigned_to != $previousAssignedTo) {
             $this->notifyAssignment($lead);
@@ -421,7 +440,12 @@ class LeadController extends Controller
         }
 
         if ($statusChanged) {
-            MatchmakingTimelineEvent::log($lead, $lead->nikahProfile, 'status_changed', 'Status changed to ' . Lead::statusLabel($validated['status']) . '.');
+            MatchmakingTimelineEvent::log($lead, $lead->nikahProfile, 'status_changed', 'Status changed to ' . Lead::statusLabel($validated['status']) . '.' . ($closeReason !== '' && \App\Support\LeadGuard::isClosing($validated['status']) ? ' Reason: ' . $closeReason : ''));
+            \App\Support\LeadGuard::settleOpenRequest($lead, $validated['status']);
+        }
+
+        if ($closeRequested) {
+            return back()->with('status', 'Close request sent for approval: this lead is assigned to you, so another admin decides.');
         }
 
         if ($attemptedReassign) {
@@ -505,6 +529,10 @@ class LeadController extends Controller
         $this->authorize_();
 
         $validated = $request->validate(['nikah_profile_id' => ['required', 'exists:nikah_profiles,id']]);
+
+        if ($refusal = \App\Support\LeadGuard::linkRefusal($lead, \App\Models\NikahProfile::findOrFail($validated['nikah_profile_id']))) {
+            return back()->with('error', $refusal);
+        }
 
         $lead->update(['nikah_profile_id' => $validated['nikah_profile_id'], 'status' => Lead::statusForLinkedProfile((int) $validated['nikah_profile_id'])]);
 

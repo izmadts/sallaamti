@@ -195,9 +195,11 @@ class MatchmakerWebPanelParityTest extends TestCase
             'status' => 'contacted', 'next_follow_up_at' => now()->addDays(2)->toDateString(), 'call_note' => 'Call back after Jumma',
         ])->assertSessionHas('status');
 
-        // Closing needs no date and clears it.
-        $this->actingAs($counselor)->post(route('matchmaker.clients.quick-update', $closed), ['status' => 'not_interested'])
+        // Closing needs no date; a counselor's close is a request for the
+        // admin (LeadAntiFraudTest) and takes the lead off Calls Due meanwhile.
+        $this->actingAs($counselor)->post(route('matchmaker.clients.quick-update', $closed), ['status' => 'not_interested', 'close_reason' => 'They said not interested'])
             ->assertSessionHas('status');
+        $this->assertDatabaseHas('lead_close_requests', ['lead_id' => $closed->id, 'state' => 'pending']);
 
         $lead->refresh();
         $this->assertSame('contacted', $lead->status);

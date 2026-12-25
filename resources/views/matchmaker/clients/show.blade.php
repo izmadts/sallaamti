@@ -49,10 +49,11 @@
         <div class="bg-white rounded-xl shadow-sm p-6 flex flex-wrap justify-between items-start gap-4">
             <div>
                 <h2 class="text-xl font-bold text-gray-800">{{ $lead->name }}</h2>
-                <p class="text-sm text-gray-500">@if ($lead->phone)<x-phone-actions :phone="$lead->phone" />@else{{ __('db.— no phone —') }}@endif · {{ $lead->email ?: __('db.— no email —') }}</p>
+                <p class="text-sm text-gray-500">@if ($lead->phone)<x-phone-actions :phone="$lead->phone" :lead="$lead" />@else{{ __('db.— no phone —') }}@endif · {{ $lead->email ?: __('db.— no email —') }}</p>
                 <span class="inline-block mt-2 text-xs px-2 py-0.5 rounded-full font-semibold" style="{{ \App\Models\Lead::statusStyle($lead->status) }}">
                                     {{ \App\Models\Lead::statusLabel($lead->status, true) }}
                 </span>
+                <x-lead-close-status :lead="$lead" :full="true" />
             </div>
             <div class="flex gap-2">
                 @if ($lead->isConverted())
@@ -127,17 +128,32 @@
                 </div>
                 @endunless
 
-                <form method="POST" action="{{ route('matchmaker.clients.update', $lead) }}" class="space-y-4">
+                <form method="POST" action="{{ route('matchmaker.clients.update', $lead) }}" class="space-y-4"
+                    x-data="{ status: @js(old('status', $lead->status)), current: @js($lead->status), closing: @js(\App\Support\LeadGuard::CLOSING_STATUSES), needsApproval: @js(!\App\Support\LeadGuard::trusted($lead)) }">
                     @csrf
                     @method('PUT')
+                    @php
+                        // Owner, 25 Dec 2026: a counselor can't change the name, phone,
+                        // email or source the lead came in with (App\Support\LeadIdentityLock).
+                        $identityLocks = \App\Support\LeadIdentityLock::locksFor($lead);
+                        $lockedField = fn (string $f) => $identityLocks && filled($lead->{$f});
+                    @endphp
+                    @if ($identityLocks && ($lockedField('name') || $lockedField('phone') || $lockedField('email')))
+                    <p class="text-xs rounded-lg px-3 py-2 bg-amber-50 text-amber-800">🔒 {{ __('db.The client\'s name, phone, email and lead source come from the office record and cannot be changed here. If something is wrong, ask the admin. An empty one you can fill.') }}</p>
+                    @endif
                     <div class="grid grid-cols-2 gap-4">
                         <div>
                             <x-input-label for="name" :value="__('db.Name')" />
+                            @if ($lockedField('name'))
+                            <x-text-input id="name" name="name" type="text" readonly class="w-full mt-1 bg-gray-100 text-gray-600 cursor-not-allowed" :value="$lead->name" required />
+                            @else
                             <x-text-input id="name" name="name" type="text" class="w-full mt-1" :value="old('name', $lead->name)" required />
+                            @endif
+                            <x-input-error :messages="$errors->get('name')" class="mt-1" />
                         </div>
                         <div>
                             <x-input-label for="status" :value="__('db.Status')" />
-                            <select id="status" name="status" required class="border-gray-300 rounded-md shadow-sm w-full mt-1">
+                            <select id="status" name="status" required x-model="status" class="border-gray-300 rounded-md shadow-sm w-full mt-1">
                                 @foreach (\App\Models\Lead::statusOptions(true) as $value => $label)
                                 @if (in_array($value, $formStatuses, true))
                                 <option value="{{ $value }}" {{ old('status', $lead->status) === $value ? 'selected' : '' }}>{{ $label }}</option>
@@ -146,6 +162,12 @@
                             </select>
                             <x-input-error :messages="$errors->get('status')" class="mt-1" />
                         </div>
+                    </div>
+                    {{-- Owner, 25 Dec 2026: a counselor's close needs a reason and the admin's OK. --}}
+                    <div x-show="needsApproval && closing.includes(status) && status !== current" x-cloak class="rounded-lg p-3 bg-amber-50 text-amber-800 text-sm space-y-1">
+                        <p class="font-semibold">🔒 {{ __('db.Closing needs the admin\'s approval. Write why (at least 10 letters); the admin may call the client to check.') }}</p>
+                        <textarea name="close_reason" rows="2" maxlength="1000" class="border-gray-300 rounded-md shadow-sm w-full text-gray-800" placeholder="{{ __('db.Why should this lead be closed?') }}">{{ old('close_reason') }}</textarea>
+                        <x-input-error :messages="$errors->get('close_reason')" class="mt-1" />
                     </div>
                     @if ($canManageTeam)
                     <div>
@@ -167,36 +189,69 @@
                     <div class="grid grid-cols-2 gap-4">
                         <div>
                             <x-input-label for="phone" :value="__('db.Phone / WhatsApp')" />
+                            @if ($lockedField('phone'))
+                            {{-- Not sent back: the office number stays as it is (LeadIdentityLock). --}}
+                            <div class="border border-gray-200 bg-gray-100 text-gray-600 rounded-md w-full mt-1 px-3 py-2 text-sm">🔒 <x-phone-actions :phone="$lead->phone" :lead="$lead" /></div>
+                            @else
                             <x-text-input id="phone" name="phone" type="text" class="w-full mt-1" :value="old('phone', $lead->phone)" />
+                            @endif
+                            <x-input-error :messages="$errors->get('phone')" class="mt-1" />
                         </div>
                         <div>
                             <x-input-label for="email" :value="__('db.Email')" />
+                            @if ($lockedField('email'))
+                            <x-text-input id="email" name="email" type="email" readonly class="w-full mt-1 bg-gray-100 text-gray-600 cursor-not-allowed" :value="$lead->email" />
+                            @else
                             <x-text-input id="email" name="email" type="email" class="w-full mt-1" :value="old('email', $lead->email)" />
+                            @endif
+                            <x-input-error :messages="$errors->get('email')" class="mt-1" />
                         </div>
                     </div>
                     <div>
+                        @if ($lockedField('city'))
+                        <x-input-label :value="__('db.City')" />
+                        <div class="border border-gray-200 bg-gray-100 text-gray-600 rounded-md w-full mt-1 px-3 py-2 text-sm">🔒 {{ $lead->city }}</div>
+                        @else
                         <x-lead-city-field :value="old('city', $lead->city)" :label="__('db.City')" />
+                        @endif
+                        <x-input-error :messages="$errors->get('city')" class="mt-1" />
                     </div>
                     <div class="grid grid-cols-3 gap-4">
                         <div>
                             <x-input-label for="gender" :value="__('db.Gender')" />
+                            @if ($lockedField('gender'))
+                            <div class="border border-gray-200 bg-gray-100 text-gray-600 rounded-md w-full mt-1 px-3 py-2 text-sm">🔒 {{ $lead->gender === 'male' ? __('db.Male') : __('db.Female') }}</div>
+                            @else
                             <select id="gender" name="gender" class="border-gray-300 rounded-md shadow-sm w-full mt-1">
                                 <option value="">{{ __('db.Unknown') }}</option>
                                 <option value="male" {{ old('gender', $lead->gender) === 'male' ? 'selected' : '' }}>{{ __('db.Male') }}</option>
                                 <option value="female" {{ old('gender', $lead->gender) === 'female' ? 'selected' : '' }}>{{ __('db.Female') }}</option>
                             </select>
+                            @endif
+                            <x-input-error :messages="$errors->get('gender')" class="mt-1" />
                         </div>
                         <div>
                             <x-input-label for="source" :value="__('db.Source')" />
+                            @php
+                                $sourceOptions = ['facebook' => __('db.Facebook'), 'instagram' => __('db.Instagram'), 'whatsapp' => __('db.WhatsApp'), 'website' => __('db.Website'), 'phone' => __('db.Phone'), 'referral' => __('db.Referral'), 'manual' => __('db.Manual'), 'other' => __('db.Other')];
+                            @endphp
+                            @if ($lockedField('source'))
+                            {{-- A disabled select is not submitted, and source is required: the value goes in a hidden field. --}}
+                            <input type="hidden" name="source" value="{{ $lead->source }}">
+                            <div class="border border-gray-200 bg-gray-100 text-gray-600 rounded-md w-full mt-1 px-3 py-2 text-sm">🔒 {{ $sourceOptions[$lead->source] ?? $lead->source }}</div>
+                            @else
                             <select id="source" name="source" required class="border-gray-300 rounded-md shadow-sm w-full mt-1">
-                                @foreach (['facebook' => __('db.Facebook'), 'instagram' => __('db.Instagram'), 'whatsapp' => __('db.WhatsApp'), 'website' => __('db.Website'), 'phone' => __('db.Phone'), 'referral' => __('db.Referral'), 'manual' => __('db.Manual'), 'other' => __('db.Other')] as $value => $label)
+                                @foreach ($sourceOptions as $value => $label)
                                 <option value="{{ $value }}" {{ old('source', $lead->source) === $value ? 'selected' : '' }}>{{ $label }}</option>
                                 @endforeach
                             </select>
+                            @endif
+                            <x-input-error :messages="$errors->get('source')" class="mt-1" />
                         </div>
                         <div>
                             <x-input-label for="next_follow_up_at" :value="__('db.Next Follow-up')" />
-                            <x-text-input id="next_follow_up_at" name="next_follow_up_at" type="date" class="w-full mt-1" :value="old('next_follow_up_at', $lead->next_follow_up_at?->toDateString())" />
+                            <x-text-input id="next_follow_up_at" name="next_follow_up_at" type="date" class="w-full mt-1" :value="old('next_follow_up_at', $lead->next_follow_up_at?->toDateString())" :max="now()->addDays(\App\Support\LeadGuard::MAX_FOLLOW_UP_DAYS)->toDateString()" />
+                            <p class="text-xs mt-1 {{ (int) $lead->follow_up_count >= \App\Support\LeadGuard::MAX_FOLLOW_UPS ? 'text-red-700 font-semibold' : 'text-gray-500' }}">{{ __('db.Follow-ups used: :n of :max', ['n' => (int) $lead->follow_up_count, 'max' => \App\Support\LeadGuard::MAX_FOLLOW_UPS]) }}</p>
                             <x-input-error :messages="$errors->get('next_follow_up_at')" class="mt-1" />
                         </div>
                     </div>

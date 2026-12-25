@@ -44,6 +44,10 @@
                         <div>
                             <h2 class="text-xl font-bold text-gray-800">{{ $lead->name }}</h2>
                             <p class="text-sm text-gray-500">@if ($lead->phone)<x-phone-actions :phone="$lead->phone" />@else — no phone — @endif · {{ $lead->email ?: '— no email —' }}</p>
+                            <x-lead-close-status :lead="$lead" :full="true" />
+                            @if ($lead->latestCloseRequest?->state === 'pending')
+                            <a href="{{ route('admin.leads.close-requests.index') }}" class="inline-block mt-1 text-xs font-semibold hover:underline" style="color:#d97706">Review close requests →</a>
+                            @endif
                         </div>
                         @if ($lead->isConverted())
                         <a href="{{ route('admin.nikah.show', $lead->nikah_profile_id) }}" class="text-sm font-semibold px-3 py-1.5 rounded-lg text-white hover:opacity-90" style="background: #0d6b6b">View Nikah Profile →</a>
@@ -69,7 +73,7 @@
                     </div>
                     @endif
 
-                    <form method="POST" action="{{ route('admin.leads.update', $lead) }}" class="space-y-4" x-data="{ status: @js(old('status', $lead->status)), closing: @js(\App\Models\Lead::NO_FOLLOW_UP_STATUSES) }">
+                    <form method="POST" action="{{ route('admin.leads.update', $lead) }}" class="space-y-4" x-data="{ status: @js(old('status', $lead->status)), current: @js($lead->status), closing: @js(\App\Models\Lead::NO_FOLLOW_UP_STATUSES), closeStatuses: @js(\App\Support\LeadGuard::CLOSING_STATUSES) }">
                         @csrf
                         @method('PUT')
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -84,7 +88,14 @@
                                     <option value="{{ $value }}" {{ $lead->status === $value ? 'selected' : '' }}>{{ $label }}</option>
                                     @endforeach
                                 </select>
+                                <x-input-error :messages="$errors->get('status')" class="mt-1" />
                             </div>
+                        </div>
+                        @php $closeNeedsApproval = !\App\Support\LeadGuard::trusted($lead); @endphp
+                        <div x-show="closeStatuses.includes(status) && status !== current" x-cloak class="rounded-lg p-3 bg-amber-50 text-amber-800 text-sm space-y-1">
+                            <p class="font-semibold">{{ $closeNeedsApproval ? '🔒 This is your own lead: closing it goes to the admin for approval. Write why (at least 10 letters).' : 'Reason for closing (optional, saved on the timeline)' }}</p>
+                            <textarea name="close_reason" rows="2" maxlength="1000" class="border-gray-300 rounded-md shadow-sm w-full text-gray-800">{{ old('close_reason') }}</textarea>
+                            <x-input-error :messages="$errors->get('close_reason')" class="mt-1" />
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>

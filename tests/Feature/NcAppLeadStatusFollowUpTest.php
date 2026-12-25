@@ -56,8 +56,8 @@ class NcAppLeadStatusFollowUpTest extends TestCase
         $nc = $this->counselor();
         $lead = $this->lead($nc, ['status' => 'verified']);
 
-        $this->actingAs($nc)->patchJson("/api/v1/matchmaker/clients/{$lead->id}", ['name' => 'Renamed', 'status' => 'verified'])
-            ->assertOk()->assertJsonPath('client.name', 'Renamed');
+        $this->actingAs($nc)->patchJson("/api/v1/matchmaker/clients/{$lead->id}", ['notes' => 'Called, all good', 'status' => 'verified'])
+            ->assertOk()->assertJsonPath('client.status', 'verified');
 
         // A counselor still cannot mark a lead verified by hand.
         $other = $this->lead($nc);
@@ -83,9 +83,12 @@ class NcAppLeadStatusFollowUpTest extends TestCase
 
         $this->assertDatabaseHas('matchmaking_timeline_events', ['lead_id' => $lead->id, 'event_type' => 'status_changed']);
 
-        // Closing clears the date.
-        $this->actingAs($nc)->postJson("/api/v1/matchmaker/clients/{$lead->id}/quick-update", ['status' => 'not_interested'])
-            ->assertOk()->assertJsonPath('client.next_follow_up_at', null);
+        // Since 25 Dec 2026 a counselor's close is a request for the admin
+        // (LeadCloseRequestTest); closing by the admin clears the date.
+        $this->actingAs($nc)->postJson("/api/v1/matchmaker/clients/{$lead->id}/quick-update", ['status' => 'not_interested', 'close_reason' => 'Family said no, not interested'])
+            ->assertOk()->assertJsonPath('close_requested', true)->assertJsonPath('client.status', 'contacted');
+        $lead->update(['status' => 'not_interested']);
+        $this->assertNull($lead->fresh()->next_follow_up_at);
 
         $this->actingAs($nc)->postJson("/api/v1/matchmaker/clients/{$lead->id}/quick-update", ['status' => 'verified'])->assertStatus(422);
     }

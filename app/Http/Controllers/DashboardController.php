@@ -50,7 +50,7 @@ class DashboardController extends Controller
         // right below it (first 25, with call/WhatsApp and the quick
         // "call done" form), plus a link to the full filtered list. Web only:
         // matchmakerDashboardData() also feeds the NC app's API.
-        $myLeads = \App\Models\Lead::where('assigned_to', $authUser->id)->with('nikahProfile');
+        $myLeads = \App\Models\Lead::where('assigned_to', $authUser->id)->with(['nikahProfile', 'latestCloseRequest']);
         $panels = [
             'due' => (clone $myLeads)->whereDate('next_follow_up_at', '<=', now())
                 ->whereNotIn('status', \App\Models\Lead::NO_FOLLOW_UP_STATUSES)

@@ -574,6 +574,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // same reason leads/message-reports does above — or Route::resource's
     // own GET /leads/{lead} (show) would swallow them first.
     Route::get('/leads/counselors-for-assignment', [\App\Http\Controllers\Admin\LeadController::class, 'counselorsForAssignment'])->name('leads.counselors-for-assignment');
+    // Owner, 25 Dec 2026: counselors ask, the admin approves closing a lead (App\Support\LeadGuard).
+    Route::get('/leads/close-requests', [\App\Http\Controllers\Admin\LeadCloseRequestController::class, 'index'])->name('leads.close-requests.index');
+    Route::post('/leads/close-requests/{closeRequest}/approve', [\App\Http\Controllers\Admin\LeadCloseRequestController::class, 'approve'])->name('leads.close-requests.approve');
+    Route::post('/leads/close-requests/{closeRequest}/reject', [\App\Http\Controllers\Admin\LeadCloseRequestController::class, 'reject'])->name('leads.close-requests.reject');
     Route::get('/leads/by-counselor', [\App\Http\Controllers\Admin\LeadController::class, 'byCounselorReport'])->name('leads.by-counselor');
     Route::resource('leads', \App\Http\Controllers\Admin\LeadController::class)->except(['edit']);
     Route::post('/leads/bulk-assign', [\App\Http\Controllers\Admin\LeadController::class, 'bulkAssign'])->name('leads.bulk-assign');
@@ -880,6 +884,7 @@ Route::middleware(['auth', 'matchmaker'])->prefix('matchmaker')->name('matchmake
     // same Lead/LeadShortlistItem models. See Matchmaker\ClientController.
     Route::resource('clients', \App\Http\Controllers\Matchmaker\ClientController::class)->except(['edit', 'destroy'])->parameters(['clients' => 'lead']);
     Route::post('/clients/{lead}/quick-update', [\App\Http\Controllers\Matchmaker\ClientController::class, 'quickUpdate'])->name('clients.quick-update');
+    Route::post('/clients/{lead}/contact', [\App\Http\Controllers\Matchmaker\ClientController::class, 'contactAction'])->middleware('throttle:60,1')->name('clients.contact');
     Route::post('/clients/{lead}/convert', [\App\Http\Controllers\Matchmaker\ClientController::class, 'convert'])->name('clients.convert');
     Route::post('/clients/{lead}/link-profile', [\App\Http\Controllers\Matchmaker\ClientController::class, 'linkProfile'])->name('clients.link-profile');
     Route::post('/clients/{lead}/shortlist', [\App\Http\Controllers\Matchmaker\ClientController::class, 'addToShortlist'])->name('clients.shortlist.add');

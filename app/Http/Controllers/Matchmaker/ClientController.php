@@ -17,6 +17,7 @@ use App\Models\User;
 use App\Services\Matchmaking\CompatibilityScorer;
 use App\Services\Matchmaking\ProposalBatchDispatcher;
 use App\Support\ClientCandidatePool;
+use App\Support\LeadGuard;
 use App\Support\NcClientState;
 use Illuminate\Http\Request;
 
@@ -85,7 +86,7 @@ class ClientController extends Controller
         $sort = $request->input('sort') === 'newest' ? 'newest' : 'priority';
         $sort === 'newest' ? $query->orderByDesc('created_at')->orderByDesc('id') : $query->orderByFollowUpPriority();
 
-        $clients = $query->with(['requirement.items', 'shortlistItems', 'proposalBatches', 'nikahPackage'])
+        $clients = $query->with(['requirement.items', 'shortlistItems', 'proposalBatches', 'nikahPackage', 'latestCloseRequest'])
             ->paginate(15)->withQueryString();
 
         $mine = $this->baseQuery();
@@ -136,6 +137,11 @@ class ClientController extends Controller
             'assigned_to' => [$canManageTeam ? 'nullable' : 'prohibited', 'exists:users,id'],
         ]);
 
+        // Same client again with the number written another way (LeadGuard).
+        if (!$canManageTeam && ($existing = LeadGuard::leadWithPhone($validated['phone'] ?? null))) {
+            return back()->withInput()->withErrors(['phone' => LeadGuard::duplicateLeadMessage($existing)]);
+        }
+
         $validated['city'] = Lead::normalizeCity($validated['city'] ?? null);
         $validated['created_by'] = auth()->id();
         // A regular matchmaker can never assign a client to someone else,
@@ -160,7 +166,7 @@ class ClientController extends Controller
             'requirement.items',
             'proposalBatches.proposals.candidate.user',
             'proposalBatches.proposals.nikahInterest',
-            'timelineEvents.matchmaker',
+            'timelineEvents.matchmaker', 'latestCloseRequest',
             'consents.recordedBy', 'consents.revokedBy',
             'consentRequests',
         ]);
@@ -245,11 +251,28 @@ class ClientController extends Controller
             'notes' => ['nullable', 'string', 'max:2000'],
             // Owner, 22 Dec 2026: a "Follow-up" lead must say when to call next
             // ('contacted' is the key of the status shown as "Follow-up").
-            'next_follow_up_at' => ['nullable', 'date', 'required_if:status,contacted'],
+            'next_follow_up_at' => ['nullable', 'date', 'required_if:status,contacted', ...LeadGuard::followUpRule($lead)],
+            'close_reason' => ['nullable', 'string', 'max:1000'],
             'assigned_to' => [$canManageTeam ? 'nullable' : 'prohibited', 'exists:users,id'],
         ], [
             'next_follow_up_at.required_if' => __('db.Status is Follow-up: pick the date of the next call.'),
+            'next_follow_up_at.before_or_equal' => LeadGuard::followUpMessage(),
         ]);
+        unset($validated['close_reason']);
+
+        // A counselor's close goes to the admin for approval (LeadGuard);
+        // the lead keeps its status until then, the rest of the form saves.
+        $closeRequested = false;
+        if ($validated['status'] !== $lead->status && LeadGuard::isClosing($validated['status']) && !LeadGuard::trusted($lead)) {
+            $reason = trim((string) $request->input('close_reason'));
+            if (mb_strlen($reason) < 10) {
+                throw LeadGuard::reasonError();
+            }
+            LeadGuard::requestClose($lead, $validated['status'], $reason);
+            $validated['status'] = $lead->status;
+            unset($validated['next_follow_up_at']);
+            $closeRequested = true;
+        }
 
         if (!$canManageTeam || empty($validated['assigned_to'])) {
             unset($validated['assigned_to']);
@@ -263,6 +286,14 @@ class ClientController extends Controller
         }
 
         $validated['city'] = Lead::normalizeCity($validated['city'] ?? null);
+
+        // Name, phone, email and source: a plain counselor can only fill an
+        // empty one (App\Support\LeadIdentityLock); every change is logged.
+        [$validated, $identityChanges] = \App\Support\LeadIdentityLock::apply($lead, $validated);
+
+        if (!empty($validated['next_follow_up_at']) && $validated['next_follow_up_at'] !== $lead->next_follow_up_at?->toDateString()) {
+            LeadGuard::countFollowUp($lead, $validated['status'] ?? null);
+        }
 
         // Same lock as Admin\LeadController: a plain counselor's own lead
         // stays theirs, even for a Senior Matchmaker (leads.manage) editing
@@ -279,6 +310,7 @@ class ClientController extends Controller
         $reassigned = !$lockedToCreator && isset($validated['assigned_to']) && $validated['assigned_to'] != $lead->assigned_to;
         $statusChanged = $lead->status !== $validated['status'];
         $lead->update($validated);
+        \App\Support\LeadIdentityLock::log($lead, $identityChanges);
 
         if ($reassigned) {
             MatchmakingTimelineEvent::log($lead, $lead->nikahProfile, 'reassigned', 'Client reassigned to ' . ($lead->assignedTo?->name ?? 'a different Nikah Counselor') . '.');
@@ -294,6 +326,11 @@ class ClientController extends Controller
 
         if ($statusChanged) {
             MatchmakingTimelineEvent::log($lead, $lead->nikahProfile, 'status_changed', 'Status changed to ' . Lead::statusLabel($validated['status']) . '.');
+            LeadGuard::settleOpenRequest($lead, $validated['status']);
+        }
+
+        if ($closeRequested) {
+            return back()->with('status', __('db.Close request sent to the admin. The lead stays open until it is approved.'));
         }
 
         if ($attemptedReassign) {
@@ -319,14 +356,38 @@ class ClientController extends Controller
         // Own error bag per lead, so the message shows under the right row.
         $validated = $request->validateWithBag('quick_' . $lead->id, [
             'status' => ['required', 'in:' . implode(',', $this->statusesForForm($lead))],
-            'next_follow_up_at' => [$closing ? 'nullable' : 'required', 'date', 'after:today'],
+            'next_follow_up_at' => [$closing ? 'nullable' : 'required', 'date', 'after:today', ...LeadGuard::followUpRule($lead)],
             'call_note' => ['nullable', 'string', 'max:500'],
+            'close_reason' => ['nullable', 'string', 'max:1000'],
         ], [
             'next_follow_up_at.required' => __('db.Pick the date of the next call (or choose Closed / Not Interested / Wrong Number).'),
             'next_follow_up_at.after' => __('db.The next call date must be after today.'),
+            'next_follow_up_at.before_or_equal' => LeadGuard::followUpMessage(),
         ]);
 
+        // A counselor cannot close a lead alone: it becomes a request the
+        // admin approves after reading the reason (LeadGuard).
+        if ($validated['status'] !== $lead->status && LeadGuard::isClosing($validated['status']) && !LeadGuard::trusted($lead)) {
+            $reason = trim((string) ($validated['close_reason'] ?? ''));
+            if (mb_strlen($reason) < 10) {
+                return back()->withInput()->withErrors(['close_reason' => LeadGuard::reasonError()->errors()['close_reason'][0]], 'quick_' . $lead->id);
+            }
+            LeadGuard::requestClose($lead, $validated['status'], $reason);
+            if (!empty($validated['call_note'])) {
+                MatchmakingTimelineEvent::log($lead, $lead->nikahProfile, 'call_logged', 'Call logged. Note: ' . $validated['call_note']);
+            }
+
+            return back()->with('status', __('db.Close request sent to the admin. The lead stays open until it is approved.'));
+        }
+
         $oldStatus = $lead->status;
+        if (!$closing) {
+            try {
+                LeadGuard::countFollowUp($lead, $validated['status']);
+            } catch (\Illuminate\Validation\ValidationException $e) {
+                return back()->withInput()->withErrors($e->errors(), 'quick_' . $lead->id);
+            }
+        }
         $lead->update([
             'status' => $validated['status'],
             'next_follow_up_at' => $closing ? null : $validated['next_follow_up_at'],
@@ -343,8 +404,23 @@ class ClientController extends Controller
             $parts[] = 'Note: ' . $validated['call_note'];
         }
         MatchmakingTimelineEvent::log($lead, $lead->nikahProfile, $oldStatus !== $validated['status'] ? 'status_changed' : 'call_logged', 'Call logged. ' . implode(' ', $parts));
+        if ($oldStatus !== $validated['status']) {
+            LeadGuard::settleOpenRequest($lead, $validated['status']);
+        }
 
         return back()->with('status', __('db.Saved for :name.', ['name' => $lead->name]));
+    }
+
+    // Owner, 25 Dec 2026: every Call / WhatsApp tap is recorded with who and
+    // when (LeadGuard::logContact); a New lead becomes Contacted.
+    public function contactAction(Request $request, Lead $lead)
+    {
+        $this->authorizeClient($lead);
+        $validated = $request->validate(['action' => ['required', 'in:call,whatsapp']]);
+
+        LeadGuard::logContact($lead, $validated['action']);
+
+        return response()->json(['ok' => true, 'status' => $lead->fresh()->status]);
     }
 
     public function convert(Lead $lead)
@@ -384,9 +460,10 @@ class ClientController extends Controller
         // A profile already linked to another client stays with that client:
         // linking it here would hand this counselor someone else's client
         // (and act-on-behalf rights over them).
-        $takenBy = Lead::where('nikah_profile_id', $validated['nikah_profile_id'])->where('id', '!=', $lead->id)->first();
-        if ($takenBy && !$this->canManageTeam()) {
-            return back()->with('error', __('db.That profile is already linked to another client. Ask your admin if it should be moved to this one.'));
+        // 25 Dec 2026: also only the same person's profile (phone/email
+        // match) or one this counselor registered (LeadGuard::linkRefusal).
+        if ($refusal = LeadGuard::linkRefusal($lead, NikahProfile::findOrFail($validated['nikah_profile_id']))) {
+            return back()->with('error', $refusal);
         }
 
         $lead->update(['nikah_profile_id' => $validated['nikah_profile_id'], 'status' => \App\Models\Lead::statusForLinkedProfile((int) $validated['nikah_profile_id'])]);

@@ -1,0 +1,277 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Lead;
+use App\Models\LeadCloseRequest;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
+use Tests\TestCase;
+
+// Owner, 25 Dec 2026: "ma chahta hon NC koi fraud na kar paye". A counselor
+// can't change the client's office details, can't close a lead without the
+// admin's approval, gets 3 follow-ups at most 30 days apart, and every
+// Call / WhatsApp tap is logged (App\Support\LeadGuard, LeadIdentityLock).
+class LeadAntiFraudTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private static int $seq = 0;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(\Database\Seeders\RoleSeeder::class);
+        Notification::fake();
+    }
+
+    private function user(string $role): User
+    {
+        self::$seq++;
+        $user = User::create([
+            'name' => ucfirst($role) . ' ' . self::$seq,
+            'email' => $role . '-af-' . self::$seq . '@example.test',
+            'password' => Hash::make('Test-Pass-123'),
+        ]);
+        $user->forceFill(['is_active' => true, 'email_verified_at' => now()])->save();
+        $user->assignRole($role);
+
+        return $user;
+    }
+
+    private function lead(User $nc, array $extra = []): Lead
+    {
+        return Lead::create(array_merge([
+            'name' => 'Client ' . (++self::$seq),
+            'phone' => '03451234567',
+            'city' => 'Lahore',
+            'gender' => 'male',
+            'source' => 'facebook',
+            'status' => 'reached',
+            'assigned_to' => $nc->id,
+            'created_by' => $nc->id,
+        ], $extra));
+    }
+
+    public function test_counselor_cannot_change_the_office_details_but_can_fill_empty_ones(): void
+    {
+        $nc = $this->user('matchmaker');
+        $lead = $this->lead($nc, ['email' => null]);
+
+        $this->actingAs($nc)->patchJson("/api/v1/matchmaker/clients/{$lead->id}", ['phone' => '03009998877'])
+            ->assertStatus(422)->assertJsonValidationErrors('phone');
+        $this->actingAs($nc)->patchJson("/api/v1/matchmaker/clients/{$lead->id}", ['name' => 'Someone Else'])
+            ->assertStatus(422)->assertJsonValidationErrors('name');
+        $this->assertSame('03451234567', $lead->fresh()->phone);
+
+        // Same number in another spelling is not a change; an empty email can be added.
+        $this->actingAs($nc)->patchJson("/api/v1/matchmaker/clients/{$lead->id}", ['phone' => '+92 345 1234567', 'email' => 'client@example.test'])
+            ->assertOk();
+        $this->assertSame('03451234567', $lead->fresh()->phone);
+        $this->assertSame('client@example.test', $lead->fresh()->email);
+        $this->assertDatabaseHas('matchmaking_timeline_events', ['lead_id' => $lead->id, 'event_type' => 'details_changed']);
+
+        $detail = $this->actingAs($nc)->getJson("/api/v1/matchmaker/clients/{$lead->id}")->assertOk();
+        $this->assertContains('phone', $detail->json('client.locked_fields') ?? $detail->json('locked_fields'));
+    }
+
+    public function test_admin_can_still_correct_the_details(): void
+    {
+        $nc = $this->user('matchmaker');
+        $admin = $this->user('admin');
+        $lead = $this->lead($nc);
+
+        $this->actingAs($admin);
+        [$validated, $changes] = \App\Support\LeadIdentityLock::apply($lead, ['phone' => '03009998877', 'name' => $lead->name]);
+        $this->assertSame(['phone' => '03009998877'], $validated);
+        $this->assertArrayHasKey('phone', $changes);
+
+        // A counselor gets a refusal for the same change.
+        $this->actingAs($nc);
+        $this->expectException(\Illuminate\Validation\ValidationException::class);
+        \App\Support\LeadIdentityLock::apply($lead, ['phone' => '03009998877']);
+    }
+
+    public function test_counselor_close_becomes_a_request_the_admin_decides(): void
+    {
+        $nc = $this->user('matchmaker');
+        $admin = $this->user('admin');
+        $lead = $this->lead($nc, ['next_follow_up_at' => now()->addDay()]);
+
+        // A reason is required (web, or app build 28+).
+        $this->actingAs($nc)->postJson("/api/v1/matchmaker/clients/{$lead->id}/quick-update", ['status' => 'not_interested'])
+            ->assertStatus(422)->assertJsonValidationErrors('close_reason');
+
+        $this->actingAs($nc)->postJson("/api/v1/matchmaker/clients/{$lead->id}/quick-update", ['status' => 'not_interested', 'close_reason' => 'Family found a match elsewhere'])
+            ->assertOk()->assertJsonPath('close_requested', true);
+        $this->assertSame('reached', $lead->fresh()->status);
+
+        $request = LeadCloseRequest::where('lead_id', $lead->id)->firstOrFail();
+        $this->assertSame('pending', $request->state);
+
+        // The counselor cannot approve it.
+        $this->actingAs($nc)->post(route('admin.leads.close-requests.approve', $request))->assertStatus(403);
+
+        $this->actingAs($admin)->post(route('admin.leads.close-requests.approve', $request))->assertRedirect();
+        $this->assertSame('not_interested', $lead->fresh()->status);
+        $this->assertSame('approved', $request->fresh()->state);
+        $this->assertDatabaseHas('matchmaking_timeline_events', ['lead_id' => $lead->id, 'event_type' => 'close_approved']);
+    }
+
+    public function test_old_app_build_without_reason_still_only_requests(): void
+    {
+        $nc = $this->user('matchmaker');
+        $lead = $this->lead($nc);
+
+        $this->actingAs($nc)->withHeader('X-App-Build', '27')
+            ->postJson("/api/v1/matchmaker/clients/{$lead->id}/quick-update", ['status' => 'closed'])
+            ->assertOk()->assertJsonPath('close_requested', true);
+        $this->assertSame('reached', $lead->fresh()->status);
+        $this->assertDatabaseHas('lead_close_requests', ['lead_id' => $lead->id, 'state' => 'pending']);
+    }
+
+    public function test_rejecting_keeps_the_lead_open_and_needs_a_note(): void
+    {
+        $nc = $this->user('matchmaker');
+        $admin = $this->user('admin');
+        $lead = $this->lead($nc, ['follow_up_count' => 3]);
+        $request = LeadCloseRequest::create(['lead_id' => $lead->id, 'requested_by' => $nc->id, 'from_status' => 'reached', 'to_status' => 'closed', 'reason' => 'Not picking up the phone', 'state' => 'pending']);
+
+        $this->actingAs($admin)->post(route('admin.leads.close-requests.reject', $request), [])->assertSessionHasErrors('review_note');
+        $this->actingAs($admin)->post(route('admin.leads.close-requests.reject', $request), ['review_note' => 'I spoke to them, call again'])->assertRedirect();
+
+        $lead->refresh();
+        $this->assertSame('reached', $lead->status);
+        $this->assertSame(0, (int) $lead->follow_up_count);
+        $this->assertNotNull($lead->next_follow_up_at);
+        $this->assertSame('rejected', $request->fresh()->state);
+    }
+
+    public function test_three_follow_ups_then_a_close_request(): void
+    {
+        $nc = $this->user('matchmaker');
+        $lead = $this->lead($nc);
+
+        for ($i = 1; $i <= 3; $i++) {
+            $this->actingAs($nc)->postJson("/api/v1/matchmaker/clients/{$lead->id}/quick-update", ['status' => 'contacted', 'next_follow_up_at' => now()->addDays($i)->toDateString()])
+                ->assertOk();
+        }
+        $this->assertSame(3, (int) $lead->fresh()->follow_up_count);
+
+        $this->actingAs($nc)->postJson("/api/v1/matchmaker/clients/{$lead->id}/quick-update", ['status' => 'contacted', 'next_follow_up_at' => now()->addDays(5)->toDateString()])
+            ->assertStatus(422)->assertJsonValidationErrors('next_follow_up_at');
+        $this->assertDatabaseHas('lead_close_requests', ['lead_id' => $lead->id, 'state' => 'pending', 'to_status' => 'closed']);
+
+        // Moving forward resets the count.
+        $lead->update(['status' => 'account_registered']);
+        $this->assertSame(0, (int) $lead->fresh()->follow_up_count);
+    }
+
+    public function test_next_call_at_most_30_days_ahead(): void
+    {
+        $nc = $this->user('matchmaker');
+        $lead = $this->lead($nc);
+
+        $this->actingAs($nc)->postJson("/api/v1/matchmaker/clients/{$lead->id}/quick-update", ['status' => 'contacted', 'next_follow_up_at' => now()->addDays(45)->toDateString()])
+            ->assertStatus(422)->assertJsonValidationErrors('next_follow_up_at');
+    }
+
+    public function test_call_and_whatsapp_taps_are_logged_and_new_becomes_contacted(): void
+    {
+        $nc = $this->user('matchmaker');
+        $lead = $this->lead($nc, ['status' => 'new']);
+
+        $this->actingAs($nc)->postJson("/api/v1/matchmaker/clients/{$lead->id}/contact", ['action' => 'call'])->assertOk();
+        $this->actingAs($nc)->postJson("/api/v1/matchmaker/clients/{$lead->id}/contact", ['action' => 'call'])->assertOk();
+        $this->actingAs($nc)->post(route('matchmaker.clients.contact', $lead), ['action' => 'whatsapp'])->assertOk();
+
+        $this->assertSame('reached', $lead->fresh()->status);
+        $this->assertSame(1, \App\Models\MatchmakingTimelineEvent::where('lead_id', $lead->id)->where('event_type', 'contact_call')->where('matchmaker_id', $nc->id)->count());
+        $this->assertSame(1, \App\Models\MatchmakingTimelineEvent::where('lead_id', $lead->id)->where('event_type', 'contact_whatsapp')->count());
+
+        // Someone else's client: refused.
+        $other = $this->user('matchmaker');
+        $this->actingAs($other)->postJson("/api/v1/matchmaker/clients/{$lead->id}/contact", ['action' => 'call'])->assertForbidden();
+    }
+
+    public function test_counselor_cannot_add_a_duplicate_lead_with_a_respelled_number(): void
+    {
+        $nc = $this->user('matchmaker');
+        $this->lead($nc);
+
+        $this->actingAs($nc)->postJson('/api/v1/matchmaker/clients', ['name' => 'Copy', 'phone' => '+92-345-1234567', 'source' => 'manual'])
+            ->assertStatus(422)->assertJsonValidationErrors('phone');
+    }
+
+    public function test_counselor_cannot_link_a_strangers_profile(): void
+    {
+        $nc = $this->user('matchmaker');
+        $lead = $this->lead($nc);
+        $stranger = $this->user('member');
+        $stranger->forceFill(['phone' => '03119876543'])->save();
+        $profile = \App\Models\NikahProfile::create(['user_id' => $stranger->id, 'age' => 27, 'city' => 'Lahore', 'guardian_name' => 'G', 'guardian_contact' => '03119876543']);
+
+        $this->actingAs($nc)->postJson("/api/v1/matchmaker/clients/{$lead->id}/link-profile", ['nikah_profile_id' => $profile->id])
+            ->assertStatus(422);
+        $this->assertNull($lead->fresh()->nikah_profile_id);
+    }
+
+    public function test_nc_panel_masks_the_number_and_admin_profile_shows_activity(): void
+    {
+        $nc = $this->user('matchmaker');
+        $lead = $this->lead($nc);
+
+        $this->actingAs($nc)->get(route('matchmaker.clients.show', $lead))
+            ->assertOk()->assertSee('0345•••4567')->assertDontSeeText('03451234567');
+
+        $this->actingAs($nc)->post(route('matchmaker.clients.contact', $lead), ['action' => 'call'])->assertOk();
+        $closeRequest = LeadCloseRequest::create(['lead_id' => $lead->id, 'requested_by' => $nc->id, 'from_status' => 'reached', 'to_status' => 'closed', 'reason' => 'Number switched off for a week', 'state' => 'pending']);
+
+        $application = \App\Models\MatchmakerApplication::create([
+            'user_id' => $nc->id, 'full_name' => $nc->name, 'guardian_name' => 'G', 'mobile_number' => '03000000001', 'gender' => 'female',
+            'age' => 30, 'marital_status' => 'married', 'qualification' => 'bachelors', 'selfie_photo' => 'test/selfie.jpg',
+            'status' => 'certified', 'level' => 'nikah_counselor',
+        ]);
+        $admin = $this->user('admin');
+        $this->actingAs($admin)->get(route('admin.matchmaker-applications.show', $application))
+            ->assertOk()->assertSee('Latest actions')->assertSee('Called the client.');
+
+        $this->actingAs($admin)->get(route('admin.leads.close-requests.index'))
+            ->assertOk()->assertSee('Number switched off for a week');
+        $this->actingAs($admin)->get(route('admin.leads.show', $lead))->assertOk()->assertSee('Review close requests');
+    }
+
+    public function test_daily_reminder_tells_each_counselor_what_is_waiting(): void
+    {
+        $busy = $this->user('matchmaker');
+        $idle = $this->user('matchmaker');
+        $this->lead($busy, ['status' => 'contacted', 'next_follow_up_at' => now()->subDay()]);
+        $this->lead($busy, ['status' => 'new']);
+        $this->lead($busy, ['status' => 'contacted', 'follow_up_count' => 2, 'next_follow_up_at' => now()->addDays(3)]);
+        $this->lead($idle, ['status' => 'closed']);
+
+        $this->artisan('leads:remind-counselors')->assertSuccessful();
+
+        Notification::assertSentTo($busy, \App\Notifications\CounselorLeadsReminder::class,
+            fn ($n) => $n->counts === ['due' => 1, 'new' => 1, 'last_chance' => 1, 'rejected' => 0]);
+        Notification::assertNotSentTo($idle, \App\Notifications\CounselorLeadsReminder::class);
+    }
+
+    public function test_web_panel_close_goes_to_the_admin(): void
+    {
+        $nc = $this->user('matchmaker');
+        $lead = $this->lead($nc);
+
+        $this->actingAs($nc)->post(route('matchmaker.clients.quick-update', $lead), ['quick_lead_id' => $lead->id, 'status' => 'number_not_valid'])
+            ->assertSessionHasErrors('close_reason', null, 'quick_' . $lead->id);
+
+        $this->actingAs($nc)->post(route('matchmaker.clients.quick-update', $lead), ['quick_lead_id' => $lead->id, 'status' => 'number_not_valid', 'close_reason' => 'Number belongs to someone else'])
+            ->assertRedirect();
+        $this->assertSame('reached', $lead->fresh()->status);
+        $this->assertDatabaseHas('lead_close_requests', ['lead_id' => $lead->id, 'to_status' => 'number_not_valid', 'state' => 'pending']);
+
+        $this->actingAs($nc)->get(route('matchmaker.clients.index'))->assertOk()->assertSee('Close request waiting for the admin');
+    }
+}

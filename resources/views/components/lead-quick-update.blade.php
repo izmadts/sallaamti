@@ -15,8 +15,14 @@
     $closingStatuses = \App\Models\Lead::NO_FOLLOW_UP_STATUSES;
     $isOld = $hasErrors && (int) old('quick_lead_id') === (int) $lead->id;
     $selected = $isOld ? old('status') : ($lead->status === 'new' ? 'reached' : $lead->status);
+    // Owner, 25 Dec 2026: a counselor's close needs a reason + the admin's OK,
+    // a next-call date at most 30 days ahead, and at most 3 follow-ups.
+    $needsApproval = !\App\Support\LeadGuard::trusted($lead);
+    $followUps = (int) $lead->follow_up_count;
+    $maxFollowUps = \App\Support\LeadGuard::MAX_FOLLOW_UPS;
 @endphp
-<div x-data="{ open: @js($open || $hasErrors), status: @js($selected), closing: @js($closingStatuses) }" class="mt-2">
+<x-lead-close-status :lead="$lead" />
+<div x-data="{ open: @js($open || $hasErrors), status: @js($selected), current: @js($lead->status), closing: @js($closingStatuses), approvalFor: @js(\App\Support\LeadGuard::CLOSING_STATUSES), needsApproval: @js($needsApproval) }" class="mt-2">
     <button type="button" @click="open = !open"
         class="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg text-white shadow-sm hover:-translate-y-0.5 hover:opacity-90 transition"
         style="background: var(--mm-plum, #7c2d5a);">
@@ -38,11 +44,17 @@
             </label>
             <label class="block" x-show="!closing.includes(status)">
                 <span class="text-[11px] font-semibold text-gray-500">📅 {{ __('db.Next call on') }}</span>
-                <input type="date" name="next_follow_up_at" min="{{ now()->addDay()->toDateString() }}"
+                <input type="date" name="next_follow_up_at" min="{{ now()->addDay()->toDateString() }}" max="{{ now()->addDays(\App\Support\LeadGuard::MAX_FOLLOW_UP_DAYS)->toDateString() }}"
                     value="{{ $isOld ? old('next_follow_up_at') : now()->addDays(2)->toDateString() }}"
                     :disabled="closing.includes(status)"
                     class="mt-0.5 w-full border-gray-300 rounded-md text-sm">
+                <span class="block text-[11px] mt-0.5 {{ $followUps >= $maxFollowUps ? 'text-red-700 font-semibold' : 'text-gray-500' }}">{{ __('db.Follow-ups used: :n of :max', ['n' => $followUps, 'max' => $maxFollowUps]) }}</span>
             </label>
+        </div>
+        <div x-show="needsApproval && approvalFor.includes(status) && status !== current" x-cloak class="rounded-md p-2 bg-amber-50 text-amber-800 text-xs space-y-1">
+            <p class="font-semibold">🔒 {{ __('db.Closing needs the admin\'s approval. Write why (at least 10 letters); the admin may call the client to check.') }}</p>
+            <textarea name="close_reason" rows="2" maxlength="1000" :disabled="!(needsApproval && approvalFor.includes(status) && status !== current)"
+                class="w-full border-gray-300 rounded-md text-sm text-gray-800" placeholder="{{ __('db.Why should this lead be closed?') }}">{{ $isOld ? old('close_reason') : '' }}</textarea>
         </div>
         <input type="text" name="call_note" maxlength="500" value="{{ $isOld ? old('call_note') : '' }}"
             placeholder="{{ __('db.Short note (optional): what did they say?') }}"
