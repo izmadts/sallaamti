@@ -54,7 +54,7 @@ test('the three quran courses are seeded hidden with a pdf and quiz per lesson',
     Course::where('slug', 'adab-e-quran')->update(['thumbnail' => 'courses/thumbnails/admin-upload.webp']);
     $this->seed(QuranCoursesSeeder::class);
     expect(Course::where('slug', 'adab-e-quran')->value('thumbnail'))->toBe('courses/thumbnails/admin-upload.webp');
-    expect(Course::count())->toBe(10)->and(Lesson::count())->toBe(89); // + Surahs of Salah, Ramadan, Nikah & Family, Duas, Words of the Quran (6 lessons each, 25 Dec)
+    expect(Course::count())->toBe(11)->and(Lesson::count())->toBe(95); // + Surahs of Salah, Ramadan, Nikah & Family, Duas, Words of the Quran, Luqman (6 lessons each, 25 Dec)
 });
 
 // Owner (9 Dec 2026): two para-by-para courses with every command (451
@@ -205,4 +205,23 @@ test('the words of the quran course shows each word with its quran.com meaning',
     // quiz questions carry the real word, never the {w:...} placeholder
     $questions = \App\Models\QuizQuestion::whereIn('quiz_id', Quiz::where('course_id', $course->id)->pluck('id'))->pluck('question')->implode("\n");
     expect($questions)->not->toContain('{w:')->toContain($words['1:2:1']['ar']);
+});
+
+test('the advice of luqman course covers surah luqman 12 to 19 with sahih hadith', function () {
+    Storage::fake('public');
+    User::factory()->create();
+
+    $this->seed(QuranCoursesSeeder::class);
+
+    $course = Course::where('slug', 'luqman-ki-naseehatein')->firstOrFail();
+    expect($course->is_published)->toBeFalse()->and($course->lessons()->count())->toBe(6)->and($course->quiz)->not->toBeNull();
+
+    $ayat = json_decode(file_get_contents(database_path('data/courses/_source/ayat.json')), true);
+    $all = $course->lessons()->pluck('content')->implode("\n");
+    foreach (range(12, 19) as $v) {
+        expect($all)->toContain(htmlspecialchars($ayat["31:{$v}"]['arabic'], ENT_QUOTES))->toContain("https://quran.com/31/{$v}");
+    }
+    foreach (['bukhari:32', 'bukhari:6114', 'muslim:91'] as $h) {
+        expect($all)->toContain("sunnah.com/{$h}");
+    }
 });

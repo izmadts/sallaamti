@@ -43,6 +43,7 @@ class QuranCoursesSeeder extends Seeder
         'quran-mein-nikah-aur-khandan' => ['category' => 'Nikah & Family'],
         'quran-ki-duain' => ['category' => 'Duas'],
         'quran-ke-alfaz-samjhein' => ['category' => 'Quran Tarjuma'],
+        'luqman-ki-naseehatein' => ['category' => 'Tarbiyat'],
     ];
 
     public function run(): void
