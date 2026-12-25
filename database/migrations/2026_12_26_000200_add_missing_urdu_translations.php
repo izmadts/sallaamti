@@ -26,18 +26,35 @@ return new class extends Migration
             ->where('group', 'db')
             ->pluck('value', 'key');
 
+        // Live MySQL compares keys case-insensitively (":percent% Match" and
+        // ":percent% match" are the same row there), so match on lower case and
+        // send each key only once. insertOrIgnore skips any row the unique index
+        // still sees as a duplicate (e.g. one added by an earlier, half-finished run).
+        $existingLower = [];
+        foreach ($existing as $k => $v) {
+            $existingLower[mb_strtolower((string) $k)] = $v;
+        }
+
         $insert = [];
+        $seen = [];
         foreach ($rows as $key => $value) {
-            if (! $existing->has($key)) {
+            $lower = mb_strtolower((string) $key);
+            if (isset($seen[$lower])) {
+                continue;
+            }
+            $seen[$lower] = true;
+
+            if (! array_key_exists($lower, $existingLower)) {
                 $insert[] = ['locale' => 'ur', 'group' => 'db', 'key' => $key, 'value' => $value, 'created_at' => $now, 'updated_at' => $now];
-            } elseif (trim((string) $existing[$key]) === '') {
+            } elseif (trim((string) $existingLower[$lower]) === '') {
                 DB::table('translations')->where('locale', 'ur')->where('group', 'db')->where('key', $key)
+                    ->where(fn ($q) => $q->whereNull('value')->orWhere('value', ''))
                     ->update(['value' => $value, 'updated_at' => $now]);
             }
         }
 
         foreach (array_chunk($insert, 200) as $chunk) {
-            DB::table('translations')->insert($chunk);
+            DB::table('translations')->insertOrIgnore($chunk);
         }
 
         rescue(fn () => Translation::forgetCachedTranslations('ur'), null, false);
