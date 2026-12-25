@@ -46,6 +46,9 @@ const covers = [
   { slug: 'surah-hujurat-akhlaq-aur-muashra', bg1: '#0c1a2e', bg2: '#0f766e', accent: '#a7f3d0',
     en: 'SURAH\nAL-HUJURAT', enSub: 'Character and society for the social media age',
     ur: 'اخلاق اور معاشرہ', urSub: 'سورۃ الحجرات کی روشنی میں', lessons: 6, icon: 'people' },
+  { slug: 'qasas-ul-quran-pichli-qaumon-ke-waqiat', bg1: '#2a1608', bg2: '#9a3412', accent: '#fdba74',
+    en: 'STORIES OF\nTHE QURAN', enSub: "'Ad, Thamud, the Cave, Qarun, the Ditch",
+    ur: 'قصص القرآن', urSub: 'پچھلی قوموں کے واقعات', lessons: 6, icon: 'scroll' },
 ];
 
 const pattern = (c) => `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" style="position:absolute;inset:0;opacity:.10">
@@ -55,6 +58,7 @@ const pattern = (c) => `<svg xmlns="http://www.w3.org/2000/svg" width="1200" hei
 <rect width="1200" height="675" fill="url(#p)"/></svg>`;
 
 const icons = {
+  scroll: (c) => `<svg width="230" height="230" viewBox="0 0 100 100"><g fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M26 18 H72 C78 18 80 22 80 26 V78"/><path d="M26 18 C20 18 18 22 18 26 C18 30 20 32 26 32 H30 V82 C30 86 32 88 36 88 H82 C86 88 88 86 88 82 C88 78 86 76 82 76 H40"/><path d="M40 40 H68 M40 50 H68 M40 60 H60"/></g></svg>`,
   people: (c) => `<svg width="230" height="230" viewBox="0 0 100 100"><g fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><circle cx="30" cy="34" r="9"/><circle cx="70" cy="34" r="9"/><circle cx="50" cy="26" r="10"/><path d="M14 74 C14 58 22 50 30 50 C34 50 37 51 40 53"/><path d="M86 74 C86 58 78 50 70 50 C66 50 63 51 60 53"/><path d="M30 82 C30 62 39 44 50 44 C61 44 70 62 70 82 Z"/></g></svg>`,
   tree: (c) => `<svg width="230" height="230" viewBox="0 0 100 100"><g fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M50 90 V48"/><path d="M50 62 L38 52 M50 56 L62 46"/><circle cx="50" cy="34" r="20"/><circle cx="32" cy="42" r="11"/><circle cx="68" cy="42" r="11"/><path d="M36 90 H64"/></g></svg>`,
   hands: (c) => `<svg width="230" height="230" viewBox="0 0 100 100"><g fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M47 84 C36 84 26 74 24 60 L20 36 C19 31 25 29 27 34 L31 48 L30 24 C30 19 36 19 36 24 L37 44 L38 20 C38 15 44 15 44 20 L44 46 C44 40 50 40 50 46 L50 70 C50 78 49 84 47 84 Z" transform="translate(-2 0)"/><path d="M53 84 C64 84 74 74 76 60 L80 36 C81 31 75 29 73 34 L69 48 L70 24 C70 19 64 19 64 24 L63 44 L62 20 C62 15 56 15 56 20 L56 46 C56 40 50 40 50 46 L50 70 C50 78 51 84 53 84 Z" transform="translate(2 0)"/><circle cx="50" cy="8" r="2.6" fill="${c}"/></g></svg>`,

@@ -54,7 +54,7 @@ test('the three quran courses are seeded hidden with a pdf and quiz per lesson',
     Course::where('slug', 'adab-e-quran')->update(['thumbnail' => 'courses/thumbnails/admin-upload.webp']);
     $this->seed(QuranCoursesSeeder::class);
     expect(Course::where('slug', 'adab-e-quran')->value('thumbnail'))->toBe('courses/thumbnails/admin-upload.webp');
-    expect(Course::count())->toBe(12)->and(Lesson::count())->toBe(101); // + 7 new Quran courses of 6 lessons each (25 Dec)
+    expect(Course::count())->toBe(13)->and(Lesson::count())->toBe(107); // + 8 new Quran courses of 6 lessons each (25 Dec)
 });
 
 // Owner (9 Dec 2026): two para-by-para courses with every command (451
@@ -242,5 +242,21 @@ test('the surah al-hujurat course covers its social verses with sahih hadith', f
     }
     foreach (['bukhari:6018', 'bukhari:13', 'bukhari:6064', 'muslim:2589', 'muslim:2564'] as $h) {
         expect($all)->toContain("sunnah.com/{$h}");
+    }
+});
+
+test('the stories of the quran course is built from quran verses only', function () {
+    Storage::fake('public');
+    User::factory()->create();
+
+    $this->seed(QuranCoursesSeeder::class);
+
+    $course = Course::where('slug', 'qasas-ul-quran-pichli-qaumon-ke-waqiat')->firstOrFail();
+    expect($course->is_published)->toBeFalse()->and($course->lessons()->count())->toBe(6)->and($course->quiz)->not->toBeNull();
+
+    $ayat = json_decode(file_get_contents(database_path('data/courses/_source/ayat.json')), true);
+    $all = $course->lessons()->pluck('content')->implode("\n");
+    foreach (['12:3', '12:111', '7:65', '41:15', '69:7', '7:73', '91:14', '18:10', '18:13', '28:77', '28:81', '85:8'] as $key) {
+        expect($all)->toContain(htmlspecialchars($ayat[$key]['arabic'], ENT_QUOTES));
     }
 });
