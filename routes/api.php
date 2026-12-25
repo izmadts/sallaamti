@@ -254,6 +254,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::post('courses/{course}/quiz', [LearningController::class, 'submitCourseQuiz'])->name('courses.quiz.submit');
 
             Route::post('courses/{course}/certificate', [LearningController::class, 'generateCertificate'])->name('courses.certificate');
+            Route::post('courses/{course}/certificate-fee', [LearningController::class, 'submitCertificateFee'])->name('courses.certificate-fee');
             Route::get('certificates', [LearningController::class, 'certificates'])->name('certificates.index');
             Route::get('certificates/{certificate}/download', [LearningController::class, 'downloadCertificate'])->name('certificates.download');
         });

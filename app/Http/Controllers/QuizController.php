@@ -24,6 +24,11 @@ class QuizController extends Controller
         abort_unless($course->isCompletionOpen(), 403, \App\Models\Course::NOT_OPEN_MESSAGE);
         abort_unless($course->allLessonsCompletedAndPassedBy(Auth::user()), 403, 'Complete all lessons and pass their quizzes first.');
 
+        // Digital Skills: the certificate fee comes before the final test (owner, 25 Dec 2026).
+        if (! $course->isCertificateFeeClearedFor(Auth::user())) {
+            return redirect()->route('courses.certificate-fee', $course)->with('status', __('db.'.Course::FEE_REQUIRED_MESSAGE));
+        }
+
         $quiz->load('questions');
         $bestAttempt = $quiz->bestAttemptFor(Auth::user());
 
@@ -36,6 +41,7 @@ class QuizController extends Controller
 
         $quiz = $course->quiz;
         abort_unless($quiz, 404);
+        abort_unless($course->isCertificateFeeClearedFor(Auth::user()), 402, Course::FEE_REQUIRED_MESSAGE);
 
         QuizGrader::guardAgainstBruteForce($quiz, Auth::user());
         $attempt = QuizGrader::grade($quiz, $request->input('answers', []), Auth::user());

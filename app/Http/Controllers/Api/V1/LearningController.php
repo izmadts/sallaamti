@@ -212,6 +212,7 @@ class LearningController extends Controller
         );
 
         $finalQuizPassed = $course->quiz && $course->quiz->isPassedBy($user);
+        $feeCleared = $course->isCertificateFeeClearedFor($user);
         $certificate = Certificate::where('user_id', $user->id)->where('course_id', $course->id)->first();
 
         return response()->json([
@@ -234,10 +235,56 @@ class LearningController extends Controller
             'completion_note' => $completionOpen ? null : Course::NOT_OPEN_MESSAGE,
             // The final quiz only opens once every lesson (and every lesson
             // quiz) is behind them — same gate QuizController::show enforces.
-            'final_quiz_unlocked' => $allLessonsDone,
-            'certificate_eligible' => $allLessonsDone && (!$course->quiz || $finalQuizPassed),
+            // Digital Skills: also closed until the certificate fee is confirmed,
+            // so older app builds never open a test the server would refuse.
+            'final_quiz_unlocked' => $allLessonsDone && $feeCleared,
+            'certificate_eligible' => $allLessonsDone && $feeCleared && (!$course->quiz || $finalQuizPassed),
             'certificate' => $certificate ? $this->certificatePayload($certificate) : null,
+            // New Dec 2026 (extra key): the certificate fee step for Digital Skills courses.
+            'certificate_fee' => $this->certificateFeePayload($course, $user),
         ]);
+    }
+
+    private function certificateFeePayload(Course $course, $user): array
+    {
+        $payment = $course->feePaymentFor($user);
+
+        return [
+            'required' => $course->certificateFee() > 0,
+            'amount' => $course->certificateFee(),
+            'status' => $course->certificateFeeStatusFor($user),
+            'rejection_reason' => $payment?->status === 'rejected' ? $payment->rejection_reason : null,
+            'pay_url' => $course->certificateFee() > 0 ? route('courses.certificate-fee', $course) : null,
+            'accounts' => $course->certificateFee() > 0 ? \App\Http\Controllers\CourseFeeController::accounts() : [],
+        ];
+    }
+
+    // 402 with a code the app can branch on (open the fee screen).
+    private function feeRequiredResponse(Course $course, $user): ?JsonResponse
+    {
+        if ($course->isCertificateFeeClearedFor($user)) {
+            return null;
+        }
+
+        return response()->json([
+            'code' => 'certificate_fee_required',
+            'message' => __('db.'.Course::FEE_REQUIRED_MESSAGE),
+            'certificate_fee' => $this->certificateFeePayload($course, $user),
+        ], 402);
+    }
+
+    // POST learning/courses/{course}/certificate-fee (multipart: payment_method, payment_reference, payment_screenshot)
+    public function submitCertificateFee(Course $course, Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $this->authorizeEnrolled($course, $user);
+        $payment = \App\Http\Controllers\CourseFeeController::record($course, $user, $request);
+
+        return response()->json([
+            'message' => __('db.Payment proof submitted! Our team will confirm it shortly.'),
+            'certificate_fee' => $this->certificateFeePayload($course, $user),
+            'payment_id' => $payment->id,
+        ], 201);
     }
 
     public function enroll(Course $course, Request $request): JsonResponse
@@ -401,6 +448,9 @@ class LearningController extends Controller
             403,
             'Complete all lessons and pass their quizzes first.'
         );
+        if ($blocked = $this->feeRequiredResponse($course, $user)) {
+            return $blocked;
+        }
 
         return response()->json($this->quizDetailPayload($quiz, $user));
     }
@@ -412,6 +462,9 @@ class LearningController extends Controller
 
         $quiz = $course->quiz;
         abort_unless($quiz, 404);
+        if ($blocked = $this->feeRequiredResponse($course, $user)) {
+            return $blocked;
+        }
 
         QuizGrader::guardAgainstBruteForce($quiz, $user);
         $attempt = QuizGrader::grade($quiz, $this->submittedAnswers($request), $user);
@@ -461,6 +514,9 @@ class LearningController extends Controller
             403,
             'Complete the course and pass the final quiz first.'
         );
+        if ($blocked = $this->feeRequiredResponse($course, $user)) {
+            return $blocked;
+        }
 
         $certificate = Certificate::firstOrNew(['user_id' => $user->id, 'course_id' => $course->id]);
 

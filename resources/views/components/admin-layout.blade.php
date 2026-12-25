@@ -404,6 +404,15 @@
                         {{ request()->routeIs('admin.certificates*') ? 'bg-teal-700 text-white' : 'text-teal-100 hover:bg-teal-800' }}">
                     <span class="text-base">🎓</span> Certificates
                 </a>
+                <a href="{{ route('admin.course-fees.index') }}"
+                    class="flex items-center gap-3 px-3 py-2 rounded-lg transition
+                        {{ request()->routeIs('admin.course-fees*') ? 'bg-teal-700 text-white' : 'text-teal-100 hover:bg-teal-800' }}">
+                    <span class="text-base">💳</span> Certificate Fees
+                    @php
+                        $pendingFees = \Illuminate\Support\Facades\Schema::hasTable('course_fee_payments') ? \App\Models\CourseFeePayment::where('status', 'submitted')->count() : 0;
+                    @endphp
+                    @if ($pendingFees)<span class="ms-auto text-xs bg-amber-400 text-teal-900 font-bold rounded-full px-2">{{ $pendingFees }}</span>@endif
+                </a>
                 {{-- Settings --}}
                 <p class="text-teal-500 text-xs uppercase tracking-widest px-3 pt-4 pb-1">System</p>
 
