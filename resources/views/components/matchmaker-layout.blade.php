@@ -166,8 +166,8 @@
         <div class="flex-1 flex flex-col overflow-hidden">
 
             {{-- Top bar --}}
-            <header class="bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between flex-shrink-0">
-                <div class="flex items-center gap-3">
+            <header class="bg-white border-b border-gray-200 px-3 sm:px-4 py-3 flex items-center justify-between gap-2 flex-shrink-0">
+                <div class="flex items-center gap-3 min-w-0">
                     {{-- Mobile menu toggle --}}
                     <button @click="sidebarOpen = !sidebarOpen" class="lg:hidden text-gray-500 hover:text-gray-700">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -182,7 +182,7 @@
                 </div>
 
                 {{-- Matchmaker info --}}
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
                     <x-language-switcher />
                     <span class="text-xs text-gray-400 hidden sm:block">{{ now()->format('d M Y') }}</span>
                     @php
