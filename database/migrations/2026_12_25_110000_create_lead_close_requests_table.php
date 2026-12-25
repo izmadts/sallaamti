@@ -11,16 +11,23 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // Production, 25 Dec 2026: the foreign key to leads failed there
+        // ("errno 150", the live leads table differs from a fresh one), after
+        // MySQL had already created this table. So: start clean (the table is
+        // new and empty) and use plain indexed columns, no foreign keys.
+        // LeadCloseRequest rows of a deleted lead are removed in Lead::deleted.
+        Schema::dropIfExists('lead_close_requests');
+
         Schema::create('lead_close_requests', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('lead_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('requested_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->unsignedBigInteger('lead_id');
+            $table->unsignedBigInteger('requested_by')->nullable()->index();
             $table->string('from_status', 30)->nullable();
             $table->string('to_status', 30);
             $table->text('reason');
             // pending | approved | rejected | cancelled
             $table->string('state', 20)->default('pending')->index();
-            $table->foreignId('reviewed_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->unsignedBigInteger('reviewed_by')->nullable();
             $table->timestamp('reviewed_at')->nullable();
             $table->text('review_note')->nullable();
             $table->timestamps();
