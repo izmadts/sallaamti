@@ -1,0 +1,622 @@
+{
+ "slug": "ramazan-aur-roza-quran-ki-roshni-mein",
+ "title_ur": "رمضان اور روزہ: قرآن کی روشنی میں",
+ "title_en": "Ramadan and Fasting in the Light of the Quran",
+ "description_ur": "روزہ کیوں فرض ہے، رمضان اور قرآن کا تعلق، سحری اور افطار، کس کو چھوٹ ہے، دعا اور سخاوت، اور شب قدر و اعتکاف: سورۃ البقرہ (183 تا 187)، سورۃ القدر اور صحیح بخاری کی احادیث سے۔ فقہی تفصیل کے لیے اپنے عالم سے پوچھیں۔",
+ "description_en": "Why fasting is prescribed, Ramadan and the Quran, suhur and iftar, who is excused, dua and generosity, and Laylat al-Qadr and i'tikaf: from Al-Baqarah 183-187, Surah Al-Qadr and hadith of Sahih al-Bukhari. For detailed rulings, ask your scholar.",
+ "final_quiz_title_ur": "رمضان اور روزہ: آخری امتحان",
+ "final_quiz_title_en": "Ramadan and Fasting: Final Test",
+ "lessons": [
+  {
+   "title_ur": "روزہ کیوں فرض ہے؟",
+   "title_en": "Why is fasting prescribed?",
+   "intro_ur": "روزہ اسلام کے پانچ ستونوں میں سے ایک ہے۔ قرآن اس کا مقصد بتاتا ہے: تقویٰ، یعنی اللہ کا ڈر رکھ کر برائی سے بچنا۔",
+   "intro_en": "Fasting is one of the five pillars of Islam. The Quran tells us its purpose: taqwa, being mindful of Allah and keeping away from wrong.",
+   "points": [
+    {
+     "ur": "اسلام کی بنیاد پانچ چیزوں پر ہے، ان میں رمضان کے روزے بھی ہیں۔",
+     "en": "Islam is built on five things, and fasting in Ramadan is one of them.",
+     "hadith": [
+      "bukhari:8"
+     ]
+    },
+    {
+     "ur": "اے ایمان والو! تم پر روزے فرض کیے گئے جیسے پہلے لوگوں پر فرض کیے گئے تھے، تاکہ تم پرہیزگار بنو۔",
+     "en": "O you who believe, fasting is prescribed for you as it was for those before you, so that you may become righteous.",
+     "ayat": [
+      "2:183"
+     ]
+    },
+    {
+     "ur": "جو رمضان کے روزے ایمان اور ثواب کی نیت سے رکھے اس کے پچھلے گناہ معاف کر دیے جاتے ہیں۔",
+     "en": "Whoever fasts Ramadan with faith and hoping for reward, his past sins are forgiven.",
+     "hadith": [
+      "bukhari:38"
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "q_ur": "سورۃ البقرہ (2:183) کے مطابق روزے کا مقصد کیا ہے؟",
+     "q_en": "According to 2:183, what is the purpose of fasting?",
+     "options": [
+      [
+       "تاکہ تم پرہیزگار بنو",
+       "That you may become righteous"
+      ],
+      [
+       "وزن کم کرنا",
+       "To lose weight"
+      ],
+      [
+       "پیسے بچانا",
+       "To save money"
+      ],
+      [
+       "صرف رسم",
+       "Only a custom"
+      ]
+     ],
+     "correct": 0
+    },
+    {
+     "q_ur": "صحیح بخاری 8 کے مطابق رمضان کے روزے کیا ہیں؟",
+     "q_en": "According to Sahih al-Bukhari 8, what is fasting in Ramadan?",
+     "options": [
+      [
+       "اسلام کے پانچ ستونوں میں سے ایک",
+       "One of the five pillars of Islam"
+      ],
+      [
+       "صرف نفل",
+       "Only voluntary"
+      ],
+      [
+       "صرف بڑوں کے لیے",
+       "Only for the elderly"
+      ],
+      [
+       "اختیاری رسم",
+       "An optional custom"
+      ]
+     ],
+     "correct": 0
+    },
+    {
+     "q_ur": "صحیح بخاری 38 کے مطابق ایمان اور ثواب کی نیت سے رمضان کے روزے رکھنے کا انعام کیا ہے؟",
+     "q_en": "According to Sahih al-Bukhari 38, what is the reward for fasting Ramadan with faith and hope of reward?",
+     "options": [
+      [
+       "پچھلے گناہ معاف",
+       "Past sins forgiven"
+      ],
+      [
+       "مال میں اضافہ",
+       "More wealth"
+      ],
+      [
+       "کوئی انعام نہیں",
+       "No reward"
+      ],
+      [
+       "صرف دنیا کی عزت",
+       "Only worldly honour"
+      ]
+     ],
+     "correct": 0
+    }
+   ]
+  },
+  {
+   "title_ur": "رمضان: قرآن کا مہینہ",
+   "title_en": "Ramadan: the month of the Quran",
+   "intro_ur": "رمضان وہ مہینہ ہے جس میں قرآن نازل ہوا۔ اسی لیے اس مہینے میں قرآن پڑھنا، سمجھنا اور سننا سب سے بڑی عبادتوں میں ہے۔",
+   "intro_en": "Ramadan is the month in which the Quran was revealed, so reading, understanding and listening to it are among its greatest acts of worship.",
+   "points": [
+    {
+     "ur": "رمضان کا مہینہ جس میں قرآن نازل ہوا، لوگوں کے لیے ہدایت؛ جو اس مہینے کو پائے وہ روزے رکھے، اور اللہ آسانی چاہتا ہے، سختی نہیں۔",
+     "en": "The month of Ramadan in which the Quran was revealed as guidance; whoever witnesses the month should fast, and Allah wants ease for you, not hardship.",
+     "ayat": [
+      "2:185"
+     ]
+    },
+    {
+     "ur": "نبی ﷺ رمضان میں سب سے زیادہ سخی ہوتے، اور جبریل علیہ السلام رمضان کی ہر رات آپ سے ملتے اور آپ قرآن کا دور کرتے۔",
+     "en": "The Prophet ﷺ was most generous in Ramadan; Jibril met him every night of Ramadan and he recited the Quran to him.",
+     "hadith": [
+      "bukhari:1902"
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "q_ur": "سورۃ البقرہ (2:185) کے مطابق رمضان میں کیا نازل ہوا؟",
+     "q_en": "According to 2:185, what was revealed in Ramadan?",
+     "options": [
+      [
+       "قرآن",
+       "The Quran"
+      ],
+      [
+       "تورات",
+       "The Torah"
+      ],
+      [
+       "کچھ نہیں",
+       "Nothing"
+      ],
+      [
+       "صرف ایک دعا",
+       "Only a dua"
+      ]
+     ],
+     "correct": 0
+    },
+    {
+     "q_ur": "سورۃ البقرہ (2:185) کے مطابق اللہ تمہارے لیے کیا چاہتا ہے؟",
+     "q_en": "According to 2:185, what does Allah want for you?",
+     "options": [
+      [
+       "آسانی، سختی نہیں",
+       "Ease, not hardship"
+      ],
+      [
+       "سختی",
+       "Hardship"
+      ],
+      [
+       "زیادہ بوجھ",
+       "More burden"
+      ],
+      [
+       "کچھ نہیں",
+       "Nothing"
+      ]
+     ],
+     "correct": 0
+    },
+    {
+     "q_ur": "صحیح بخاری 1902 کے مطابق رمضان میں نبی ﷺ کے ساتھ ہر رات کون قرآن کا دور کرتا تھا؟",
+     "q_en": "According to Sahih al-Bukhari 1902, who reviewed the Quran with the Prophet ﷺ every night of Ramadan?",
+     "options": [
+      [
+       "جبریل علیہ السلام",
+       "Jibril (Gabriel)"
+      ],
+      [
+       "ابو بکر رضی اللہ عنہ",
+       "Abu Bakr"
+      ],
+      [
+       "کوئی نہیں",
+       "No one"
+      ],
+      [
+       "عائشہ رضی اللہ عنہا",
+       "Aisha"
+      ]
+     ],
+     "correct": 0
+    }
+   ]
+  },
+  {
+   "title_ur": "سحری، افطار اور روزے کا ادب",
+   "title_en": "Suhur, iftar and the manners of fasting",
+   "intro_ur": "روزہ صرف کھانا پینا چھوڑنے کا نام نہیں۔ صبح صادق تک سحری، سورج ڈوبتے ہی افطار، اور زبان و عمل کی حفاظت روزے کا حصہ ہیں۔",
+   "intro_en": "Fasting is more than leaving food and drink: suhur until dawn, iftar at sunset, and guarding the tongue and actions are all part of it.",
+   "points": [
+    {
+     "ur": "کھاؤ پیو یہاں تک کہ صبح کی سفید دھاری رات کی سیاہ دھاری سے الگ نظر آنے لگے، پھر رات تک روزہ پورا کرو۔",
+     "en": "Eat and drink until the white thread of dawn becomes distinct from the dark thread, then complete the fast until night.",
+     "ayat": [
+      "2:187"
+     ]
+    },
+    {
+     "ur": "سحری کھاؤ، سحری میں برکت ہے۔",
+     "en": "Take suhur, for there is blessing in it.",
+     "hadith": [
+      "bukhari:1923"
+     ]
+    },
+    {
+     "ur": "لوگ اس وقت تک بھلائی پر رہیں گے جب تک افطار میں جلدی کریں گے۔",
+     "en": "People will remain upon good as long as they hasten to break the fast.",
+     "hadith": [
+      "bukhari:1957"
+     ]
+    },
+    {
+     "ur": "جو جھوٹ بولنا اور اس پر عمل کرنا نہ چھوڑے، اللہ کو اس کے کھانا پینا چھوڑنے کی کوئی ضرورت نہیں۔",
+     "en": "Whoever does not give up false speech and acting on it, Allah has no need of his leaving food and drink.",
+     "hadith": [
+      "bukhari:1903"
+     ]
+    },
+    {
+     "ur": "روزہ ڈھال ہے؛ کوئی لڑے یا برا کہے تو کہہ دو: میں روزے سے ہوں۔",
+     "en": "Fasting is a shield; if someone fights or insults you, say: I am fasting.",
+     "hadith": [
+      "bukhari:1894"
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "q_ur": "سورۃ البقرہ (2:187) کے مطابق سحری کب تک کھا پی سکتے ہیں؟",
+     "q_en": "According to 2:187, until when may we eat and drink?",
+     "options": [
+      [
+       "جب تک صبح کی سفید دھاری الگ نظر نہ آئے",
+       "Until the white thread of dawn becomes distinct"
+      ],
+      [
+       "ظہر تک",
+       "Until Zuhr"
+      ],
+      [
+       "آدھی رات تک",
+       "Until midnight"
+      ],
+      [
+       "سورج نکلنے کے بعد تک",
+       "Until after sunrise"
+      ]
+     ],
+     "correct": 0
+    },
+    {
+     "q_ur": "صحیح بخاری 1923 کے مطابق سحری میں کیا ہے؟",
+     "q_en": "According to Sahih al-Bukhari 1923, what is in suhur?",
+     "options": [
+      [
+       "برکت",
+       "Blessing"
+      ],
+      [
+       "نقصان",
+       "Harm"
+      ],
+      [
+       "کچھ نہیں",
+       "Nothing"
+      ],
+      [
+       "صرف عادت",
+       "Only habit"
+      ]
+     ],
+     "correct": 0
+    },
+    {
+     "q_ur": "صحیح بخاری 1903 کے مطابق جو جھوٹ نہ چھوڑے اس کے روزے کا کیا حکم ہے؟",
+     "q_en": "According to Sahih al-Bukhari 1903, what of the fast of one who does not give up false speech?",
+     "options": [
+      [
+       "اللہ کو اس کے بھوکا پیاسا رہنے کی ضرورت نہیں",
+       "Allah has no need of his leaving food and drink"
+      ],
+      [
+       "دگنا ثواب",
+       "Double reward"
+      ],
+      [
+       "کوئی فرق نہیں",
+       "No difference"
+      ],
+      [
+       "روزہ زیادہ مکمل",
+       "A more complete fast"
+      ]
+     ],
+     "correct": 0
+    },
+    {
+     "q_ur": "صحیح بخاری 1894 کے مطابق کوئی روزہ دار سے لڑے تو وہ کیا کہے؟",
+     "q_en": "According to Sahih al-Bukhari 1894, what should a fasting person say if someone fights him?",
+     "options": [
+      [
+       "میں روزے سے ہوں",
+       "I am fasting"
+      ],
+      [
+       "جواب میں لڑے",
+       "Fight back"
+      ],
+      [
+       "گالی دے",
+       "Insult him"
+      ],
+      [
+       "روزہ توڑ دے",
+       "Break the fast"
+      ]
+     ],
+     "correct": 0
+    }
+   ]
+  },
+  {
+   "title_ur": "بیماری، سفر اور بھول: اللہ کی آسانی",
+   "title_en": "Illness, travel and forgetting: Allah's ease",
+   "intro_ur": "اللہ نے روزے میں آسانی رکھی ہے۔ بیمار اور مسافر بعد میں گنتی پوری کریں، اور بھول کر کھا لینے سے روزہ نہیں ٹوٹتا۔ اپنی خاص حالت کا حکم اپنے عالم سے پوچھیں۔",
+   "intro_en": "Allah has made fasting easy. The ill and the traveller make up the days later, and eating by mistake does not break the fast. Ask your scholar about your own situation.",
+   "points": [
+    {
+     "ur": "جو بیمار ہو یا سفر میں ہو وہ دوسرے دنوں میں گنتی پوری کر لے؛ اور روزہ رکھنا ہی تمہارے لیے بہتر ہے۔ آیت میں فدیہ (محتاج کو کھانا کھلانا) کا بھی ذکر ہے؛ یہ کس پر لاگو ہوتا ہے، یہ اپنے عالم سے پوچھیں۔",
+     "en": "Whoever is ill or travelling makes up the number on other days, and fasting is better for you. The verse also mentions fidyah (feeding a poor person); ask your scholar who it applies to.",
+     "ayat": [
+      "2:184"
+     ]
+    },
+    {
+     "ur": "اللہ آسانی چاہتا ہے، سختی نہیں، تاکہ تم گنتی پوری کرو اور اللہ کی بڑائی بیان کرو اور شکر کرو۔",
+     "en": "Allah wants ease for you, not hardship, so that you complete the number, glorify Allah and give thanks.",
+     "ayat": [
+      "2:185"
+     ]
+    },
+    {
+     "ur": "جو بھول کر کھا پی لے وہ اپنا روزہ پورا کرے؛ اسے اللہ نے کھلایا پلایا۔",
+     "en": "Whoever eats or drinks forgetfully should complete his fast; it was Allah who fed him.",
+     "hadith": [
+      "bukhari:1933"
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "q_ur": "سورۃ البقرہ (2:184) کے مطابق بیمار یا مسافر کیا کرے؟",
+     "q_en": "According to 2:184, what should the ill or the traveller do?",
+     "options": [
+      [
+       "دوسرے دنوں میں گنتی پوری کرے",
+       "Make up the number on other days"
+      ],
+      [
+       "کبھی نہ رکھے",
+       "Never fast"
+      ],
+      [
+       "صرف ایک روزہ رکھے",
+       "Fast only one day"
+      ],
+      [
+       "کچھ نہ کرے",
+       "Do nothing"
+      ]
+     ],
+     "correct": 0
+    },
+    {
+     "q_ur": "صحیح بخاری 1933 کے مطابق جو بھول کر کھا لے وہ کیا کرے؟",
+     "q_en": "According to Sahih al-Bukhari 1933, what should someone do who eats forgetfully?",
+     "options": [
+      [
+       "روزہ پورا کرے",
+       "Complete the fast"
+      ],
+      [
+       "روزہ توڑ دے",
+       "Break the fast"
+      ],
+      [
+       "تین دن کے روزے رکھے",
+       "Fast three extra days"
+      ],
+      [
+       "کفارہ دے",
+       "Pay expiation"
+      ]
+     ],
+     "correct": 0
+    },
+    {
+     "q_ur": "سورۃ البقرہ (2:184) کے آخر میں روزے کے بارے میں کیا کہا گیا ہے؟",
+     "q_en": "What does the end of 2:184 say about fasting?",
+     "options": [
+      [
+       "روزہ رکھنا تمہارے حق میں بہتر ہے",
+       "Fasting is better for you"
+      ],
+      [
+       "روزہ مشکل ہے چھوڑ دو",
+       "Fasting is hard, leave it"
+      ],
+      [
+       "صرف بڑوں کے لیے ہے",
+       "It is only for elders"
+      ],
+      [
+       "کچھ نہیں کہا",
+       "Nothing is said"
+      ]
+     ],
+     "correct": 0
+    }
+   ]
+  },
+  {
+   "title_ur": "دعا قبول کرنے والا رب، اور روزے کا اجر",
+   "title_en": "The Lord who answers dua, and the reward of fasting",
+   "intro_ur": "روزوں کی آیات کے بیچ اللہ نے فرمایا: میں قریب ہوں۔ روزے دار کی دعا، اس کا صبر اور اس کا خاص اجر اللہ کے پاس ہے۔",
+   "intro_en": "Among the verses of fasting Allah says: I am near. The fasting person's dua, patience and special reward are with Allah.",
+   "points": [
+    {
+     "ur": "جب میرے بندے میرے بارے میں پوچھیں تو میں قریب ہوں؛ پکارنے والے کی دعا قبول کرتا ہوں جب وہ مجھے پکارے۔",
+     "en": "When My servants ask about Me, I am near; I answer the call of the caller when he calls upon Me.",
+     "ayat": [
+      "2:186"
+     ]
+    },
+    {
+     "ur": "اللہ فرماتا ہے: انسان کا ہر عمل اس کے لیے ہے سوائے روزے کے، وہ میرے لیے ہے اور میں ہی اس کا بدلہ دوں گا۔ روزہ ڈھال ہے۔",
+     "en": "Allah says: every deed of the son of Adam is for him except fasting; it is for Me and I give its reward. Fasting is a shield.",
+     "hadith": [
+      "bukhari:1904"
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "q_ur": "سورۃ البقرہ (2:186) میں اللہ اپنے بارے میں کیا فرماتا ہے؟",
+     "q_en": "What does Allah say about Himself in 2:186?",
+     "options": [
+      [
+       "میں قریب ہوں اور دعا قبول کرتا ہوں",
+       "I am near and I answer the call"
+      ],
+      [
+       "میں دور ہوں",
+       "I am far"
+      ],
+      [
+       "دعا صرف حج میں قبول ہوتی ہے",
+       "Dua is answered only in Hajj"
+      ],
+      [
+       "کسی واسطے سے پکارو",
+       "Call Me only through someone"
+      ]
+     ],
+     "correct": 0
+    },
+    {
+     "q_ur": "صحیح بخاری 1904 کے مطابق اللہ روزے کے بارے میں کیا فرماتا ہے؟",
+     "q_en": "According to Sahih al-Bukhari 1904, what does Allah say about fasting?",
+     "options": [
+      [
+       "روزہ میرے لیے ہے اور میں ہی اس کا بدلہ دوں گا",
+       "It is for Me and I give its reward"
+      ],
+      [
+       "روزے کا کوئی بدلہ نہیں",
+       "Fasting has no reward"
+      ],
+      [
+       "روزہ صرف صحت کے لیے ہے",
+       "Fasting is only for health"
+      ],
+      [
+       "روزہ عام عمل ہے",
+       "Fasting is an ordinary deed"
+      ]
+     ],
+     "correct": 0
+    }
+   ]
+  },
+  {
+   "title_ur": "شب قدر اور اعتکاف",
+   "title_en": "Laylat al-Qadr and i'tikaf",
+   "intro_ur": "رمضان کے آخری عشرے میں وہ رات ہے جو ہزار مہینوں سے بہتر ہے۔ نبی ﷺ آخری دس دن مسجد میں اعتکاف کرتے تھے۔",
+   "intro_en": "In the last ten nights of Ramadan is a night better than a thousand months. The Prophet ﷺ spent the last ten days in i'tikaf in the mosque.",
+   "points": [
+    {
+     "ur": "سورۃ القدر: قرآن شب قدر میں اترا؛ یہ رات ہزار مہینوں سے بہتر ہے، فرشتے اور روح اترتے ہیں، اور صبح تک سلامتی ہے۔",
+     "en": "Surah Al-Qadr: the Quran was sent down on the Night of Decree; it is better than a thousand months, the angels and the Spirit descend, and it is peace until dawn.",
+     "ayat": [
+      "97:1",
+      "97:2",
+      "97:3",
+      "97:4",
+      "97:5"
+     ]
+    },
+    {
+     "ur": "شب قدر کو رمضان کے آخری عشرے کی طاق راتوں میں تلاش کرو۔",
+     "en": "Seek Laylat al-Qadr in the odd nights of the last ten days of Ramadan.",
+     "hadith": [
+      "bukhari:2017"
+     ]
+    },
+    {
+     "ur": "جو شب قدر میں ایمان اور ثواب کی نیت سے قیام کرے اس کے پچھلے گناہ معاف ہو جاتے ہیں۔",
+     "en": "Whoever stands in prayer on Laylat al-Qadr with faith and hoping for reward, his past sins are forgiven.",
+     "hadith": [
+      "bukhari:1901"
+     ]
+    },
+    {
+     "ur": "نبی ﷺ وفات تک رمضان کے آخری دس دنوں میں اعتکاف کرتے رہے، اور آپ کے بعد آپ کی ازواج نے بھی۔",
+     "en": "The Prophet ﷺ did i'tikaf in the last ten days of Ramadan until he died, and his wives did so after him.",
+     "hadith": [
+      "bukhari:2026"
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "q_ur": "سورۃ القدر (97:3) کے مطابق شب قدر کس سے بہتر ہے؟",
+     "q_en": "According to 97:3, the Night of Decree is better than what?",
+     "options": [
+      [
+       "ہزار مہینوں سے",
+       "A thousand months"
+      ],
+      [
+       "ایک ہفتے سے",
+       "A week"
+      ],
+      [
+       "ایک دن سے",
+       "A day"
+      ],
+      [
+       "ایک سال سے",
+       "A year"
+      ]
+     ],
+     "correct": 0
+    },
+    {
+     "q_ur": "صحیح بخاری 2017 کے مطابق شب قدر کہاں تلاش کریں؟",
+     "q_en": "According to Sahih al-Bukhari 2017, where should Laylat al-Qadr be sought?",
+     "options": [
+      [
+       "آخری عشرے کی طاق راتوں میں",
+       "In the odd nights of the last ten days"
+      ],
+      [
+       "پہلی رات میں",
+       "On the first night"
+      ],
+      [
+       "شعبان میں",
+       "In Sha'ban"
+      ],
+      [
+       "عید کی رات",
+       "On the night of Eid"
+      ]
+     ],
+     "correct": 0
+    },
+    {
+     "q_ur": "صحیح بخاری 2026 کے مطابق نبی ﷺ رمضان کے کن دنوں میں اعتکاف کرتے تھے؟",
+     "q_en": "According to Sahih al-Bukhari 2026, in which days of Ramadan did the Prophet ﷺ do i'tikaf?",
+     "options": [
+      [
+       "آخری دس دن",
+       "The last ten days"
+      ],
+      [
+       "پہلے دس دن",
+       "The first ten days"
+      ],
+      [
+       "پورا مہینہ",
+       "The whole month"
+      ],
+      [
+       "کبھی نہیں",
+       "Never"
+      ]
+     ],
+     "correct": 0
+    }
+   ]
+  }
+ ]
+}

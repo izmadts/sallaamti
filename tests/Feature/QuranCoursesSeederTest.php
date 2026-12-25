@@ -54,7 +54,7 @@ test('the three quran courses are seeded hidden with a pdf and quiz per lesson',
     Course::where('slug', 'adab-e-quran')->update(['thumbnail' => 'courses/thumbnails/admin-upload.webp']);
     $this->seed(QuranCoursesSeeder::class);
     expect(Course::where('slug', 'adab-e-quran')->value('thumbnail'))->toBe('courses/thumbnails/admin-upload.webp');
-    expect(Course::count())->toBe(6)->and(Lesson::count())->toBe(65); // + Surahs of Salah (6 lessons, 25 Dec)
+    expect(Course::count())->toBe(7)->and(Lesson::count())->toBe(71); // + Surahs of Salah, Ramadan & Fasting (6 lessons each, 25 Dec)
 });
 
 // Owner (9 Dec 2026): two para-by-para courses with every command (451
@@ -128,5 +128,24 @@ test('the surahs of salah course is seeded hidden with every verse from quran.co
     foreach ($course->lessons as $lesson) {
         expect($lesson->file_path)->toBe("lessons/quran-courses/namaz-ki-suraton-ka-tarjuma/lesson-{$lesson->order}.pdf");
         Storage::disk('public')->assertExists($lesson->file_path);
+    }
+});
+
+test('the ramadan and fasting course is seeded hidden with verses and bukhari references', function () {
+    Storage::fake('public');
+    User::factory()->create();
+
+    $this->seed(QuranCoursesSeeder::class);
+
+    $course = Course::where('slug', 'ramazan-aur-roza-quran-ki-roshni-mein')->firstOrFail();
+    expect($course->is_published)->toBeFalse()->and($course->lessons()->count())->toBe(6)->and($course->quiz)->not->toBeNull();
+
+    $ayat = json_decode(file_get_contents(database_path('data/courses/_source/ayat.json')), true);
+    $all = $course->lessons()->pluck('content')->implode("\n");
+    foreach (['2:183', '2:184', '2:185', '2:186', '2:187', '97:1', '97:3', '97:5'] as $key) {
+        expect($all)->toContain(htmlspecialchars($ayat[$key]['arabic'], ENT_QUOTES));
+    }
+    foreach (['bukhari:8', 'bukhari:38', 'bukhari:1923', 'bukhari:1933', 'bukhari:2017', 'bukhari:2026'] as $h) {
+        expect($all)->toContain("sunnah.com/{$h}");
     }
 });

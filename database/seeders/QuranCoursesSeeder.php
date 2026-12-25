@@ -39,6 +39,7 @@ class QuranCoursesSeeder extends Seeder
         // Owner (25 Dec 2026, new Quran courses one by one): Al-Fatihah and the
         // last ten surahs recited in Salah.
         'namaz-ki-suraton-ka-tarjuma' => ['category' => 'Quran Tarjuma'],
+        'ramazan-aur-roza-quran-ki-roshni-mein' => ['category' => 'Ibadat'],
     ];
 
     public function run(): void
