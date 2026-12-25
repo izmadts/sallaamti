@@ -63,6 +63,19 @@ class LeadIdentityLock
             $changes[$field] = [$old, $new];
         }
 
+        // Notes (owner, 25 Dec 2026: "add kar skta hy"): the office's notes
+        // (e.g. the Meta lead form answers) stay; a counselor can only add
+        // after them, not remove or rewrite what is there.
+        if ($locks && array_key_exists('notes', $validated)) {
+            $old = self::squash($lead->getOriginal('notes'));
+            $new = self::squash($validated['notes']);
+            if ($old !== '' && $new === $old) {
+                unset($validated['notes']);
+            } elseif ($old !== '' && !str_starts_with($new, $old)) {
+                $errors['notes'] = __('db.You can add to the notes, but not remove or change what is already written. Write your note after it.');
+            }
+        }
+
         if ($errors !== []) {
             throw ValidationException::withMessages($errors);
         }
@@ -79,6 +92,11 @@ class LeadIdentityLock
                 : "{$label} added: \"{$new}\".";
             MatchmakingTimelineEvent::log($lead, $lead->nikahProfile, 'details_changed', $text, ['field' => $field, 'old' => $old, 'new' => $new]);
         }
+    }
+
+    private static function squash(mixed $text): string
+    {
+        return trim(preg_replace('/\s+/u', ' ', (string) $text));
     }
 
     private static function same(string $field, mixed $old, mixed $new): bool

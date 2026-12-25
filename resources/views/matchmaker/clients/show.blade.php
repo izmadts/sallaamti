@@ -260,6 +260,10 @@
                     <div>
                         <x-input-label for="notes" :value="__('db.Notes')" />
                         <textarea id="notes" name="notes" rows="3" class="border-gray-300 rounded-md shadow-sm w-full mt-1">{{ old('notes', $lead->notes) }}</textarea>
+                        @if ($identityLocks && filled($lead->notes))
+                        <p class="text-xs text-gray-500 mt-1">🔒 {{ __('db.Add your note after the existing text; what is already written stays.') }}</p>
+                        @endif
+                        <x-input-error :messages="$errors->get('notes')" class="mt-1" />
                     </div>
                     <div class="flex justify-between items-center pt-2">
                         <p class="text-xs text-gray-400">{{ __('db.Added :date by :name', ['date' => $lead->created_at->format('d M Y'), 'name' => $lead->createdBy?->name ?? '—']) }}</p>

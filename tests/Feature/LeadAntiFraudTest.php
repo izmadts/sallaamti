@@ -332,6 +332,20 @@ class LeadAntiFraudTest extends TestCase
         $this->assertSame('03001234567', $profile->fresh()->guardian_contact);
     }
 
+    public function test_counselor_can_only_add_to_the_office_notes(): void
+    {
+        $nc = $this->user('matchmaker');
+        $lead = $this->lead($nc, ['notes' => 'Meta lead form: city Lahore, for son']);
+
+        $this->actingAs($nc)->patchJson("/api/v1/matchmaker/clients/{$lead->id}", ['notes' => 'Client not interested'])
+            ->assertStatus(422)->assertJsonValidationErrors('notes');
+        $this->actingAs($nc)->patchJson("/api/v1/matchmaker/clients/{$lead->id}", ['notes' => null])
+            ->assertStatus(422)->assertJsonValidationErrors('notes');
+        $this->actingAs($nc)->patchJson("/api/v1/matchmaker/clients/{$lead->id}", ['notes' => "Meta lead form: city Lahore, for son\nCalled, wants a doctor"])
+            ->assertOk();
+        $this->assertStringContainsString('wants a doctor', $lead->fresh()->notes);
+    }
+
     public function test_web_panel_close_goes_to_the_admin(): void
     {
         $nc = $this->user('matchmaker');
