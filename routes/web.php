@@ -411,6 +411,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
 
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/search', \App\Http\Controllers\Admin\GlobalSearchController::class)->middleware('admin.only')->name('search');
     // User Management, Settings, and Maintenance — always admin-role-only
     // (see PermissionCatalog's docblock). The general 'admin' middleware
     // above lets in any staff role holding even one narrow permission (e.g.

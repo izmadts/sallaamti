@@ -84,6 +84,11 @@
             <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-0.5 text-sm">
 
                 @role('admin')
+                {{-- One search for the whole admin (audit G1, 25 Dec 2026) --}}
+                <form method="GET" action="{{ route('admin.search') }}" class="mb-3">
+                    <input type="search" name="q" value="{{ request()->routeIs('admin.search') ? request('q') : '' }}" placeholder="🔎 Name, phone, #profile, L lead"
+                        class="w-full rounded-lg border-0 bg-teal-800 text-white placeholder-teal-300 text-sm px-3 py-2.5 focus:ring-2 focus:ring-teal-400">
+                </form>
                 {{-- Dashboard --}}
                 <a href="{{ route('admin.dashboard') }}"
                     class="flex items-center gap-3 px-3 py-2 rounded-lg transition

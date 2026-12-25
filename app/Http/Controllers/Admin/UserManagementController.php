@@ -36,11 +36,39 @@ class UserManagementController extends Controller
 
     public function show(User $user)
     {
-        $user->load('roles', 'nikahProfile');
+        $user->load('roles', 'nikahProfile.user');
         $roles = Role::all();
         $allRoles = Role::all();
 
-        return view('admin.users.show', compact('user', 'roles', 'allRoles'));
+        // Person 360 (owner, 25 Dec 2026 audit P1): everything about this
+        // person on one page. Each part is wrapped so a missing table on an
+        // older database can't break the page.
+        $phoneTail = substr(preg_replace('/\D+/', '', (string) $user->phone), -10);
+        $person = [
+            'level' => rescue(fn () => \App\Services\MemberJourney::shownLevel($user), null, false),
+            'lead' => rescue(fn () => \App\Models\Lead::with('assignedTo:id,name')
+                ->where(function ($q) use ($user, $phoneTail) {
+                    if ($user->nikahProfile) {
+                        $q->orWhere('nikah_profile_id', $user->nikahProfile->id);
+                    }
+                    if (strlen($phoneTail) === 10) {
+                        $q->orWhere('phone', 'like', '%' . $phoneTail);
+                    }
+                    if ($user->email) {
+                        $q->orWhere('email', $user->email);
+                    }
+                })->latest()->first(), null, false),
+            'enrollments' => rescue(fn () => $user->enrollments()->with('course:id,title,slug,track')->latest()->get(), collect(), false),
+            'certificates' => rescue(fn () => $user->certificates()->with('course:id,title')->latest()->get(), collect(), false),
+            'donations' => rescue(fn () => $user->donations()->latest()->limit(10)->get(), collect(), false),
+            'course_fees' => rescue(fn () => \App\Models\CourseFeePayment::with('course:id,title')->where('user_id', $user->id)->latest()->get(), collect(), false),
+            'counseling' => rescue(fn () => $user->counselingBookings()->latest()->limit(5)->get(), collect(), false),
+            'questions' => rescue(fn () => \App\Models\Question::where('user_id', $user->id)->latest()->limit(5)->get(), collect(), false),
+            'messages_unread' => rescue(fn () => $user->adminMessages()->where('is_read', false)->whereColumn('sender_id', 'user_id')->count(), 0, false),
+            'quran_admissions' => rescue(fn () => \App\Models\QuranAdmission::with('course:id,title')->where('user_id', $user->id)->latest()->get(), collect(), false),
+        ];
+
+        return view('admin.users.show', compact('user', 'roles', 'allRoles', 'person'));
     }
 
     // Same fields/rules a member can edit on their own profile (see
