@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-counselor-layout>
     <x-slot name="header">
         <div class="flex items-center gap-2 text-sm">
             <a href="{{ route('counselor.bookings.index') }}" class="text-gray-400 hover:text-gray-600">{{ __('db.My Counseling Bookings') }}</a>
@@ -144,4 +144,4 @@
 
         </div>
     </div>
-</x-app-layout>
+</x-counselor-layout>

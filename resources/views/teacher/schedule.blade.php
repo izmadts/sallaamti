@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-teacher-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800">{{ __('db.My Weekly Schedule') }}</h2>
     </x-slot>
@@ -23,4 +23,4 @@
             @endforeach
         </div>
     </div>
-</x-app-layout>
+</x-teacher-layout>

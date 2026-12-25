@@ -16,15 +16,51 @@ class CourseAdminController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Course::withCount('lessons', 'enrollments')->latest();
+        $query = Course::withCount([
+            'lessons',
+            'enrollments',
+            'enrollments as completed_count' => fn ($q) => $q->whereNotNull('completed_at'),
+            'certificates',
+        ])->latest();
 
         if ($request->filled('track')) {
             $query->where('track', $request->track);
         }
+        // Audit C2 (25 Dec 2026): find a course quickly.
+        if ($request->input('state') === 'live') {
+            $query->where('is_published', true)->whereNotNull('completion_approved_at');
+        } elseif ($request->input('state') === 'draft') {
+            $query->where(fn ($q) => $q->where('is_published', false)->orWhereNull('completion_approved_at'));
+        }
+        if ($request->filled('q')) {
+            $query->where(fn ($q) => $q->where('title', 'like', '%' . $request->q . '%')->orWhere('category', 'like', '%' . $request->q . '%'));
+        }
 
-        $courses = $query->paginate(10)->withQueryString();
+        $courses = $query->paginate(20)->withQueryString();
 
         return view('admin.courses.index', compact('courses'));
+    }
+
+    // Audit C1 (25 Dec 2026): going live took two separate switches (Publish
+    // and "completion approved"); with only Publish on, students could not
+    // finish the course or get the certificate. One button does both.
+    public function goLive(Course $course)
+    {
+        abort_unless($course->lessons()->exists(), 422, 'Add at least one lesson first.');
+        $course->forceFill([
+            'is_published' => true,
+            'completion_approved_at' => $course->completion_approved_at ?? now(),
+            'completion_approved_by' => $course->completion_approved_by ?? auth()->id(),
+        ])->save();
+
+        return back()->with('status', '"' . $course->title . '" is live: students can join, finish and get the certificate.');
+    }
+
+    public function takeOffline(Course $course)
+    {
+        $course->forceFill(['is_published' => false])->save();
+
+        return back()->with('status', '"' . $course->title . '" is hidden from students (enrolled students keep their progress).');
     }
 
     public function create()

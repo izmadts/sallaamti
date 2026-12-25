@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-counselor-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
             {{ __('db.My Availability') }}
@@ -89,4 +89,4 @@
 
         </div>
     </div>
-</x-app-layout>
+</x-counselor-layout>

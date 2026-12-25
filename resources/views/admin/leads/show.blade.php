@@ -49,7 +49,9 @@
                             <a href="{{ route('admin.leads.close-requests.index') }}" class="inline-block mt-1 text-xs font-semibold hover:underline" style="color:#d97706">Review close requests →</a>
                             @endif
                         </div>
-                        @if ($lead->isConverted())
+                        @if ($lead->isConverted() && $lead->nikahProfile)
+                        {{-- The profile card below has "Full profile" --}}
+                        @elseif ($lead->isConverted())
                         <a href="{{ route('admin.nikah.show', $lead->nikah_profile_id) }}" class="text-sm font-semibold px-3 py-1.5 rounded-lg text-white hover:opacity-90" style="background: #0d6b6b">View Nikah Profile →</a>
                         @else
                         <form method="POST" action="{{ route('admin.leads.convert', $lead) }}">
@@ -61,6 +63,10 @@
                         </form>
                         @endif
                     </div>
+
+                    @if ($lead->isConverted() && $lead->nikahProfile)
+                        <x-admin-profile-summary :profile="$lead->nikahProfile" class="mb-4" />
+                    @endif
 
                     @if (!$lead->isConverted())
                     <div class="mb-4 p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800">
@@ -84,8 +90,21 @@
                             <div>
                                 <x-input-label for="status" value="Status" />
                                 <select id="status" name="status" required x-model="status" class="border-gray-300 rounded-md shadow-sm w-full mt-1">
+                                    {{-- Audit L8 (25 Dec 2026): system statuses can't contradict the profile.
+                                         "Verified" only once the profile is verified; Account / Payment Pending only with a profile. --}}
+                                    @php
+                                        $profileOk = (bool) $lead->nikah_profile_id;
+                                        $verifiedOk = (bool) $lead->nikahProfile?->canInteract();
+                                    @endphp
                                     @foreach (\App\Models\Lead::statusOptions() as $value => $label)
-                                    <option value="{{ $value }}" {{ $lead->status === $value ? 'selected' : '' }}>{{ $label }}</option>
+                                    @php
+                                        $blocked = $lead->status !== $value && (
+                                            ($value === 'verified' && ! $verifiedOk) ||
+                                            (in_array($value, ['account_registered', 'pending_payment'], true) && ! $profileOk && ! auth()->user()->hasRole('admin'))
+                                        );
+                                        $auto = \App\Models\Lead::STATUSES[$value]['auto'] ?? false;
+                                    @endphp
+                                    <option value="{{ $value }}" {{ $lead->status === $value ? 'selected' : '' }} @disabled($blocked)>{{ $label }}{{ $auto ? ' (auto)' : '' }}{{ $blocked ? ' (profile not ready)' : '' }}</option>
                                     @endforeach
                                 </select>
                                 <x-input-error :messages="$errors->get('status')" class="mt-1" />
@@ -210,13 +229,27 @@
                     </form>
                 </div>
 
-                {{-- Side info --}}
-                <div class="space-y-4">
+                {{-- Side info (sticky on desktop; audit L7/L9: last activity beside the form) --}}
+                <div class="space-y-4 lg:sticky lg:top-4 lg:self-start">
                     <div class="bg-white rounded-xl shadow-sm p-4 text-sm text-gray-500">
                         <p>Added {{ $lead->created_at->format('d M Y, g:i a') }} by {{ $lead->createdBy?->name ?? '—' }}</p>
                         <p class="mt-1">Lead for: <span class="text-xs font-semibold px-2 py-0.5 rounded-full" style="{{ \App\Models\Lead::interestStyle($lead->interest) }}">{{ \App\Models\Lead::interestLabel($lead->interest) }}</span></p>
                         <p class="mt-1">Created in: {{ \App\Models\Lead::originLabel($lead->origin) ?? 'Not recorded' }} · Source: {{ ucfirst($lead->source ?? '—') }}</p>
                         <p class="mt-1">Looking for: {{ $lead->looking_for ? str_replace('_', ' ', $lead->looking_for) : 'Unknown' }}</p>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm p-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <p class="font-semibold text-gray-700 text-sm">🕓 Recent activity</p>
+                            @if ($lead->timelineEvents->count() > 5)<a href="#timeline" class="text-xs text-teal-700 hover:underline">All {{ $lead->timelineEvents->count() }} ↓</a>@endif
+                        </div>
+                        @forelse ($lead->timelineEvents->take(5) as $event)
+                            <div class="py-1.5 border-b last:border-0">
+                                <p class="text-xs text-gray-800">{{ \Illuminate\Support\Str::limit($event->description, 110) }}</p>
+                                <p class="text-[11px] text-gray-400">{{ $event->created_at->diffForHumans() }}{{ $event->matchmaker ? ' · ' . $event->matchmaker->name : '' }}</p>
+                            </div>
+                        @empty
+                            <p class="text-xs text-gray-400">No activity yet.</p>
+                        @endforelse
                     </div>
                 </div>
             </div>
@@ -498,7 +531,7 @@
             @endif
 
             {{-- Timeline --}}
-            <div class="bg-white rounded-xl shadow-sm p-6">
+            <div id="timeline" class="bg-white rounded-xl shadow-sm p-6 scroll-mt-4">
                 <h3 class="font-semibold text-gray-700 mb-3 border-b pb-2">🕓 Activity Timeline ({{ $lead->timelineEvents->count() }})</h3>
                 @forelse ($lead->timelineEvents as $event)
                 <div class="flex gap-3 py-2.5 border-b last:border-0">

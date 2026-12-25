@@ -1,7 +1,7 @@
 <x-matchmaker-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Nikah Counselor Desk — {{ $user->name }}</h2>
-        <p class="text-sm text-gray-500">Your clients, proposals, and responses in one place.</p>
+        <h2 class="font-semibold text-lg sm:text-xl text-gray-800 leading-tight">{{ __('db.Assalamu Alaikum') }}, {{ \Illuminate\Support\Str::before($user->name, ' ') ?: $user->name }}</h2>
+        <p class="hidden sm:block text-sm text-gray-500">Your clients, proposals, and responses in one place.</p>
     </x-slot>
 
     <div class="max-w-6xl mx-auto space-y-6">

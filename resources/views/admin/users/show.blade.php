@@ -1,13 +1,12 @@
 <x-admin-layout>
     <x-slot name="header">
         <div class="flex justify-between items-center">
-            <h2 class="font-semibold text-xl text-gray-800">{{ $user->name }}</h2>
-            <a href="{{ route('admin.users.index') }}" class="text-sm text-gray-500 hover:underline">← Back to Users</a>
+            <a href="{{ route('admin.users.index') }}" class="text-sm text-teal-700 hover:underline whitespace-nowrap">← Users</a>
         </div>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-3xl mx-auto sm:px-6 lg:px-8 space-y-6">
+    <div class="py-4 sm:py-8">
+        <div class="max-w-4xl mx-auto px-3 sm:px-6 lg:px-8 space-y-6">
 
 
             @if ($errors->any())
@@ -20,7 +19,12 @@
             </div>
             @endif
 
+            @include('admin.users._person')
+
             {{-- Profile Details (editable) --}}
+            <details class="group" @if ($errors->any()) open @endif>
+            <summary class="cursor-pointer select-none bg-white rounded-lg shadow-sm px-4 py-3 text-sm font-semibold text-gray-700">✏️ Edit details, roles and account <span class="text-gray-400 group-open:hidden">› open</span></summary>
+            <div class="space-y-6 mt-4">
             <div class="bg-white rounded-lg shadow-sm p-6">
                 <div class="flex items-center gap-4 mb-4">
                     <img src="{{ $user->avatarUrl() }}" class="w-16 h-16 rounded-full object-cover">
@@ -205,28 +209,12 @@
                 @endif
             </div>
 
-            {{-- Nikah Profile Summary --}}
-            @if ($user->nikahProfile)
-            <div class="bg-white rounded-lg shadow-sm p-6">
-                <h3 class="font-semibold text-gray-700 mb-3">Nikah Profile</h3>
-                <dl class="text-sm space-y-1">
-                    <div class="flex justify-between">
-                        <dt class="text-gray-500">Verification</dt>
-                        <dd>{{ ucfirst($user->nikahProfile->verification_status) }}</dd>
-                    </div>
-                    <div class="flex justify-between">
-                        <dt class="text-gray-500">Payment</dt>
-                        <dd>{{ ucfirst($user->nikahProfile->payment_status) }}</dd>
-                    </div>
-                    <div class="flex justify-between">
-                        <dt class="text-gray-500">City</dt>
-                        <dd>{{ $user->nikahProfile->city }}</dd>
-                    </div>
-                </dl>
-                <a href="{{ route('admin.nikah.verifications') }}?search={{ $user->email }}" class="text-sm text-pink-600 hover:underline mt-2 inline-block">View in Nikah Panel →</a>
             </div>
-            @endif
+            </details>
 
+            <details>
+            <summary class="cursor-pointer select-none bg-white rounded-lg shadow-sm px-4 py-3 text-sm font-semibold text-red-700">🗑️ Delete this account</summary>
+            <div class="mt-4">
             {{-- Danger Zone --}}
             @if ($user->id !== auth()->id() && !$protectedFromMe)
             <div class="bg-red-50 border border-red-200 rounded-lg p-6">
@@ -261,6 +249,8 @@
             </div>
             @endif
 
+            </div>
+            </details>
         </div>
     </div>
 </x-admin-layout>

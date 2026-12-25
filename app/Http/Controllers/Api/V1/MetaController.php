@@ -51,9 +51,11 @@ class MetaController extends Controller
             $cities = collect($extra)->merge($cities)->unique()->values()->take(20);
         }
 
+        // Same answer for everyone: let Cloudflare/the app cache it (audit F2,
+        // 25 Dec 2026; ~330 requests a day reached the server).
         return response()->json([
             'cities' => $cities,
-        ]);
+        ])->setPublic()->setMaxAge(3600)->setSharedMaxAge(86400);
     }
 
     // Checked by the app's splash screen before it routes anywhere else —
@@ -71,7 +73,7 @@ class MetaController extends Controller
         return response()->json([
             'minimum_build_number' => $minimumBuildNumber ? (int) $minimumBuildNumber : null,
             'update_url' => $app === 'matchmaker' ? setting('matchmaker_app_android_url') : setting('mobile_app_android_url'),
-        ]);
+        ])->setPublic()->setMaxAge(300)->setSharedMaxAge(300); // audit F2: a forced update still applies within 5 minutes
     }
 
     // Drives the guest "Apply to become a Nikah Counselor" form's pickers

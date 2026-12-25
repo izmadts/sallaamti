@@ -1,13 +1,13 @@
 <x-admin-layout>
     <x-slot name="header">
-        <div class="flex justify-between items-center">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">All Nikah Profiles</h2>
-            <a href="{{ route('admin.nikah.profiles.create') }}" class="text-sm font-semibold px-4 py-2 rounded-lg text-white hover:opacity-90" style="background: #0d6b6b">+ Create Profile</a>
+        <div class="flex justify-between items-center gap-3">
+            <h2 class="font-semibold text-lg sm:text-xl text-gray-800 leading-tight">Nikah Profiles</h2>
+            <a href="{{ route('admin.nikah.profiles.create') }}" class="whitespace-nowrap text-sm font-semibold px-3 py-2 rounded-lg text-white hover:opacity-90" style="background: #0d6b6b">+ Create</a>
         </div>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-6xl mx-auto sm:px-6 lg:px-8 space-y-6">
+    <div class="py-4 sm:py-8">
+        <div class="max-w-6xl mx-auto px-1 sm:px-6 lg:px-8 space-y-4 sm:space-y-6">
 
             <div class="grid grid-cols-3 gap-3">
                 <div class="bg-white rounded-lg shadow-sm p-3 text-center">
@@ -33,7 +33,12 @@
                  fixed grid column) so as many fields as actually fit pack
                  into one row before wrapping, rather than an even column
                  count leaving a field stranded alone on its own row. --}}
-            <form method="GET" class="bg-white p-4 rounded-lg shadow-sm">
+            @php $hasFilters = collect(request()->except(['page', 'per_page']))->filter(fn ($v) => filled($v))->isNotEmpty(); @endphp
+            <div x-data="{ f: window.innerWidth >= 768 || @js($hasFilters) }">
+            <button type="button" @click="f = !f" class="md:hidden w-full flex items-center justify-between bg-white rounded-lg shadow-sm px-4 py-3 text-sm font-semibold text-gray-700">
+                <span>🔎 Search &amp; filters {{ $hasFilters ? '(on)' : '' }}</span><span x-text="f ? '▲' : '▼'"></span>
+            </button>
+            <form x-show="f" x-cloak method="GET" class="bg-white p-4 rounded-lg shadow-sm mt-2 md:mt-0">
                 <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3">Moderation</p>
                 <div class="flex flex-wrap gap-3 items-end">
                     <div class="w-56">
@@ -140,13 +145,43 @@
                         <label class="text-xs text-gray-500">State / Province</label>
                         <input type="text" name="state" value="{{ request('state') }}" placeholder="e.g. Punjab" class="border-gray-300 rounded text-sm block w-full">
                     </div>
+                    <div>
+                        <label class="text-xs text-gray-500">Counselor</label>
+                        <select name="counselor" class="border-gray-300 rounded text-sm block w-full">
+                            <option value="">Any</option>
+                            <option value="none" @selected(request('counselor') === 'none')>No counselor</option>
+                            @foreach ($counselors as $c)<option value="{{ $c->id }}" @selected((string) request('counselor') === (string) $c->id)>{{ $c->name }}</option>@endforeach
+                        </select>
+                    </div>
                     <button class="bg-gray-800 text-white text-sm px-4 py-2 rounded">Filter</button>
                     <a href="{{ route('admin.nikah.profiles') }}" class="text-sm text-gray-500 px-2">Reset</a>
                 </div>
             </form>
+            </div>
+
+            {{-- Phones: cards (audit P2/G4) --}}
+            <div class="md:hidden space-y-2">
+                @forelse ($profiles as $profile)
+                    @php $pl = $profileLeads[$profile->id] ?? null; @endphp
+                    <a href="{{ route('admin.nikah.show', $profile) }}" class="block bg-white rounded-xl shadow-sm p-3">
+                        <div class="flex justify-between gap-2">
+                            <p class="font-semibold text-gray-800">{{ $profile->user?->name ?? 'Deleted account' }} <span class="text-xs text-gray-400">#{{ $profile->id }}</span></p>
+                            <span class="text-xs text-gray-400">{{ $profile->created_at->format('d M') }}</span>
+                        </div>
+                        <p class="text-xs text-gray-500">{{ $profile->age }} · {{ ucfirst($profile->user?->gender ?? '—') }} · {{ $profile->city ?: '—' }} · {{ \App\Support\NikahOptions::maritalStatusLabel($profile->marital_status) ?? '—' }}</p>
+                        <div class="flex flex-wrap gap-1 mt-2 text-[11px] font-semibold">
+                            <span class="px-2 py-0.5 rounded-full {{ $profile->verification_status === 'verified' ? 'bg-green-100 text-green-800' : ($profile->verification_status === 'rejected' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800') }}">{{ ucfirst($profile->verification_status) }}</span>
+                            <span class="px-2 py-0.5 rounded-full {{ $profile->payment_status === 'confirmed' ? 'bg-green-100 text-green-800' : ($profile->payment_status === 'submitted' ? 'bg-yellow-100 text-yellow-800' : 'bg-gray-100 text-gray-600') }}">Fee {{ $profile->payment_status ?? 'unpaid' }}</span>
+                            <span class="px-2 py-0.5 rounded-full bg-pink-50 text-pink-800">👤 {{ $pl?->assignedTo?->name ?? 'No counselor' }}</span>
+                        </div>
+                    </a>
+                @empty
+                    <p class="bg-white rounded-xl p-6 text-center text-gray-400">No profiles match your filters.</p>
+                @endforelse
+            </div>
 
             <!-- Table -->
-            <div class="bg-white rounded-lg shadow-sm overflow-x-auto">
+            <div class="hidden md:block bg-white rounded-lg shadow-sm overflow-x-auto">
                 <table class="min-w-full text-sm">
                     <thead class="bg-gray-50 text-gray-500 text-xs uppercase">
                         <tr>
@@ -158,6 +193,7 @@
                             <th class="px-4 py-3 text-left">Verification</th>
                             <th class="px-4 py-3 text-left">Payment</th>
                             <th class="px-4 py-3 text-left">Status</th>
+                            <th class="px-4 py-3 text-left">Counselor</th>
                             <th class="px-4 py-3 text-left">Joined</th>
                             <th class="px-4 py-3 text-right">Actions</th>
                         </tr>
@@ -203,6 +239,10 @@
                                 <span class="text-xs px-2 py-1 rounded-full bg-gray-100 text-gray-600">Inactive</span>
                                 @endif
                             </td>
+                            @php $pl = $profileLeads[$profile->id] ?? null; @endphp
+                            <td class="px-4 py-3 text-xs">
+                                @if ($pl)<a href="{{ route('admin.leads.show', $pl) }}" class="text-pink-700 hover:underline">{{ $pl->assignedTo?->name ?? 'Unassigned' }}</a>@else<span class="text-gray-400">—</span>@endif
+                            </td>
                             <td class="px-4 py-3 text-xs text-gray-400 whitespace-nowrap">{{ $profile->created_at->format('d M Y') }}</td>
                             <td class="px-4 py-3 text-right">
                                 <a href="{{ route('admin.nikah.show', $profile) }}" class="text-xs text-blue-600 hover:underline whitespace-nowrap">🔍 View</a>
@@ -210,7 +250,7 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="10" class="px-4 py-8 text-center text-gray-400">No profiles match your filters.</td>
+                            <td colspan="11" class="px-4 py-8 text-center text-gray-400">No profiles match your filters.</td>
                         </tr>
                         @endforelse
                     </tbody>

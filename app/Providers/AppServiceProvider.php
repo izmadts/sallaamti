@@ -31,7 +31,23 @@ class AppServiceProvider extends ServiceProvider
         // only difference is it's protected from being touched by a plain
         // admin (see UserManagementController).
         Gate::before(function ($user, string $ability) {
-            return $user->hasRole(['admin', 'super_admin']) ? true : null;
+            if ($user->hasRole(['admin', 'super_admin'])) {
+                return true;
+            }
+
+            // Whoever may edit or delete something may also see its list
+            // (audit 25 Dec 2026: a staff member with "Community Posts: edit"
+            // got 403 on the Community Posts page itself).
+            if (str_ends_with($ability, '.view') && in_array(substr($ability, 0, -5), array_keys(\App\Support\PermissionCatalog::RESOURCES), true)) {
+                $resource = substr($ability, 0, -5);
+                foreach (['manage', 'delete'] as $action) {
+                    if (rescue(fn () => $user->checkPermissionTo("{$resource}.{$action}"), false, false)) {
+                        return true;
+                    }
+                }
+            }
+
+            return null;
         });
 
         // Lets Notification classes return 'webpush' from via() the same way

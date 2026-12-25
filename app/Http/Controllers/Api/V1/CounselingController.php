@@ -113,6 +113,10 @@ class CounselingController extends Controller
 
     public function store(Request $request): JsonResponse
     {
+        // Spam (audit S3, 25 Dec 2026): one open request at a time.
+        if (\App\Support\SpamGuard::hasOpenCounselingBooking($request->user()->id)) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['subject' => __('db.' . \App\Support\SpamGuard::OPEN_BOOKING_MESSAGE)]);
+        }
         $validated = $request->validate([
             'category' => ['required', 'in:' . implode(',', self::CATEGORIES)],
             'subject' => ['required', 'string', 'max:255'],

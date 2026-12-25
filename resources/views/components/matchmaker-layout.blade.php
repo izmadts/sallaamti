@@ -36,6 +36,13 @@
             /* Tailwind pink-300 */
         }
     </style>
+    {{-- Phones: fingers need 40px targets (audit G4, 25 Dec 2026) --}}
+    <style>
+        @media (max-width: 767px) {
+            main button, main select, main input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]) { min-height: 40px; }
+            main input[type=checkbox], main input[type=radio] { width: 20px; height: 20px; }
+        }
+    </style>
 </head>
 
 <body class="bg-gray-100 font-sans antialiased" x-data="{ sidebarOpen: false }">
@@ -72,6 +79,13 @@
                           {{ request()->routeIs('dashboard.matchmaker') ? 'bg-pink-700 text-white' : 'text-pink-100 hover:bg-pink-800' }}">
                     <span class="text-base">🏠</span> {{ __('db.Dashboard') }}
                 </a>
+                @php $mmUnread = rescue(fn () => auth()->user()->unreadNotifications()->count(), 0, false); @endphp
+                <a href="{{ route('matchmaker.notifications') }}"
+                    class="flex items-center gap-3 px-3 py-2 rounded-lg transition
+                          {{ request()->routeIs('matchmaker.notifications') ? 'bg-pink-700 text-white' : 'text-pink-100 hover:bg-pink-800' }}">
+                    <span class="text-base">🔔</span> {{ __('db.Notifications') }}
+                    @if ($mmUnread)<span class="ml-auto bg-yellow-400 text-gray-900 text-xs font-bold px-2 rounded-full">{{ $mmUnread }}</span>@endif
+                </a>
 
                 <p class="text-pink-400 text-xs uppercase tracking-widest px-3 pt-4 pb-1">{{ __('db.Clients') }}</p>
 
@@ -85,6 +99,15 @@
                           {{ request()->routeIs('matchmaker.clients.create') ? 'bg-pink-700 text-white' : 'text-pink-100 hover:bg-pink-800' }}">
                     <span class="text-base">➕</span> {{ __('db.Add Client') }}
                 </a>
+                @if (\App\Support\CustomerService::isCsr(auth()->user()))
+                @php $csrWaiting = rescue(fn () => \App\Support\ProfileVerification::queue()->count(), 0, false); @endphp
+                <a href="{{ route('matchmaker.csr.queue') }}"
+                    class="flex items-center gap-3 px-3 py-2 rounded-lg transition
+                          {{ request()->routeIs('matchmaker.csr.*') ? 'bg-pink-700 text-white' : 'text-pink-100 hover:bg-pink-800' }}">
+                    <span class="text-base">🛡️</span> {{ __('db.Verify queue') }}
+                    @if ($csrWaiting)<span class="ml-auto bg-yellow-400 text-gray-900 text-xs font-bold px-2 rounded-full">{{ $csrWaiting }}</span>@endif
+                </a>
+                @endif
 
                 <p class="text-pink-400 text-xs uppercase tracking-widest px-3 pt-4 pb-1">{{ __('db.Nikah Profiles') }}</p>
 
@@ -143,8 +166,8 @@
         <div class="flex-1 flex flex-col overflow-hidden">
 
             {{-- Top bar --}}
-            <header class="bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between flex-shrink-0">
-                <div class="flex items-center gap-3">
+            <header class="bg-white border-b border-gray-200 px-3 sm:px-4 py-3 flex items-center justify-between gap-2 flex-shrink-0">
+                <div class="flex items-center gap-3 min-w-0">
                     {{-- Mobile menu toggle --}}
                     <button @click="sidebarOpen = !sidebarOpen" class="lg:hidden text-gray-500 hover:text-gray-700">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -159,7 +182,7 @@
                 </div>
 
                 {{-- Matchmaker info --}}
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
                     <x-language-switcher />
                     <span class="text-xs text-gray-400 hidden sm:block">{{ now()->format('d M Y') }}</span>
                     @php

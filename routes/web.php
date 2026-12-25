@@ -207,7 +207,7 @@ Route::get('/posts', [\App\Http\Controllers\PostController::class, 'index'])->na
 Route::get('/posts/author/{user:username}', [\App\Http\Controllers\PostController::class, 'byAuthor'])->name('posts.by-author');
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/posts/create', [\App\Http\Controllers\PostController::class, 'create'])->name('posts.create');
-    Route::post('/posts', [\App\Http\Controllers\PostController::class, 'store'])->name('posts.store');
+    Route::post('/posts', [\App\Http\Controllers\PostController::class, 'store'])->middleware('throttle:5,60')->name('posts.store');
     Route::get('/posts/mine', [\App\Http\Controllers\PostController::class, 'mine'])->name('posts.mine');
     Route::get('/posts/{post:slug}/edit', [\App\Http\Controllers\PostController::class, 'edit'])->name('posts.edit');
     Route::put('/posts/{post:slug}', [\App\Http\Controllers\PostController::class, 'update'])->name('posts.update');
@@ -396,7 +396,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/support/book/step/{step}', [CounselingBookingController::class, 'showStep'])->name('counseling.book.step');
     Route::post('/support/book/step/{step}', [CounselingBookingController::class, 'saveStep'])->name('counseling.book.step.save');
     Route::get('/support/book/review', [CounselingBookingController::class, 'review'])->name('counseling.book.review');
-    Route::post('/support/book/finalize', [CounselingBookingController::class, 'finalize'])->name('counseling.book.finalize');
+    Route::post('/support/book/finalize', [CounselingBookingController::class, 'finalize'])->middleware('throttle:5,60')->name('counseling.book.finalize');
     Route::get('/support/bookings', [CounselingBookingController::class, 'index'])->name('counseling.bookings.index');
     Route::get('/support/bookings/{booking}', [CounselingBookingController::class, 'show'])->name('counseling.bookings.show');
     Route::post('/support/bookings/{booking}/cancel', [CounselingBookingController::class, 'cancel'])->name('counseling.bookings.cancel');
@@ -411,6 +411,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
 
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/search', \App\Http\Controllers\Admin\GlobalSearchController::class)->middleware('admin.only')->name('search');
     // User Management, Settings, and Maintenance — always admin-role-only
     // (see PermissionCatalog's docblock). The general 'admin' middleware
     // above lets in any staff role holding even one narrow permission (e.g.
@@ -466,8 +467,11 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     Route::post('banners/reorder', [BannerController::class, 'reorder'])->name('banners.reorder');
     Route::post('banners/{banner}/toggle', [BannerController::class, 'toggle'])->name('banners.toggle');
-    Route::resource('banners', BannerController::class);
-    Route::resource('testimonials', TestimonialController::class);
+    // An old /show link opens the edit page instead of an error (audit B1)
+    Route::get('banners/{banner}', fn ($banner) => redirect()->route('admin.banners.edit', $banner))->whereNumber('banner');
+    Route::get('testimonials/{testimonial}', fn ($testimonial) => redirect()->route('admin.testimonials.edit', $testimonial))->whereNumber('testimonial');
+    Route::resource('banners', BannerController::class)->except(['show']);
+    Route::resource('testimonials', TestimonialController::class)->except(['show']);
     Route::post('testimonials/{testimonial}/toggle', [TestimonialController::class, 'toggle'])->name('testimonials.toggle');
     Route::post('testimonials/{testimonial}/approve', [TestimonialController::class, 'approve'])->name('testimonials.approve');
     Route::post('testimonials/{testimonial}/reject', [TestimonialController::class, 'reject'])->name('testimonials.reject');
@@ -645,6 +649,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // content management and Quran Live payment confirmation.
     Route::middleware('admin.only')->group(function () {
         Route::resource('courses', CourseAdminController::class);
+        Route::post('courses/{course}/go-live', [CourseAdminController::class, 'goLive'])->name('courses.go-live');
+        Route::post('courses/{course}/take-offline', [CourseAdminController::class, 'takeOffline'])->name('courses.take-offline');
         Route::get('courses/{course}/lessons/create', [CourseAdminController::class, 'createLesson'])->name('courses.lessons.create');
         Route::post('courses/{course}/lessons', [CourseAdminController::class, 'storeLesson'])->name('courses.lessons.store');
         Route::get('lessons/{lesson}/edit', [CourseAdminController::class, 'editLesson'])->name('lessons.edit');
@@ -658,7 +664,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::get('lessons/{lesson}/quiz', [QuizAdminController::class, 'editLessonQuiz'])->name('lessons.quiz.edit');
         Route::post('lessons/{lesson}/quiz', [QuizAdminController::class, 'storeLessonQuiz'])->name('lessons.quiz.store');
 
-        Route::resource('quran-live-courses', QuranLiveCourseAdminController::class);
+        Route::get('quran-live-courses/{quran_live_course}', fn ($c) => redirect()->route('admin.quran-live-courses.edit', $c))->whereNumber('quran_live_course');
+        Route::resource('quran-live-courses', QuranLiveCourseAdminController::class)->except(['show']);
         Route::get('quran-live-courses/{quranLiveCourse}/subscriptions', [QuranLiveCourseAdminController::class, 'subscriptions'])->name('quran-live-courses.subscriptions');
         Route::post('quran-subscriptions/{subscription}/confirm', [QuranLiveCourseAdminController::class, 'confirmPayment'])->name('quran-subscriptions.confirm');
         Route::post('quran-subscriptions/{subscription}/reject', [QuranLiveCourseAdminController::class, 'rejectPayment'])->name('quran-subscriptions.reject');
@@ -887,6 +894,10 @@ Route::middleware(['auth', 'matchmaker'])->prefix('matchmaker')->name('matchmake
     Route::get('/nikah-profiles/{profile}', [\App\Http\Controllers\Matchmaker\NikahBrowseController::class, 'show'])->name('nikah.show');
     Route::post('/nikah-profiles/{profile}/request-contact', [\App\Http\Controllers\Matchmaker\NikahBrowseController::class, 'requestContact'])->name('nikah.request-contact');
     Route::post('/nikah-profiles/{profile}/payment', [\App\Http\Controllers\Matchmaker\NikahBrowseController::class, 'submitPayment'])->name('nikah.payment.submit');
+    // Customer service (CSR): verify queue + Verify/Reject (owner, 25 Dec 2026, audit CS2 b).
+    Route::get('/verify-queue', [\App\Http\Controllers\Matchmaker\CustomerServiceController::class, 'queue'])->name('csr.queue');
+    Route::post('/verify/{profile}/approve', [\App\Http\Controllers\Matchmaker\CustomerServiceController::class, 'approve'])->name('csr.approve');
+    Route::post('/verify/{profile}/reject', [\App\Http\Controllers\Matchmaker\CustomerServiceController::class, 'reject'])->name('csr.reject');
     Route::post('/nikah-interests/{interest}/accept', [\App\Http\Controllers\Matchmaker\NikahBrowseController::class, 'acceptInterestOnBehalf'])->name('nikah.interests.accept');
     Route::post('/nikah-interests/{interest}/decline', [\App\Http\Controllers\Matchmaker\NikahBrowseController::class, 'declineInterestOnBehalf'])->name('nikah.interests.decline');
 
@@ -900,6 +911,12 @@ Route::middleware(['auth', 'matchmaker'])->prefix('matchmaker')->name('matchmake
     Route::post('/clients/{lead}/link-profile', [\App\Http\Controllers\Matchmaker\ClientController::class, 'linkProfile'])->name('clients.link-profile');
     Route::post('/clients/{lead}/shortlist', [\App\Http\Controllers\Matchmaker\ClientController::class, 'addToShortlist'])->name('clients.shortlist.add');
     Route::delete('/clients/{lead}/shortlist/{item}', [\App\Http\Controllers\Matchmaker\ClientController::class, 'removeFromShortlist'])->name('clients.shortlist.remove');
+    // Same actions as the NC app (audit M1, 25 Dec 2026)
+    Route::post('/clients/{lead}/shortlist/{item}/finalize', [\App\Http\Controllers\Matchmaker\AppParityController::class, 'finalizeShortlist'])->name('clients.shortlist.finalize')->middleware('feature:shortlist');
+    Route::post('/clients/{lead}/package-payment', [\App\Http\Controllers\Matchmaker\AppParityController::class, 'packagePayment'])->name('clients.package-payment')->middleware('feature:packages');
+    Route::get('/notifications', [\App\Http\Controllers\Matchmaker\AppParityController::class, 'notifications'])->name('notifications');
+    Route::get('/clients/{lead}/profile/edit', [\App\Http\Controllers\Matchmaker\AppParityController::class, 'editProfile'])->name('clients.profile.edit');
+    Route::match(['put', 'post'], '/clients/{lead}/profile', [\App\Http\Controllers\Matchmaker\AppParityController::class, 'updateProfile'])->name('clients.profile.update');
     Route::post('/clients/{lead}/requirements', [\App\Http\Controllers\Matchmaker\ClientController::class, 'saveRequirement'])->name('clients.requirements.save');
     Route::post('/clients/{lead}/proposal-batches', [\App\Http\Controllers\Matchmaker\ClientController::class, 'createBatch'])->name('clients.batches.create');
     Route::post('/clients/{lead}/proposal-batches/{batch}/proposals', [\App\Http\Controllers\Matchmaker\ClientController::class, 'addProposal'])->name('clients.batches.proposals.add');

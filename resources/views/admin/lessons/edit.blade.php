@@ -1,6 +1,10 @@
 <x-admin-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800">Edit Lesson — {{ $lesson->title }}</h2>
+        <div class="flex items-center gap-2 text-sm min-w-0">
+            <a href="{{ route('admin.courses.show', $lesson->course_id) }}" class="text-teal-700 hover:underline whitespace-nowrap">← Lessons</a>
+            <span class="text-gray-300">/</span>
+            <span class="font-semibold text-gray-800 truncate" dir="auto">{{ $lesson->title }}</span>
+        </div>
     </x-slot>
 
     <div class="py-12">

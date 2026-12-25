@@ -61,6 +61,7 @@
                         <form method="POST" action="{{ route('donate.store') }}"
                             enctype="multipart/form-data" class="space-y-7">
                             @csrf
+                            @include('partials.recaptcha-field', ['action' => 'donation'])
                             {{-- Honeypot: hidden from real visitors, bots that auto-fill every field will trip it --}}
                             <div style="position:absolute;top:0;left:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none" aria-hidden="true">
                                 <label for="website">Leave this field empty</label>
@@ -273,8 +274,13 @@
                                 <a href="{{ route('transparency') }}" target="_blank" class="text-xs text-teal-700 underline mt-1 inline-block">{{ __('db.See how each fund is spent') }}</a>
                             </div>
 
-                            {{-- Hidden fields with defaults --}}
-                            <input type="hidden" name="payment_reference" value="pending-admin-verify">
+                            {{-- Proof: a screenshot above OR the transaction ID here (audit S1, 25 Dec 2026) --}}
+                            <div>
+                                <label for="payment_reference" class="text-sm font-semibold text-gray-700 mb-1 block">{{ __('db.Transaction ID (if no screenshot)') }}</label>
+                                <input type="text" id="payment_reference" name="payment_reference" maxlength="255" value="{{ old('payment_reference') }}"
+                                    class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm" placeholder="{{ __('db.e.g. TID 1234567890') }}">
+                                @error('payment_reference') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                            </div>
 
                             {{-- Anonymous toggle --}}
                             <div class="flex items-center gap-3 py-2">

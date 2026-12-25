@@ -13,7 +13,6 @@ class BannerSeeder extends Seeder
             [
                 'subtitle'    => 'Quran Education',
                 'title'       => 'MOST IMPORTANT FOR MANKIND',
-                'description' => 'than any education in the world',
                 'button_text' => 'Start Learning',
                 'button_url'  => '/courses',
                 'image'       => 'img/hero.jpg',
@@ -23,7 +22,6 @@ class BannerSeeder extends Seeder
             [
                 'subtitle'    => 'Avoid Zinnah',
                 'title'       => 'Prefer Marriage Between Ummah',
-                'description' => 'Big negligency in Muslims Society',
                 'button_text' => 'Find Match',
                 'button_url'  => '/nikah/create',
                 'image'       => 'img/hero1.jpg',
@@ -33,7 +31,6 @@ class BannerSeeder extends Seeder
             [
                 'subtitle'    => 'Parental Coaching',
                 'title'       => 'SAVE YOUR FAMILY GET COACHING',
-                'description' => 'before any big trouble in life',
                 'button_text' => 'Get Enrolled',
                 'button_url'  => '#',
                 'image'       => 'img/hero2.jpg',

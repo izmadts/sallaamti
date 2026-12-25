@@ -48,6 +48,7 @@ class QuestionController extends Controller
         $validated = $request->validate([
             'question' => ['required', 'string', 'max:500'],
         ]);
+        \App\Support\SpamGuard::checkQuestion($request->user()->id, $validated['question']);
 
         $question = Question::create([
             'user_id' => $request->user()->id,

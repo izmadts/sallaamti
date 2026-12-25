@@ -265,6 +265,11 @@ class NikahProfile extends Model
         // A son/daughter account's profile starts with the parent as the
         // guardian (name, phone, Father/Mother), editable in the wizard.
         static::creating(function (NikahProfile $profile) {
+            // Every profile gets its share token, whichever screen made it
+            // (a missing token broke the admin profile page; audit 25 Dec 2026).
+            if (blank($profile->public_token)) {
+                $profile->public_token = \Illuminate\Support\Str::random(32);
+            }
             $user = $profile->user_id ? User::find($profile->user_id) : null;
             if (! $user?->guardian_user_id) {
                 return;
@@ -728,7 +733,7 @@ class NikahProfile extends Model
 
         $lines = array_merge($lines, [
             '',
-            ...($withPublicLink
+            ...($withPublicLink && $this->public_token
                 ? ['👀 View full profile & show interest:', route('nikah.public-view', $this->public_token)]
                 : ['👀 Search Profile #'.$this->id.' on Sallaamti:', route('nikah.landing')]),
             '',

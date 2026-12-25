@@ -52,6 +52,13 @@
             padding: 0.375rem;
         }
     </style>
+    {{-- Phones: fingers need 40px targets (audit G4, 25 Dec 2026) --}}
+    <style>
+        @media (max-width: 767px) {
+            main button, main select, main input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]) { min-height: 40px; }
+            main input[type=checkbox], main input[type=radio] { width: 20px; height: 20px; }
+        }
+    </style>
 </head>
 
 <body class="bg-gray-100 font-sans antialiased" x-data="{ sidebarOpen: false }">
@@ -84,6 +91,11 @@
             <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-0.5 text-sm">
 
                 @role('admin')
+                {{-- One search for the whole admin (audit G1, 25 Dec 2026) --}}
+                <form method="GET" action="{{ route('admin.search') }}" class="mb-3">
+                    <input type="search" name="q" value="{{ request()->routeIs('admin.search') ? request('q') : '' }}" placeholder="🔎 Name, phone, #profile, L lead"
+                        class="w-full rounded-lg border-0 bg-teal-800 text-white placeholder-teal-300 text-sm px-3 py-2.5 focus:ring-2 focus:ring-teal-400">
+                </form>
                 {{-- Dashboard --}}
                 <a href="{{ route('admin.dashboard') }}"
                     class="flex items-center gap-3 px-3 py-2 rounded-lg transition
@@ -461,6 +473,34 @@
                     <span class="text-base">🈺</span> Translations
                 </a>
                 @else
+                {{-- Staff who are not admin: one link per area they hold a permission for
+                     (audit 25 Dec 2026: they used to see only Blog/Library, never their own work). --}}
+                @php
+                    $staffLinks = [
+                        ['leads', 'admin.leads.index', 'admin.leads*', '📞', 'Leads'],
+                        ['nikah', 'admin.nikah.verifications', 'admin.nikah*', '✅', 'Nikah Verifications'],
+                        ['matchmaker-applications', 'admin.matchmaker-applications.index', 'admin.matchmaker-applications*', '💍', 'Nikah Counselors'],
+                        ['probation-batches', 'admin.proposal-batches.index', 'admin.proposal-batches*', '📋', 'Batches Awaiting Approval'],
+                        ['commissions', 'admin.commissions.ledger', 'admin.commissions*', '💰', 'Commission Ledger'],
+                        ['community-posts', 'admin.community-posts.index', 'admin.community-posts*', '📣', 'Community Posts'],
+                        ['posts', 'admin.posts.index', 'admin.posts*', '📝', 'Public Posts'],
+                        ['wall', 'admin.wall.index', 'admin.wall*', '🤲', 'Sallaamti Wall'],
+                        ['challenges', 'admin.challenges.index', 'admin.challenges*', '🏆', 'Trends & Challenges'],
+                        ['questions', 'admin.questions.index', 'admin.questions*', '❓', 'Member Q&A'],
+                        ['counseling', 'admin.counseling-bookings.index', 'admin.counseling-bookings*', '💑', 'Counseling Bookings'],
+                        ['donations', 'admin.donations.index', 'admin.donations*', '💝', 'Donations'],
+                        ['volunteers', 'admin.volunteers.index', 'admin.volunteers*', '🤝', 'Volunteers'],
+                    ];
+                @endphp
+                @foreach ($staffLinks as [$res, $route, $active, $icon, $label])
+                    @if (auth()->user()->can($res . '.view') || auth()->user()->can($res . '.manage'))
+                    <a href="{{ route($route) }}"
+                        class="flex items-center gap-3 px-3 py-2 rounded-lg transition
+                              {{ request()->routeIs($active) ? 'bg-teal-700 text-white' : 'text-teal-100 hover:bg-teal-800' }}">
+                        <span class="text-base">{{ $icon }}</span> {{ $label }}
+                    </a>
+                    @endif
+                @endforeach
                 @hasanyrole(['manager', 'blogger'])
                 <a href="{{ route('admin.blog-posts.index') }}"
                     class="flex items-center gap-3 px-3 py-2 rounded-lg transition
@@ -520,7 +560,7 @@
             </header>
 
             {{-- Scrollable page content --}}
-            <main class="flex-1 overflow-y-auto p-3 sm:p-6">
+            <main class="flex-1 overflow-y-auto p-3 sm:p-6 pb-24 md:pb-6">
                 @if (isset($errors) && $errors->any())
                 <div class="mb-6">
                     <x-alert type="error">
@@ -538,6 +578,25 @@
             </main>
         </div>
     </div>
+
+    {{-- Phone bottom bar for the admin (audit G3, 25 Dec 2026): the 4 places used most. --}}
+    @role('admin')
+    @php
+        $bb = [
+            ['admin.dashboard', 'admin.dashboard', '📌', 'Aaj ka kaam'],
+            ['admin.leads.index', 'admin.leads.*', '📞', 'Leads'],
+            ['admin.nikah.profiles', 'admin.nikah.*', '💍', 'Profiles'],
+            ['admin.users.index', 'admin.users.*', '👥', 'Users'],
+        ];
+    @endphp
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-20 bg-white border-t border-gray-200 grid grid-cols-4 shadow-[0_-2px_8px_rgba(0,0,0,0.06)]">
+        @foreach ($bb as [$r, $active, $icon, $label])
+            <a href="{{ route($r) }}" class="flex flex-col items-center justify-center py-2 min-h-[56px] text-[11px] font-semibold {{ request()->routeIs($active) ? 'text-teal-700' : 'text-gray-500' }}">
+                <span class="text-xl leading-none">{{ $icon }}</span>{{ $label }}
+            </a>
+        @endforeach
+    </nav>
+    @endrole
 
     {{-- Trix inline image upload --}}
     <script>
