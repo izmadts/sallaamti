@@ -187,7 +187,7 @@
                                     </form>
                                     @php $confirmToken = $user->email ?: $user->phone; @endphp
                                     <form method="POST" action="{{ route('admin.users.destroy', $user) }}"
-                                        onsubmit="return prompt({{ \Illuminate\Support\Js::from('This permanently deletes ' . $user->name . ' and ALL their data. Type ' . $confirmToken . ' to confirm:') }}) === @json($confirmToken)">
+                                        onsubmit="return prompt({{ \Illuminate\Support\Js::from('This permanently deletes ' . $user->name . ' and ALL their data. Type ' . $confirmToken . ' to confirm:') }}) === {{ \Illuminate\Support\Js::from($confirmToken) }}">
                                         @csrf @method('DELETE')
                                         <button class="text-xs text-red-500 hover:underline">Delete</button>
                                     </form>
