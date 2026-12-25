@@ -234,6 +234,7 @@ class ClientController extends Controller
     public function update(Request $request, Lead $lead)
     {
         $this->authorizeClient($lead);
+        LeadGuard::checkProfileStatus($lead, $request->input('status'));
         $canManageTeam = $this->canManageTeam();
 
         $validated = $request->validate([
@@ -350,6 +351,7 @@ class ClientController extends Controller
     public function quickUpdate(Request $request, Lead $lead)
     {
         $this->authorizeClient($lead);
+        LeadGuard::checkProfileStatus($lead, $request->input('status'), 'quick_' . $lead->id);
 
         $closing = in_array($request->input('status'), Lead::NO_FOLLOW_UP_STATUSES, true);
 

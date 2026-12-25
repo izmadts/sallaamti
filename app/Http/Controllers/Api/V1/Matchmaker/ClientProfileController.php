@@ -121,6 +121,9 @@ class ClientProfileController extends Controller
             if (! $isEmail && LoginLookup::phoneTaken($identifier)) {
                 throw ValidationException::withMessages(['identifier' => __('db.This email or phone number is already registered to another account.')]);
             }
+            if ($refusal = \App\Support\LeadGuard::registrationRefusal($lead, $identifier, $isEmail)) {
+                throw ValidationException::withMessages(['identifier' => $refusal]);
+            }
         }
 
         $submittedKeys = array_diff(array_keys($request->all()), self::NC_FORBIDDEN_FIELDS);
@@ -219,6 +222,10 @@ class ClientProfileController extends Controller
                 'app_url' => setting('mobile_app_android_url', 'https://play.google.com/store/apps/details?id=com.sallaamti.app&pcampaignid=web_share'),
             ];
         } else {
+            if (array_key_exists('guardian_contact', $validated)
+                && ($refusal = \App\Support\LeadGuard::guardianContactRefusal($lead, $profile, $validated['guardian_contact']))) {
+                throw ValidationException::withMessages(['guardian_contact' => $refusal]);
+            }
             if ($gender && $profile->user) {
                 $profile->user->update(['gender' => $gender]);
             }

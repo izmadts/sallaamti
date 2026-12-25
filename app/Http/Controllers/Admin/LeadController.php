@@ -342,6 +342,7 @@ class LeadController extends Controller
     public function update(Request $request, Lead $lead)
     {
         $this->authorize_();
+        \App\Support\LeadGuard::checkProfileStatus($lead, $request->input('status'));
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],

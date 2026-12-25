@@ -284,6 +284,54 @@ class LeadAntiFraudTest extends TestCase
         $this->assertTrue(\App\Support\LeadGuard::trusted($lead->fresh(), $otherStaff));
     }
 
+    public function test_no_account_created_or_payment_pending_without_a_profile(): void
+    {
+        $nc = $this->user('matchmaker');
+        $lead = $this->lead($nc);
+
+        $this->actingAs($nc)->postJson("/api/v1/matchmaker/clients/{$lead->id}/quick-update", ['status' => 'pending_payment', 'next_follow_up_at' => now()->addDay()->toDateString()])
+            ->assertStatus(422)->assertJsonValidationErrors('status');
+        $this->actingAs($nc)->patchJson("/api/v1/matchmaker/clients/{$lead->id}", ['status' => 'account_registered'])
+            ->assertStatus(422)->assertJsonValidationErrors('status');
+        $this->actingAs($nc)->post(route('matchmaker.clients.quick-update', $lead), ['status' => 'account_registered', 'next_follow_up_at' => now()->addDay()->toDateString()])
+            ->assertSessionHasErrorsIn('quick_' . $lead->id, 'status');
+        $this->assertSame('reached', $lead->fresh()->status);
+
+        // A lead that already had it keeps saving; follow-up limit is not shown then.
+        $stuck = $this->lead($nc, ['phone' => '923151234844', 'status' => 'pending_payment']);
+        $this->actingAs($nc)->postJson("/api/v1/matchmaker/clients/{$stuck->id}/quick-update", ['status' => 'pending_payment', 'next_follow_up_at' => now()->addDay()->toDateString()])
+            ->assertOk()
+            ->assertJsonPath('client.follow_up_limit', null)
+            ->assertJsonPath('client.phone_display', '0315•••4844');
+    }
+
+    public function test_counselor_registers_the_client_only_with_the_leads_own_number(): void
+    {
+        $nc = $this->user('matchmaker');
+        $lead = $this->lead($nc);
+
+        $this->actingAs($nc)->postJson("/api/v1/matchmaker/clients/{$lead->id}/profile", ['identifier' => '03009998877', 'gender' => 'male'])
+            ->assertStatus(422);
+        $this->assertFalse(\App\Support\LeadGuard::registrationRefusal($lead, '+92 345 1234567', false) !== null);
+        $this->assertNull(\App\Support\LeadGuard::registrationRefusal($lead, 'client@example.test', true));
+    }
+
+    public function test_guardian_number_cannot_be_changed_by_a_counselor(): void
+    {
+        $nc = $this->user('matchmaker');
+        $client = $this->user('member');
+        $profile = \App\Models\NikahProfile::create(['user_id' => $client->id, 'age' => 27, 'city' => 'Lahore', 'guardian_name' => 'G', 'guardian_contact' => '03001234567']);
+        $lead = $this->lead($nc, ['nikah_profile_id' => $profile->id]);
+
+        $this->actingAs($nc);
+        $this->assertNotNull(\App\Support\LeadGuard::guardianContactRefusal($lead, $profile, '03119999999'));
+        $this->assertNull(\App\Support\LeadGuard::guardianContactRefusal($lead, $profile, '+923001234567'));
+
+        $this->actingAs($nc)->postJson("/api/v1/matchmaker/clients/{$lead->id}/profile", ['guardian_contact' => '03119999999'])
+            ->assertStatus(422)->assertJsonValidationErrors('guardian_contact');
+        $this->assertSame('03001234567', $profile->fresh()->guardian_contact);
+    }
+
     public function test_web_panel_close_goes_to_the_admin(): void
     {
         $nc = $this->user('matchmaker');

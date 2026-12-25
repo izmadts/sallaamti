@@ -251,7 +251,9 @@
                         <div>
                             <x-input-label for="next_follow_up_at" :value="__('db.Next Follow-up')" />
                             <x-text-input id="next_follow_up_at" name="next_follow_up_at" type="date" class="w-full mt-1" :value="old('next_follow_up_at', $lead->next_follow_up_at?->toDateString())" :max="now()->addDays(\App\Support\LeadGuard::MAX_FOLLOW_UP_DAYS)->toDateString()" />
+                            @unless (in_array($lead->status, \App\Support\LeadGuard::PROGRESS_STATUSES, true))
                             <p class="text-xs mt-1 {{ (int) $lead->follow_up_count >= \App\Support\LeadGuard::MAX_FOLLOW_UPS ? 'text-red-700 font-semibold' : 'text-gray-500' }}">{{ __('db.Follow-ups used: :n of :max', ['n' => (int) $lead->follow_up_count, 'max' => \App\Support\LeadGuard::MAX_FOLLOW_UPS]) }}</p>
+                            @endunless
                             <x-input-error :messages="$errors->get('next_follow_up_at')" class="mt-1" />
                         </div>
                     </div>

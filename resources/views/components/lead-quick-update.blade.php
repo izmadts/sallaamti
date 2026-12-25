@@ -48,7 +48,9 @@
                     value="{{ $isOld ? old('next_follow_up_at') : now()->addDays(2)->toDateString() }}"
                     :disabled="closing.includes(status)"
                     class="mt-0.5 w-full border-gray-300 rounded-md text-sm">
+                @unless (in_array($lead->status, \App\Support\LeadGuard::PROGRESS_STATUSES, true))
                 <span class="block text-[11px] mt-0.5 {{ $followUps >= $maxFollowUps ? 'text-red-700 font-semibold' : 'text-gray-500' }}">{{ __('db.Follow-ups used: :n of :max', ['n' => $followUps, 'max' => $maxFollowUps]) }}</span>
+                @endunless
             </label>
         </div>
         <div x-show="needsApproval && approvalFor.includes(status) && status !== current" x-cloak class="rounded-md p-2 bg-amber-50 text-amber-800 text-xs space-y-1">

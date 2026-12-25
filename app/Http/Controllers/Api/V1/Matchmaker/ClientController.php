@@ -197,6 +197,7 @@ class ClientController extends Controller
     public function update(Request $request, Lead $lead): JsonResponse
     {
         $this->authorizeClient($lead);
+        LeadGuard::checkProfileStatus($lead, $request->input('status'));
         $canManageTeam = $this->canManageTeam();
 
         $validated = $request->validate([
@@ -292,6 +293,7 @@ class ClientController extends Controller
     public function quickUpdate(Request $request, Lead $lead): JsonResponse
     {
         $this->authorizeClient($lead);
+        LeadGuard::checkProfileStatus($lead, $request->input('status'));
 
         $closing = in_array($request->input('status'), \App\Models\Lead::NO_FOLLOW_UP_STATUSES, true);
 
@@ -830,7 +832,8 @@ class ClientController extends Controller
             // overdue / today / upcoming / null (done or no date)
             'follow_up_urgency' => $lead->followUpUrgency(),
             'follow_up_count' => (int) $lead->follow_up_count,
-            'follow_up_limit' => LeadGuard::MAX_FOLLOW_UPS,
+            // Null once the lead has moved forward (account / payment / verified): no limit then.
+            'follow_up_limit' => in_array($lead->status, LeadGuard::PROGRESS_STATUSES, true) ? null : LeadGuard::MAX_FOLLOW_UPS,
             'days_late' => $lead->followUpUrgency() === 'overdue' ? (int) $lead->next_follow_up_at->startOfDay()->diffInDays(now()->startOfDay()) : 0,
             'created_at' => $lead->created_at->toIso8601String(),
             // 25 Dec 2026: an open (or recently decided) close request, else null.
@@ -856,7 +859,8 @@ class ClientController extends Controller
             'next_follow_up_at' => $lead->next_follow_up_at?->toDateString(),
             'follow_up_urgency' => $lead->followUpUrgency(),
             'follow_up_count' => (int) $lead->follow_up_count,
-            'follow_up_limit' => LeadGuard::MAX_FOLLOW_UPS,
+            // Null once the lead has moved forward (account / payment / verified): no limit then.
+            'follow_up_limit' => in_array($lead->status, LeadGuard::PROGRESS_STATUSES, true) ? null : LeadGuard::MAX_FOLLOW_UPS,
             'assigned_to' => $lead->assignedTo ? ['id' => $lead->assignedTo->id, 'name' => $lead->assignedTo->name] : null,
             'is_converted' => $lead->isConverted(),
             'nikah_profile_id' => $lead->nikah_profile_id,

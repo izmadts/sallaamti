@@ -84,6 +84,8 @@ class LeadGuard
             return $phone;
         }
         $digits = preg_replace('/\D+/', '', $phone);
+        // 923151234844 / 00923151234844 → 03151234844, the way people read it.
+        $digits = preg_replace('/^(00)?92(3\d{9})$/', '0$2', $digits);
 
         return strlen($digits) > 7 ? substr($digits, 0, 4) . '•••' . substr($digits, -4) : '•••' . substr($digits, -3);
     }
@@ -233,6 +235,59 @@ class LeadGuard
     public static function followUpMessage(): string
     {
         return __('db.The next call can be at most :days days ahead.', ['days' => self::MAX_FOLLOW_UP_DAYS]);
+    }
+
+    public static function samePhone(?string $a, ?string $b): bool
+    {
+        if (blank($a) || blank($b)) {
+            return false;
+        }
+
+        return array_intersect(LoginLookup::phoneVariants($a), LoginLookup::phoneVariants($b)) !== [];
+    }
+
+    // Owner, 25 Dec 2026: "Account Created" and "Payment Pending" only once
+    // the client really has a profile. Chosen by hand they would also lift
+    // the 3 follow-up limit. Office staff (trusted) are not held to it.
+    public static function statusesNeedingProfile(Lead $lead): array
+    {
+        return self::trusted($lead) || $lead->nikah_profile_id ? [] : array_values(array_diff(['account_registered', 'pending_payment'], [$lead->status]));
+    }
+
+    public static function checkProfileStatus(Lead $lead, ?string $status, string $bag = 'default'): void
+    {
+        if ($status && in_array($status, self::statusesNeedingProfile($lead), true)) {
+            throw ValidationException::withMessages(['status' => self::profileStatusMessage()])->errorBag($bag);
+        }
+    }
+
+    public static function profileStatusMessage(): string
+    {
+        return __('db.Register the client first: Account Created and Payment Pending come after their profile is made.');
+    }
+
+    // A counselor registers the client with the client's own number from the
+    // lead, not their own or someone else's: the office must reach the real
+    // client. An email login is fine (the account gets the lead's number).
+    public static function registrationRefusal(?Lead $lead, string $identifier, bool $isEmail): ?string
+    {
+        if (!$lead || $isEmail || blank($lead->phone) || self::trusted($lead) || self::samePhone($lead->phone, $identifier)) {
+            return null;
+        }
+
+        return __('db.Register the client with their own number from the lead. To use another number, ask the admin to change the lead first.');
+    }
+
+    // Once filled, the guardian's number stays as it is for a counselor
+    // (the office calls the family on it).
+    public static function guardianContactRefusal(Lead $lead, NikahProfile $profile, ?string $new): ?string
+    {
+        $old = $profile->guardian_contact;
+        if (self::trusted($lead) || blank($old) || blank($new) || self::samePhone($old, $new) || trim((string) $old) === trim((string) $new)) {
+            return null;
+        }
+
+        return __('db.Only the office can change the guardian\'s number. If it is wrong, ask the admin.');
     }
 
     // Null when the counselor may link this profile to this lead, else why not.

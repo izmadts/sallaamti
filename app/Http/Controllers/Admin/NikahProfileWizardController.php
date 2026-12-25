@@ -251,6 +251,13 @@ class NikahProfileWizardController extends Controller
                 $identifier = \App\Support\LoginLookup::normalizePhone($identifier);
             }
 
+            // Owner, 25 Dec 2026: a counselor registers a lead's client with
+            // the client's own number (App\Support\LeadGuard).
+            $wizardLead = ($wizardLeadId = session("{$this->wizardSessionKey()}.lead_id")) ? \App\Models\Lead::find($wizardLeadId) : null;
+            if ($refusal = \App\Support\LeadGuard::registrationRefusal($wizardLead, $identifier, $isEmail)) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['identifier' => $refusal]);
+            }
+
             $validated['identifier'] = $identifier;
             $this->saveWizardStep('account', $validated);
 
