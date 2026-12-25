@@ -19,12 +19,16 @@ class TranslationController extends Controller
         $search = trim((string) $request->get('search', ''));
 
         $usedKeys = TranslationKeyScanner::scan();
-        $existing = Translation::where('locale', $locale)->get()->keyBy('key');
+        $all = Translation::where('locale', $locale)->get();
+        $existing = $all->keyBy('key');
+        // Live MySQL keeps one row per key ignoring letter case, so
+        // "Create Account" in the code is the row saved as "Create account".
+        $existingLower = $all->keyBy(fn ($row) => mb_strtolower($row->key));
 
         // One row per key actually referenced in the codebase, joined
         // against whatever's already translated for this locale.
-        $rows = collect($usedKeys)->map(function (string $key) use ($existing) {
-            $row = $existing->get($key);
+        $rows = collect($usedKeys)->map(function (string $key) use ($existing, $existingLower) {
+            $row = $existing->get($key) ?? $existingLower->get(mb_strtolower($key));
 
             return (object) [
                 'id' => $row?->id,
@@ -39,8 +43,8 @@ class TranslationController extends Controller
         // removed English text, or a key built dynamically the regex
         // can't see) shouldn't just vanish — surfaced separately so
         // nothing silently falls out of view.
-        $usedKeySet = array_flip($usedKeys);
-        $orphaned = $existing->reject(fn ($row) => isset($usedKeySet[$row->key]))
+        $usedKeySet = array_flip(array_map('mb_strtolower', $usedKeys));
+        $orphaned = $all->reject(fn ($row) => isset($usedKeySet[mb_strtolower($row->key)]))
             ->map(fn ($row) => (object) [
                 'id' => $row->id,
                 'group' => $row->group,

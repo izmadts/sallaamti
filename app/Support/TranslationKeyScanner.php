@@ -38,9 +38,25 @@ class TranslationKeyScanner
                     // (the overwhelming majority of how __() is actually
                     // called in this codebase), not ones built from
                     // variables/concatenation.
-                    if (preg_match_all('/__\(\s*[\'"]db\.((?:[^\'"\\\\]|\\\\.)*)[\'"]/', $contents, $matches)) {
-                        foreach ($matches[1] as $key) {
-                            $key = trim(stripslashes($key));
+                    // Single- and double-quoted keys are matched separately so
+                    // an apostrophe inside "db.You've..." (or a " inside
+                    // 'db.Click "Save"') no longer cuts the key in half.
+                    $found = [];
+                    if (preg_match_all("/__\\(\\s*'db\\.((?:[^'\\\\]|\\\\.)*)'/", $contents, $m1)) {
+                        foreach ($m1[1] as $raw) {
+                            $found[] = str_replace(["\\'", '\\\\'], ["'", '\\'], $raw);
+                        }
+                    }
+                    if (preg_match_all('/__\(\s*"db\.((?:[^"\\\\]|\\\\.)*)"/', $contents, $m2)) {
+                        foreach ($m2[1] as $raw) {
+                            // Double quotes allow \n, \t etc. like PHP does.
+                            $found[] = str_contains($raw, '$') ? $raw : stripcslashes($raw);
+                        }
+                    }
+
+                    if ($found) {
+                        foreach ($found as $key) {
+                            $key = trim($key);
 
                             // Skip anything that isn't a real literal key:
                             // __("db.$var") string interpolation leaves

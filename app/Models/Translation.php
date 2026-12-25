@@ -25,12 +25,43 @@ class Translation extends Model
     public static function getTranslationsByLocale(string $locale): array
     {
         return Cache::rememberForever("translations_by_locale_{$locale}", function () use ($locale) {
-            return static::where('locale', $locale)
+            $grouped = static::where('locale', $locale)
                 ->get()
                 ->groupBy('group')
                 ->map(fn ($rows) => $rows->pluck('value', 'key')->toArray())
                 ->toArray();
+
+            if (isset($grouped['db'])) {
+                $grouped['db'] = static::withCaseAliases($grouped['db']);
+            }
+
+            return $grouped;
         });
+    }
+
+    // Live MySQL compares keys case-insensitively, so it keeps only ONE row
+    // for "Create Account" / "Create account", while PHP's translator looks
+    // keys up case-sensitively. Every other spelling used in the code then
+    // showed English. For each key the code uses that has no exact row, reuse
+    // the row that differs only in letter case.
+    protected static function withCaseAliases(array $lines): array
+    {
+        $byLower = [];
+        foreach ($lines as $key => $value) {
+            $byLower[mb_strtolower((string) $key)] ??= $value;
+        }
+
+        $usedKeys = rescue(fn () => \App\Support\TranslationKeyScanner::scan(), [], false);
+        foreach ($usedKeys as $key) {
+            if (! array_key_exists($key, $lines)) {
+                $value = $byLower[mb_strtolower($key)] ?? null;
+                if ($value !== null && trim((string) $value) !== '') {
+                    $lines[$key] = $value;
+                }
+            }
+        }
+
+        return $lines;
     }
 
     // Injects DB-stored translations directly into the Laravel translator's
