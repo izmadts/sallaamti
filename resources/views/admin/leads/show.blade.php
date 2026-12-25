@@ -68,9 +68,36 @@
                         <x-admin-profile-summary :profile="$lead->nikahProfile" class="mb-4" />
                     @endif
 
+                    @if (!$lead->isConverted() && $profileSuggestions->isNotEmpty())
+                    {{-- Found automatically: profiles with this lead's phone/email (owner, 26 Dec 2026) --}}
+                    <div class="mb-3 p-3 bg-teal-50 border border-teal-200 rounded-lg">
+                        <p class="text-sm font-semibold text-teal-900 mb-2">🔎 {{ $profileSuggestions->count() === 1 ? 'This profile looks like theirs' : 'These profiles look like theirs' }}</p>
+                        <div class="space-y-2">
+                            @foreach ($profileSuggestions as $sg)
+                                @php $sp = $sg['profile']; @endphp
+                                <div class="flex flex-wrap items-center justify-between gap-2 bg-white rounded-lg p-2">
+                                    <div class="text-sm min-w-0">
+                                        <a href="{{ route('admin.nikah.show', $sp) }}" target="_blank" class="font-semibold text-gray-800 hover:underline">#{{ $sp->id }} · {{ $sp->user?->name ?? '—' }}</a>
+                                        <span class="text-xs text-gray-500">{{ $sp->age ? $sp->age . ' yrs · ' : '' }}{{ $sp->city }} · {{ ucfirst((string) $sp->verification_status) }}</span>
+                                        <span class="ml-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">{{ $sg['why'] }}</span>
+                                        @if ($sg['linked_lead_id'])
+                                            <a href="{{ route('admin.leads.show', $sg['linked_lead_id']) }}" class="ml-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">already on lead L{{ $sg['linked_lead_id'] }}</a>
+                                        @endif
+                                    </div>
+                                    <form method="POST" action="{{ route('admin.leads.link-profile', $lead) }}" onsubmit="return confirm({{ \Illuminate\Support\Js::from('Link profile #' . $sp->id . ' to this lead?' . ($sg['linked_lead_id'] ? ' It will leave lead L' . $sg['linked_lead_id'] . '.' : '')) }})">
+                                        @csrf
+                                        <input type="hidden" name="nikah_profile_id" value="{{ $sp->id }}">
+                                        <button class="text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 px-3 py-1.5 rounded-lg">🔗 Link this profile</button>
+                                    </form>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                    @endif
+
                     @if (!$lead->isConverted())
                     <div class="mb-4 p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800">
-                        Not registered yet. Already have a profile for them (started separately)?
+                        {{ $profileSuggestions->isNotEmpty() ? 'Not the right one? Type another profile ID:' : 'Not registered yet, and no profile with this phone/email was found. Already have a profile for them (started separately)?' }}
                         <form method="POST" action="{{ route('admin.leads.link-profile', $lead) }}" class="inline-flex items-center gap-2 mt-1">
                             @csrf
                             <input type="number" name="nikah_profile_id" placeholder="Profile ID" class="border-gray-300 rounded text-xs w-24 py-1" required>

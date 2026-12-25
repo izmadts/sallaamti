@@ -122,6 +122,17 @@
             {{-- === OVERVIEW === --}}
             <div x-show="tab === 'overview'" class="p-6 space-y-4">
                 @unless ($lead->isConverted())
+                @foreach ($profileSuggestions as $sg)
+                    @php $sp = $sg['profile']; @endphp
+                    <div class="p-3 bg-teal-50 border border-teal-200 rounded-lg flex flex-wrap items-center justify-between gap-2">
+                        <p class="text-sm text-teal-900">🔎 {{ __('db.Found their profile') }}: <strong>#{{ $sp->id }} · {{ $sp->user?->name ?? '—' }}</strong> <span class="text-xs">({{ $sg['why'] }})</span></p>
+                        <form method="POST" action="{{ route('matchmaker.clients.link-profile', $lead) }}">
+                            @csrf
+                            <input type="hidden" name="nikah_profile_id" value="{{ $sp->id }}">
+                            <button class="text-xs font-semibold text-white px-3 py-1.5 rounded-lg" style="background: var(--mm-plum);">🔗 {{ __('db.Link this profile') }}</button>
+                        </form>
+                    </div>
+                @endforeach
                 <div class="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800">
                     {{ __('db.Not registered yet. Already have a profile for them (started separately)?') }}
                     <form method="POST" action="{{ route('matchmaker.clients.link-profile', $lead) }}" class="inline-flex items-center gap-2 mt-1">

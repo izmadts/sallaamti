@@ -228,7 +228,10 @@ class ClientController extends Controller
         $lockedToCreator = $this->isLockedToCreator($lead);
         $formStatuses = $this->statusesForForm($lead);
 
-        return view('matchmaker.clients.show', compact('lead', 'searchResults', 'suggestions', 'poolBlock', 'canManageTeam', 'matchmakers', 'lockedToCreator', 'formStatuses'));
+        // Profiles with this client's phone/email that no other lead holds: one-tap Link (owner, 26 Dec 2026)
+        $profileSuggestions = rescue(fn () => \App\Support\ProfileSuggestions::forLead($lead)->whereNull('linked_lead_id')->values(), collect(), false);
+
+        return view('matchmaker.clients.show', compact('lead', 'searchResults', 'suggestions', 'poolBlock', 'canManageTeam', 'matchmakers', 'lockedToCreator', 'formStatuses', 'profileSuggestions'));
     }
 
     public function update(Request $request, Lead $lead)

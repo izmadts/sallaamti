@@ -184,3 +184,17 @@ test('staff with edit rights can open the list, and their menu shows only their 
         ->assertDontSee(route('admin.questions.index'), false)
         ->assertDontSee('All numbers');
 });
+
+test('a lead shows the profile with the same phone and links it in one tap', function () {
+    $admin = aeAdmin();
+    $profile = aeProfile(); // member phone 03001234567
+    $lead = Lead::create(['name' => 'Walk-in', 'phone' => '+92 300 1234567']);
+
+    $found = \App\Support\ProfileSuggestions::forLead($lead);
+    expect($found)->toHaveCount(1)->and($found->first()['profile']->id)->toBe($profile->id)->and($found->first()['why'])->toBe('Same phone');
+
+    $this->actingAs($admin)->get(route('admin.leads.show', $lead))->assertOk()->assertSee('Link this profile')->assertSee('#' . $profile->id);
+    $this->actingAs($admin)->post(route('admin.leads.link-profile', $lead), ['nikah_profile_id' => $profile->id])->assertRedirect();
+    expect($lead->fresh()->nikah_profile_id)->toBe($profile->id);
+    expect(\App\Support\ProfileSuggestions::forLead($lead->fresh()))->toBeEmpty();
+});

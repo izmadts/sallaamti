@@ -336,7 +336,10 @@ class LeadController extends Controller
 
         $lockedToCreator = $this->isLockedToCreator($lead);
 
-        return view('admin.leads.show', compact('lead', 'matchmakers', 'packages', 'searchResults', 'lockedToCreator', 'nav'));
+        // Profiles that look like this lead's own (same phone/email): one-tap Link (owner, 26 Dec 2026)
+        $profileSuggestions = rescue(fn () => \App\Support\ProfileSuggestions::forLead($lead), collect(), false);
+
+        return view('admin.leads.show', compact('lead', 'matchmakers', 'packages', 'searchResults', 'lockedToCreator', 'nav', 'profileSuggestions'));
     }
 
     public function update(Request $request, Lead $lead)
