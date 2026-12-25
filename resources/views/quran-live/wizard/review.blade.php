@@ -61,7 +61,7 @@
                     @include('partials.recaptcha-field', ['action' => 'quran_admission'])
                     {{-- Honeypot: hidden from real visitors, bots that auto-fill every field will trip it --}}
                     <div style="position:absolute;top:0;left:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none" aria-hidden="true">
-                        <label for="admission_website">Leave this field empty</label>
+                        <label for="admission_website">{{ __('db.Leave this field empty') }}</label>
                         <input type="text" name="website" id="admission_website" tabindex="-1" autocomplete="off">
                     </div>
                     <div class="bg-gray-50 border rounded p-4 flex items-start gap-2 mb-4">

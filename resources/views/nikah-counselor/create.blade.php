@@ -33,7 +33,7 @@
                             @csrf
                             {{-- Honeypot --}}
                             <div style="position:absolute;top:0;left:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none" aria-hidden="true">
-                                <label for="website">Leave this field empty</label>
+                                <label for="website">{{ __('db.Leave this field empty') }}</label>
                                 <input type="text" name="website" id="website" tabindex="-1" autocomplete="off">
                             </div>
 
@@ -120,7 +120,7 @@
                                     <select id="qualification" name="qualification" x-model="qualification" required class="auth-input @error('qualification') auth-input-error @enderror" style="padding-left: 1rem">
                                         <option value="">{{ __('db.Select') }}</option>
                                         @foreach (\App\Models\MatchmakerApplication::QUALIFICATIONS as $value => $label)
-                                        <option value="{{ $value }}" {{ old('qualification') === $value ? 'selected' : '' }}>{{ $label }}</option>
+                                        <option value="{{ $value }}" {{ old('qualification') === $value ? 'selected' : '' }}>{{ __('db.' . $label) }}</option>
                                         @endforeach
                                     </select>
                                     <x-input-error :messages="$errors->get('qualification')" class="mt-1" />

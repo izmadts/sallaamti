@@ -8,7 +8,7 @@
     <section class="page-hero relative overflow-hidden flex items-center" style="min-height: 220px; background: linear-gradient(135deg, #0d6b6b 0%, #1a1a2e 100%);">
         <div class="max-w-7xl mx-auto px-4 py-14 relative z-10 text-center w-full">
             <h1 class="text-3xl md:text-4xl font-extrabold text-white mb-2">{{ __('db.Privacy Policy') }}</h1>
-            <p class="text-white/60 text-sm">{{ __('db.Last updated') }}: {{ \Illuminate\Support\Carbon::parse('2026-09-02')->format('d F Y') }}</p>
+            <p class="text-white/60 text-sm">{{ __('db.Last updated') }}: {{ \Illuminate\Support\Carbon::parse('2026-09-02')->locale(app()->getLocale())->translatedFormat('d F Y') }}</p>
             <nav class="flex justify-center gap-2 mt-4 text-sm text-white/50">
                 <a href="{{ url('/') }}" class="hover:text-white">{{ __('db.Home') }}</a>
                 <span>/</span>

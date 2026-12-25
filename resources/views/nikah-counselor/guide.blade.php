@@ -307,7 +307,7 @@
                         <tbody class="divide-y divide-gray-100">
                             @foreach ($tiers as $tier)
                             <tr>
-                                <td class="px-5 py-3 text-gray-700 font-medium">{{ $tier['label'] }}</td>
+                                <td class="px-5 py-3 text-gray-700 font-medium">{{ __('db.' . $tier['label']) }}</td>
                                 <td class="px-5 py-3 text-[--teal] font-bold">{{ $tier['verified_amount'] !== null ? 'Rs ' . number_format((float) $tier['verified_amount']) : '—' }}</td>
                             </tr>
                             @endforeach
@@ -329,7 +329,7 @@
                         <tbody class="divide-y divide-gray-100">
                             @foreach ($tiers as $tier)
                             <tr>
-                                <td class="px-5 py-3 text-gray-700 font-medium">{{ $tier['label'] }}</td>
+                                <td class="px-5 py-3 text-gray-700 font-medium">{{ __('db.' . $tier['label']) }}</td>
                                 <td class="px-5 py-3 text-[--teal] font-bold">{{ $tier['package_first_pct'] !== null ? rtrim(rtrim(number_format((float) $tier['package_first_pct'], 2), '0'), '.') . '%' : '—' }}</td>
                                 <td class="px-5 py-3 text-gray-600">{{ $tier['package_renewal_pct'] !== null ? rtrim(rtrim(number_format((float) $tier['package_renewal_pct'], 2), '0'), '.') . '%' : '—' }}</td>
                             </tr>
@@ -342,7 +342,7 @@
                 <div class="grid sm:grid-cols-3 gap-5 mb-10">
                     @foreach ($packages as $package)
                     <div class="bg-white rounded-2xl shadow-sm p-5 text-center">
-                        <p class="font-semibold text-gray-800">{{ $package->name }}</p>
+                        <p class="font-semibold text-gray-800">{{ __('db.' . $package->name) }}</p>
                         <p class="text-2xl font-extrabold text-[--teal] mt-1">Rs {{ number_format((float) $package->price) }}</p>
                         @if ($package->duration_days)
                         <p class="text-xs text-gray-400 mt-1">{{ __('db.Valid for :days days', ['days' => $package->duration_days]) }}</p>
@@ -376,7 +376,7 @@
                             @foreach ($tiers as $tier)
                             @if ($tier['threshold'])
                             <tr>
-                                <td class="px-5 py-3 text-gray-700 font-medium">{{ $tier['label'] }}</td>
+                                <td class="px-5 py-3 text-gray-700 font-medium">{{ __('db.' . $tier['label']) }}</td>
                                 <td class="px-5 py-3 text-gray-600">{{ $tier['threshold']['packages'] }}</td>
                                 <td class="px-5 py-3 text-gray-600">{{ $tier['threshold']['quality_score'] }}+</td>
                                 <td class="px-5 py-3 text-gray-600">{{ $tier['threshold']['tenure_days'] }}</td>

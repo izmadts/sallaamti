@@ -553,7 +553,7 @@
                     </div>
                 </div>
                 <div class="lg:col-span-8 xl:col-span-8 wow fadeIn" data-wow-delay="0.2s">
-                    <span class="section-eyebrow">{{ $founder->role }}</span>
+                    <span class="section-eyebrow">{{ __('db.' . $founder->role) }}</span>
                     <h2 class="text-3xl font-extrabold text-gray-800 mb-1">{{ $founder->name }}</h2>
                     @if ($founder->bio)
                     <div class="prose prose-sm max-w-none text-gray-600 mb-6 leading-relaxed">{!! $founder->bio !!}</div>
@@ -590,7 +590,7 @@
                     </div>
                     <div class="p-4 text-center">
                         <h5 class="font-bold text-gray-800 mb-0">{{ $member->name }}</h5>
-                        <p class="text-sm font-semibold mb-2" style="color: var(--teal)">{{ $member->role }}</p>
+                        <p class="text-sm font-semibold mb-2" style="color: var(--teal)">{{ __('db.' . $member->role) }}</p>
                         @if ($member->bio)
                         <div class="prose prose-sm max-w-none text-gray-500">{!! $member->bio !!}</div>
                         @endif

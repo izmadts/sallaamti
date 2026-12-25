@@ -44,7 +44,7 @@
                     </div>
                 </div>
                 <div class="lg:col-span-8">
-                    <span class="section-eyebrow">{{ $founder->role }}</span>
+                    <span class="section-eyebrow">{{ __('db.' . $founder->role) }}</span>
                     <h2 class="text-3xl font-extrabold text-gray-800 mb-1">{{ $founder->name }}</h2>
                     @if ($founder->bio)
                     <div class="prose prose-sm max-w-none text-gray-600 mb-4 leading-relaxed">{!! $founder->bio !!}</div>
@@ -86,7 +86,7 @@
                     </div>
                     <div class="p-4 text-center">
                         <h5 class="font-bold text-gray-800">{{ $member->name }}</h5>
-                        <p class="text-sm font-semibold mt-0.5" style="color: var(--teal)">{{ $member->role }}</p>
+                        <p class="text-sm font-semibold mt-0.5" style="color: var(--teal)">{{ __('db.' . $member->role) }}</p>
                         <div class="flex justify-center gap-2 mt-2">
                             @if ($member->facebook_url)
                             <a href="{{ $member->facebook_url }}" target="_blank" class="social-btn social-btn-sm"><i class="fab fa-facebook-f"></i></a>
