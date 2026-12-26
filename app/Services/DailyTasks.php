@@ -4,7 +4,9 @@ namespace App\Services;
 
 use App\Models\Challenge;
 use App\Models\Comment;
+use App\Models\CommunityPost;
 use App\Models\DailyContent;
+use App\Models\DuaRequest;
 use App\Models\LessonProgress;
 use App\Models\QuizAttempt;
 use App\Models\Reaction;
@@ -23,6 +25,7 @@ use Illuminate\Support\Facades\Schema;
 class DailyTasks
 {
     public const DAILY_CAP = 20;
+
     public const ALL_DONE_BONUS = 5;
 
     // key => [stars, Urdu label, English label, where to do it in the app]
@@ -30,7 +33,8 @@ class DailyTasks
         'read' => [2, 'آج کی آیت یا حدیث پڑھیں', "Read today's verse or hadith", '/journey'],
         'learn' => [5, 'ایک سبق مکمل کریں یا کوئز پاس کریں', 'Finish a lesson or pass a quiz', '/learning/track/quran'],
         'comment' => [2, 'کسی پوسٹ پر اچھا تبصرہ کریں', 'Leave a good comment on a post', '/wall'],
-        'ameen' => [1, 'کسی دعا پر آمین کہیں', 'Say Ameen to a dua', '/wall?tag=dua'],
+        // Key stays 'ameen' (stored rows, app builds); since 26 Dec 2026 any reaction counts.
+        'ameen' => [1, 'کسی پوسٹ پر ری ایکٹ کریں (لائک، آمین…)', 'React to a post (Like, Ameen…)', '/wall'],
     ];
 
     /** Hooks: tasks are marked the moment the member does them. */
@@ -47,9 +51,11 @@ class DailyTasks
             }
         });
         Comment::created(fn (Comment $c) => self::mark($c->user_id, 'comment'));
-        // New, or changed to Ameen (a Like turned into Ameen counts too).
+        // Any new reaction on a Wall post (member or admin post) counts since
+        // 26 Dec 2026; before, only Ameen on a dua did.
         Reaction::saved(function (Reaction $r) {
-            if ($r->type === 'ameen' && ($r->wasRecentlyCreated || $r->wasChanged('type'))) {
+            $onWall = in_array($r->reactable_type, [(new DuaRequest)->getMorphClass(), (new CommunityPost)->getMorphClass()], true);
+            if ($onWall && ($r->wasRecentlyCreated || $r->wasChanged('type'))) {
                 self::mark($r->user_id, 'ameen');
             }
         });
@@ -168,7 +174,7 @@ class DailyTasks
 
         $content = null;
         try {
-            $c = Cache::remember('home.daily_content.' . now()->toDateString(), now()->endOfDay(), fn () => DailyContent::forToday());
+            $c = Cache::remember('home.daily_content.'.now()->toDateString(), now()->endOfDay(), fn () => DailyContent::forToday());
             if ($c) {
                 // Plain text (the admin editor stores HTML); English when the
                 // English app asks and an English translation exists.

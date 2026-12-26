@@ -4,14 +4,19 @@ namespace App\Http\Controllers;
 
 use App\Models\Comment;
 use App\Models\CommunityPost;
+use App\Models\CommunityPostPollVote;
 use App\Models\DuaRequest;
 use App\Models\Reaction;
 use App\Models\SavedPost;
-use App\Notifications\CommentReceived;
-use App\Notifications\ReactionReceived;
 use App\Services\ImageOptimizer;
+use App\Services\MemberSocial;
+use App\Support\SocialPush;
+use App\Support\WallFeed;
+use App\Support\WallText;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -40,20 +45,20 @@ class WallController extends Controller
                 ->orderByRaw('COALESCE(published_at, created_at) DESC')
                 ->paginate($perPage, ['*'], 'page', $page);
         } elseif ($tag === 'dua' || $tag === 'following') {
-            $items = \App\Support\WallFeed::memberPosts($tag, Auth::id(), ['user', 'reactions', 'savedPosts'])
+            $items = WallFeed::memberPosts($tag, Auth::id(), ['user', 'reactions', 'savedPosts'])
                 ->paginate($perPage, ['*'], 'page', $page)->withQueryString();
         } else {
             // No filter — merge both content types (capped at 300 each
             // side). Light merge: see App\Support\WallFeed (server 5xx,
             // 29 Nov 2026).
-            [$pageItems, $total] = \App\Support\WallFeed::mergedPage(
+            [$pageItems, $total] = WallFeed::mergedPage(
                 $page, $perPage,
                 ['user', 'reactions', 'savedPosts'],
                 ['author', 'reactions', 'savedPosts'],
-                hideUserIds: \App\Services\MemberSocial::hiddenAuthorIds(Auth::id()),
+                hideUserIds: MemberSocial::hiddenAuthorIds(Auth::id()),
             );
 
-            $items = new \Illuminate\Pagination\LengthAwarePaginator(
+            $items = new LengthAwarePaginator(
                 $pageItems,
                 $total,
                 $perPage,
@@ -62,9 +67,9 @@ class WallController extends Controller
             );
         }
 
-        $tags = \App\Support\WallFeed::tags();
+        $tags = WallFeed::tags();
 
-        \App\Support\WallText::attachPreviewComments($items->getCollection());
+        WallText::attachPreviewComments($items->getCollection());
 
         if ($request->ajax()) {
             return response()->json([
@@ -88,7 +93,7 @@ class WallController extends Controller
 
         $communityPost->load(['author', 'reactions', 'savedPosts', 'pollVotes']);
         $communityPost->loadCount('allComments as comments_count');
-        \App\Support\WallText::attachPreviewComments([$communityPost]);
+        WallText::attachPreviewComments([$communityPost]);
 
         return view('dua-wall.show', [
             'partial' => 'dua-wall.partials.post-card',
@@ -107,7 +112,7 @@ class WallController extends Controller
 
         $duaRequest->load(['user', 'reactions', 'savedPosts']);
         $duaRequest->loadCount('allComments as comments_count');
-        \App\Support\WallText::attachPreviewComments([$duaRequest]);
+        WallText::attachPreviewComments([$duaRequest]);
 
         return view('dua-wall.show', [
             'partial' => 'dua-wall.partials.dua-card',
@@ -121,14 +126,14 @@ class WallController extends Controller
     }
 
     // Wall v2 (owner 26 Dec 2026, "Facebook jaisa"): a few more recent posts under the opened post.
-    private function morePosts(Model $current): \Illuminate\Support\Collection
+    private function morePosts(Model $current): Collection
     {
         return rescue(function () use ($current) {
-            [$items] = \App\Support\WallFeed::mergedPage(1, 6, ['user', 'reactions', 'savedPosts'], ['author', 'reactions', 'savedPosts'],
-                hideUserIds: \App\Services\MemberSocial::hiddenAuthorIds(Auth::id()));
+            [$items] = WallFeed::mergedPage(1, 6, ['user', 'reactions', 'savedPosts'], ['author', 'reactions', 'savedPosts'],
+                hideUserIds: MemberSocial::hiddenAuthorIds(Auth::id()));
 
             $more = collect($items)->filter()->reject(fn ($i) => get_class($i) === get_class($current) && $i->id === $current->id)->take(4)->values();
-            \App\Support\WallText::attachPreviewComments($more);
+            WallText::attachPreviewComments($more);
 
             return $more;
         }, collect(), false);
@@ -138,14 +143,15 @@ class WallController extends Controller
     // meant to work from a shared link) expects a real paginator to read
     // hasMorePages() off of; a single item is always exactly one exhausted
     // page, so "load more" never fires.
-    private function singleItemPaginator(Model $item): \Illuminate\Pagination\LengthAwarePaginator
+    private function singleItemPaginator(Model $item): LengthAwarePaginator
     {
-        return new \Illuminate\Pagination\LengthAwarePaginator(collect([$item]), 1, 1, 1);
+        return new LengthAwarePaginator(collect([$item]), 1, 1, 1);
     }
 
     private function firstImageUrl(Model $item): ?string
     {
         $first = $item->mediaItems()[0] ?? null;
+
         return ($first && $first['type'] === 'image') ? Storage::disk('public')->url($first['path']) : null;
     }
 
@@ -155,22 +161,25 @@ class WallController extends Controller
         // auto-fill every input do. Pretend success so the bot doesn't
         // learn to skip the field next time.
         if ($request->filled('website')) {
-            return back()->with('status', "Your dua has been submitted and will appear once our team reviews it. JazakAllah Khair for sharing.");
+            return back()->with('status', __('db.Your post has been sent and will appear once our team reviews it.'));
         }
 
         $validated = $request->validate([
-            'body' => ['required', 'string', 'max:1000'],
-            'kind' => ['nullable', 'in:' . implode(',', DuaRequest::KINDS)],
+            // Text OR photos (owner, 26 Dec 2026: a photo alone is a post too).
+            'body' => ['nullable', 'string', 'max:1000', 'required_without_all:image,images'],
+            'kind' => ['nullable', 'string'], // ignored: one kind of post since 26 Dec 2026
             'is_anonymous' => ['nullable', 'boolean'],
             'image' => ['nullable', 'image', 'max:8192'],
             'images' => ['nullable', 'array', 'max:10'],
             'images.*' => ['image', 'max:8192'],
+        ], [
+            'body.required_without_all' => __('db.Write something or add a photo.'),
         ]);
 
         $fields = [
             'user_id' => Auth::id(),
-            'kind' => $validated['kind'] ?? 'general',
-            'body' => $validated['body'],
+            'kind' => 'general',
+            'body' => trim((string) ($validated['body'] ?? '')),
             'is_anonymous' => $request->boolean('is_anonymous'),
             // Level 3 and above post straight away; newer members are reviewed.
             'status' => DuaRequest::statusFor(Auth::user()),
@@ -232,10 +241,10 @@ class WallController extends Controller
         abort_unless($communityPost->status === 'published' && $communityPost->isPoll(), 404);
 
         $validated = $request->validate([
-            'option_index' => ['required', 'integer', 'min:0', 'max:' . (count($communityPost->poll_options) - 1)],
+            'option_index' => ['required', 'integer', 'min:0', 'max:'.(count($communityPost->poll_options) - 1)],
         ]);
 
-        \App\Models\CommunityPostPollVote::updateOrCreate(
+        CommunityPostPollVote::updateOrCreate(
             ['community_post_id' => $communityPost->id, 'user_id' => Auth::id()],
             ['option_index' => $validated['option_index']]
         );
@@ -337,7 +346,7 @@ class WallController extends Controller
         ]);
 
         $parent = null;
-        if (!empty($validated['parent_id'])) {
+        if (! empty($validated['parent_id'])) {
             $parent = Comment::where('id', $validated['parent_id'])
                 ->where('commentable_type', get_class($commentable))
                 ->where('commentable_id', $commentable->id)
@@ -366,7 +375,7 @@ class WallController extends Controller
     private function notifyOnComment(Model $commentable, ?Comment $parent, Comment $comment): void
     {
         // Post author, parent comment author and @mentions (levels plan).
-        \App\Support\SocialPush::comment($comment, $commentable, $parent, Auth::user());
+        SocialPush::comment($comment, $commentable, $parent, Auth::user());
     }
 
     private function renderComments(Model $commentable): string
@@ -393,7 +402,7 @@ class WallController extends Controller
             $reacted = false;
             $activeType = null;
         } else {
-            $isNew = !$existing;
+            $isNew = ! $existing;
 
             if ($existing) {
                 $existing->update(['type' => $type]);
@@ -413,7 +422,7 @@ class WallController extends Controller
 
             if ($isNew && $authorId && $authorId !== Auth::id()) {
                 // Gathered: one push per post per hour (levels plan).
-                \App\Support\SocialPush::reaction($reactable, $reactable instanceof DuaRequest ? $reactable->user : $reactable->author, Auth::user(), $type);
+                SocialPush::reaction($reactable, $reactable instanceof DuaRequest ? $reactable->user : $reactable->author, Auth::user(), $type);
             }
         }
 

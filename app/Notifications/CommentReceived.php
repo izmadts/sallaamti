@@ -3,12 +3,15 @@
 namespace App\Notifications;
 
 use App\Models\Comment;
+use App\Models\CommunityPost;
+use App\Models\DuaRequest;
 use App\Models\User;
-use App\Notifications\Channels\FcmChannel;
 use App\Notifications\Messages\WebPushMessage;
+use App\Support\SocialPush;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Str;
 
 class CommentReceived extends Notification implements ShouldQueue
 {
@@ -18,12 +21,14 @@ class CommentReceived extends Notification implements ShouldQueue
 
     public function via($notifiable): array
     {
-        return \App\Support\SocialPush::channels(); // no push 11 pm to Fajr
+        return SocialPush::channels(); // no push 11 pm to Fajr
     }
 
+    // wall_type stays dua/post so the app opens the right item; the words
+    // always say "post" since 26 Dec 2026 (one kind of Wall post).
     protected function subject(): string
     {
-        return $this->comment->commentable instanceof \App\Models\DuaRequest ? 'dua' : 'post';
+        return $this->comment->commentable instanceof DuaRequest ? 'dua' : 'post';
     }
 
     protected function verb(): string
@@ -40,26 +45,26 @@ class CommentReceived extends Notification implements ShouldQueue
     protected function itemUrl(): string
     {
         $item = $this->comment->commentable;
-        if ($item instanceof \App\Models\DuaRequest) {
+        if ($item instanceof DuaRequest) {
             return route('wall.dua.show', $item);
         }
 
-        return $item instanceof \App\Models\CommunityPost ? route('wall.post.show', $item) : route('wall.index');
+        return $item instanceof CommunityPost ? route('wall.post.show', $item) : route('wall.index');
     }
 
     public function toWebPush($notifiable): WebPushMessage
     {
         return (new WebPushMessage)
-            ->title($this->commenter->name . " {$this->verb()} {$this->subject()}")
-            ->body(\Illuminate\Support\Str::limit($this->comment->body, 100))
+            ->title($this->commenter->name." {$this->verb()} post")
+            ->body(Str::limit($this->comment->body, 100))
             ->url($this->itemUrl());
     }
 
     public function toFcm($notifiable): array
     {
         return [
-            'title' => $this->commenter->name . " {$this->verb()} {$this->subject()}",
-            'body' => \Illuminate\Support\Str::limit($this->comment->body, 100),
+            'title' => $this->commenter->name." {$this->verb()} post",
+            'body' => Str::limit($this->comment->body, 100),
             'data' => ['type' => 'wall_comment', 'comment_id' => (string) $this->comment->id, 'wall_type' => $this->subject(), 'wall_id' => (string) $this->comment->commentable_id],
             'app' => 'sallaamti_app',
         ];
@@ -75,7 +80,7 @@ class CommentReceived extends Notification implements ShouldQueue
             // substring checks) — so tapping it from the list fell through
             // to the resolver's final catch-all and opened the Nikah hub.
             'type' => 'wall_comment',
-            'message' => $this->commenter->name . " {$this->verb()} {$this->subject()}: " . \Illuminate\Support\Str::limit($this->comment->body, 80),
+            'message' => $this->commenter->name." {$this->verb()} post: ".Str::limit($this->comment->body, 80),
             'comment_id' => $this->comment->id,
             'wall_type' => $this->subject(),
             'wall_id' => $this->comment->commentable_id,

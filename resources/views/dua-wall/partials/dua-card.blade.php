@@ -2,8 +2,9 @@
     $anon = $dua->is_anonymous || ! $dua->user;
     $displayName = $dua->is_anonymous ? __('db.A Sallaamti member') : ($dua->user->name ?? __('db.A Sallaamti member'));
     $media = $dua->mediaItems();
-    $kindIcon = ['general' => '💬', 'milestone' => '🏅'][$dua->kind ?? 'dua'] ?? '🤲';
-    $kindLabel = match ($dua->kind ?? 'dua') { 'general' => null, 'milestone' => __('db.Milestone'), default => __('db.Dua request') };
+    $kindIcon = ($dua->kind ?? null) === 'milestone' ? '🏅' : '💬';
+    // One kind of member post since 26 Dec 2026: no "Dua request" label.
+    $kindLabel = ($dua->kind ?? null) === 'milestone' ? __('db.Milestone') : null;
     $long = \App\Support\WallText::isLong($dua->body);
     $detail = $detail ?? false;
     $permalink = route('wall.dua.show', $dua);
@@ -48,7 +49,7 @@
             'shareUrl' => route('wall.dua.show', $dua),
             'shareText' => \Illuminate\Support\Str::limit($dua->body, 120),
             'saveUrl' => route('wall.save', $dua),
-            'defaultReaction' => ($dua->kind ?? 'dua') === 'dua' ? 'ameen' : 'like',
+            'defaultReaction' => 'like',
             'permalink' => $permalink,
             'detail' => $detail,
         ])
