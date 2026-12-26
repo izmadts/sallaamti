@@ -1,0 +1,46 @@
+<?php
+
+use App\Models\Comment;
+use App\Models\DuaRequest;
+use App\Models\User;
+use App\Support\WallText;
+
+it('turns long links into short chips and keeps text escaped', function () {
+    $html = WallText::render("<b>hi</b> see https://www.sallaamti.com/blog/a-very-long-blog-post-slug-for-testing-xyz #Nikah");
+    expect($html)->toContain('&lt;b&gt;hi&lt;/b&gt;')
+        ->and($html)->toContain('class="wall-link"')
+        ->and($html)->toContain('sallaamti.com/')
+        ->and($html)->toContain('class="wall-tag">#Nikah</a>')
+        ->and($html)->not->toContain('<b>');
+});
+
+it('opens outside links in a new tab with nofollow', function () {
+    expect(WallText::render('https://example.com/x'))->toContain('rel="nofollow noopener"');
+});
+
+it('attaches the two latest comments as a preview', function () {
+    $u = User::factory()->create();
+    $dua = DuaRequest::create(['user_id' => $u->id, 'kind' => 'dua', 'body' => 'x', 'status' => 'approved']);
+    foreach (['one', 'two', 'three'] as $b) {
+        Comment::create(['commentable_type' => $dua->getMorphClass(), 'commentable_id' => $dua->id, 'user_id' => $u->id, 'body' => $b, 'status' => 'visible']);
+    }
+    WallText::attachPreviewComments([$dua]);
+    expect($dua->preview_comments->pluck('body')->all())->toBe(['two', 'three']);
+});
+
+it('lets only the writer edit a comment', function () {
+    $u = User::factory()->create(['is_active' => true, 'email_verified_at' => now()]);
+    $other = User::factory()->create(['is_active' => true, 'email_verified_at' => now()]);
+    $dua = DuaRequest::create(['user_id' => $u->id, 'kind' => 'dua', 'body' => 'x', 'status' => 'approved']);
+    $c = Comment::create(['commentable_type' => $dua->getMorphClass(), 'commentable_id' => $dua->id, 'user_id' => $u->id, 'body' => 'old', 'status' => 'visible']);
+
+    $this->actingAs($other)->patchJson(route('comments.update', $c), ['body' => 'hack'])->assertForbidden();
+    $this->actingAs($u)->patchJson(route('comments.update', $c), ['body' => 'new text'])->assertOk()->assertJson(['body' => 'new text']);
+    expect($c->fresh()->body)->toBe('new text');
+});
+
+it('renders the wall with the new cards', function () {
+    $u = User::factory()->create();
+    DuaRequest::create(['user_id' => $u->id, 'kind' => 'general', 'body' => 'hello wall', 'status' => 'approved']);
+    $this->get(route('wall.index'))->assertOk()->assertSee('hello wall')->assertSee('data-wall-card', false);
+});

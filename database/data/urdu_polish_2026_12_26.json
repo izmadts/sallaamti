@@ -44,7 +44,17 @@
   "Next »": "اگلا »",
   "Application form: please fill in every detail correctly": "درخواست فارم: ساری معلومات درست بھریں",
   "Join a team of believers who give their time": "ان مومنوں کی ٹیم میں شامل ہوں جو اپنا وقت دیتے ہیں",
-  "Start with Sallaamti today. It's free to join.": "آج ہی سلامتی سے جڑیں۔ شامل ہونا مفت ہے۔"
+  "Start with Sallaamti today. It's free to join.": "آج ہی سلامتی سے جڑیں۔ شامل ہونا مفت ہے۔",
+  "(edited)": "(ترمیم شدہ)",
+  ":count comments": ":count تبصرے",
+  ":count votes": ":count ووٹ",
+  "Comment": "تبصرہ",
+  "Log in to vote": "ووٹ دینے کے لیے لاگ اِن کریں",
+  "Milestone": "کامیابی",
+  "More reactions": "مزید ردِعمل",
+  "Read more": "مزید پڑھیں",
+  "Show less": "کم دکھائیں",
+  "View all :count comments": "تمام :count تبصرے دیکھیں"
  },
  "fix": {
   "Auto-assign me the next available counselor": {

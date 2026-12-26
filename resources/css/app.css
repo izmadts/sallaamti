@@ -225,3 +225,16 @@
         border-color: #9a7b25;
     }
 }
+
+/* Wall v2 (owner 26 Dec 2026): social-feed details */
+.wall-link { display: inline-flex; align-items: center; gap: .25rem; max-width: 100%; font-size: .8rem; font-weight: 600; color: var(--teal, #0d6b6b); background: #f0fdfa; border-radius: 9999px; padding: .1rem .6rem; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
+.wall-link:hover { background: #ccfbf1; }
+.wall-tag { display: inline-flex; font-size: 11px; font-weight: 600; color: #475569; background: #f1f5f9; border-radius: 9999px; padding: .15rem .6rem; }
+.wall-tag:hover { background: #e2e8f0; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.wall-fade { animation: wallFade .35s ease-out; }
+@keyframes wallFade { from { opacity: 0; } to { opacity: 1; } }
+.wall-burst { position: absolute; left: 50%; top: 50%; font-size: 2.6rem; pointer-events: none; transform: translate(-50%, -50%) scale(.4); animation: wallBurst .8s ease-out forwards; z-index: 30; }
+@keyframes wallBurst { 30% { transform: translate(-50%, -60%) scale(1.25); opacity: 1; } 100% { transform: translate(-50%, -120%) scale(1); opacity: 0; } }
+[x-cloak] { display: none !important; }

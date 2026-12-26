@@ -1,41 +1,51 @@
 @php
-    $displayName = $dua->is_anonymous ? __('db.A Sallaamti member') : $dua->user->name;
+    $anon = $dua->is_anonymous || ! $dua->user;
+    $displayName = $dua->is_anonymous ? __('db.A Sallaamti member') : ($dua->user->name ?? __('db.A Sallaamti member'));
     $media = $dua->mediaItems();
+    $kindIcon = ['general' => '💬', 'milestone' => '🏅'][$dua->kind ?? 'dua'] ?? '🤲';
+    $kindLabel = match ($dua->kind ?? 'dua') { 'general' => null, 'milestone' => __('db.Milestone'), default => __('db.Dua request') };
+    $long = \App\Support\WallText::isLong($dua->body);
 @endphp
-<div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-    @if (count($media) > 1)
-    <div class="relative w-full h-44 overflow-x-auto flex snap-x snap-mandatory" style="scroll-snap-type: x mandatory;">
-        @foreach ($media as $item)
-        <img src="{{ \Illuminate\Support\Facades\Storage::url($item['path']) }}" alt="" class="flex-shrink-0 w-full h-full object-cover snap-center">
-        @endforeach
-    </div>
-    @elseif ($dua->image)
-    <img src="{{ \Illuminate\Support\Facades\Storage::url($dua->image) }}" alt="" class="w-full h-44 object-cover">
-    @endif
-    <div class="p-4 sm:p-5 flex items-start gap-3">
-        <div class="w-10 h-10 rounded-full flex items-center justify-center text-lg flex-shrink-0" style="background: #f0fdfa">{{ ['general' => '💬', 'milestone' => '🏅'][$dua->kind ?? 'dua'] ?? '🤲' }}</div>
-        <div class="flex-1 min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-                @if ($dua->is_anonymous || ! $dua->user)
-                <p class="font-semibold text-sm text-gray-800">{{ $displayName }}</p>
-                @else
-                <a href="{{ route('members.show', $dua->user_id) }}" class="font-semibold text-sm text-gray-800 hover:underline">{{ $displayName }}</a>
-                @endif
-                <span class="text-xs text-gray-400">{{ $dua->created_at->diffForHumans() }}</span>
-            </div>
-            <p class="text-gray-700 text-sm mt-1.5 whitespace-pre-line break-words">{{ $dua->body }}</p>
-
-            <div class="mt-3 flex items-center justify-between gap-2">
-                <div class="flex items-center gap-1.5">
-                    <x-reaction-picker :model="$dua" :react-url="route('wall.react', $dua)" />
-                    <button type="button" data-comments-toggle data-thread-id="dua-{{ $dua->id }}" data-comments-url="{{ route('wall.comments', $dua) }}"
-                        class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-full border border-gray-200 text-gray-500 hover:border-gray-300">
-                        💬 <span data-comments-count>{{ $dua->comments_count ?? 0 }}</span>
-                    </button>
-                </div>
-                <x-save-button :model="$dua" :save-url="route('wall.save', $dua)" />
-            </div>
-            <div data-comments-container data-thread-id="dua-{{ $dua->id }}" class="hidden mt-3"></div>
+<article class="bg-white sm:rounded-2xl shadow-sm border-y sm:border border-gray-100 overflow-hidden -mx-4 sm:mx-0" data-wall-card>
+    <header class="flex items-center gap-3 px-4 pt-4">
+        @if ($anon)
+        <div class="w-10 h-10 rounded-full flex items-center justify-center text-lg flex-shrink-0 bg-teal-50">{{ $kindIcon }}</div>
+        @else
+        <a href="{{ route('members.show', $dua->user_id) }}" class="flex-shrink-0">
+            <img src="{{ $dua->user->avatarUrl() }}" alt="" loading="lazy" class="w-10 h-10 rounded-full object-cover ring-2 ring-teal-50">
+        </a>
+        @endif
+        <div class="min-w-0 flex-1">
+            @if ($anon)
+            <p class="font-semibold text-sm text-gray-900 truncate">{{ $displayName }}</p>
+            @else
+            <a href="{{ route('members.show', $dua->user_id) }}" class="font-semibold text-sm text-gray-900 hover:underline truncate block">{{ $displayName }}</a>
+            @endif
+            <p class="text-xs text-gray-400">{{ $dua->created_at->diffForHumans() }}@if ($kindLabel) · {{ $kindIcon }} {{ $kindLabel }}@endif</p>
         </div>
+    </header>
+
+    <div class="px-4 pt-2.5 pb-3" x-data="{ more: false }" data-dbl-react>
+        <div class="text-[15px] leading-7 text-gray-800 whitespace-pre-line break-words" @if ($long) :class="more ? '' : 'line-clamp-6'" @endif>{!! \App\Support\WallText::render($dua->body) !!}</div>
+        @if ($long)
+        <button type="button" class="text-sm font-semibold text-gray-500 hover:underline mt-1" @click="more = !more" x-text="more ? '{{ __('db.Show less') }}' : '{{ __('db.Read more') }}'">{{ __('db.Read more') }}</button>
+        @endif
     </div>
-</div>
+
+    @if (count($media) || $dua->image)
+    @include('dua-wall.partials.card-media', ['media' => $media, 'single' => count($media) ? null : $dua->image, 'alt' => ''])
+    @endif
+
+    <div class="px-4 pb-3">
+        @include('dua-wall.partials.card-actions', [
+            'model' => $dua,
+            'reactUrl' => route('wall.react', $dua),
+            'threadId' => 'dua-' . $dua->id,
+            'commentsUrl' => route('wall.comments', $dua),
+            'shareUrl' => route('wall.dua.show', $dua),
+            'shareText' => \Illuminate\Support\Str::limit($dua->body, 120),
+            'saveUrl' => route('wall.save', $dua),
+            'defaultReaction' => ($dua->kind ?? 'dua') === 'dua' ? 'ameen' : 'like',
+        ])
+    </div>
+</article>

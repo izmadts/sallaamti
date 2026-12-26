@@ -7,10 +7,14 @@
     <div class="flex-1 min-w-0">
         <div class="bg-gray-50 rounded-xl px-3 py-2">
             <p class="text-xs font-semibold text-gray-800">{{ $comment->user->name }}</p>
-            <p class="text-sm text-gray-700 whitespace-pre-line break-words">{{ $comment->body }}</p>
+            <p class="text-sm text-gray-700 whitespace-pre-line break-words" data-comment-body>{{ $comment->body }}</p>
         </div>
         <div class="flex items-center gap-3 mt-1 px-1">
             <span class="text-[11px] text-gray-400">{{ $comment->created_at->diffForHumans() }}</span>
+            <span class="text-[11px] text-gray-400 {{ $comment->updated_at && $comment->updated_at->gt($comment->created_at->copy()->addMinute()) ? '' : 'hidden' }}" data-edited>{{ __('db.(edited)') }}</span>
+            @if (auth()->check() && auth()->id() === $comment->user_id)
+            <button type="button" data-comment-edit data-url="{{ route('comments.update', $comment) }}" class="text-[11px] font-semibold text-gray-500 hover:text-[--teal]">{{ __('db.Edit') }}</button>
+            @endif
             @auth
             <button type="button" data-reply-toggle class="text-[11px] font-semibold text-gray-500 hover:text-[--teal]">{{ __('db.Reply') }}</button>
             @endauth
@@ -41,10 +45,14 @@
                 <div class="flex-1 min-w-0">
                     <div class="bg-gray-50 rounded-xl px-3 py-2">
                         <p class="text-xs font-semibold text-gray-800">{{ $reply->user->name }}</p>
-                        <p class="text-sm text-gray-700 whitespace-pre-line break-words">{{ $reply->body }}</p>
+                        <p class="text-sm text-gray-700 whitespace-pre-line break-words" data-comment-body>{{ $reply->body }}</p>
                     </div>
                     <div class="flex items-center gap-3 mt-1 px-1">
                         <span class="text-[11px] text-gray-400">{{ $reply->created_at->diffForHumans() }}</span>
+                        <span class="text-[11px] text-gray-400 {{ $reply->updated_at && $reply->updated_at->gt($reply->created_at->copy()->addMinute()) ? '' : 'hidden' }}" data-edited>{{ __('db.(edited)') }}</span>
+                        @if (auth()->check() && auth()->id() === $reply->user_id)
+                        <button type="button" data-comment-edit data-url="{{ route('comments.update', $reply) }}" class="text-[11px] font-semibold text-gray-500 hover:text-[--teal]">{{ __('db.Edit') }}</button>
+                        @endif
                         @if ($canDeleteReply)
                         <button type="button" data-comment-delete data-url="{{ route('comments.destroy', $reply) }}" class="text-[11px] font-semibold text-red-500 hover:underline">{{ __('db.Delete') }}</button>
                         @endif

@@ -313,6 +313,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/wall/{duaRequest}/comments', [WallController::class, 'storeComment'])->middleware('throttle:10,1')->name('wall.comments.store');
     Route::post('/wall/post/{communityPost}/comments', [WallController::class, 'storePostComment'])->middleware('throttle:10,1')->name('wall.post.comments.store');
     Route::delete('/comments/{comment}', [WallController::class, 'destroyComment'])->name('comments.destroy');
+    Route::patch('/comments/{comment}', [WallController::class, 'updateComment'])->middleware('throttle:20,1')->name('comments.update');
 
     // --- NIKAH MODULE ---
     Route::middleware('nikah.activity')->group(function () {

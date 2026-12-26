@@ -64,6 +64,8 @@ class WallController extends Controller
 
         $tags = \App\Support\WallFeed::tags();
 
+        \App\Support\WallText::attachPreviewComments($items->getCollection());
+
         if ($request->ajax()) {
             return response()->json([
                 'html' => view('dua-wall.partials.feed-items', ['items' => $items])->render(),
@@ -86,6 +88,7 @@ class WallController extends Controller
 
         $communityPost->load(['author', 'reactions', 'savedPosts', 'pollVotes']);
         $communityPost->loadCount('allComments as comments_count');
+        \App\Support\WallText::attachPreviewComments([$communityPost]);
 
         return view('dua-wall.show', [
             'partial' => 'dua-wall.partials.post-card',
@@ -103,6 +106,7 @@ class WallController extends Controller
 
         $duaRequest->load(['user', 'reactions', 'savedPosts']);
         $duaRequest->loadCount('allComments as comments_count');
+        \App\Support\WallText::attachPreviewComments([$duaRequest]);
 
         return view('dua-wall.show', [
             'partial' => 'dua-wall.partials.dua-card',
@@ -290,6 +294,16 @@ class WallController extends Controller
     // Live the moment it's posted — comments aren't pre-moderated the way
     // duas are (too high-volume for that to be usable). Deletion is the
     // moderation lever instead: the author or any admin can remove one.
+    // Wall v2 (owner 26 Dec 2026: "edit comments"): the writer can fix their own comment.
+    public function updateComment(Request $request, Comment $comment)
+    {
+        abort_unless((int) $comment->user_id === (int) Auth::id(), 403);
+        $validated = $request->validate(['body' => ['required', 'string', 'max:1000']]);
+        $comment->update(['body' => trim($validated['body'])]);
+
+        return response()->json(['updated' => true, 'body' => $comment->body, 'body_html' => nl2br(e($comment->body))]);
+    }
+
     public function destroyComment(Comment $comment)
     {
         abort_unless((int) $comment->user_id === (int) Auth::id() || Auth::user()->hasRole('admin'), 403);

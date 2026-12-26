@@ -2,6 +2,15 @@
      #dua-grid feed (dua-wall.index, dua-wall.saved). Included (not a
      component) — expects $feedUrl and $paginated from the including view. --}}
 <script>
+    const WALL_REACTIONS = {!! json_encode(collect(\App\Models\Reaction::TYPES)->map(fn ($t) => [$t[0], __('db.' . $t[1])])) !!};
+    function wallBurst(el, emoji) {
+        const b = document.createElement('span');
+        b.textContent = emoji;
+        b.className = 'wall-burst';
+        el.style.position = el.style.position || 'relative';
+        el.appendChild(b);
+        setTimeout(() => b.remove(), 800);
+    }
     (function () {
         const grid = document.getElementById('dua-grid');
         const sentinel = document.getElementById('dua-scroll-sentinel');
@@ -95,6 +104,31 @@
                 if (total) {
                     total.textContent = data.count > 0 ? data.count : '';
                     total.classList.toggle('hidden', data.count === 0);
+                }
+
+                // Wall v2: one main button + a summary row above the actions.
+                const card = group.closest('[data-wall-card]');
+                const main = group.querySelector('[data-react-main]');
+                if (main) {
+                    const shown = data.reacted ? data.type : main.dataset.default;
+                    main.dataset.type = shown;
+                    main.querySelector('[data-react-icon]').textContent = WALL_REACTIONS[shown][0];
+                    main.querySelector('[data-react-label]').textContent = WALL_REACTIONS[shown][1];
+                    main.classList.toggle('text-[--teal]', !!data.reacted);
+                    main.classList.remove('bg-teal-50', 'border-teal-300', 'border-gray-200', 'text-gray-500');
+                    if (data.reacted) wallBurst(main, WALL_REACTIONS[data.type][0]);
+                }
+                if (card) {
+                    const sum = card.querySelector('[data-react-summary]');
+                    if (sum) {
+                        sum.classList.toggle('invisible', data.count === 0);
+                        sum.querySelector('.reaction-total').textContent = data.count > 0 ? data.count : '';
+                        const em = sum.querySelector('[data-react-emojis]');
+                        if (data.reacted && !em.textContent.includes(WALL_REACTIONS[data.type][0])) {
+                            em.textContent = (WALL_REACTIONS[data.type][0] + em.textContent).slice(0, 6);
+                        }
+                        if (data.count === 0) em.textContent = '';
+                    }
                 }
             } catch (e) {
                 // silently ignore — worst case the tap just didn't register
@@ -208,6 +242,8 @@
             const container = commentsContainerFor(toggle.dataset.threadId);
             const opening = container.classList.contains('hidden');
             container.classList.toggle('hidden');
+            const preview = document.querySelector('[data-comment-preview][data-thread-id="' + toggle.dataset.threadId + '"]');
+            if (preview) preview.classList.toggle('hidden', opening);
             if (!opening || container.dataset.loaded === '1') return;
 
             try {
@@ -288,6 +324,89 @@
             } catch (e) {
                 // silently ignore — worst case the delete just didn't register
             }
+        });
+        // Wall v2: double tap a picture or the text to react with the card's default reaction.
+        let lastTap = 0;
+        document.addEventListener('click', function (event) {
+            const zone = event.target.closest('[data-dbl-react]');
+            if (!zone || event.target.closest('a,button,video,[data-lightbox]')) { if (!event.target.closest('[data-lightbox]')) return; }
+            const now = Date.now();
+            if (now - lastTap < 320) {
+                const card = zone.closest('[data-wall-card]');
+                const main = card && card.querySelector('[data-react-main]');
+                if (main && !main.classList.contains('text-[--teal]')) {
+                    main.dataset.type = main.dataset.default;
+                    main.click();
+                }
+                if (main) wallBurst(zone, WALL_REACTIONS[main.dataset.default][0]);
+                lastTap = 0;
+                event.preventDefault();
+                return;
+            }
+            lastTap = now;
+            const img = event.target.closest('[data-lightbox]');
+            if (img) setTimeout(() => { if (lastTap === now) openLightbox(img.src); }, 330);
+        });
+
+        // Tap a picture to see it large.
+        function openLightbox(src) {
+            const o = document.createElement('div');
+            o.className = 'fixed inset-0 z-[100] bg-black/90 flex items-center justify-center p-2';
+            o.innerHTML = '<img class="max-w-full max-h-full object-contain" alt=""><button type="button" class="absolute top-3 end-3 text-white text-3xl leading-none px-3" aria-label="Close">×</button>';
+            o.querySelector('img').src = src;
+            o.addEventListener('click', () => o.remove());
+            document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { o.remove(); document.removeEventListener('keydown', esc); } });
+            document.body.appendChild(o);
+        }
+
+        // Carousel dots and "2/5" counter follow the swipe.
+        document.addEventListener('scroll', function (event) {
+            const track = event.target;
+            if (!(track instanceof Element) || !track.matches('[data-carousel-track]')) return;
+            const i = Math.round(Math.abs(track.scrollLeft) / track.clientWidth);
+            const box = track.closest('[data-carousel]');
+            box.querySelectorAll('[data-carousel-dots] span').forEach((d, k) => { d.classList.toggle('bg-white', k === i); d.classList.toggle('bg-white/50', k !== i); });
+            const c = box.querySelector('[data-carousel-count]');
+            if (c) c.textContent = (i + 1) + '/' + box.querySelectorAll('[data-carousel-dots] span').length;
+        }, true);
+
+        // Edit your own comment in place.
+        document.addEventListener('click', async function (event) {
+            const btn = event.target.closest('[data-comment-edit]');
+            if (!btn) return;
+            event.preventDefault();
+            const wrap = btn.closest('[data-comment-id]');
+            const bodyEl = wrap.querySelector('[data-comment-body]');
+            if (wrap.querySelector('[data-comment-editor]')) return;
+            const box = document.createElement('div');
+            box.setAttribute('data-comment-editor', '');
+            box.className = 'mt-1';
+            box.innerHTML = '<textarea rows="2" maxlength="1000" class="w-full border-gray-300 rounded-lg text-sm focus:border-[--teal] focus:ring-[--teal]"></textarea>'
+                + '<div class="flex gap-2 mt-1"><button type="button" data-save-edit class="text-white text-xs font-semibold px-3 py-1 rounded-lg" style="background: var(--teal)">{{ __('db.Save') }}</button>'
+                + '<button type="button" data-cancel-edit class="text-xs font-semibold text-gray-500">{{ __('db.Cancel') }}</button></div>';
+            box.querySelector('textarea').value = bodyEl.textContent.trim();
+            bodyEl.after(box);
+            bodyEl.classList.add('hidden');
+            box.querySelector('[data-cancel-edit]').onclick = () => { box.remove(); bodyEl.classList.remove('hidden'); };
+            box.querySelector('[data-save-edit]').onclick = async () => {
+                const text = box.querySelector('textarea').value.trim();
+                if (!text) return;
+                try {
+                    const res = await fetch(btn.dataset.url, {
+                        method: 'PATCH',
+                        headers: {
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                            'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json',
+                        },
+                        body: JSON.stringify({ body: text }),
+                    });
+                    if (!res.ok) throw new Error('failed');
+                    const data = await res.json();
+                    bodyEl.textContent = data.body;
+                    box.remove(); bodyEl.classList.remove('hidden');
+                    const tag = wrap.querySelector('[data-edited]'); if (tag) tag.classList.remove('hidden');
+                } catch (e) {}
+            };
         });
     })();
 </script>

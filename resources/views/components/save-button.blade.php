@@ -16,6 +16,6 @@ $isSaved = auth()->check() ? $model->savedBy(auth()->user()) : false;
 </button>
 @else
 <a href="{{ route('login') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border border-gray-200 text-gray-500 hover:border-gray-300">
-    📑 {{ __('db.Save') }}
+    📑 <span class="hidden sm:inline">{{ __('db.Save') }}</span>
 </a>
 @endauth
