@@ -44,3 +44,17 @@ it('renders the wall with the new cards', function () {
     DuaRequest::create(['user_id' => $u->id, 'kind' => 'general', 'body' => 'hello wall', 'status' => 'approved']);
     $this->get(route('wall.index'))->assertOk()->assertSee('hello wall')->assertSee('data-wall-card', false);
 });
+
+it('lets the writer edit a comment from the app API and marks can_edit', function () {
+    $u = User::factory()->create(['is_active' => true, 'email_verified_at' => now()]);
+    $other = User::factory()->create(['is_active' => true, 'email_verified_at' => now()]);
+    $dua = DuaRequest::create(['user_id' => $u->id, 'kind' => 'dua', 'body' => 'x', 'status' => 'approved']);
+    $c = Comment::create(['commentable_type' => $dua->getMorphClass(), 'commentable_id' => $dua->id, 'user_id' => $u->id, 'body' => 'old', 'status' => 'visible']);
+
+    \Laravel\Sanctum\Sanctum::actingAs($other);
+    $this->patchJson('/api/v1/wall/comments/' . $c->id, ['body' => 'hack'])->assertForbidden();
+
+    \Laravel\Sanctum\Sanctum::actingAs($u);
+    $this->patchJson('/api/v1/wall/comments/' . $c->id, ['body' => 'fixed'])
+        ->assertOk()->assertJsonPath('comment.body', 'fixed')->assertJsonPath('comment.can_edit', true);
+});

@@ -117,6 +117,9 @@ class WallController extends Controller
             'body' => $comment->body,
             'parent_id' => $comment->parent_id,
             'created_at' => $comment->created_at,
+            // Wall v2 (26 Dec 2026): new fields only, older builds ignore them.
+            'is_edited' => $comment->updated_at && $comment->created_at && $comment->updated_at->gt($comment->created_at->copy()->addMinute()),
+            'can_edit' => request()->user() && (int) request()->user()->id === (int) $comment->user_id,
             'replies' => $comment->relationLoaded('replies') ? $comment->replies->map(fn ($r) => $this->commentPayload($r))->all() : [],
         ];
     }
@@ -422,6 +425,16 @@ class WallController extends Controller
         SocialPush::comment($comment, $item, $parent, $user);
 
         return response()->json(['comment' => $this->commentPayload($comment)], 201);
+    }
+
+    // Wall v2 (owner 26 Dec 2026: "edit comments"): the writer fixes their own comment.
+    public function updateComment(Comment $comment, Request $request): JsonResponse
+    {
+        abort_unless((int) $comment->user_id === (int) $request->user()->id, 403);
+        $validated = $request->validate(['body' => ['required', 'string', 'max:1000']]);
+        $comment->update(['body' => trim($validated['body'])]);
+
+        return response()->json(['comment' => $this->commentPayload($comment->fresh('user'))]);
     }
 
     public function destroyComment(Comment $comment, Request $request): JsonResponse

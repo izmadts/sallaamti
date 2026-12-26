@@ -316,6 +316,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::get('{type}/{id}/comments', [WallController::class, 'comments'])->whereIn('type', ['dua', 'post'])->whereNumber('id')->name('comments.index');
             Route::post('{type}/{id}/comments', [WallController::class, 'storeComment'])->whereIn('type', ['dua', 'post'])->whereNumber('id')->middleware('throttle:10,1')->name('comments.store');
             Route::delete('comments/{comment}', [WallController::class, 'destroyComment'])->name('comments.destroy');
+            Route::patch('comments/{comment}', [WallController::class, 'updateComment'])->middleware('throttle:20,1')->name('comments.update');
         });
 
         // Nikah Counselor (matchmaker) app — see EnsureUserIsMatchmakerApi's
