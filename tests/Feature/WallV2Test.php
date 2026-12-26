@@ -68,3 +68,12 @@ it('opens a post on its own page with comments shown and a link from the feed', 
     $this->get(route('wall.dua.show', $dua))->assertOk()
         ->assertSee('my own page')->assertSee('first comment here')->assertSee('data-detail', false)->assertSee('id="comments"', false);
 });
+
+it('shows a post that has only one video or one photo in its media list', function () {
+    $u = User::factory()->create();
+    \App\Models\CommunityPost::create(['title' => 'One video', 'body' => 'x', 'status' => 'published', 'published_at' => now(), 'created_by' => $u->id,
+        'media' => [['type' => 'video', 'path' => 'community-posts/videos/one.mp4']]]);
+    \App\Models\CommunityPost::create(['title' => 'One photo', 'body' => 'y', 'status' => 'published', 'published_at' => now(), 'created_by' => $u->id,
+        'media' => [['type' => 'image', 'path' => 'community-posts/one.jpg']]]);
+    $this->get(route('wall.index'))->assertOk()->assertSee('community-posts/videos/one.mp4', false)->assertSee('community-posts/one.jpg', false);
+});

@@ -2,6 +2,16 @@
      $media = $item->mediaItems(); $single / $video / $poster for older single-file posts. --}}
 @php
     $url = fn ($p) => \Illuminate\Support\Facades\Storage::url($p);
+    // One item in the media list (a single video or photo, e.g. every BK5 Short):
+    // show it as the single video/photo, otherwise nothing was drawn (fix 26 Dec 2026).
+    if (count($media) === 1) {
+        $first = $media[0];
+        if (($first['type'] ?? 'image') === 'video') {
+            $video = $first['path'];
+        } elseif (empty($video)) {
+            $single = $first['path'];
+        }
+    }
 @endphp
 @if (count($media) > 1)
 <div class="relative bg-gray-100" data-carousel data-dbl-react>
