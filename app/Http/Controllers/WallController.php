@@ -92,7 +92,8 @@ class WallController extends Controller
 
         return view('dua-wall.show', [
             'partial' => 'dua-wall.partials.post-card',
-            'partialData' => ['post' => $communityPost],
+            'partialData' => ['post' => $communityPost, 'detail' => true],
+            'more' => $this->morePosts($communityPost),
             'paginated' => $this->singleItemPaginator($communityPost),
             'title' => $communityPost->title ?: Str::limit(strip_tags($communityPost->body), 60),
             'description' => Str::limit(strip_tags($communityPost->body), 160),
@@ -110,12 +111,27 @@ class WallController extends Controller
 
         return view('dua-wall.show', [
             'partial' => 'dua-wall.partials.dua-card',
-            'partialData' => ['dua' => $duaRequest],
+            'partialData' => ['dua' => $duaRequest, 'detail' => true],
+            'more' => $this->morePosts($duaRequest),
             'paginated' => $this->singleItemPaginator($duaRequest),
             'title' => 'A dua from the Sallaamti community',
             'description' => Str::limit(strip_tags($duaRequest->body), 160),
             'image' => $this->firstImageUrl($duaRequest),
         ]);
+    }
+
+    // Wall v2 (owner 26 Dec 2026, "Facebook jaisa"): a few more recent posts under the opened post.
+    private function morePosts(Model $current): \Illuminate\Support\Collection
+    {
+        return rescue(function () use ($current) {
+            [$items] = \App\Support\WallFeed::mergedPage(1, 6, ['user', 'reactions', 'savedPosts'], ['author', 'reactions', 'savedPosts'],
+                hideUserIds: \App\Services\MemberSocial::hiddenAuthorIds(Auth::id()));
+
+            $more = collect($items)->filter()->reject(fn ($i) => get_class($i) === get_class($current) && $i->id === $current->id)->take(4)->values();
+            \App\Support\WallText::attachPreviewComments($more);
+
+            return $more;
+        }, collect(), false);
     }
 
     // wall-scripts.blade.php (reactions/save/comments/poll-vote — all still

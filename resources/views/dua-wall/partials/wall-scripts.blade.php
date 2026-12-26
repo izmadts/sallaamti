@@ -58,13 +58,15 @@
         }
 
         let observer = null;
-        if (hasMore) {
+        if (hasMore && grid && sentinel && loadMoreBtn) {
             loadMoreBtn.addEventListener('click', loadNextPage);
             observer = new IntersectionObserver((entries) => {
                 if (entries[0].isIntersecting) loadNextPage();
             }, { rootMargin: '400px' });
             observer.observe(sentinel);
-        } else {
+        } else if (endEl) {
+            // A single post's page has no feed footer; without this guard the whole script stopped here
+            // and reactions/comments did not work on shared post links.
             endEl.classList.remove('hidden');
         }
 
@@ -238,6 +240,13 @@
             const toggle = event.target.closest('[data-comments-toggle]');
             if (!toggle) return;
             event.preventDefault();
+            // On a post's own page the comments are already open: jump to the box instead.
+            if (toggle.closest('[data-detail]')) {
+                const box = document.querySelector('#comments textarea');
+                if (box) { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); box.focus(); }
+                else document.getElementById('comments')?.scrollIntoView({ behavior: 'smooth' });
+                return;
+            }
 
             const container = commentsContainerFor(toggle.dataset.threadId);
             const opening = container.classList.contains('hidden');
@@ -346,6 +355,11 @@
             lastTap = now;
             const img = event.target.closest('[data-lightbox]');
             if (img) setTimeout(() => { if (lastTap === now) openLightbox(img.src); }, 330);
+            // Facebook-style: one tap on a post's text in the feed opens that post's own page.
+            const card = zone.closest('[data-wall-card]');
+            if (!img && zone.matches('[data-open-post]') && card && !card.hasAttribute('data-detail') && !window.getSelection().toString()) {
+                setTimeout(() => { if (lastTap === now) window.location.href = card.dataset.permalink; }, 330);
+            }
         });
 
         // Tap a picture to see it large.

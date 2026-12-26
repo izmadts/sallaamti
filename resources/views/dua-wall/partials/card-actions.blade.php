@@ -16,9 +16,11 @@
         <span class="reaction-total">{{ $summary['count'] ?: '' }}</span>
     </span>
     @if ($commentsCount)
-    <button type="button" class="hover:underline" data-comments-toggle data-thread-id="{{ $threadId }}" data-comments-url="{{ $commentsUrl }}">
-        {{ __('db.:count comments', ['count' => $commentsCount]) }}
-    </button>
+    @if (!empty($detail))
+    <span>{{ __('db.:count comments', ['count' => $commentsCount]) }}</span>
+    @else
+    <a href="{{ $permalink }}#comments" class="hover:underline">{{ __('db.:count comments', ['count' => $commentsCount]) }}</a>
+    @endif
     @endif
 </div>
 
@@ -59,7 +61,7 @@
     </div>
 </div>
 
-@if ($previews->isNotEmpty())
+@if ($previews->isNotEmpty() && empty($detail))
 <div class="mt-2 space-y-2" data-comment-preview data-thread-id="{{ $threadId }}">
     @foreach ($previews as $c)
     <div class="flex items-start gap-2">
@@ -71,10 +73,16 @@
     </div>
     @endforeach
     @if ($commentsCount > $previews->count())
-    <button type="button" data-comments-toggle data-thread-id="{{ $threadId }}" data-comments-url="{{ $commentsUrl }}" class="text-xs font-semibold text-gray-500 hover:underline ps-9">
+    <a href="{{ $permalink }}#comments" class="block text-xs font-semibold text-gray-500 hover:underline ps-9">
         {{ __('db.View all :count comments', ['count' => $commentsCount]) }}
-    </button>
+    </a>
     @endif
 </div>
 @endif
+@if (!empty($detail))
+<div id="comments" data-comments-container data-thread-id="{{ $threadId }}" data-loaded="1" class="mt-3 scroll-mt-20">
+    @include('dua-wall.partials.comment-thread', ['commentable' => $model, 'comments' => $model->comments])
+</div>
+@else
 <div data-comments-container data-thread-id="{{ $threadId }}" class="hidden mt-3"></div>
+@endif

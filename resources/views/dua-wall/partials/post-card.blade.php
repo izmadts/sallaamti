@@ -2,8 +2,11 @@
     $displayName = $post->author->name ?? __('db.Sallaamti Team');
     $media = $post->mediaItems();
     $long = \App\Support\WallText::isLong($post->body);
+    $detail = $detail ?? false;
+    $permalink = route('wall.post.show', $post);
+    if ($detail) { $long = false; }
 @endphp
-<article class="bg-white sm:rounded-2xl shadow-sm border-y sm:border border-gray-100 overflow-hidden -mx-4 sm:mx-0" data-wall-card>
+<article class="bg-white sm:rounded-2xl shadow-sm border-y sm:border border-gray-100 overflow-hidden -mx-4 sm:mx-0" data-wall-card data-permalink="{{ $permalink }}" @if ($detail) data-detail @endif>
     <header class="flex items-center gap-3 px-4 pt-4">
         <img src="{{ asset('images/sallaamti-logo.png') }}" alt="" class="w-10 h-10 rounded-full object-contain bg-white ring-2 ring-amber-100 flex-shrink-0 p-0.5">
         <div class="min-w-0 flex-1">
@@ -12,15 +15,15 @@
                 <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-teal-50 text-[--teal]">{{ __('db.Sallaamti') }}</span>
             </p>
             <p class="text-xs text-gray-400">
-                {{ ($post->published_at ?? $post->created_at)->diffForHumans() }}
+                <a href="{{ $permalink }}" class="hover:underline">{{ ($post->published_at ?? $post->created_at)->diffForHumans() }}</a>
                 @if ($post->is_pinned) · <span class="text-amber-700 font-semibold">📌 {{ __('db.Pinned') }}</span>@endif
             </p>
         </div>
     </header>
 
-    <div class="px-4 pt-2.5 pb-3" x-data="{ more: false }" data-dbl-react>
+    <div class="px-4 pt-2.5 pb-3" x-data="{ more: false }" data-dbl-react data-open-post>
         @if ($post->title)
-        <h3 class="font-bold text-[16px] text-gray-900 leading-7">{{ $post->title }}</h3>
+        <h3 class="font-bold text-[16px] text-gray-900 leading-7">@if ($detail){{ $post->title }}@else<a href="{{ $permalink }}" class="hover:underline">{{ $post->title }}</a>@endif</h3>
         @endif
         <div class="text-[15px] leading-7 text-gray-800 whitespace-pre-line break-words mt-0.5" @if ($long) :class="more ? '' : 'line-clamp-6'" @endif>{!! \App\Support\WallText::render($post->body) !!}</div>
         @if ($long)
@@ -82,6 +85,8 @@
             'shareText' => $post->title ?: \Illuminate\Support\Str::limit($post->body, 120),
             'saveUrl' => route('wall.post.save', $post),
             'defaultReaction' => 'like',
+            'permalink' => $permalink,
+            'detail' => $detail,
         ])
     </div>
 </article>

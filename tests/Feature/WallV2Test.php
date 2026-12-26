@@ -58,3 +58,13 @@ it('lets the writer edit a comment from the app API and marks can_edit', functio
     $this->patchJson('/api/v1/wall/comments/' . $c->id, ['body' => 'fixed'])
         ->assertOk()->assertJsonPath('comment.body', 'fixed')->assertJsonPath('comment.can_edit', true);
 });
+
+it('opens a post on its own page with comments shown and a link from the feed', function () {
+    $u = User::factory()->create();
+    $dua = DuaRequest::create(['user_id' => $u->id, 'kind' => 'general', 'body' => 'my own page', 'status' => 'approved']);
+    Comment::create(['commentable_type' => $dua->getMorphClass(), 'commentable_id' => $dua->id, 'user_id' => $u->id, 'body' => 'first comment here', 'status' => 'visible']);
+
+    $this->get(route('wall.index'))->assertOk()->assertSee(route('wall.dua.show', $dua), false);
+    $this->get(route('wall.dua.show', $dua))->assertOk()
+        ->assertSee('my own page')->assertSee('first comment here')->assertSee('data-detail', false)->assertSee('id="comments"', false);
+});

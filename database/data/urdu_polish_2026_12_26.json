@@ -54,7 +54,9 @@
   "More reactions": "مزید ردِعمل",
   "Read more": "مزید پڑھیں",
   "Show less": "کم دکھائیں",
-  "View all :count comments": "تمام :count تبصرے دیکھیں"
+  "View all :count comments": "تمام :count تبصرے دیکھیں",
+  "More from the Wall": "وال سے مزید",
+  "See the whole Wall": "پوری وال دیکھیں"
  },
  "fix": {
   "Auto-assign me the next available counselor": {
