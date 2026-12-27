@@ -11,6 +11,9 @@ use App\Models\NikahSavedProfile;
 use App\Support\NikahScore;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use App\Models\User;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Cache;
 
 class NikahBrowseController extends Controller
 {
@@ -56,6 +59,97 @@ class NikahBrowseController extends Controller
         // 404 the moment it's tapped. See NikahBlock::excludedProfileIds().
         $blockedIds = $myProfile ? NikahBlock::excludedProfileIds($myProfile->id) : [];
 
+        // 27 Dec 2026: scoring 1,000 profiles on every page request made this the
+        // busiest slow API call. The ranked order (id, match %, score) is now kept
+        // for a few minutes per viewer + filters + blocks + own profile version;
+        // only the 9 cards of the page are loaded fresh, so hidden/suspended
+        // profiles, interests and saves still show their current state.
+        $ranked = $this->rankedList($request, $user, $myProfile, $blockedIds);
+
+        $page = max(1, (int) $request->input('page', 1));
+        $perPage = 9;
+        $total = count($ranked);
+        $pageRows = array_slice($ranked, ($page - 1) * $perPage, $perPage);
+
+        $pageItems = collect();
+        if ($pageRows) {
+            $loaded = NikahProfile::memberSearchable()
+                ->whereIn('id', array_column($pageRows, 'id'))
+                ->whereNotIn('id', $blockedIds)
+                ->with(['user', 'photos' => fn ($q) => $q->where('is_primary', true)])
+                ->get()->keyBy('id');
+            $progress = NikahScore::quranProgress($loaded->pluck('user_id')->filter()->unique()->values()->all());
+
+            foreach ($pageRows as $row) {
+                $p = $loaded->get($row['id']);
+                if (! $p) {
+                    continue;
+                }
+                if ($myProfile) {
+                    $p->match_percentage = $row['match'];
+                }
+                $q = $progress[$p->user_id] ?? ['done' => [], 'progress' => []];
+                $p->quran_courses_done = $q['done'];
+                $p->quran_courses_progress = $q['progress'];
+                $p->sallaamti_score = $row['score'];
+                $pageItems->push($p);
+            }
+        }
+
+        $sentInterestIds = $myProfile ? $myProfile->sentInterests()->pluck('receiver_profile_id')->toArray() : [];
+        $savedProfileIds = $myProfile ? $myProfile->savedProfiles()->pluck('saved_profile_id')->toArray() : [];
+
+        return response()->json([
+            'profiles' => $pageItems->map(fn ($p) => $this->cardPayload($p, $sentInterestIds, $savedProfileIds)),
+            'current_page' => $page,
+            'has_more' => ($page * $perPage) < $total,
+            'total' => $total,
+            // New in Dec 2026 (extra key; older builds ignore it): the viewer's
+            // own score and how to raise it, shown above the list from build
+            // SCORE_FROM_BUILD on.
+            'my_score' => $myProfile ? NikahScore::guideFor($myProfile) : null,
+        ]);
+    }
+
+    public const RANK_CACHE_SECONDS = 300;
+
+    public const RANK_FILTERS = ['city', 'sect', 'education', 'ethnicity', 'language', 'family_type', 'state', 'country', 'min_age', 'max_age', 'marital_status', 'prayer_frequency', 'open_to_polygamy'];
+
+    public static function rankCacheKey(Request $request, User $user, ?NikahProfile $myProfile, array $blockedIds): string
+    {
+        sort($blockedIds);
+        $filters = [];
+        foreach (self::RANK_FILTERS as $f) {
+            if ($request->filled($f)) {
+                $filters[$f] = (string) $request->input($f);
+            }
+        }
+
+        return 'nikah-browse-rank:'.$user->id.':'.md5(json_encode([
+            $user->gender,
+            // Own profile fields drive the match %; the activity touch
+            // (TrackNikahActivity, every 5 min) must not empty the cache.
+            $myProfile ? Arr::except($myProfile->getAttributes(), ['last_active_at', 'updated_at']) : null,
+            $filters,
+            $blockedIds,
+        ]));
+    }
+
+    /** @return array<int, array{id:int, match:int|float, score:float}> best first */
+    private function rankedList(Request $request, User $user, ?NikahProfile $myProfile, array $blockedIds): array
+    {
+        $build = fn () => $this->buildRankedList($request, $user, $myProfile, $blockedIds);
+
+        // A cache problem (e.g. table missing, value too big) must never break Browse.
+        return rescue(
+            fn () => Cache::remember(self::rankCacheKey($request, $user, $myProfile, $blockedIds), self::RANK_CACHE_SECONDS, $build),
+            $build,
+            false,
+        );
+    }
+
+    private function buildRankedList(Request $request, User $user, ?NikahProfile $myProfile, array $blockedIds): array
+    {
         $query = NikahProfile::memberSearchable()
             ->where('user_id', '!=', $user->id)
             ->whereNotIn('id', $blockedIds)
@@ -104,25 +198,9 @@ class NikahBrowseController extends Controller
                 return $profile;
             });
         }
-        $profiles = NikahScore::rank($profiles, $user->id);
-
-        $page = max(1, (int) $request->input('page', 1));
-        $perPage = 9;
-        $pageItems = $profiles->forPage($page, $perPage)->values();
-
-        $sentInterestIds = $myProfile ? $myProfile->sentInterests()->pluck('receiver_profile_id')->toArray() : [];
-        $savedProfileIds = $myProfile ? $myProfile->savedProfiles()->pluck('saved_profile_id')->toArray() : [];
-
-        return response()->json([
-            'profiles' => $pageItems->map(fn ($p) => $this->cardPayload($p, $sentInterestIds, $savedProfileIds)),
-            'current_page' => $page,
-            'has_more' => ($page * $perPage) < $profiles->count(),
-            'total' => $profiles->count(),
-            // New in Dec 2026 (extra key; older builds ignore it): the viewer's
-            // own score and how to raise it, shown above the list from build
-            // SCORE_FROM_BUILD on.
-            'my_score' => $myProfile ? NikahScore::guideFor($myProfile) : null,
-        ]);
+        return NikahScore::rank($profiles, $user->id)
+            ->map(fn ($p) => ['id' => $p->id, 'match' => $p->match_percentage ?? 0, 'score' => $p->sallaamti_score])
+            ->all();
     }
 
     // The member's own Sallaamti Score and next steps (for the app's Score screen).
