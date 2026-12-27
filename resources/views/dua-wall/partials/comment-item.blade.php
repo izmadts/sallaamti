@@ -1,12 +1,15 @@
 @php
     $canDelete = auth()->check() && (auth()->id() === $comment->user_id || auth()->user()->hasRole('admin'));
+    // The writer's account may be gone (deleted user): the comment still shows.
+    $goneName = __('db.A Sallaamti member');
+    $goneAvatar = 'https://ui-avatars.com/api/?name=' . urlencode('S') . '&background=94a3b8&color=fff';
 @endphp
 
 <div class="flex items-start gap-2" data-comment-id="{{ $comment->id }}">
-    <img src="{{ $comment->user->avatarUrl() }}" loading="lazy" class="w-7 h-7 rounded-full object-cover flex-shrink-0 mt-0.5">
+    <img src="{{ $comment->user?->avatarUrl() ?? $goneAvatar }}" loading="lazy" class="w-7 h-7 rounded-full object-cover flex-shrink-0 mt-0.5">
     <div class="flex-1 min-w-0">
         <div class="bg-gray-50 rounded-xl px-3 py-2">
-            <p class="text-xs font-semibold text-gray-800">{{ $comment->user->name }}</p>
+            <p class="text-xs font-semibold text-gray-800">{{ $comment->user?->name ?? $goneName }}</p>
             <p class="text-sm text-gray-700 whitespace-pre-line break-words" data-comment-body>{{ $comment->body }}</p>
         </div>
         <div class="flex items-center gap-3 mt-1 px-1">
@@ -41,10 +44,10 @@
             @foreach ($comment->replies as $reply)
             @php $canDeleteReply = auth()->check() && (auth()->id() === $reply->user_id || auth()->user()->hasRole('admin')); @endphp
             <div class="flex items-start gap-2" data-comment-id="{{ $reply->id }}">
-                <img src="{{ $reply->user->avatarUrl() }}" loading="lazy" class="w-6 h-6 rounded-full object-cover flex-shrink-0 mt-0.5">
+                <img src="{{ $reply->user?->avatarUrl() ?? $goneAvatar }}" loading="lazy" class="w-6 h-6 rounded-full object-cover flex-shrink-0 mt-0.5">
                 <div class="flex-1 min-w-0">
                     <div class="bg-gray-50 rounded-xl px-3 py-2">
-                        <p class="text-xs font-semibold text-gray-800">{{ $reply->user->name }}</p>
+                        <p class="text-xs font-semibold text-gray-800">{{ $reply->user?->name ?? $goneName }}</p>
                         <p class="text-sm text-gray-700 whitespace-pre-line break-words" data-comment-body>{{ $reply->body }}</p>
                     </div>
                     <div class="flex items-center gap-3 mt-1 px-1">

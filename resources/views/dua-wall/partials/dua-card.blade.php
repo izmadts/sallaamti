@@ -15,7 +15,7 @@
         <div class="w-10 h-10 rounded-full flex items-center justify-center text-lg flex-shrink-0 bg-teal-50">{{ $kindIcon }}</div>
         @else
         <a href="{{ route('members.show', $dua->user_id) }}" class="flex-shrink-0">
-            <img src="{{ $dua->user->avatarUrl() }}" alt="" loading="lazy" class="w-10 h-10 rounded-full object-cover ring-2 ring-teal-50">
+            <img src="{{ $dua->user?->avatarUrl() ?? 'https://ui-avatars.com/api/?name=S&background=94a3b8&color=fff' }}" alt="" loading="lazy" class="w-10 h-10 rounded-full object-cover ring-2 ring-teal-50">
         </a>
         @endif
         <div class="min-w-0 flex-1">

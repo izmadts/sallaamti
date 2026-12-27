@@ -69,6 +69,24 @@ it('opens a post on its own page with comments shown and a link from the feed', 
         ->assertSee('my own page')->assertSee('first comment here')->assertSee('data-detail', false)->assertSee('id="comments"', false);
 });
 
+// Production log 26-27 Dec: "Call to a member function avatarUrl() on null"
+// in comment-item.blade.php when a comment's writer had been deleted.
+it('still opens a post when a comment writer account is gone', function () {
+    $u = User::factory()->create();
+    $dua = DuaRequest::create(['user_id' => $u->id, 'kind' => 'general', 'body' => 'post with orphan comment', 'status' => 'approved']);
+    $c = Comment::create(['commentable_type' => $dua->getMorphClass(), 'commentable_id' => $dua->id, 'user_id' => $u->id, 'body' => 'orphan words', 'status' => 'visible']);
+    Comment::create(['commentable_type' => $dua->getMorphClass(), 'commentable_id' => $dua->id, 'user_id' => $u->id, 'parent_id' => $c->id, 'body' => 'orphan reply', 'status' => 'visible']);
+    // Live has no foreign keys, so the writer can be gone; the test SQLite
+    // won't allow that row, so render the comment as if its user were missing.
+    $comment = $c->fresh();
+    $reply = $comment->replies()->first();
+    $reply->setRelation('user', null);
+    $comment->setRelation('user', null)->setRelation('replies', collect([$reply]));
+
+    $html = view('dua-wall.partials.comment-item', ['comment' => $comment, 'storeUrl' => '/x'])->render();
+    expect($html)->toContain('orphan words')->and($html)->toContain('orphan reply');
+});
+
 it('shows a post that has only one video or one photo in its media list', function () {
     $u = User::factory()->create();
     \App\Models\CommunityPost::create(['title' => 'One video', 'body' => 'x', 'status' => 'published', 'published_at' => now(), 'created_by' => $u->id,
