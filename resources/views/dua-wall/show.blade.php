@@ -16,21 +16,9 @@
         <div class="max-w-[640px] mx-auto px-4 sm:px-0 space-y-4">
             @include($partial, $partialData)
 
-            @if (!empty($more) && $more->isNotEmpty())
-            <h2 class="text-sm font-bold text-gray-600 px-1 pt-2">{{ __('db.More from the Wall') }}</h2>
-            <div class="space-y-3 sm:space-y-4">
-                @foreach ($more as $item)
-                @if ($item instanceof \App\Models\DuaRequest)
-                @include('dua-wall.partials.dua-card', ['dua' => $item])
-                @else
-                @include('dua-wall.partials.post-card', ['post' => $item])
-                @endif
-                @endforeach
-            </div>
             <div class="text-center pb-6">
                 <a href="{{ route('wall.index') }}" class="inline-block text-sm font-semibold px-5 py-2.5 rounded-lg text-white" style="background: var(--teal)">{{ __('db.See the whole Wall') }}</a>
             </div>
-            @endif
         </div>
     </div>
 

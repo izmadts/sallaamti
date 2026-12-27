@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\CommunityPost;
 use App\Models\DuaRequest;
+use App\Services\MemberSocial;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
@@ -61,11 +62,10 @@ class WallFeed
     {
         $q = DuaRequest::where('status', 'approved')->with($with)->withCount('allComments as comments_count');
         if ($tag === 'following') {
-            $q->whereIn('user_id', $viewerId ? \App\Services\MemberSocial::followingIds($viewerId) : [])->where('is_anonymous', false);
-        } else {
-            $q->where('kind', 'dua');
+            $q->whereIn('user_id', $viewerId ? MemberSocial::followingIds($viewerId) : [])->where('is_anonymous', false);
         }
-        if ($hide = \App\Services\MemberSocial::hiddenAuthorIds($viewerId)) {
+        // tag 'dua' (old Duas tab, kept for older app builds) = all member posts since 26 Dec 2026.
+        if ($hide = MemberSocial::hiddenAuthorIds($viewerId)) {
             $q->whereNotIn('user_id', $hide);
         }
 

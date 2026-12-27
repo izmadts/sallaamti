@@ -62,7 +62,9 @@ class WallController extends Controller
                 // Shown on the picture; members only (admin posts carry no level).
                 'level' => $isDua ? MemberSocial::levelFor(request()->user(), $author) : null,
             ],
-            'kind' => $isDua ? ($item->kind ?? 'dua') : null,
+            // Old builds show a "Dua request" label for kind dua: every member post
+            // is reported as general now (milestone posts keep their kind).
+            'kind' => $isDua ? (($item->kind ?? null) === 'milestone' ? 'milestone' : 'general') : null,
             'is_anonymous' => $isDua ? (bool) $item->is_anonymous : false,
             'title' => $isDua ? null : $item->title,
             'body' => $item->body,
@@ -228,9 +230,11 @@ class WallController extends Controller
     public function storeDua(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'body' => ['required', 'string', 'max:1000'],
-            // Older app builds send no kind: their sheet was "share a dua".
-            'kind' => ['nullable', 'in:'.implode(',', DuaRequest::KINDS)],
+            // Text OR photos (owner, 26 Dec 2026: a photo alone is a post too).
+            'body' => ['nullable', 'string', 'max:1000', 'required_without_all:image,images'],
+            // Still accepted from older builds, but ignored: since 26 Dec 2026
+            // every member post is one kind ("general"), no separate dua.
+            'kind' => ['nullable', 'string'],
             'is_anonymous' => ['nullable', 'boolean'],
             // 'image' (singular) kept working for an older app build still
             // sending one file under that key; 'images[]' is the new
@@ -253,8 +257,8 @@ class WallController extends Controller
 
         $fields = [
             'user_id' => $request->user()->id,
-            'kind' => $validated['kind'] ?? 'dua',
-            'body' => $validated['body'],
+            'kind' => 'general',
+            'body' => trim((string) ($validated['body'] ?? '')),
             'is_anonymous' => $request->boolean('is_anonymous'),
             // Level 3 and above post straight away; newer members are reviewed.
             'status' => DuaRequest::statusFor($request->user()),

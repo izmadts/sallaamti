@@ -35,7 +35,7 @@
                             </a>
                             <a href="{{ route('wall.index', ['tag' => 'dua']) }}"
                                 class="flex-shrink-0 px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition {{ $activeTag === 'dua' ? 'bg-teal-50 text-[--teal]' : 'text-gray-600 hover:bg-gray-50' }}">
-                                🤲 {{ __('db.Duas') }}
+                                🙋 {{ __('db.Member posts') }}
                             </a>
                             @auth
                             <a href="{{ route('wall.index', ['tag' => 'following']) }}"
@@ -82,12 +82,8 @@
                         <div x-show="open" x-cloak>
                         <div class="flex items-center gap-3">
                             <img src="{{ auth()->user()->avatarUrl() }}" alt="" class="w-9 h-9 rounded-full object-cover">
-                            <div class="flex gap-2 text-sm">
-                                <label class="flex items-center gap-1 cursor-pointer"><input type="radio" name="kind" value="general" checked class="text-[--teal] focus:ring-[--teal]"> 💬 {{ __('db.General post') }}</label>
-                                <label class="flex items-center gap-1 cursor-pointer"><input type="radio" name="kind" value="dua" class="text-[--teal] focus:ring-[--teal]"> 🤲 {{ __('db.Dua request') }}</label>
-                            </div>
                         </div>
-                        <textarea name="body" rows="3" maxlength="1000" required x-ref="body"
+                        <textarea name="body" rows="3" maxlength="1000" x-ref="body"
                             placeholder="{{ __("db.What's on your mind?") }}"
                             class="w-full mt-1.5 border-gray-300 rounded-lg text-sm focus:border-[--teal] focus:ring-[--teal]">{{ old('body') }}</textarea>
                         @error('body')
