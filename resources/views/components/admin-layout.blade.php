@@ -150,13 +150,13 @@
                         @endif
                     </span>
                 </a>
-                @php $pendingCloseRequests = \App\Support\AdminBadges::count('pendingCloseRequests', fn () => \App\Models\LeadCloseRequest::pending()->count()); @endphp
+                @php $pendingCloseRequests = \App\Support\AdminBadges::count('pendingCloseRequests', fn () => \App\Models\LeadCloseRequest::pending()->count() + (int) rescue(fn () => \App\Models\LeadReopenRequest::pending()->count(), 0, false)); @endphp
                 <a href="{{ route('admin.leads.close-requests.index') }}"
                     class="flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition
                           {{ request()->routeIs('admin.leads.close-requests*') ? 'bg-teal-700 text-white' : 'text-teal-100 hover:bg-teal-800' }}">
                     <span class="flex items-center gap-3"><span class="text-base">🔒</span> Close Requests</span>
                     @if ($pendingCloseRequests > 0)
-                    <span class="bg-amber-400 text-amber-900 text-xs font-bold px-1.5 py-0.5 rounded-full" title="Counselors waiting for approval to close a lead">{{ $pendingCloseRequests }}</span>
+                    <span class="bg-amber-400 text-amber-900 text-xs font-bold px-1.5 py-0.5 rounded-full" title="Counselors waiting for approval to close or reopen a lead">{{ $pendingCloseRequests }}</span>
                     @endif
                 </a>
                 @php $pendingCounselorChanges = \App\Support\AdminBadges::count('pendingCounselorChanges', fn () => \App\Models\CounselorChangeRequest::pending()->count()); @endphp

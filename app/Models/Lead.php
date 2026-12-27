@@ -530,6 +530,7 @@ class Lead extends Model
         static::saved(fn () => \App\Support\AdminBadges::flush());
         static::deleted(fn () => \App\Support\AdminBadges::flush());
         static::deleted(fn (Lead $lead) => LeadCloseRequest::where('lead_id', $lead->id)->delete());
+        static::deleted(fn (Lead $lead) => LeadReopenRequest::where('lead_id', $lead->id)->delete());
 
         static::creating(function (Lead $lead) {
             $lead->interest ??= 'nikah';

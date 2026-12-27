@@ -166,7 +166,21 @@ class ClientController extends Controller
 
         // Same client again with the number written another way (LeadGuard).
         if (!$canManageTeam && ($existing = LeadGuard::leadWithPhone($validated['phone'] ?? null))) {
-            throw \Illuminate\Validation\ValidationException::withMessages(['phone' => LeadGuard::duplicateLeadMessage($existing)]);
+            // A closed lead whose client got back in touch (owner, 27 Dec
+            // 2026): theirs before = open again for them; otherwise the admin
+            // is asked. Older app builds show the message of a 422.
+            $result = \App\Support\LeadReopen::handle($existing, auth()->user(), $validated);
+            if ($result['action'] === 'reopened') {
+                return response()->json([
+                    'client' => $this->detailPayload($result['lead']->fresh(['assignedTo', 'nikahProfile.user'])),
+                    'reopened' => true,
+                    'message' => \App\Support\LeadReopen::reopenedMessage(),
+                ]);
+            }
+            $message = $result['action'] === 'requested'
+                ? \App\Support\LeadReopen::requestedMessage($existing)
+                : LeadGuard::duplicateLeadMessage($existing);
+            throw \Illuminate\Validation\ValidationException::withMessages(['phone' => $message]);
         }
 
         $validated['created_by'] = auth()->id();

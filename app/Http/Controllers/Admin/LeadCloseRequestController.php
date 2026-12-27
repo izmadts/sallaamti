@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\LeadCloseRequest;
+use App\Models\LeadReopenRequest;
 use App\Support\LeadGuard;
+use App\Support\LeadReopen;
 use Illuminate\Http\Request;
 
 // Owner, 25 Dec 2026: the admin reads why a counselor wants a lead closed
@@ -31,7 +33,32 @@ class LeadCloseRequestController extends Controller
 
         $counts = LeadCloseRequest::selectRaw('state, COUNT(*) as n')->groupBy('state')->pluck('n', 'state');
 
-        return view('admin.lead-close-requests.index', compact('requests', 'state', 'counts'));
+        // Owner, 27 Dec 2026: a closed lead's client got back in touch with a
+        // counselor who did not hold it before (App\Support\LeadReopen).
+        $reopenRequests = LeadReopenRequest::with(['lead', 'requester'])->pending()->latest()->get();
+
+        return view('admin.lead-close-requests.index', compact('requests', 'state', 'counts', 'reopenRequests'));
+    }
+
+    public function approveReopen(Request $request, LeadReopenRequest $reopenRequest)
+    {
+        $this->authorize_();
+        $validated = $request->validate(['review_note' => ['nullable', 'string', 'max:1000']]);
+        LeadReopen::approve($reopenRequest, $validated['review_note'] ?? null);
+
+        return back()->with('status', 'Lead #'.$reopenRequest->lead_id.' is open again and on '.($reopenRequest->requester?->name ?? 'the counselor').'\'s list.');
+    }
+
+    public function rejectReopen(Request $request, LeadReopenRequest $reopenRequest)
+    {
+        $this->authorize_();
+        $validated = $request->validate(
+            ['review_note' => ['required', 'string', 'min:5', 'max:1000']],
+            ['review_note.required' => 'Write a short note: why the lead stays closed.']
+        );
+        LeadReopen::reject($reopenRequest, $validated['review_note']);
+
+        return back()->with('status', 'Not reopened: lead #'.$reopenRequest->lead_id.' stays closed.');
     }
 
     public function approve(Request $request, LeadCloseRequest $closeRequest)

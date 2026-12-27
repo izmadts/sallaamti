@@ -139,7 +139,16 @@ class ClientController extends Controller
 
         // Same client again with the number written another way (LeadGuard).
         if (!$canManageTeam && ($existing = LeadGuard::leadWithPhone($validated['phone'] ?? null))) {
-            return back()->withInput()->withErrors(['phone' => LeadGuard::duplicateLeadMessage($existing)]);
+            // A closed lead whose client got back in touch (owner, 27 Dec 2026).
+            $result = \App\Support\LeadReopen::handle($existing, auth()->user(), $validated);
+            if ($result['action'] === 'reopened') {
+                return redirect()->route('matchmaker.clients.show', $result['lead'])->with('status', \App\Support\LeadReopen::reopenedMessage());
+            }
+            $message = $result['action'] === 'requested'
+                ? \App\Support\LeadReopen::requestedMessage($existing)
+                : LeadGuard::duplicateLeadMessage($existing);
+
+            return back()->withInput()->withErrors(['phone' => $message]);
         }
 
         $validated['city'] = Lead::normalizeCity($validated['city'] ?? null);

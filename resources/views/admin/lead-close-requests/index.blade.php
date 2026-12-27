@@ -22,6 +22,48 @@
             </div>
             @endif
 
+            {{-- Owner, 27 Dec 2026: a closed lead's client got back in touch with
+                 a counselor who never held it. Approve = open again on their list. --}}
+            @if ($reopenRequests->isNotEmpty())
+            <div class="bg-white rounded-xl shadow-sm border-l-4 p-4 space-y-3" style="border-color:#0d9488">
+                <h3 class="font-bold text-gray-800">🔓 Reopen requests <span class="text-sm font-semibold text-teal-700">({{ $reopenRequests->count() }})</span></h3>
+                <p class="text-xs text-gray-500">A closed lead's client contacted this counselor again. Approve to open the lead and put it on their list, with its old history.</p>
+                @foreach ($reopenRequests as $rr)
+                <div class="rounded-lg border border-teal-100 bg-teal-50/40 p-3 space-y-2">
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                        <div>
+                            @if ($rr->lead)
+                            <a href="{{ route('admin.leads.show', $rr->lead) }}" class="font-bold text-gray-800 hover:underline">#{{ $rr->lead->id }} · {{ $rr->lead->name }}</a>
+                            <span class="ml-1 px-2 py-0.5 rounded-full text-xs font-semibold" style="{{ \App\Models\Lead::statusStyle($rr->lead->status) }}">{{ \App\Models\Lead::statusLabel($rr->lead->status, true) }}</span>
+                            @else
+                            <span class="text-gray-400">Lead deleted</span>
+                            @endif
+                        </div>
+                        <div class="text-right text-xs text-gray-500">
+                            <div>For <strong class="text-gray-700">{{ $rr->requester?->name ?? '—' }}</strong></div>
+                            <div>{{ $rr->created_at->format('d M Y, h:i A') }}</div>
+                        </div>
+                    </div>
+                    @if ($rr->note)
+                    <div class="text-sm text-gray-700"><span class="font-semibold">Note:</span> {{ $rr->note }}</div>
+                    @endif
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <form method="POST" action="{{ route('admin.leads.reopen-requests.approve', $rr) }}" class="flex-1 flex gap-2">
+                            @csrf
+                            <input type="text" name="review_note" placeholder="Note (optional)" class="flex-1 border-gray-300 rounded-md text-sm">
+                            <button class="px-4 py-2 rounded-lg text-white text-sm font-semibold shadow-sm hover:-translate-y-0.5 transition" style="background:#0d9488">🔓 Reopen</button>
+                        </form>
+                        <form method="POST" action="{{ route('admin.leads.reopen-requests.reject', $rr) }}" class="flex-1 flex gap-2">
+                            @csrf
+                            <input type="text" name="review_note" required minlength="5" placeholder="Why not?" class="flex-1 border-gray-300 rounded-md text-sm">
+                            <button class="px-4 py-2 rounded-lg text-white text-sm font-semibold shadow-sm hover:-translate-y-0.5 transition" style="background:#dc2626">↩️ Reject</button>
+                        </form>
+                    </div>
+                </div>
+                @endforeach
+            </div>
+            @endif
+
             <div class="flex flex-wrap gap-2">
                 @foreach (['pending' => ['⏳ Waiting', '#d97706'], 'approved' => ['✅ Approved', '#059669'], 'rejected' => ['↩️ Not approved', '#dc2626'], 'cancelled' => ['✖️ Cancelled', '#6b7280']] as $key => [$label, $colour])
                 <a href="{{ route('admin.leads.close-requests.index', ['state' => $key]) }}"

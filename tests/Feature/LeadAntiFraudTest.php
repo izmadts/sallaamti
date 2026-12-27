@@ -179,6 +179,87 @@ class LeadAntiFraudTest extends TestCase
         $this->assertSame($nc->id, (int) $open->fresh()->assigned_to);
     }
 
+    // Owner, 27 Dec 2026: the client of a closed lead gets back in touch with
+    // the counselor; they add the number again from the app or website.
+    public function test_counselor_who_held_a_closed_lead_gets_it_back_by_adding_the_number(): void
+    {
+        $nc = $this->user('matchmaker');
+        $lead = $this->lead($nc, ['name' => 'Came Back', 'phone' => '03451112223']);
+        $lead->update(['status' => 'closed']);
+        $this->assertNull($lead->fresh()->assigned_to);
+
+        $this->actingAs($nc)->postJson('/api/v1/matchmaker/clients', ['name' => 'Came Back', 'phone' => '+92 345 1112223', 'source' => 'whatsapp', 'notes' => 'Called again after 2 months'])
+            ->assertOk()->assertJsonPath("reopened", true)->assertJsonPath("client.id", $lead->id);
+
+        $fresh = $lead->fresh();
+        $this->assertSame('reached', $fresh->status);
+        $this->assertSame($nc->id, (int) $fresh->assigned_to);
+        $this->assertNotNull($fresh->next_follow_up_at);
+        $this->assertSame(1, Lead::where('phone', 'like', '%1112223')->count());
+        $this->assertDatabaseHas('matchmaking_timeline_events', ['lead_id' => $lead->id, 'event_type' => 'lead_reopened']);
+        $this->actingAs($nc)->getJson('/api/v1/matchmaker/clients')->assertSee('Came Back');
+    }
+
+    public function test_website_add_client_reopens_for_the_same_counselor(): void
+    {
+        $nc = $this->user('matchmaker');
+        $lead = $this->lead($nc, ['phone' => '03451112224']);
+        $lead->update(['status' => 'not_interested']);
+
+        $this->actingAs($nc)->post(route('matchmaker.clients.store'), ['name' => 'Again', 'phone' => '03451112224', 'source' => 'phone'])
+            ->assertRedirect(route('matchmaker.clients.show', $lead));
+        $this->assertSame($nc->id, (int) $lead->fresh()->assigned_to);
+    }
+
+    public function test_another_counselor_adding_a_closed_lead_asks_the_admin(): void
+    {
+        $first = $this->user('matchmaker');
+        $other = $this->user('matchmaker');
+        $admin = $this->user('admin');
+        $lead = $this->lead($first, ['phone' => '03451112225']);
+        $lead->update(['status' => 'closed']);
+
+        $this->actingAs($other)->postJson('/api/v1/matchmaker/clients', ['name' => 'X', 'phone' => '03451112225', 'source' => 'whatsapp'])
+            ->assertStatus(422)->assertJsonValidationErrors('phone');
+        $this->assertNull($lead->fresh()->assigned_to);
+        $request = \App\Models\LeadReopenRequest::where('lead_id', $lead->id)->firstOrFail();
+        $this->assertSame('pending', $request->state);
+        $this->assertSame($other->id, (int) $request->requested_by);
+
+        // Asking twice keeps one request.
+        $this->actingAs($other)->postJson('/api/v1/matchmaker/clients', ['name' => 'X', 'phone' => '03451112225', 'source' => 'whatsapp'])->assertStatus(422);
+        $this->assertSame(1, \App\Models\LeadReopenRequest::where('lead_id', $lead->id)->count());
+
+        $this->actingAs($admin)->get(route('admin.leads.close-requests.index'))->assertOk()->assertSee('Reopen requests');
+        $this->actingAs($other)->post(route('admin.leads.reopen-requests.approve', $request))->assertForbidden();
+
+        $this->actingAs($admin)->post(route('admin.leads.reopen-requests.approve', $request))->assertRedirect();
+        $this->assertSame('approved', $request->fresh()->state);
+        $this->assertSame($other->id, (int) $lead->fresh()->assigned_to);
+        $this->assertSame('reached', $lead->fresh()->status);
+    }
+
+    public function test_reopen_request_can_be_rejected_and_an_open_lead_is_still_a_duplicate(): void
+    {
+        $first = $this->user('matchmaker');
+        $other = $this->user('matchmaker');
+        $admin = $this->user('admin');
+        $closed = $this->lead($first, ['phone' => '03451112226']);
+        $closed->update(['status' => 'closed']);
+        $open = $this->lead($first, ['phone' => '03451112227']);
+
+        $this->actingAs($other)->postJson('/api/v1/matchmaker/clients', ['name' => 'X', 'phone' => '03451112226', 'source' => 'phone'])->assertStatus(422);
+        $request = \App\Models\LeadReopenRequest::where('lead_id', $closed->id)->firstOrFail();
+        $this->actingAs($admin)->post(route('admin.leads.reopen-requests.reject', $request), ['review_note' => 'Client asked not to be called'])->assertRedirect();
+        $this->assertSame('rejected', $request->fresh()->state);
+        $this->assertNull($closed->fresh()->assigned_to);
+
+        // An open lead: no request, the plain duplicate message.
+        $this->actingAs($other)->postJson('/api/v1/matchmaker/clients', ['name' => 'Y', 'phone' => '03451112227', 'source' => 'phone'])->assertStatus(422);
+        $this->assertSame(0, \App\Models\LeadReopenRequest::where('lead_id', $open->id)->count());
+        $this->assertSame($first->id, (int) $open->fresh()->assigned_to);
+    }
+
     public function test_old_app_build_without_reason_still_only_requests(): void
     {
         $nc = $this->user('matchmaker');
