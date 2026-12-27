@@ -121,6 +121,64 @@ class LeadAntiFraudTest extends TestCase
         $this->assertDatabaseHas('matchmaking_timeline_events', ['lead_id' => $lead->id, 'event_type' => 'close_approved']);
     }
 
+    // Owner, 27 Dec 2026: a closed lead leaves the counselor's list on the
+    // website and in the NC app, and goes back to unassigned.
+    public function test_approved_close_unassigns_the_lead_and_hides_it_from_the_counselor(): void
+    {
+        $nc = $this->user('matchmaker');
+        $admin = $this->user('admin');
+        $lead = $this->lead($nc, ['name' => 'Hidden After Close']);
+
+        // While the admin decides, the counselor still sees it.
+        $this->actingAs($nc)->postJson("/api/v1/matchmaker/clients/{$lead->id}/quick-update", ['status' => 'closed', 'close_reason' => 'Client stopped answering'])
+            ->assertOk()->assertJsonPath('close_requested', true);
+        $this->assertSame($nc->id, (int) $lead->fresh()->assigned_to);
+        $this->actingAs($nc)->getJson('/api/v1/matchmaker/clients')->assertOk()->assertSee('Hidden After Close');
+
+        $request = LeadCloseRequest::where('lead_id', $lead->id)->firstOrFail();
+        $this->actingAs($admin)->post(route('admin.leads.close-requests.approve', $request))->assertRedirect();
+
+        $fresh = $lead->fresh();
+        $this->assertSame('closed', $fresh->status);
+        $this->assertNull($fresh->assigned_to);
+        $this->assertDatabaseHas('matchmaking_timeline_events', ['lead_id' => $lead->id, 'event_type' => 'assignment_changed']);
+
+        // Gone from the NC app and the website list; its page is closed to them.
+        $this->actingAs($nc)->getJson('/api/v1/matchmaker/clients')->assertOk()->assertDontSee('Hidden After Close');
+        $this->actingAs($nc)->get(route('matchmaker.clients.index'))->assertOk()->assertDontSee('Hidden After Close');
+        $this->actingAs($nc)->getJson("/api/v1/matchmaker/clients/{$lead->id}")->assertForbidden();
+    }
+
+    public function test_admin_closing_a_lead_directly_also_unassigns_it(): void
+    {
+        $nc = $this->user('matchmaker');
+        $this->user('admin');
+        $lead = $this->lead($nc);
+
+        $lead->update(['status' => 'number_not_valid']);
+        $this->assertNull($lead->fresh()->assigned_to);
+
+        // A lead that is open again can be handed to a counselor as before.
+        $lead->update(['status' => 'reached', 'assigned_to' => $nc->id]);
+        $this->assertSame($nc->id, (int) $lead->fresh()->assigned_to);
+    }
+
+    public function test_release_closed_command_frees_leads_closed_before(): void
+    {
+        $nc = $this->user('matchmaker');
+        $open = $this->lead($nc);
+        $old = $this->lead($nc);
+        // Closed before the rule: written straight to the table.
+        \Illuminate\Support\Facades\DB::table('leads')->where('id', $old->id)->update(['status' => 'not_interested']);
+
+        $this->artisan('leads:release-closed', ['--dry-run' => true])->assertSuccessful();
+        $this->assertSame($nc->id, (int) $old->fresh()->assigned_to);
+
+        $this->artisan('leads:release-closed')->assertSuccessful();
+        $this->assertNull($old->fresh()->assigned_to);
+        $this->assertSame($nc->id, (int) $open->fresh()->assigned_to);
+    }
+
     public function test_old_app_build_without_reason_still_only_requests(): void
     {
         $nc = $this->user('matchmaker');

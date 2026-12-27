@@ -83,6 +83,9 @@ class NcAppLeadStatusFollowUpTest extends TestCase
 
         $this->assertDatabaseHas('matchmaking_timeline_events', ['lead_id' => $lead->id, 'event_type' => 'status_changed']);
 
+        // Verified is not a counselor's choice.
+        $this->actingAs($nc)->postJson("/api/v1/matchmaker/clients/{$lead->id}/quick-update", ['status' => 'verified'])->assertStatus(422);
+
         // Since 25 Dec 2026 a counselor's close is a request for the admin
         // (LeadCloseRequestTest); closing by the admin clears the date.
         $this->actingAs($nc)->postJson("/api/v1/matchmaker/clients/{$lead->id}/quick-update", ['status' => 'not_interested', 'close_reason' => 'Family said no, not interested'])
@@ -90,7 +93,9 @@ class NcAppLeadStatusFollowUpTest extends TestCase
         $lead->update(['status' => 'not_interested']);
         $this->assertNull($lead->fresh()->next_follow_up_at);
 
-        $this->actingAs($nc)->postJson("/api/v1/matchmaker/clients/{$lead->id}/quick-update", ['status' => 'verified'])->assertStatus(422);
+        // Since 27 Dec 2026 a closed lead is no longer the counselor's.
+        $this->assertNull($lead->fresh()->assigned_to);
+        $this->actingAs($nc)->postJson("/api/v1/matchmaker/clients/{$lead->id}/quick-update", ['status' => 'contacted'])->assertForbidden();
     }
 
     public function test_list_has_due_filter_and_urgent_calls_first(): void

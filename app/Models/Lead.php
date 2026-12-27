@@ -580,6 +580,13 @@ class Lead extends Model
             if ($lead->isDirty('status') && in_array($lead->status, \App\Support\LeadGuard::PROGRESS_STATUSES, true)) {
                 $lead->follow_up_count = 0;
             }
+            // Owner, 27 Dec 2026: a closed lead (Closed / Not Interested / Wrong
+            // Number) leaves the counselor's list on the website and the NC app:
+            // it goes back to unassigned. The timeline keeps who held it
+            // (assignment_changed below), the close request keeps who asked.
+            if ($lead->exists && $lead->isDirty('status') && \App\Support\LeadGuard::isClosing($lead->status) && $lead->assigned_to) {
+                $lead->assigned_to = null;
+            }
         });
 
         static::saved(function (Lead $lead) {
