@@ -21,6 +21,14 @@ class AppServiceProvider extends ServiceProvider
         // Fix for shared hosting MySQL key length limit
         Schema::defaultStringLength(191);
 
+        // A new in-app notification clears the member's cached unread count,
+        // so the app's badge shows it on its next ask.
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Notifications\Events\NotificationSent::class, function ($event) {
+            if ($event->channel === 'database' && $event->notifiable instanceof \App\Models\User) {
+                \App\Support\UnreadNotifications::forget($event->notifiable->id);
+            }
+        });
+
         // The 'admin' and 'super_admin' roles are always a full,
         // unrestricted bypass for every permission check (via
         // $user->can(...), @can, can: middleware, authorize()) — granular

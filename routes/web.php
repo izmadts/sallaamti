@@ -295,6 +295,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Notifications
     Route::post('/notifications/mark-all-read', function () {
         Auth::user()->unreadNotifications->markAsRead();
+        \App\Support\UnreadNotifications::forget(Auth::id());
         return back();
     })->name('notifications.markAllRead');
 

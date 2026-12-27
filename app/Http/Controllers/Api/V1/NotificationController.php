@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Support\UnreadNotifications;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -38,15 +39,18 @@ class NotificationController extends Controller
         ]);
     }
 
+    // Busiest URL on the server (26 Dec 2026): answered from a one-minute
+    // cache that any new or read notification clears (UnreadNotifications).
     public function unreadCount(Request $request): JsonResponse
     {
-        return response()->json(['unread_count' => $request->user()->unreadNotifications()->count()]);
+        return response()->json(['unread_count' => UnreadNotifications::count($request->user())]);
     }
 
     public function markRead(Request $request, string $id): JsonResponse
     {
         $notification = $request->user()->notifications()->where('id', $id)->firstOrFail();
         $notification->markAsRead();
+        UnreadNotifications::forget($request->user()->id);
 
         return response()->json(['status' => 'ok']);
     }
@@ -54,6 +58,7 @@ class NotificationController extends Controller
     public function markAllRead(Request $request): JsonResponse
     {
         $request->user()->unreadNotifications->markAsRead();
+        UnreadNotifications::forget($request->user()->id);
 
         return response()->json(['status' => 'ok']);
     }
