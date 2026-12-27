@@ -124,6 +124,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::post('modules', [ProfileController::class, 'updateModules'])->name('modules.update');
             Route::post('notification-preferences', [ProfileController::class, 'updateNotificationPreferences'])->name('notification-preferences.update');
             Route::post('password', [ProfileController::class, 'updatePassword'])->name('password.update');
+            Route::post('avatar', [ProfileController::class, 'updateAvatar'])->middleware('throttle:10,1')->name('avatar.update');
         });
 
         // "Make a profile for my son/daughter" (owner, 12 Dec 2026).

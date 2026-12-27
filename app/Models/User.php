@@ -150,9 +150,24 @@ class User extends Authenticatable
     // (13 Dec 2026: one member's picture was requested ~1,300 times a day).
     public function avatarUrl(): string
     {
-        return $this->avatar && auth()->check()
-            ? route('user.avatar', ['user' => $this, 'v' => substr(md5($this->avatar), 0, 8)])
-            : 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&background=0D8ABC&color=fff';
+        if ($this->avatar && auth()->check()) {
+            return route('user.avatar', ['user' => $this, 'v' => substr(md5($this->avatar), 0, 8)]);
+        }
+
+        return $this->defaultAvatarUrl();
+    }
+
+    public const COUNSELOR_DEFAULT_AVATAR = 'images/nikah-counselor-avatar.jpg';
+
+    // No uploaded picture: a Nikah Counselor gets the Sallaamti "Nikah
+    // Counselor" badge (owner, 27 Dec 2026), everyone else their initials.
+    public function defaultAvatarUrl(): string
+    {
+        if ($this->hasAnyRole(['matchmaker', 'matchmaker_trainee'])) {
+            return asset(self::COUNSELOR_DEFAULT_AVATAR);
+        }
+
+        return 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&background=0D8ABC&color=fff';
     }
 
     // Same fallback as avatarUrl(), but pointed at the Sanctum-authenticated
@@ -163,23 +178,16 @@ class User extends Authenticatable
     {
         return $this->apiAvatarPath()
             ? route('api.v1.avatar', ['user' => $this, 'v' => substr(md5($this->apiAvatarPath()), 0, 8)])
-            : 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&background=0D8ABC&color=fff';
+            : $this->defaultAvatarUrl();
     }
 
-    // Owner (28 Nov 2026): a Nikah Counselor's picture never showed in the
-    // apps — the only photo most counselors have is the selfie from their
-    // counselor application, which was never used as their avatar. An
-    // uploaded avatar still wins; otherwise their application selfie is used.
+    // Only the picture the person uploaded as their avatar. Owner, 27 Dec
+    // 2026: a counselor's application selfie is for our internal identity
+    // check and must never be shown as their picture (it was the fallback
+    // from 28 Nov to 27 Dec 2026); without an avatar the initials show.
     public function apiAvatarPath(): ?string
     {
-        if ($this->avatar) {
-            return $this->avatar;
-        }
-
-        return once(fn () => \App\Models\MatchmakerApplication::where('user_id', $this->id)
-            ->whereNotNull('selfie_photo')
-            ->latest('id')
-            ->value('selfie_photo'));
+        return $this->avatar ?: null;
     }
     public function enrollments()
     {

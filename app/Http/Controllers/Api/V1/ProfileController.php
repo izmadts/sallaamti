@@ -68,6 +68,23 @@ class ProfileController extends Controller
         return response()->json(['user' => new UserResource($user->fresh())]);
     }
 
+    // Owner, 27 Dec 2026: the Nikah Counselor app's "Help & more" sets the
+    // counselor's own picture (DP). Only the picture, nothing else changes.
+    public function updateAvatar(Request $request): JsonResponse
+    {
+        $request->validate(['avatar' => ['required', 'image', 'max:4096']]);
+        $user = $request->user();
+
+        $old = $user->avatar;
+        $user->avatar = ImageOptimizer::store($request->file('avatar'), 'avatars', 'private', maxDimension: 512);
+        $user->save();
+        if ($old && $old !== $user->avatar) {
+            rescue(fn () => \Illuminate\Support\Facades\Storage::disk('private')->delete($old), null, false);
+        }
+
+        return response()->json(['message' => __('db.Your picture has been updated.'), 'user' => new UserResource($user->fresh())]);
+    }
+
     public function updatePassword(Request $request): JsonResponse
     {
         $user = $request->user();
