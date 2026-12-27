@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\Lead;
 use App\Models\LeadShortlistItem;
 use App\Models\MatchProposal;
+use App\Models\NikahInterest;
 use App\Models\NikahProfile;
 use App\Models\User;
 use App\Services\Matchmaking\CompatibilityScorer;
@@ -134,6 +135,18 @@ class ClientCandidatePool
             return true;
         }
 
+        // Owner, 27 Dec 2026: someone who sent one of my clients an interest
+        // (or got one from them) can be opened, so the counselor can tell the
+        // family who the proposal is from. Only that person, not free Browse.
+        $clientProfileIds = self::clientProfileIds($user);
+        if ($clientProfileIds && NikahInterest::where(function ($q) use ($profile, $clientProfileIds) {
+            $q->where('sender_profile_id', $profile->id)->whereIn('receiver_profile_id', $clientProfileIds);
+        })->orWhere(function ($q) use ($profile, $clientProfileIds) {
+            $q->where('receiver_profile_id', $profile->id)->whereIn('sender_profile_id', $clientProfileIds);
+        })->exists()) {
+            return true;
+        }
+
         $leadIds = Lead::where('assigned_to', $user->id)->pluck('id');
         if ($leadIds->isEmpty()) {
             return false;
@@ -164,5 +177,20 @@ class ClientCandidatePool
         }
 
         return false;
+    }
+
+    // The profiles a counselor acts for: the profiles of leads assigned to
+    // them, and ones they registered, unless that client's lead now sits
+    // with another counselor (owner, 27 Dec 2026). Used by the Interests
+    // inbox and its accept/decline.
+    public static function clientProfileIds(User $user): array
+    {
+        $own = NikahProfile::where('created_by', $user->id)->pluck('id');
+        $movedOn = $own->isEmpty() ? collect() : Lead::whereIn('nikah_profile_id', $own)
+            ->whereNotNull('assigned_to')->where('assigned_to', '!=', $user->id)->pluck('nikah_profile_id');
+
+        return $own->diff($movedOn)
+            ->merge(Lead::where('assigned_to', $user->id)->whereNotNull('nikah_profile_id')->pluck('nikah_profile_id'))
+            ->map(fn ($id) => (int) $id)->unique()->values()->all();
     }
 }

@@ -244,6 +244,50 @@ class NcAppSimplificationApiTest extends TestCase
             ->assertJsonPath('interests.0.sender.id', $sender->id);
     }
 
+    // Owner, 27 Dec 2026: the Interests page shows who sent what to whom,
+    // the sender's profile opens for the counselor, and sent interests too.
+    public function test_interests_show_both_sides_and_the_sender_profile_opens(): void
+    {
+        $nc = $this->makeCounselor();
+        $client = $this->makeProfile('verified', 'confirmed');
+        $lead = $this->makeLead($nc, $client);
+        $sender = $this->makeProfile('verified', 'confirmed');
+        $sender->forceFill(['city' => 'Multan', 'education' => 'Masters', 'profession' => 'Teacher'])->save();
+        $wanted = $this->makeProfile('verified', 'confirmed');
+        \App\Models\NikahInterest::create(['sender_profile_id' => $sender->id, 'receiver_profile_id' => $client->id, 'status' => 'pending']);
+        \App\Models\NikahInterest::create(['sender_profile_id' => $client->id, 'receiver_profile_id' => $wanted->id, 'status' => 'declined', 'responded_at' => now()]);
+
+        $res = $this->actingAs($nc)->getJson('/api/v1/matchmaker/interests')->assertOk();
+        $res->assertJsonPath('interests.0.receiver.id', $client->id)
+            ->assertJsonPath('interests.0.receiver.lead_id', $lead->id)
+            ->assertJsonPath('interests.0.sender.city', 'Multan')
+            ->assertJsonPath('interests.0.sender.education', 'Masters')
+            ->assertJsonPath('interests.0.sender.profession', 'Teacher')
+            ->assertJsonMissingPath('interests.0.sender.name')
+            ->assertJsonPath('sent.0.client.id', $client->id)
+            ->assertJsonPath('sent.0.other.id', $wanted->id)
+            ->assertJsonPath('sent.0.status', 'declined');
+
+        // The sender's (and the asked person's) profile opens for this counselor only.
+        $this->actingAs($nc)->getJson("/api/v1/matchmaker/browse/{$sender->id}")->assertOk()->assertJsonPath('profile.id', $sender->id);
+        $this->actingAs($nc)->getJson("/api/v1/matchmaker/browse/{$wanted->id}")->assertOk();
+        $this->actingAs($this->makeCounselor())->getJson("/api/v1/matchmaker/browse/{$sender->id}")->assertNotFound();
+    }
+
+    public function test_a_registered_client_whose_lead_moved_on_leaves_the_old_counselors_interests(): void
+    {
+        $first = $this->makeCounselor();
+        $second = $this->makeCounselor();
+        $client = $this->makeProfile('verified', 'confirmed');
+        $client->forceFill(['created_by' => $first->id])->save();
+        $this->makeLead($second, $client);
+        $interest = \App\Models\NikahInterest::create(['sender_profile_id' => $this->makeProfile('verified', 'confirmed')->id, 'receiver_profile_id' => $client->id, 'status' => 'pending']);
+
+        $this->actingAs($first)->getJson('/api/v1/matchmaker/interests')->assertOk()->assertJsonCount(0, 'interests');
+        $this->actingAs($first)->postJson("/api/v1/matchmaker/interests/{$interest->id}/decline")->assertForbidden();
+        $this->actingAs($second)->getJson('/api/v1/matchmaker/interests')->assertOk()->assertJsonCount(1, 'interests');
+    }
+
     public function test_client_detail_has_a_share_text_and_app_activity_from_sign_in(): void
     {
         $nc = $this->makeCounselor();

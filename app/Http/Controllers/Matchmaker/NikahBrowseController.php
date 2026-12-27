@@ -242,10 +242,11 @@ class NikahBrowseController extends Controller
             return;
         }
 
-        $isCreator = (int) $profile->created_by === (int) auth()->id();
-        $isAssignedViaLead = Lead::where('nikah_profile_id', $profile->id)->where('assigned_to', auth()->id())->exists();
+        // Registered by me, unless the client's lead now sits with another
+        // counselor (27 Dec 2026), or my assigned lead's profile.
+        $mine = in_array((int) $profile->id, \App\Support\ClientCandidatePool::clientProfileIds(auth()->user()), true);
 
-        abort_unless($isCreator || $isAssignedViaLead, 403, 'You can only act on behalf of clients you registered or are assigned to. If this profile should be yours, ask your admin to reassign the linked client to you.');
+        abort_unless($mine, 403, 'You can only act on behalf of clients you registered or are assigned to. If this profile should be yours, ask your admin to reassign the linked client to you.');
     }
 
     private function authorizePaymentSubmission(NikahProfile $profile): void
