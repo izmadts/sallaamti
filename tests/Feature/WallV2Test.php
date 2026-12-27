@@ -69,6 +69,13 @@ it('opens a post on its own page with comments shown and a link from the feed', 
         ->assertSee('my own page')->assertSee('first comment here')->assertSee('data-detail', false)->assertSee('id="comments"', false);
 });
 
+it('shows only the opened post on its page, not other Wall posts', function () {
+    $u = User::factory()->create();
+    $dua = DuaRequest::create(['user_id' => $u->id, 'kind' => 'general', 'body' => 'the opened one', 'status' => 'approved']);
+    DuaRequest::create(['user_id' => $u->id, 'kind' => 'general', 'body' => 'some other post', 'status' => 'approved']);
+    $this->get(route('wall.dua.show', $dua))->assertOk()->assertSee('the opened one')->assertDontSee('some other post');
+});
+
 it('shows a post that has only one video or one photo in its media list', function () {
     $u = User::factory()->create();
     \App\Models\CommunityPost::create(['title' => 'One video', 'body' => 'x', 'status' => 'published', 'published_at' => now(), 'created_by' => $u->id,

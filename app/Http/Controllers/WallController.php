@@ -98,7 +98,6 @@ class WallController extends Controller
         return view('dua-wall.show', [
             'partial' => 'dua-wall.partials.post-card',
             'partialData' => ['post' => $communityPost, 'detail' => true],
-            'more' => $this->morePosts($communityPost),
             'paginated' => $this->singleItemPaginator($communityPost),
             'title' => $communityPost->title ?: Str::limit(strip_tags($communityPost->body), 60),
             'description' => Str::limit(strip_tags($communityPost->body), 160),
@@ -117,7 +116,6 @@ class WallController extends Controller
         return view('dua-wall.show', [
             'partial' => 'dua-wall.partials.dua-card',
             'partialData' => ['dua' => $duaRequest, 'detail' => true],
-            'more' => $this->morePosts($duaRequest),
             'paginated' => $this->singleItemPaginator($duaRequest),
             'title' => 'A dua from the Sallaamti community',
             'description' => Str::limit(strip_tags($duaRequest->body), 160),
@@ -125,19 +123,8 @@ class WallController extends Controller
         ]);
     }
 
-    // Wall v2 (owner 26 Dec 2026, "Facebook jaisa"): a few more recent posts under the opened post.
-    private function morePosts(Model $current): Collection
-    {
-        return rescue(function () use ($current) {
-            [$items] = WallFeed::mergedPage(1, 6, ['user', 'reactions', 'savedPosts'], ['author', 'reactions', 'savedPosts'],
-                hideUserIds: MemberSocial::hiddenAuthorIds(Auth::id()));
-
-            $more = collect($items)->filter()->reject(fn ($i) => get_class($i) === get_class($current) && $i->id === $current->id)->take(4)->values();
-            WallText::attachPreviewComments($more);
-
-            return $more;
-        }, collect(), false);
-    }
+    // The post page shows only the opened post and its comments (owner 27 Dec 2026:
+    // "post ki screen alag se open honi chahiye", no more posts under it).
 
     // wall-scripts.blade.php (reactions/save/comments/poll-vote — all still
     // meant to work from a shared link) expects a real paginator to read
