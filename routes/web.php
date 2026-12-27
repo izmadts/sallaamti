@@ -601,6 +601,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::resource('leads', \App\Http\Controllers\Admin\LeadController::class)->except(['edit']);
     Route::post('/leads/bulk-assign', [\App\Http\Controllers\Admin\LeadController::class, 'bulkAssign'])->name('leads.bulk-assign');
     Route::post('/leads/{lead}/convert', [\App\Http\Controllers\Admin\LeadController::class, 'convert'])->name('leads.convert');
+    Route::post('/leads/{lead}/contact', [\App\Http\Controllers\Admin\LeadController::class, 'contactAction'])->middleware('throttle:60,1')->name('leads.contact');
     Route::post('/leads/{lead}/link-profile', [\App\Http\Controllers\Admin\LeadController::class, 'linkProfile'])->name('leads.link-profile');
     Route::post('/leads/{lead}/shortlist', [\App\Http\Controllers\Admin\LeadController::class, 'addToShortlist'])->name('leads.shortlist.add');
     Route::post('/leads/{lead}/shortlist/{item}/sent', [\App\Http\Controllers\Admin\LeadController::class, 'markShortlistSent'])->name('leads.shortlist.sent');

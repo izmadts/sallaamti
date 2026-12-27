@@ -322,7 +322,7 @@
                         </div>
                     </div>
                     <div class="mt-2 text-sm text-gray-600">
-                        @if ($lead->phone)<x-phone-actions :phone="$lead->phone" />@else{{ $lead->email ?: '—' }}@endif
+                        @if ($lead->phone)<x-phone-actions :phone="$lead->phone" :lead="$lead" />@else{{ $lead->email ?: '—' }}@endif
                     </div>
                     @if ($place)<div class="mt-1 text-xs text-gray-600">📍 {{ $place }}</div>@endif
                     <div class="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-gray-500">
@@ -384,7 +384,7 @@
                                  them from also opening the lead (the whole row is a link). --}}
                             <td class="px-4 py-3 text-gray-600 whitespace-nowrap" onclick="event.stopPropagation()">
                                 @if ($lead->phone)
-                                <x-phone-actions :phone="$lead->phone" />
+                                <x-phone-actions :phone="$lead->phone" :lead="$lead" />
                                 @else
                                 {{ $lead->email ?: '—' }}
                                 @endif

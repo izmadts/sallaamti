@@ -288,6 +288,20 @@ class LeadController extends Controller
         ];
     }
 
+    // Owner, 27 Dec 2026: a Call / WhatsApp / copy tap on a lead's number in
+    // the admin pages is logged too, and a New lead becomes Contacted at once
+    // (same as the Nikah Counselor panel and app; LeadGuard::logContact).
+    public function contactAction(Request $request, Lead $lead)
+    {
+        $this->authorize_();
+        $validated = $request->validate(['action' => ['required', 'in:'.implode(',', \App\Support\LeadGuard::CONTACT_ACTIONS)]]);
+
+        \App\Support\LeadGuard::logContact($lead, $validated['action']);
+        $status = $lead->fresh()->status;
+
+        return response()->json(['ok' => true, 'status' => $status, 'status_label' => Lead::statusLabel($status)]);
+    }
+
     public function show(Lead $lead)
     {
         $this->authorize_();

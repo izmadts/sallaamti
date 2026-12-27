@@ -173,16 +173,24 @@ class LeadGuard
         $lead->follow_up_count = $lead->follow_up_count + 1;
     }
 
-    // A counselor tapped Call or WhatsApp on a lead. Logged with who and
-    // when; a New lead becomes Contacted on the first tap. The same tap
-    // within 2 minutes is logged once.
+    public const CONTACT_ACTIONS = ['call', 'whatsapp', 'copy'];
+
+    // Someone (counselor, office staff or admin) tapped Call, WhatsApp or
+    // copied the number on a lead. Logged with who and when; a New lead
+    // becomes Contacted on the first tap (owner, 27 Dec 2026: also from the
+    // admin pages, and copying counts). The same tap within 2 minutes is
+    // logged once.
     public static function logContact(Lead $lead, string $action): void
     {
-        $type = $action === 'whatsapp' ? 'contact_whatsapp' : 'contact_call';
+        [$type, $text] = match ($action) {
+            'whatsapp' => ['contact_whatsapp', 'Opened WhatsApp with the client.'],
+            'copy' => ['contact_copy', 'Copied the client\'s phone number.'],
+            default => ['contact_call', 'Called the client.'],
+        };
         $recent = MatchmakingTimelineEvent::where('lead_id', $lead->id)->where('event_type', $type)
             ->where('matchmaker_id', auth()->id())->where('created_at', '>=', now()->subMinutes(2))->exists();
         if (!$recent) {
-            MatchmakingTimelineEvent::log($lead, $lead->nikahProfile, $type, $action === 'whatsapp' ? 'Opened WhatsApp with the client.' : 'Called the client.');
+            MatchmakingTimelineEvent::log($lead, $lead->nikahProfile, $type, $text);
         }
 
         if ($lead->status === 'new') {

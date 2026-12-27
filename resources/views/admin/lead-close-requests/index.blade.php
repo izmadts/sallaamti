@@ -86,7 +86,7 @@
                         @if ($lead)
                         <a href="{{ route('admin.leads.show', $lead) }}" class="text-base font-bold text-gray-800 hover:underline">#{{ $lead->id }} · {{ $lead->name }}</a>
                         <div class="text-xs text-gray-500 mt-0.5">
-                            @if ($lead->phone)<x-phone-actions :phone="$lead->phone" />@endif
+                            @if ($lead->phone)<x-phone-actions :phone="$lead->phone" :lead="$lead" />@endif
                             {{ $lead->city ? '· ' . $lead->city : '' }}
                         </div>
                         @else

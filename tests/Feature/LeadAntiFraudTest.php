@@ -336,6 +336,33 @@ class LeadAntiFraudTest extends TestCase
         $this->actingAs($other)->postJson("/api/v1/matchmaker/clients/{$lead->id}/contact", ['action' => 'call'])->assertForbidden();
     }
 
+    // Owner, 27 Dec 2026: from the admin dashboard too, and copying counts.
+    public function test_admin_call_whatsapp_or_copy_makes_a_new_lead_contacted(): void
+    {
+        $nc = $this->user('matchmaker');
+        $admin = $this->user('admin');
+        $lead = $this->lead($nc, ['status' => 'new']);
+
+        $this->actingAs($admin)->get(route('admin.leads.show', $lead))->assertOk()
+            ->assertSee(str_replace('/', '\/', route('admin.leads.contact', $lead)), false);
+        $this->actingAs($admin)->get(route('admin.leads.index'))->assertOk()
+            ->assertSee(str_replace('/', '\/', route('admin.leads.contact', $lead)), false);
+
+        $this->actingAs($admin)->postJson(route('admin.leads.contact', $lead), ['action' => 'copy'])
+            ->assertOk()->assertJson(['status' => 'reached']);
+        $this->assertSame('reached', $lead->fresh()->status);
+        $this->assertSame(1, \App\Models\MatchmakingTimelineEvent::where('lead_id', $lead->id)->where('event_type', 'contact_copy')->where('matchmaker_id', $admin->id)->count());
+
+        // A later status is never pulled back to Contacted.
+        $lead->update(['status' => 'account_registered']);
+        $this->actingAs($admin)->postJson(route('admin.leads.contact', $lead), ['action' => 'whatsapp'])->assertOk();
+        $this->assertSame('account_registered', $lead->fresh()->status);
+
+        $this->actingAs($admin)->postJson(route('admin.leads.contact', $lead), ['action' => 'sms'])->assertStatus(422);
+        // A plain counselor has no way in through the admin route.
+        $this->actingAs($nc)->postJson(route('admin.leads.contact', $lead), ['action' => 'call'])->assertStatus(403);
+    }
+
     public function test_counselor_cannot_add_a_duplicate_lead_with_a_respelled_number(): void
     {
         $nc = $this->user('matchmaker');

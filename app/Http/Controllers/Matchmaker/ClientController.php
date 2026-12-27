@@ -430,7 +430,7 @@ class ClientController extends Controller
     public function contactAction(Request $request, Lead $lead)
     {
         $this->authorizeClient($lead);
-        $validated = $request->validate(['action' => ['required', 'in:call,whatsapp']]);
+        $validated = $request->validate(['action' => ['required', 'in:'.implode(',', LeadGuard::CONTACT_ACTIONS)]]);
 
         LeadGuard::logContact($lead, $validated['action']);
 

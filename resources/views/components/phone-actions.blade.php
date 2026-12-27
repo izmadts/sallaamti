@@ -4,30 +4,58 @@
      Nikah Counselor panel. Then every Call / WhatsApp tap is logged on the
      lead's timeline (and a New lead becomes Contacted), and a counselor who
      is not office staff sees the number masked (0345•••4567) with only the
-     Call and WhatsApp buttons, so every contact goes through the log. --}}
+     Call and WhatsApp buttons, so every contact goes through the log.
+     Owner, 27 Dec 2026: the admin lead pages pass :lead too (logged through
+     admin.leads.contact), staff who see the full number can copy it (also
+     logged), and a New lead shows "✓ Contacted" straight after the tap. --}}
 @if ($phone && $lead)
 @php
     $digits = preg_replace('/\D+/', '', $phone);
     $shown = \App\Support\LeadGuard::phoneForViewer($lead);
-    $contactUrl = route('matchmaker.clients.contact', $lead);
+    $canCopy = $shown === $phone;
+    $contactUrl = request()->routeIs('admin.*') ? route('admin.leads.contact', $lead) : route('matchmaker.clients.contact', $lead);
+    $wasNew = $lead->status === 'new';
 @endphp
 <span class="inline-flex flex-wrap items-center gap-1.5 align-middle" onclick="event.stopPropagation()"
     x-data="{
+        contacted: false,
+        copied: false,
         log(action) {
             fetch(@js($contactUrl), {
                 method: 'POST', keepalive: true,
                 headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]')?.content },
                 body: JSON.stringify({ action })
+            }).then(r => r.ok ? r.json() : null).then(d => {
+                if (d && @js($wasNew) && d.status && d.status !== 'new') this.contacted = true;
             }).catch(() => {});
+        },
+        copy() {
+            navigator.clipboard.writeText(@js($phone).replace(/[\s-]/g, ''));
+            this.copied = true; setTimeout(() => this.copied = false, 1500);
+            this.log('copy');
         }
     }">
-    <span class="font-mono">{{ $shown }}</span>
+    @if ($canCopy)
+        <button type="button" @click.prevent.stop="copy()"
+            class="inline-flex items-center gap-1 rounded px-1 -mx-1 font-mono hover:bg-gray-100 hover:text-gray-900 transition"
+            title="{{ __('db.Tap to copy') }}">
+            {{ $shown }}
+            <span x-show="!copied" class="text-gray-400">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
+            </span>
+            <span x-show="copied" x-cloak class="text-xs font-semibold font-sans" style="color: #16a34a;">✓ {{ __('db.Copied!') }}</span>
+        </button>
+    @else
+        <span class="font-mono">{{ $shown }}</span>
+    @endif
     <a href="tel:{{ $digits }}" @click="log('call')"
         class="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full text-white shadow-sm hover:-translate-y-0.5 hover:opacity-90 transition"
         style="background: #0d6b6b;" title="{{ __('db.Call') }}">📞 {{ __('db.Call') }}</a>
     <a href="{{ whatsapp_link(null, $phone) }}" target="_blank" rel="noopener" @click="log('whatsapp')"
         class="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full text-white shadow-sm hover:-translate-y-0.5 hover:opacity-90 transition"
         style="background: #25D366;" title="{{ __('db.Open in WhatsApp') }}">💬 WhatsApp</a>
+    <span x-show="contacted" x-cloak class="inline-flex items-center text-xs font-semibold px-2 py-0.5 rounded-full"
+        style="background: #e0e7ff; color: #3730a3;">✓ {{ \App\Models\Lead::statusLabel('reached', true) }}</span>
 </span>
 @elseif ($phone)
 

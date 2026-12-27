@@ -43,7 +43,7 @@
                     <div class="flex justify-between items-start mb-4">
                         <div>
                             <h2 class="text-xl font-bold text-gray-800">{{ $lead->name }}</h2>
-                            <p class="text-sm text-gray-500">@if ($lead->phone)<x-phone-actions :phone="$lead->phone" />@else — no phone — @endif · {{ $lead->email ?: '— no email —' }}</p>
+                            <p class="text-sm text-gray-500">@if ($lead->phone)<x-phone-actions :phone="$lead->phone" :lead="$lead" />@else — no phone — @endif · {{ $lead->email ?: '— no email —' }}</p>
                             <x-lead-close-status :lead="$lead" :full="true" />
                             @if ($lead->latestCloseRequest?->state === 'pending')
                             <a href="{{ route('admin.leads.close-requests.index') }}" class="inline-block mt-1 text-xs font-semibold hover:underline" style="color:#d97706">Review close requests →</a>
