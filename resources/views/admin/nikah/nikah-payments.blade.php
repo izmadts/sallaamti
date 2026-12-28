@@ -10,9 +10,9 @@
 
             @if ($profiles->isNotEmpty())
             <div class="bg-white p-3 rounded-lg shadow-sm flex items-center justify-between">
-                <p class="text-xs text-gray-500">Select payments below, then bulk-confirm.</p>
-                <button type="submit" form="bulkConfirmForm" onclick="return confirm('Confirm all selected payments?')"
-                    class="bg-green-600 text-white text-sm px-4 py-2 rounded hover:bg-green-700">✅ Confirm Selected</button>
+                <p class="text-xs text-gray-500">Tick several receipts, then confirm their payments together (payment only: the profiles still wait in Nikah Verification).</p>
+                <button type="submit" form="bulkConfirmForm" onclick="return confirm('Confirm the payments of all ticked receipts?')"
+                    class="bg-teal-600 text-white text-sm px-4 py-2 rounded-lg shadow-sm hover:bg-teal-700 hover:-translate-y-0.5 transition">💳 Payment only, for ticked</button>
             </div>
             @endif
 
@@ -63,19 +63,28 @@
                 </div>
                 @endif
 
-                <div class="mt-4 flex flex-wrap gap-3">
+                {{-- Owner, 29 Dec 2026: one main action, each button says what it does.
+                     Confirm + Verify = the usual final step (money right, profile live).
+                     Payment only = money right, but the profile still needs a look
+                     (it waits in Nikah Verification). Reject = wrong / fake receipt. --}}
+                <div class="mt-4 flex flex-wrap items-start gap-3">
                     <form method="POST" action="{{ route('admin.nikah.payments.confirm-verify', $profile) }}">
                         @csrf
-                        <button class="bg-emerald-700 text-white text-sm font-semibold px-4 py-2 rounded hover:bg-emerald-800">✅ Confirm payment + Verify profile</button>
+                        <button class="bg-emerald-700 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow-sm hover:bg-emerald-800 hover:-translate-y-0.5 transition">✅ Confirm + Verify</button>
+                        <p class="text-[11px] text-gray-500 mt-1 max-w-[14rem]">Money is right and the profile goes live. The usual step.</p>
                     </form>
                     <form method="POST" action="{{ route('admin.nikah.payments.confirm', $profile) }}">
                         @csrf
-                        <button class="bg-green-600 text-white text-sm px-4 py-2 rounded hover:bg-green-700">Confirm Payment</button>
+                        <button class="bg-teal-600 text-white text-sm px-4 py-2 rounded-lg shadow-sm hover:bg-teal-700 hover:-translate-y-0.5 transition">💳 Payment only</button>
+                        <p class="text-[11px] text-gray-500 mt-1 max-w-[14rem]">Money is right, but check the profile first: it waits in Nikah Verification.</p>
                     </form>
-                    <form method="POST" action="{{ route('admin.nikah.payments.reject', $profile) }}" class="flex gap-2">
+                    <form method="POST" action="{{ route('admin.nikah.payments.reject', $profile) }}">
                         @csrf
-                        <input type="text" name="payment_rejection_reason" placeholder="Reason" class="border-gray-300 rounded text-sm px-2" required>
-                        <button class="bg-red-600 text-white text-sm px-4 py-2 rounded hover:bg-red-700">Reject</button>
+                        <div class="flex gap-2">
+                            <input type="text" name="payment_rejection_reason" placeholder="Why rejected?" class="border-gray-300 rounded-lg text-sm px-2" required>
+                            <button class="bg-red-600 text-white text-sm px-4 py-2 rounded-lg shadow-sm hover:bg-red-700 hover:-translate-y-0.5 transition">✖ Reject</button>
+                        </div>
+                        <p class="text-[11px] text-gray-500 mt-1">Wrong or fake receipt. The uploader is told the reason.</p>
                     </form>
                 </div>
             </div>

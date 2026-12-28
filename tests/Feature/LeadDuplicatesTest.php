@@ -123,4 +123,64 @@ class LeadDuplicatesTest extends TestCase
         $this->assertCount(0, LeadDuplicates::groups());
         $this->assertSame(2, MatchmakingTimelineEvent::where('lead_id', $b->id)->where('event_type', 'lead_merged')->count());
     }
+
+    private function profile(User $member, array $attrs): \App\Models\NikahProfile
+    {
+        return \App\Models\NikahProfile::create($attrs + ['user_id' => $member->id, 'age' => 30, 'city' => 'Karachi', 'public_token' => 'tok' . (++self::$seq)]);
+    }
+
+    public function test_a_pending_profile_is_joined_into_the_verified_one_without_changing_it(): void
+    {
+        $admin = $this->user('admin', 'Admin');
+        $m1 = $this->user('member', 'Younas');
+        $m1->forceFill(['gender' => 'male', 'phone' => '03006651217'])->save();
+        $m2 = $this->user('member', 'Younas Google');
+        $m2->forceFill(['gender' => 'male'])->save();
+        $verified = $this->profile($m1, ['verification_status' => 'verified', 'city' => 'Lahore', 'about' => 'Verified about', 'profession' => 'Teacher', 'payment_status' => 'confirmed']);
+        $pending = $this->profile($m2, ['verification_status' => 'pending', 'city' => 'Multan', 'about' => 'New line from pending', 'caste' => 'Gujjar', 'payment_status' => 'submitted', 'payment_reference' => 'TID77', 'payment_amount' => 1000]);
+        $candidate = $this->profile($this->user('member', 'Bride'), ['verification_status' => 'verified']);
+        \App\Models\NikahInterest::create(['sender_profile_id' => $candidate->id, 'receiver_profile_id' => $pending->id, 'status' => 'pending']);
+
+        $a = $this->lead(['name' => 'Younas', 'phone' => '03006651217', 'nikah_profile_id' => $pending->id, 'status' => 'pending_payment']);
+        $b = $this->lead(['name' => 'Younas', 'phone' => '0300 6651217', 'nikah_profile_id' => $verified->id, 'status' => 'verified']);
+
+        $this->actingAs($admin)->get(route('admin.leads.duplicates.index'))->assertOk();
+        $this->assertSame($b->id, LeadDuplicates::suggestedKeeper(collect([$a, $b]))->id);
+
+        $this->actingAs($admin)->post(route('admin.leads.duplicates.merge'), ['keep_id' => $a->id, 'lead_ids' => [$a->id, $b->id]])
+            ->assertSessionHasNoErrors()->assertSessionHas('status')->assertSessionHas('warning');
+
+        $v = $verified->fresh();
+        $this->assertSame('verified', $v->verification_status);
+        $this->assertSame('Lahore', $v->city);                       // never overwritten
+        $this->assertSame('Teacher', $v->profession);
+        $this->assertSame('Gujjar', $v->caste);                       // empty field filled
+        $this->assertStringContainsString('Verified about', $v->about);
+        $this->assertStringContainsString('New line from pending', $v->about); // new text added
+        $this->assertSame('confirmed', $v->payment_status);
+        $this->assertSame($v->id, \App\Models\NikahInterest::first()->receiver_profile_id);
+
+        $p = $pending->fresh();
+        $this->assertFalse((bool) $p->is_active);
+        $this->assertSame('rejected', $p->verification_status);
+        $this->assertStringContainsString('#' . $v->id, $p->rejection_reason);
+
+        $this->assertSame($v->id, (int) $a->fresh()->nikah_profile_id);
+        $this->assertNull($b->fresh()->nikah_profile_id);
+        $this->assertSame('closed', $b->fresh()->status);
+    }
+
+    public function test_two_pending_or_two_verified_profiles_are_not_merged(): void
+    {
+        $admin = $this->user('admin', 'Admin');
+        $p1 = $this->profile($this->user('member'), ['verification_status' => 'pending']);
+        $p2 = $this->profile($this->user('member'), ['verification_status' => 'pending']);
+        $a = $this->lead(['phone' => '03001112223', 'nikah_profile_id' => $p1->id]);
+        $b = $this->lead(['phone' => '03001112223', 'nikah_profile_id' => $p2->id]);
+
+        $this->actingAs($admin)->post(route('admin.leads.duplicates.merge'), ['keep_id' => $a->id, 'lead_ids' => [$a->id, $b->id]])
+            ->assertSessionHas('error');
+        $this->assertSame('pending', $p2->fresh()->verification_status);
+        $this->assertSame($p2->id, (int) $b->fresh()->nikah_profile_id);
+    }
 }

@@ -14,6 +14,9 @@
             @if (session('status'))
             <div class="p-4 bg-green-50 border border-green-200 text-green-800 rounded-lg text-sm">✅ {{ session('status') }}</div>
             @endif
+            @if (session('warning'))
+            <div class="p-4 bg-amber-50 border border-amber-200 text-amber-800 rounded-lg text-sm">💳 {{ session('warning') }}</div>
+            @endif
             @if (session('error'))
             <div class="p-4 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm">⚠️ {{ session('error') }}</div>
             @endif
@@ -24,6 +27,7 @@
             <div class="rounded-xl border border-teal-200 bg-teal-50 p-4 text-sm text-gray-700">
                 <p class="font-semibold text-teal-900">{{ __('db.How merging works') }}</p>
                 <p class="mt-1">{{ __('db.Each box is one person: their leads share a phone number or email. The lead marked "Keep" is the one furthest along (profile, then status). Change it if you want, then Merge. Its timeline, notes, requirements, shortlist, proposals, messages and requests move to the kept lead; the others are closed as "Duplicate of #X" and their number / email is cleared. Nothing is deleted.') }}</p>
+                <p class="mt-2">{{ __('db.Two Nikah profiles, one verified: the verified profile stays as it is. Only its empty fields are filled from the pending one, new text (about, expectations, other preferences) is added under its own, and the pending profile\'s photos, interests, shortlists and proposals move to it. The pending profile is switched off as "Duplicate of #X". Both verified, or neither verified: not merged.') }}</p>
             </div>
 
             <p class="text-sm font-bold text-gray-700">{{ __('db.:n people with more than one lead', ['n' => $groups->count()]) }}</p>

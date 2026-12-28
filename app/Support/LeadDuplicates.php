@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Lead;
 use App\Models\MatchmakingTimelineEvent;
+use App\Models\NikahProfile;
 use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -17,6 +18,9 @@ use Illuminate\Validation\ValidationException;
 // before this are listed in Admin > Leads > Duplicates and merged there.
 class LeadDuplicates
 {
+    // A note for the admin from the last merge (e.g. a payment on the joined profile to check).
+    public static ?string $lastNote = null;
+
     // Tables whose lead_id simply moves to the kept lead on a merge.
     // lead_shortlist_items and matchmaking_requirements have their own rules.
     private const MOVE_TABLES = [
@@ -186,8 +190,12 @@ class LeadDuplicates
     public static function suggestedKeeper(Collection $group): Lead
     {
         $order = array_flip(array_keys(Lead::STATUSES));
+        $verifiedIds = NikahProfile::whereIn('id', $group->pluck('nikah_profile_id')->filter()->all())
+            ->where('verification_status', 'verified')->pluck('id')->all();
+        $verified = fn ($l) => (int) in_array((int) $l->nikah_profile_id, $verifiedIds, true);
 
         return $group->sortBy([
+            fn ($a, $b) => $verified($b) <=> $verified($a),
             fn ($a, $b) => (int) (bool) $b->nikah_profile_id <=> (int) (bool) $a->nikah_profile_id,
             fn ($a, $b) => ($order[$b->status] ?? -1) <=> ($order[$a->status] ?? -1),
             fn ($a, $b) => $a->id <=> $b->id,
@@ -203,11 +211,29 @@ class LeadDuplicates
         if ($keep->id === $other->id) {
             return __('db.Pick two different leads.');
         }
+        self::$lastNote = null;
+        // Two profiles (29 Dec 2026): the verified one stays, the pending one
+        // is joined into it (ProfileMerge) and the kept lead gets the verified one.
+        $profilePlan = null;
         if ($keep->nikah_profile_id && $other->nikah_profile_id && (int) $keep->nikah_profile_id !== (int) $other->nikah_profile_id) {
-            return __('db.Both leads have a different Nikah profile (#:a and #:b). These may be two different people: check before merging.', ['a' => $keep->nikah_profile_id, 'b' => $other->nikah_profile_id]);
+            $a = NikahProfile::with('user')->find($keep->nikah_profile_id);
+            $b = NikahProfile::with('user')->find($other->nikah_profile_id);
+            if ($a && $b) {
+                $profilePlan = ProfileMerge::plan($a, $b);
+                if (is_string($profilePlan)) {
+                    return $profilePlan;
+                }
+            }
         }
 
-        DB::transaction(function () use ($keep, $other, $by) {
+        DB::transaction(function () use ($keep, $other, $by, $profilePlan) {
+            if (is_array($profilePlan)) {
+                [$keepProfile, $dupeProfile] = $profilePlan;
+                self::$lastNote = ProfileMerge::merge($keepProfile, $dupeProfile, $by);
+                // ProfileMerge pointed both leads at the verified profile.
+                $keep->forceFill(['nikah_profile_id' => $keepProfile->id])->saveQuietly();
+                $other->nikah_profile_id = null;
+            }
             foreach (self::MOVE_TABLES as $table) {
                 if (\Illuminate\Support\Facades\Schema::hasTable($table) && \Illuminate\Support\Facades\Schema::hasColumn($table, 'lead_id')) {
                     DB::table($table)->where('lead_id', $other->id)->update(['lead_id' => $keep->id]);

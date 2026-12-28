@@ -37,6 +37,7 @@ class LeadDuplicateController extends Controller
         // Still in one group with the kept lead? (another admin may have changed it meanwhile)
         $groupIds = LeadDuplicates::groups()->first(fn ($g) => $g->pluck('id')->contains($keep->id))?->pluck('id')->all() ?? [];
         $merged = [];
+        $notes = [];
         foreach (array_unique(array_map('intval', $validated['lead_ids'])) as $id) {
             if ($id === $keep->id) {
                 continue;
@@ -49,12 +50,17 @@ class LeadDuplicateController extends Controller
                 return back()->with('error', "#{$other->id}: {$refusal}");
             }
             $merged[] = '#' . $id;
+            if (LeadDuplicates::$lastNote) {
+                $notes[] = LeadDuplicates::$lastNote;
+            }
         }
 
         if (! $merged) {
             return back()->with('error', __('db.Nothing was merged: these leads no longer share a number or email.'));
         }
 
-        return back()->with('status', __('db.Merged :ids into lead #:id.', ['ids' => implode(', ', $merged), 'id' => $keep->id]));
+        $back = back()->with('status', __('db.Merged :ids into lead #:id.', ['ids' => implode(', ', $merged), 'id' => $keep->id]));
+
+        return $notes ? $back->with('warning', implode(' ', $notes)) : $back;
     }
 }
