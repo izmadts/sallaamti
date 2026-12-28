@@ -80,14 +80,6 @@
         </div>
     </div>
 
-    <div class="bg-white rounded-xl shadow-sm p-4">
-        <p class="text-xs font-bold uppercase tracking-wide text-gray-500 mb-2">{{ __('db.Your leads right now') }}</p>
-        <div class="flex flex-wrap gap-2">
-            <a href="{{ route('matchmaker.clients.index') }}" class="text-sm font-bold px-3 py-2 rounded-lg text-white hover:-translate-y-0.5 transition" style="background: var(--mm-plum);">🗂️ {{ __('db.All') }}: {{ $ov['now']['total'] }}</a>
-            <a href="{{ route('matchmaker.clients.index', ['due' => 1]) }}" class="text-sm font-bold px-3 py-2 rounded-lg bg-rose-600 text-white hover:-translate-y-0.5 transition">📞 {{ __('db.Calls Due Today') }}: {{ $ov['now']['calls_due_today'] }}@if ($ov['now']['overdue']) <span class="opacity-90">({{ __('db.late') }}: {{ $ov['now']['overdue'] }})</span>@endif</a>
-            @foreach ($ov['now']['statuses'] as $s)
-            <a href="{{ route('matchmaker.clients.index', ['status' => $s['key']]) }}" class="text-sm font-bold px-3 py-2 rounded-lg hover:-translate-y-0.5 transition" style="background: {{ $s['bg'] }}; color: {{ $s['fg'] }};">{{ $s['label'] }}: {{ $s['count'] }}</a>
-            @endforeach
-        </div>
-    </div>
+    {{-- "Your leads right now" removed (owner, 29 Dec 2026): the same numbers
+         are the cards just below and the status chips on My Clients. --}}
 </div>

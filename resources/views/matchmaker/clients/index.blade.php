@@ -44,9 +44,9 @@
                     <p class="text-2xl font-bold">{{ $todaySummary['verified_count'] }}<span class="text-base opacity-80">/{{ $todaySummary['target'] }}</span></p>
                     <p class="text-xs opacity-90">✅ {{ __('db.Verified today') }}</p>
                 </div>
-                <a href="{{ route('matchmaker.clients.index', ['due' => 1]) }}" class="block rounded-xl shadow-sm p-3 text-center text-white bg-rose-500 hover:-translate-y-0.5 hover:shadow transition">
+                <a href="{{ route('matchmaker.clients.index', ['due' => 1]) }}" class="block rounded-xl shadow-sm p-3 text-center text-white bg-rose-500 hover:-translate-y-0.5 hover:shadow transition{{ request()->boolean('due') ? ' ring-4 ring-rose-200' : '' }}">
                     <p class="text-2xl font-bold">{{ $todaySummary['follow_ups_due'] }}</p>
-                    <p class="text-xs opacity-90">⏰ {{ __('db.Follow-ups left') }}</p>
+                    <p class="text-xs opacity-90">📞 {{ __('db.Calls Due Today') }}</p>
                 </a>
             </div>
         </div>
@@ -97,42 +97,10 @@
             <p class="text-xs text-gray-500 -mt-3">{{ __('db.Numbers below follow the filters you picked.') }} <a href="{{ route('matchmaker.clients.index') }}" class="text-teal-700 underline">{{ __('db.Clear filters') }}</a></p>
         @endif
 
-        {{-- One card per status (desktop; phones use the chips below). --}}
-        <div class="hidden sm:grid grid-cols-2 sm:grid-cols-5 gap-3">
-            @foreach (\App\Models\Lead::STATUSES as $key => $st)
-            <a href="{{ route('matchmaker.clients.index', array_merge(request()->except(['status', 'registered', 'due', 'page']), ['status' => [$key]])) }}" class="bg-white rounded-lg shadow-sm p-3 text-center hover:bg-gray-50 hover:-translate-y-0.5 transition {{ $statuses === [$key] ? 'ring-2 ring-gray-700' : '' }}">
-                <p class="text-xl font-bold" style="color:{{ $st['fg'] === '#ffffff' ? $st['bg'] : $st['fg'] }}">{{ $stats['by_status'][$key] ?? 0 }}</p>
-                <p class="text-xs text-gray-500">{{ \App\Models\Lead::statusLabel($key, true) }}</p>
-            </a>
-            @endforeach
-            <a href="{{ route('matchmaker.clients.index', array_merge(request()->except(['status', 'registered', 'page']), ['registered' => 1])) }}" class="bg-white rounded-lg shadow-sm p-3 text-center hover:bg-gray-50 hover:-translate-y-0.5 transition {{ request()->boolean('registered') ? 'ring-2 ring-green-400' : '' }}">
-                <p class="text-xl font-bold text-green-600">{{ $stats['registered'] }}</p>
-                <p class="text-xs text-gray-500">{{ __('db.Registered') }}</p>
-                <p class="text-[10px] text-gray-400 leading-tight">{{ __('db.Account made: Account Created, Payment Pending, Verified') }}</p>
-            </a>
-            <a href="{{ route('matchmaker.clients.index', array_merge(request()->except(['due', 'page']), ['due' => 1])) }}" class="bg-white rounded-lg shadow-sm p-3 text-center hover:bg-gray-50 hover:-translate-y-0.5 transition {{ request()->boolean('due') ? 'ring-2 ring-red-300' : '' }}">
-                <p class="text-xl font-bold text-red-600">{{ $stats['follow_ups_due'] }}</p>
-                <p class="text-xs text-gray-500">📞 {{ __('db.Calls Due Today') }}</p>
-                <p class="text-[10px] text-gray-400 leading-tight">{{ __('db.follow-up date today or earlier, any status') }}</p>
-            </a>
-            <a href="{{ route('matchmaker.clients.index', array_merge(request()->except(['page']), ['active_batches' => 1])) }}" class="bg-white rounded-lg shadow-sm p-3 text-center hover:bg-gray-50 hover:-translate-y-0.5 transition {{ request()->boolean('active_batches') ? 'ring-2 ring-indigo-300' : '' }}">
-                <p class="text-xl font-bold text-indigo-600">📤</p>
-                <p class="text-xs text-gray-500">{{ __('db.Proposals out') }}</p>
-            </a>
-            <div class="bg-white rounded-lg shadow-sm p-3 text-center">
-                <p class="text-xl font-bold text-pink-600">{{ $stats['payment_due'] }}</p>
-                <p class="text-xs text-gray-500">{{ __('db.Package Payment Due') }}</p>
-            </div>
-        </div>
-
         {{-- Status chips: colour per status, count, one tap = only that status. --}}
         @php $cardFilterOn = request()->boolean('registered') || request()->boolean('due'); @endphp
         <div class="bg-white p-2 sm:p-3 rounded-lg shadow-sm">
             <div class="flex flex-nowrap sm:flex-wrap gap-2 overflow-x-auto pb-1">
-                <a href="{{ route('matchmaker.clients.index', array_merge(request()->except(['due', 'page']), ['due' => 1])) }}"
-                   class="sm:hidden flex-shrink-0 whitespace-nowrap text-xs font-bold px-3 py-2 rounded-full bg-red-50 text-red-700 border-2 {{ request()->boolean('due') ? 'border-red-600' : 'border-transparent' }}">📞 {{ __('db.Calls today') }} · {{ $stats['follow_ups_due'] }}</a>
-                <a href="{{ route('matchmaker.clients.index', array_merge(request()->except(['status', 'registered', 'page']), ['registered' => 1])) }}"
-                   class="sm:hidden flex-shrink-0 whitespace-nowrap text-xs font-bold px-3 py-2 rounded-full bg-green-50 text-green-700 border-2 {{ request()->boolean('registered') ? 'border-green-600' : 'border-transparent' }}">✅ {{ __('db.Registered') }} · {{ $stats['registered'] }}</a>
                 <a href="{{ route('matchmaker.clients.index', request()->except(['status', 'registered', 'due', 'page'])) }}"
                    class="flex-shrink-0 whitespace-nowrap text-xs font-semibold px-3 py-2 sm:py-1.5 rounded-full border-2 hover:-translate-y-0.5 transition {{ empty($statuses) && ! $cardFilterOn ? 'border-gray-700' : 'border-gray-200' }}"
                    style="background:#ffffff;color:#1f2937">{{ __('db.All') }} · {{ $stats['all'] }}</a>
@@ -144,6 +112,20 @@
                     {{ \App\Models\Lead::statusLabel($value, true) }} · {{ $stats['by_status'][$value] ?? 0 }}
                 </a>
                 @endforeach
+                {{-- Groups (owner, 29 Dec 2026: one place each, no second card for the same number). --}}
+                <span class="hidden sm:inline-block w-px bg-gray-200 mx-1"></span>
+                <a href="{{ route('matchmaker.clients.index', array_merge(request()->except(['status', 'registered', 'page']), ['registered' => 1])) }}"
+                   title="{{ __('db.Account made: Account Created, Payment Pending, Verified') }}"
+                   class="flex-shrink-0 whitespace-nowrap text-xs font-bold px-3 py-2 sm:py-1.5 rounded-full bg-green-50 text-green-700 border-2 hover:-translate-y-0.5 transition {{ request()->boolean('registered') ? 'border-green-600' : 'border-transparent' }}">✅ {{ __('db.Registered') }} · {{ $stats['registered'] }}</a>
+                @unless ($todaySummary)
+                <a href="{{ route('matchmaker.clients.index', array_merge(request()->except(['due', 'page']), ['due' => 1])) }}"
+                   class="flex-shrink-0 whitespace-nowrap text-xs font-bold px-3 py-2 sm:py-1.5 rounded-full bg-red-50 text-red-700 border-2 hover:-translate-y-0.5 transition {{ request()->boolean('due') ? 'border-red-600' : 'border-transparent' }}">📞 {{ __('db.Calls Due Today') }} · {{ $stats['follow_ups_due'] }}</a>
+                @endunless
+                <a href="{{ route('matchmaker.clients.index', array_merge(request()->except(['active_batches', 'page']), ['active_batches' => 1])) }}"
+                   class="flex-shrink-0 whitespace-nowrap text-xs font-bold px-3 py-2 sm:py-1.5 rounded-full bg-indigo-50 text-indigo-700 border-2 hover:-translate-y-0.5 transition {{ request()->boolean('active_batches') ? 'border-indigo-600' : 'border-transparent' }}">📤 {{ __('db.Proposals out') }}</a>
+                @if ($stats['payment_due'] > 0)
+                <span class="flex-shrink-0 whitespace-nowrap text-xs font-bold px-3 py-2 sm:py-1.5 rounded-full bg-pink-50 text-pink-700">💵 {{ __('db.Package Payment Due') }} · {{ $stats['payment_due'] }}</span>
+                @endif
             </div>
         </div>
 
@@ -158,6 +140,8 @@
                 @if (request()->boolean($cardFilter))<input type="hidden" name="{{ $cardFilter }}" value="1">@endif
                 @endforeach
                 @if (in_array(request('today'), ['assigned', 'changed'], true))<input type="hidden" name="today" value="{{ request('today') }}">@endif
+                @foreach ($statuses as $st)<input type="hidden" name="status[]" value="{{ $st }}">@endforeach
+                @if (request()->filled('interest'))<input type="hidden" name="interest" value="{{ request('interest') }}">@endif
                 @foreach (['metric', 'range', 'from', 'to'] as $keep)
                 @if (request()->filled($keep))<input type="hidden" name="{{ $keep }}" value="{{ request($keep) }}">@endif
                 @endforeach
@@ -165,17 +149,6 @@
                     <label class="text-xs text-gray-500">{{ __('db.Search (name, phone, email)') }}</label>
                     <input type="text" name="search" value="{{ request('search') }}" class="border-gray-300 rounded text-sm block w-56">
                 </div>
-                <details class="relative" {{ count($statuses) > 1 ? 'open' : '' }}>
-                    <summary class="text-xs text-gray-500 cursor-pointer select-none">{{ __('db.Status') }} ({{ $statuses ? count($statuses) . ' ' . __('db.selected') : __('db.All') }}) ▾</summary>
-                    <div class="mt-1 grid grid-cols-2 gap-x-4 gap-y-1 bg-white border border-gray-200 rounded p-2">
-                        @foreach (\App\Models\Lead::statusOptions(true) as $value => $label)
-                        <label class="flex items-center gap-1.5 text-xs">
-                            <input type="checkbox" name="status[]" value="{{ $value }}" {{ in_array($value, $statuses, true) ? 'checked' : '' }} class="rounded">
-                            <span class="px-1.5 py-0.5 rounded-full" style="{{ \App\Models\Lead::statusStyle($value) }}">{{ $label }}</span>
-                        </label>
-                        @endforeach
-                    </div>
-                </details>
                 <div>
                     <label class="text-xs text-gray-500">{{ __('db.Sort') }}</label>
                     <select name="sort" class="border-gray-300 rounded text-sm block">
@@ -205,15 +178,6 @@
                     </select>
                 </div>
                 @endif
-                <div>
-                    <label class="text-xs text-gray-500">{{ __('db.Lead for') }}</label>
-                    <select name="interest" class="border-gray-300 rounded text-sm block">
-                        <option value="">{{ __('db.All') }}</option>
-                        @foreach (\App\Models\Lead::INTERESTS as $value => $i)
-                        <option value="{{ $value }}" {{ request('interest') === $value ? 'selected' : '' }}>{{ __('db.' . $i[0]) }}</option>
-                        @endforeach
-                    </select>
-                </div>
                 <button class="bg-gray-800 text-white text-sm px-4 py-2 rounded hover:-translate-y-0.5 transition">{{ __('db.Filter') }}</button>
                 <a href="{{ route('matchmaker.clients.index') }}" class="text-sm text-gray-500 px-2">{{ __('db.Reset') }}</a>
             </form>
