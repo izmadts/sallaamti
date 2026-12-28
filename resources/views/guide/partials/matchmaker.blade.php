@@ -7,7 +7,7 @@
 <p>These aren't formalities — they're what makes clients trust the system enough to use it.</p>
 <ul>
     <li><strong>CNIC, photos, and direct contact details are never shown to you.</strong> You work from age, city, education, profession, and the other fields on a profile — never CNIC images or a phone/email. If you need two families introduced, use <strong>Request Contact</strong> and let an admin approve and facilitate it.</li>
-    <li><strong>You don't see a client's phone number either — not even your own client's.</strong> Their number shows masked (e.g. <code>03••••••••43</code>) everywhere on your own screens. This isn't a bug — it's the same principle as CNIC/photo redaction. You still get everything you actually need: a <strong>Copy Link</strong> button for their one secure link, ready to paste into WhatsApp, Messenger, SMS, or wherever you're already talking to them.</li>
+    <li><strong>Your client's phone number shows masked</strong> (e.g. <code>0345•••4567</code>), with <strong>📞 Call</strong> and <strong>💬 WhatsApp</strong> buttons next to it. Use those buttons to reach the client — every tap is recorded on the client's timeline and counts in your day's work. Office staff see the full number.</li>
     <li><strong>You never see the client's link either — only a Copy Link button.</strong> Press it, then paste directly into whatever app you're messaging them on. Nothing about the link itself is ever shown as text on your screen.</li>
     <li><strong>Every visit to a client's link is logged.</strong> The system quietly records the time, approximate location, and device — not to spy on them, but so there's a real record if something ever needs to be checked.</li>
     <li><strong>Never contact a family directly outside the system.</strong> Even once you know a name or a candidate's general area, don't reach out yourself — that's what <strong>Request Contact</strong> and admin approval exist for.</li>
@@ -15,20 +15,40 @@
     <li><strong>Some profiles won't show up when you search — that's intentional.</strong> Members choose their own visibility: most are findable normally, but "Confidential" profiles are hidden from search/browse entirely, even from you. You can only work with one if it's already linked to a client you're handling (e.g. it's their own profile) — never assume a missing search result means the profile doesn't exist.</li>
 </ul>
 
+<h3>Start of the Day: Online, Break, Offline</h3>
+<p>At the top of every page is your status bar. Press <strong>Online</strong> when you start work, <strong>Break</strong> for namaz, food or a personal break, and <strong>Offline</strong> when you finish. Your working time and attendance are counted from this, so keep it right.</p>
+
 <h3>Your Dashboard, Explained</h3>
-<p>Logging in takes you straight to the Nikah Counselor Desk — not the general member dashboard. Here's what each part means:</p>
 <ul>
-    <li><strong>New Leads / Calls Due Today / Registered Clients</strong> — where your assigned clients currently stand.</li>
-    <li><strong>Active Proposal Batches</strong> — batches you've sent that are still waiting on a full response.</li>
-    <li><strong>Awaiting Client Response</strong> — individual candidates you've sent that the client hasn't replied to yet.</li>
-    <li><strong>Interested (7 days)</strong> — a quick pulse on recent positive responses.</li>
-    <li><strong>Active Profiles / Pending &amp; Approved Contact Requests</strong> — the wider pool you can search, and where your own introduction requests stand.</li>
-    <li><strong>Calls Due Today / Recent Clients / Recent Activity</strong> panels — what needs your attention today, without digging through menus.</li>
+    <li><strong>📊 My work</strong>: what you did in a period. Pick <strong>Today, Yesterday, This week, Last week, Last 7 days, Last 28 days, This month, Last month</strong>, or your own dates. Each tile shows the number, the change from the period before (▲/▼) and <em>before: N</em>. Tap a tile to see those clients.</li>
+    <li><strong>🎯 Verified against your target</strong>: clients verified in the period against your daily target. This is your main number. Tap it to see those clients.</li>
+    <li>The tiles: <strong>Leads given to you</strong> (new leads the office gave you), <strong>Contacted</strong> (reached for the first time), <strong>Put on follow-up</strong>, <strong>Account created</strong>, <strong>Profile made, payment pending</strong>, <strong>Closed</strong> (with the admin's approval), <strong>Calls</strong> and <strong>WhatsApp</strong> (how many times you pressed them), <strong>Leads worked on</strong> (different leads you opened, called, messaged or updated).</li>
+    <li>Below: <strong>📞 Calls Due Today</strong>, <strong>🆕 New Leads</strong>, <strong>💌 Active Proposal Batches</strong>, <strong>✅ Registered Clients</strong>. These are <em>right now</em>, not the period. Tap <strong>Show</strong> to open that list right there, with a quick update on each client.</li>
+    <li><strong>🔔 Needs Your Attention</strong> groups every open client by what is next for them; <strong>🕓 Recent Activity</strong> is your latest actions.</li>
 </ul>
-<p>The sidebar covers everything: <strong>Dashboard</strong>, <strong>My Clients</strong>, <strong>Add Client</strong>, <strong>Browse Profiles</strong>, and <strong>My Contact Requests</strong>. Your avatar in the top-right corner carries a colored ring and a small badge showing your current level (🥉 Nikah Counselor → 🥈 Certified → 🥇 Senior → ⭐ Regional Coordinator) — tap it any time to open <strong>My Performance</strong>.</p>
+<p>The sidebar: <strong>Dashboard</strong>, <strong>My Clients</strong>, <strong>Add Client</strong>, <strong>💍 New Nikah Profile</strong>, <strong>My Contact Requests</strong>, <strong>Nikah Packages</strong>, <strong>My Commissions</strong>, <strong>My Performance</strong>. Each number is shown in one place only.</p>
+
+<h3>My Clients, Explained</h3>
+<ul>
+    <li><strong>Lead for</strong> cards (All, Nikah, Family Counseling, Quran …): tap one to see only those leads.</li>
+    <li><strong>Status chips</strong>, one colour per status, with the count. Tap one to see only that status. At the end: <strong>✅ Registered</strong> (Account Created + Payment Pending + Verified), <strong>📞 Calls Due Today</strong> (follow-up date today or earlier) and <strong>📤 Proposals out</strong>.</li>
+    <li><strong>Search, Sort, City</strong>: search by name, phone or email.</li>
+    <li>On every client: the <strong>stage tag</strong> (No account yet → Account made → Making profile % → Fee pending → Fee sent → Verified), a <strong>➕ Make profile</strong> / <strong>✏️ Complete profile</strong> / <strong>👁️ Profile</strong> button, the admin's facts (gender, city, source, created when and by whom, follow-ups x/3, last note), and a <strong>quick update</strong> for status and next call date.</li>
+</ul>
+
+<h3>The Lead Statuses</h3>
+<ul>
+    <li><strong>New</strong>: the office gave you this client. Call or WhatsApp the same day.</li>
+    <li><strong>Contacted</strong>: you spoke to them.</li>
+    <li><strong>Follow-up</strong>: no answer, or call again later. A next call date is required, at most 30 days ahead. A client can be put on follow-up <strong>3 times at most</strong>; after that move them forward or ask to close.</li>
+    <li><strong>No WhatsApp</strong>: the number has no WhatsApp.</li>
+    <li><strong>Account Created → Profile · Payment Pending → Verified</strong>: set <strong>automatically</strong> from the client's account and profile. Don't set these by hand.</li>
+    <li><strong>Closed</strong>: wrong number, not interested, or finished. You can't close a lead yourself: pick Closed, write the reason (at least 10 letters), and it goes to the admin for approval. ("Wrong Number" and "Not Interested" are no longer separate statuses.)</li>
+</ul>
 
 <h3>Step 1 — Add a Client</h3>
-<p>Most real leads arrive over WhatsApp or a Facebook/Instagram ad and never register themselves. Press <strong>Add Client</strong> and record their name, phone/email, gender, and source — they're assigned to you automatically. The moment you save a phone number, their one secure link is generated automatically — no separate step. Update their <strong>Status</strong> as things move (New → Contacted → Interested → Registered, or Not Interested/Closed), and set a <strong>Next Follow-up</strong> date so it surfaces on your dashboard.</p>
+<p>Press <strong>Add Client</strong> and enter name, phone and/or email, gender, city and source. The client is assigned to you. A number or email can be on <strong>one lead only</strong>: if the client is already in the system you'll see <strong>"This client is already in the system"</strong> with that lead's number, name, status and counselor. If it is your own lead, press <strong>👉 Open this lead</strong> and continue there. If it is another counselor's lead, ask the admin to move it to you; don't add it again. A closed lead of yours with the same number opens again for you; someone else's closed lead becomes a <strong>reopen request</strong> to the admin (see <strong>My reopen requests</strong>).</p>
+<p>The office's details on a lead (name, phone, email, source, gender, city, who it is for) can't be changed by you, only filled in when empty.</p>
 
 <h3>Step 2 — Capture Requirements</h3>
 <p>On a client's page, open the <strong>Requirements</strong> tab and record what they're actually looking for — age range, city, education, marital status, and so on — each marked <strong>Must Have</strong>, <strong>Preferred</strong>, or <strong>Flexible</strong>. This isn't shown to the client; it's what guides your own candidate search so you're not proposing matches at random.</p>
@@ -36,9 +56,9 @@
 <h3>Step 3 — Build a Shortlist</h3>
 <p>In the <strong>Shortlist</strong> tab, search verified profiles (filter by gender/city/sect) and add promising candidates, with a short note on why each one fits. This is your own working list — nothing is sent to the client yet. If you've already saved Requirements (Step 2), check <strong>🎯 Suggested Matches</strong> at the top of this tab first — it ranks the active profile pool against what you saved and tags each one <strong>🟢 High</strong>, <strong>🟡 Medium</strong>, or <strong>⚪ Low</strong> match (a candidate is only shown if they satisfy every Must Have) so you're not searching blind.</p>
 
-<h3>Step 4 — Verification Is Done by Customer Service</h3>
-<p>You don't verify clients or collect the verification fee (owner decision, 28 Nov 2026). After you register one of your own clients, <strong>customer service</strong> (the verification representative, 0339 111 4962) calls them, verifies them and takes the verification fee. Until then, don't work the client — no shortlist, no proposals. If it's taking long, message customer service on WhatsApp with the client's name and Profile #.</p>
-<p>Clients that come from Sallaamti itself are verified by customer service first and then assigned to you already verified — call them, ask their preferences and offer a package. Consent no longer needs a separate step: it's recorded automatically when you start a proposal batch (an admin can still revoke it).</p>
+<h3>Step 4 — Verification and the Fee</h3>
+<p>Every member must be verified before they can see profiles or receive proposals: this is what shows they are serious. Since 24 Dec 2026 you may take the client's <strong>verification fee</strong> yourself (or customer service does it): the client pays to the JazzCash / bank account shown, and you upload the payment screenshot on their profile. <strong>Customer service (CR)</strong> checks the receipt and profile ("Checked" or "Problem"), and the <strong>admin confirms the payment and verifies the profile</strong>. You never confirm a payment yourself.</p>
+<p>Until a client is verified, don't send them proposals. A Nikah Counselor's services are the next step after verification.</p>
 
 <h3>Step 5 — Choosing a Package</h3>
 <p>A client picks and pays for their own Nikah counseling package directly on their secure link — you don't assign it manually any more. They see the account details (JazzCash/EasyPaisa/bank transfer, with a one-tap copy button), upload their payment screenshot, and it lands in an admin review queue. You'll see the package appear on their Overview once admin confirms the payment — nothing to do on your end except let the client know their link now has a "Choose a Package" step waiting for them.</p>
@@ -52,16 +72,13 @@
 <p>Every client gets exactly <strong>one</strong> link, generated automatically the moment you save a phone number for them. On their Overview tab, press <strong>📋 Copy Link</strong> and paste it into WhatsApp, Messenger, SMS, or however you're already talking to them — the link text itself is never shown on your screen, by design (see the security note above). That same link is where they'll confirm consent, choose and pay for a package, review proposed matches, upload documents if needed, and check their status — every time, nothing separate to send for each of those.</p>
 <p>If anything ever feels off — wrong number, suspected leak, client lost it and asks for a fresh one — press <strong>↻ Regenerate</strong>. The old copy stops working immediately, wherever it ended up.</p>
 
-<h3>Step 7 — Registering a New Client</h3>
-<p>If someone's ready to actually register, open their client page and press <strong>Convert to Registered Profile</strong> — this takes you into the walk-in wizard, with their name and phone/email already filled in. If a profile already exists separately, use the "Already have a profile for them?" box and enter the profile ID instead.</p>
-<p>Standing in front of someone who hasn't been added as a client yet? Use <strong>Register Walk-in Client</strong> in the sidebar to start the same wizard directly, without a client record first — useful for a walk-in you're registering on the spot. You can still add them as a client afterward and link the finished profile.</p>
+<h3>Step 7 — Making the Client's Nikah Profile</h3>
+<p>On a client without a profile press <strong>➕ Make profile</strong>: the profile wizard opens with their name and number filled in, and the finished profile is joined to this client. For a brand-new person use <strong>💍 New Nikah Profile</strong> in the sidebar: first the client's details, then straight into the wizard.</p>
+<p>If the client <strong>already made a Sallaamti account</strong> with that number (for example with Google), the wizard does not make a second login: the profile is made on their own account (their password stays), or, if that account already has a profile, it is linked to this client. If the number belongs to <strong>someone else</strong>, the wizard shows whose account it is (name, profile #, counselor) with a link: if it is the same person, ask the admin to link it instead of making a second profile.</p>
 
 <h3>Registering Someone You Can't Meet In Person</h3>
 <p><strong>Never collect a lead's CNIC over WhatsApp — not the number, not a photo of it, not their picture.</strong> If you're registering someone remotely, check <strong>"I don't have their CNIC/photo yet — send them a secure link to upload it themselves"</strong> on the Verification step. Their profile is created without those documents, and their secure link — the same one link they use for everything else — will show a document-upload step the next time they visit it.</p>
 <p>This only works if they have a phone/WhatsApp number on file. If you only have their email, add a phone number to their account before this can be generated.</p>
-
-<h3>The Verification Fee Isn't Yours to Collect</h3>
-<p>The verification fee — Sallaamti's one-time "real profile" check — is taken by customer service when they call to verify the client, not by you. If a client tries to pay you for it, point them to customer service (0339 111 4962). Your payment work is the <strong>Nikah counseling package</strong> (Step 5): that's what you sell, and what your score and level are built on.</p>
 
 <h3>What the Client Actually Sees</h3>
 <p>Their one link shows <strong>exactly one thing at a time</strong> — whatever's next for them (confirm a consent, upload a document, choose a package, review a proposed match), never a long list of everything at once. Once nothing's waiting on them, it shows "You're All Caught Up" with a small "+N more things waiting" note if there's more queued behind whatever they just finished. Everything — their current status, active package, full proposal history, and complete activity log — is still there any time, tucked under a "Your Full Status &amp; History" section they can open, just not competing with whatever needs their attention right now.</p>
@@ -75,21 +92,21 @@
 <p>Tap your avatar (or open <strong>My Performance</strong>) to see your Quality Score — since 28 Nov 2026 it's your <strong>package conversion</strong>: how many of your verified clients bought a package — plus a real progress breakdown toward your next level: exactly how many more packages sold, how much quality score, and how many more days you need. Levels are promoted automatically once you clear all three for a level — nothing to request, nothing to ask a coordinator about. Higher levels earn a higher commission rate on every sale.</p>
 
 <h3>What's Outside Your Access</h3>
-<p>Approving/rejecting profiles, <strong>confirming</strong> a submitted verification or package payment (you can submit proof, but only admin confirms it), viewing CNIC images or a client's real phone number, and reviewing safety reports need the full Admin role. If you spot something that needs that level of action, flag it to an admin rather than trying to work around it.</p>
+<p>Approving/rejecting profiles, <strong>confirming</strong> a submitted verification or package payment (you can submit proof, but only admin confirms it), closing a lead (you request it, the admin approves), moving a lead to another counselor, merging duplicate leads, viewing CNIC images and reviewing safety reports need the Admin. If you spot something that needs that level of action, flag it to an admin rather than trying to work around it.</p>
 
 <h3>Team Oversight (Senior Nikah Counselors only)</h3>
 <p>If an admin has given your account the extra "Leads / Nikah Counselor Desk" permission, <strong>My Clients</strong> shows every Nikah Counselor's clients, not just your own, with a Nikah Counselor filter to narrow it down. You can also open, edit, and reassign any client to a different Nikah Counselor — useful for covering someone's leave or rebalancing workload. Every reassignment is logged to that client's Timeline. This is a narrow, specific permission — it does not grant CNIC/phone access, verification approval, or anything else that still needs the full Admin role.</p>
 
 <h3>Quick Checklist</h3>
 <ul>
-    <li>New lead comes in → <strong>Add Client</strong> with a phone number — their link generates itself, set a follow-up date.</li>
-    <li>Understand what they want → fill in <strong>Requirements</strong>.</li>
-    <li>Find candidates → check <strong>Suggested Matches</strong> (🟢/🟡/⚪ tags), then search &amp; build a <strong>Shortlist</strong>.</li>
-    <li>Your own client registered? <strong>Customer service verifies them</strong> — don't work them until they're verified.</li>
-    <li>Client chooses &amp; pays for their own <strong>package</strong> on their link — you just wait for admin to confirm it.</li>
-    <li>Client is verified and has an active package → start a <strong>Proposal Batch</strong>, add up to 5 candidates, <strong>Mark as Sent</strong> — no per-candidate link, they answer right on their own link.</li>
-    <li><strong>Copy Link</strong> once from their Overview tab, send it however reaches them — that one link covers everything, forever.</li>
-    <li>Anything feels off (leaked link, suspicious activity)? <strong>Regenerate</strong> and, if needed, tell an admin.</li>
+    <li>Start of work → press <strong>Online</strong>; breaks → <strong>Break</strong>; end → <strong>Offline</strong>.</li>
+    <li>Open <strong>📞 Calls Due Today</strong> first: call each one, then set a new date or change the status.</li>
+    <li>New lead → <strong>Add Client</strong>. "Already in the system"? Open that lead instead of adding it again.</li>
+    <li>Call / WhatsApp only with the buttons next to the number (they are recorded).</li>
+    <li>Wrong number / not interested → <strong>Closed</strong> with the reason; the admin approves.</li>
+    <li>Client ready → <strong>➕ Make profile</strong> (or <strong>💍 New Nikah Profile</strong>), then the verification fee; CR checks, admin verifies.</li>
+    <li>Verified → requirements, shortlist, package, then a <strong>Proposal Batch</strong> of up to 5 candidates.</li>
+    <li>Watch your <strong>🎯 Verified against your target</strong> on the dashboard.</li>
 </ul>
 
 </div>
@@ -103,7 +120,7 @@
 <p>یہ محض رسمی باتیں نہیں ہیں — یہی وہ چیزیں ہیں جو کلائنٹس کو اس نظام پر اعتماد کرنے کے قابل بناتی ہیں۔</p>
 <ul>
     <li><strong>شناختی کارڈ، تصاویر، اور براہ راست رابطہ کی تفصیلات آپ کو کبھی نہیں دکھائی جاتیں۔</strong> آپ عمر، شہر، تعلیم، پیشہ، اور پروفائل کی دیگر تفصیلات کی بنیاد پر کام کرتے ہیں — کبھی شناختی کارڈ کی تصاویر یا فون/ای میل نہیں۔ اگر دو خاندانوں کا تعارف کروانا ضروری ہو تو <strong>رابطے کی درخواست</strong> استعمال کریں اور ایڈمن کو منظوری دینے اور سہولت فراہم کرنے دیں۔</li>
-    <li><strong>آپ کو کلائنٹ کا موبائل نمبر بھی نہیں دکھایا جاتا — اپنے ہی کلائنٹ کا بھی نہیں۔</strong> ان کا نمبر آپ کی اپنی سکرین پر ہر جگہ چھپا ہوا نظر آتا ہے (مثلاً <code>03••••••••43</code>)۔ یہ کوئی خرابی نہیں — یہ بالکل وہی اصول ہے جو شناختی کارڈ/تصویر پر لاگو ہوتا ہے۔ آپ کو وہی سب کچھ ملتا ہے جس کی آپ کو حقیقتاً ضرورت ہے: ان کے محفوظ لنک کے لیے ایک <strong>لنک کاپی کریں</strong> بٹن، جسے واٹس ایپ، میسنجر، ایس ایم ایس، یا جہاں بھی آپ ان سے پہلے سے بات کر رہے ہوں وہاں پیسٹ کرنے کے لیے تیار ہے۔</li>
+    <li><strong>کلائنٹ کا نمبر آدھا چھپا نظر آتا ہے</strong> (مثلاً <code>0345•••4567</code>)، ساتھ <strong>📞 کال</strong> اور <strong>💬 واٹس ایپ</strong> کے بٹن ہوتے ہیں۔ کلائنٹ سے رابطہ انہی بٹنوں سے کریں — ہر بار بٹن دبانا کلائنٹ کی ٹائم لائن میں ریکارڈ ہوتا ہے اور آپ کے دن کے کام میں گنا جاتا ہے۔ آفس کا عملہ پورا نمبر دیکھتا ہے۔</li>
     <li><strong>کلائنٹ کا لنک بھی آپ کو نظر نہیں آتا — صرف ایک کاپی لنک بٹن۔</strong> بٹن دبائیں، پھر سیدھا اسی ایپ میں پیسٹ کریں جہاں آپ ان سے بات کر رہے ہیں۔ لنک خود کبھی بھی متن کے طور پر آپ کی سکرین پر نہیں دکھایا جاتا۔</li>
     <li><strong>کلائنٹ کے لنک کی ہر وزٹ ریکارڈ ہوتی ہے۔</strong> نظام خاموشی سے وقت، تخمینی مقام، اور آلہ ریکارڈ کرتا ہے — جاسوسی کے لیے نہیں، بلکہ اس لیے کہ اگر کبھی کچھ چیک کرنے کی ضرورت پڑے تو ایک حقیقی ریکارڈ موجود ہو۔</li>
     <li><strong>نظام سے باہر کبھی کسی خاندان سے براہ راست رابطہ نہ کریں۔</strong> نام یا کسی امیدوار کے عمومی علاقے کا علم ہونے کے باوجود بھی خود رابطہ نہ کریں — اسی لیے <strong>رابطے کی درخواست</strong> اور ایڈمن کی منظوری کا نظام موجود ہے۔</li>
@@ -111,20 +128,40 @@
     <li><strong>کچھ پروفائلز تلاش میں نظر نہیں آئیں گی — یہ جان بوجھ کر ہے۔</strong> ممبرز اپنی نمائش خود چنتے ہیں: زیادہ تر عام طور پر تلاش کی جا سکتی ہیں، لیکن "خفیہ" پروفائلز تلاش/براؤز سے مکمل پوشیدہ ہوتی ہیں، یہاں تک کہ آپ سے بھی۔ آپ صرف اسی صورت میں کسی خفیہ پروفائل پر کام کر سکتے ہیں جب وہ پہلے سے آپ کے سنبھالے ہوئے کسی کلائنٹ سے منسلک ہو (مثلاً یہ خود ان کی اپنی پروفائل ہو) — کبھی یہ نہ سمجھیں کہ تلاش کا نتیجہ نہ ملنا اس بات کا ثبوت ہے کہ پروفائل موجود نہیں۔</li>
 </ul>
 
+<h3>کام کا آغاز: آن لائن، وقفہ، آف لائن</h3>
+<p>ہر صفحے کے اوپر آپ کی حالت کی پٹی ہے۔ کام شروع کرتے وقت <strong>آن لائن</strong> دبائیں، نماز، کھانے یا ذاتی وقفے کے لیے <strong>وقفہ</strong>، اور کام ختم کر کے <strong>آف لائن</strong>۔ آپ کا کام کا وقت اور حاضری اسی سے گنی جاتی ہے، اس لیے اسے درست رکھیں۔</p>
+
 <h3>آپ کا ڈیش بورڈ سمجھیں</h3>
-<p>لاگ اِن کرنے پر آپ براہ راست نکاح مشیر ڈیسک پر پہنچتے ہیں — عام ممبر ڈیش بورڈ پر نہیں۔ ہر حصے کا مطلب یہ ہے:</p>
 <ul>
-    <li><strong>نئی لیڈز / فالو اپ باقی / رجسٹرڈ کلائنٹس</strong> — آپ کو تفویض کردہ کلائنٹس اس وقت کہاں کھڑے ہیں۔</li>
-    <li><strong>فعال تجویز بیچز</strong> — وہ بیچز جو آپ نے بھیجے ہیں اور جن کا مکمل جواب ابھی باقی ہے۔</li>
-    <li><strong>کلائنٹ کے جواب کا انتظار</strong> — انفرادی امیدوار جو آپ نے بھیجے ہیں مگر کلائنٹ نے ابھی جواب نہیں دیا۔</li>
-    <li><strong>دلچسپی (7 دن)</strong> — حالیہ مثبت جوابات پر ایک فوری نظر۔</li>
-    <li><strong>فعال پروفائلز / زیرِ التوا اور منظور شدہ رابطہ درخواستیں</strong> — وہ وسیع تر پول جسے آپ تلاش کر سکتے ہیں، اور آپ کی اپنی تعارف درخواستیں کہاں کھڑی ہیں۔</li>
-    <li><strong>فالو اپ باقی / حالیہ کلائنٹس / حالیہ سرگرمی</strong> پینلز — آج کیا توجہ چاہتا ہے، بغیر مینو میں کھوجے۔</li>
+    <li><strong>📊 میرا کام</strong>: کسی مدت میں آپ نے کیا کیا۔ <strong>آج، کل، یہ ہفتہ، پچھلا ہفتہ، پچھلے 7 دن، پچھلے 28 دن، یہ مہینہ، پچھلا مہینہ</strong> یا اپنی تاریخیں چنیں۔ ہر ٹائل میں تعداد، پچھلی مدت سے فرق (▲/▼) اور <em>پہلے: N</em> ہوتا ہے۔ ٹائل دبائیں تو وہ کلائنٹس کھل جاتے ہیں۔</li>
+    <li><strong>🎯 ہدف کے مقابلے میں تصدیق شدہ</strong>: اس مدت میں تصدیق شدہ کلائنٹس، آپ کے روزانہ ہدف کے مقابلے میں۔ یہی آپ کا اصل نمبر ہے۔ دبائیں تو وہ کلائنٹس کھل جاتے ہیں۔</li>
+    <li>ٹائلز: <strong>آپ کو دی گئی لیڈز</strong>، <strong>رابطہ ہوا</strong> (پہلی بار بات ہوئی)، <strong>فالو اپ پر رکھا</strong>، <strong>اکاؤنٹ بنا</strong>، <strong>پروفائل بنی، ادائیگی باقی</strong>، <strong>بند</strong> (ایڈمن کی منظوری سے)، <strong>کالز</strong> اور <strong>واٹس ایپ</strong> (کتنی بار بٹن دبایا)، <strong>جن لیڈز پر کام ہوا</strong> (کتنی الگ لیڈز کھولیں، کال کیں، میسج کیا یا اپ ڈیٹ کیں)۔</li>
+    <li>نیچے: <strong>📞 آج کی کالیں</strong>، <strong>🆕 نئی لیڈز</strong>، <strong>💌 فعال تجویز بیچز</strong>، <strong>✅ رجسٹرڈ کلائنٹس</strong>۔ یہ <em>ابھی کی</em> تعداد ہے، مدت کی نہیں۔ <strong>دکھائیں</strong> دبائیں تو وہیں فہرست کھل جاتی ہے، ہر کلائنٹ پر فوری اپ ڈیٹ کے ساتھ۔</li>
+    <li><strong>🔔 توجہ طلب</strong> ہر کھلے کلائنٹ کو اگلے مرحلے کے لحاظ سے دکھاتا ہے؛ <strong>🕓 حالیہ سرگرمی</strong> آپ کے تازہ ترین کام ہیں۔</li>
 </ul>
-<p>سائیڈبار میں سب کچھ موجود ہے: <strong>ڈیش بورڈ</strong>، <strong>میرے کلائنٹس</strong>، <strong>کلائنٹ شامل کریں</strong>، <strong>پروفائلز براؤز کریں</strong>، اور <strong>میری رابطہ درخواستیں</strong>۔ اوپر دائیں کونے میں آپ کی تصویر پر ایک رنگین دائرہ اور آپ کی موجودہ سطح کا چھوٹا نشان ہوتا ہے (🥉 نکاح کاؤنسلر → 🥈 سرٹیفائیڈ → 🥇 سینیئر → ⭐ ریجنل کوآرڈینیٹر) — کسی بھی وقت <strong>میری کارکردگی</strong> کھولنے کے لیے اسے دبائیں۔</p>
+<p>سائیڈبار: <strong>ڈیش بورڈ</strong>، <strong>میرے کلائنٹس</strong>، <strong>کلائنٹ شامل کریں</strong>، <strong>💍 نیا نکاح پروفائل</strong>، <strong>میری رابطہ درخواستیں</strong>، <strong>نکاح پیکجز</strong>، <strong>میرا کمیشن</strong>، <strong>میری کارکردگی</strong>۔ ہر نمبر صرف ایک جگہ دکھایا جاتا ہے۔</p>
+
+<h3>میرے کلائنٹس کا صفحہ</h3>
+<ul>
+    <li><strong>لیڈ کس لیے</strong> کارڈز (تمام، نکاح، فیملی کاؤنسلنگ، قرآن …): دبائیں تو صرف وہی لیڈز۔</li>
+    <li><strong>اسٹیٹس چپس</strong>، ہر اسٹیٹس کا اپنا رنگ اور تعداد۔ دبائیں تو صرف وہی اسٹیٹس۔ آخر میں: <strong>✅ رجسٹرڈ</strong> (اکاؤنٹ بنا + ادائیگی باقی + تصدیق شدہ)، <strong>📞 آج کی کالیں</strong> (فالو اپ کی تاریخ آج یا پہلے) اور <strong>📤 بھیجے گئے رشتے</strong>۔</li>
+    <li><strong>تلاش، ترتیب، شہر</strong>: نام، فون یا ای میل سے تلاش کریں۔</li>
+    <li>ہر کلائنٹ پر: <strong>مرحلے کا ٹیگ</strong> (ابھی اکاؤنٹ نہیں ← اکاؤنٹ بنا ← پروفائل بن رہی ہے % ← فیس باقی ← فیس بھیجی ← تصدیق شدہ)، <strong>➕ پروفائل بنائیں</strong> / <strong>✏️ پروفائل مکمل کریں</strong> / <strong>👁️ پروفائل</strong> بٹن، ایڈمن والی معلومات (جنس، شہر، ذریعہ، کب اور کس نے بنائی، فالو اپ x/3، آخری نوٹ)، اور اسٹیٹس اور اگلی کال کی تاریخ کے لیے <strong>فوری اپ ڈیٹ</strong>۔</li>
+</ul>
+
+<h3>لیڈ کے اسٹیٹس</h3>
+<ul>
+    <li><strong>نئی</strong>: آفس نے یہ کلائنٹ آپ کو دیا ہے۔ اسی دن کال یا واٹس ایپ کریں۔</li>
+    <li><strong>رابطہ ہوا</strong>: آپ کی ان سے بات ہو گئی۔</li>
+    <li><strong>فالو اپ</strong>: جواب نہیں ملا یا بعد میں کال کرنی ہے۔ اگلی کال کی تاریخ لازمی ہے، زیادہ سے زیادہ 30 دن آگے۔ ایک کلائنٹ <strong>زیادہ سے زیادہ 3 بار</strong> فالو اپ پر جا سکتا ہے؛ اس کے بعد آگے بڑھائیں یا بند کرنے کی درخواست کریں۔</li>
+    <li><strong>واٹس ایپ نہیں</strong>: اس نمبر پر واٹس ایپ نہیں۔</li>
+    <li><strong>اکاؤنٹ بنا ← پروفائل · ادائیگی باقی ← تصدیق شدہ</strong>: یہ کلائنٹ کے اکاؤنٹ اور پروفائل سے <strong>خود</strong> لگتے ہیں۔ انہیں ہاتھ سے نہ بدلیں۔</li>
+    <li><strong>بند</strong>: غلط نمبر، دلچسپی نہیں، یا کام مکمل۔ آپ خود لیڈ بند نہیں کر سکتے: بند چنیں، وجہ لکھیں (کم از کم 10 حروف)، اور یہ ایڈمن کی منظوری کے لیے جاتی ہے۔ ("غلط نمبر" اور "دلچسپی نہیں" اب الگ اسٹیٹس نہیں۔)</li>
+</ul>
 
 <h3>مرحلہ 1 — کلائنٹ شامل کریں</h3>
-<p>زیادہ تر حقیقی لیڈز واٹس ایپ یا فیس بک/انسٹاگرام اشتہار سے آتی ہیں اور کبھی خود رجسٹر نہیں ہوتیں۔ <strong>کلائنٹ شامل کریں</strong> دبائیں اور ان کا نام، فون/ای میل، جنس، اور ذریعہ درج کریں — وہ خودکار طور پر آپ کو تفویض ہو جاتے ہیں۔ جیسے ہی آپ فون نمبر محفوظ کریں، ان کا محفوظ لنک خودکار طور پر بن جاتا ہے — کوئی الگ مرحلہ نہیں۔ جیسے جیسے معاملہ آگے بڑھے <strong>حیثیت</strong> اپ ڈیٹ کریں (نئی → رابطہ ہوا → دلچسپی → رجسٹرڈ، یا دلچسپی نہیں/بند)، اور ایک <strong>اگلا فالو اپ</strong> تاریخ مقرر کریں تاکہ یہ آپ کے ڈیش بورڈ پر نظر آئے۔</p>
+<p><strong>کلائنٹ شامل کریں</strong> دبائیں اور نام، فون اور/یا ای میل، جنس، شہر اور ذریعہ لکھیں۔ کلائنٹ آپ کو مل جاتا ہے۔ ایک نمبر یا ای میل <strong>صرف ایک لیڈ</strong> پر ہو سکتا ہے: اگر کلائنٹ پہلے سے سسٹم میں ہو تو <strong>"یہ کلائنٹ پہلے سے سسٹم میں موجود ہے"</strong> نظر آئے گا، اس لیڈ کے نمبر، نام، اسٹیٹس اور کونسلر کے ساتھ۔ اگر لیڈ آپ کی اپنی ہے تو <strong>👉 یہ لیڈ کھولیں</strong> دبائیں اور وہیں کام کریں۔ اگر کسی اور کونسلر کی ہے تو ایڈمن سے کہیں کہ آپ کو دے دے؛ دوبارہ شامل نہ کریں۔ اسی نمبر کی آپ کی اپنی بند لیڈ آپ کے لیے دوبارہ کھل جاتی ہے؛ کسی اور کی بند لیڈ ایڈمن کو <strong>دوبارہ کھولنے کی درخواست</strong> بن جاتی ہے (<strong>میری دوبارہ کھولنے کی درخواستیں</strong> دیکھیں)۔</p>
+<p>لیڈ پر آفس کی معلومات (نام، فون، ای میل، ذریعہ، جنس، شہر، کس کے لیے) آپ بدل نہیں سکتے، صرف خالی ہوں تو بھر سکتے ہیں۔</p>
 
 <h3>مرحلہ 2 — ضروریات درج کریں</h3>
 <p>کلائنٹ کے صفحے پر <strong>ضروریات</strong> ٹیب کھولیں اور درج کریں کہ وہ اصل میں کیا تلاش کر رہے ہیں — عمر کی حد، شہر، تعلیم، ازدواجی حیثیت وغیرہ — ہر ایک کو <strong>لازمی</strong>، <strong>ترجیحی</strong>، یا <strong>لچکدار</strong> نشان زد کریں۔ یہ کلائنٹ کو نہیں دکھایا جاتا؛ یہ آپ کی اپنی امیدوار تلاش کی رہنمائی کرتا ہے تاکہ آپ بے ترتیب تجاویز نہ دیں۔</p>
@@ -132,9 +169,9 @@
 <h3>مرحلہ 3 — شارٹ لسٹ بنائیں</h3>
 <p><strong>شارٹ لسٹ</strong> ٹیب میں، تصدیق شدہ پروفائلز تلاش کریں (جنس/شہر/فرقے کے لحاظ سے فلٹر) اور امید افزا امیدواروں کو ایک مختصر نوٹ کے ساتھ شامل کریں کہ ہر ایک کیوں موزوں ہے۔ یہ آپ کی اپنی ورکنگ فہرست ہے — ابھی کچھ بھی کلائنٹ کو نہیں بھیجا جاتا۔ اگر آپ نے پہلے سے ضروریات محفوظ کر لی ہیں (مرحلہ 2)، تو پہلے اس ٹیب کے اوپر <strong>🎯 تجویز کردہ میچز</strong> دیکھیں — یہ فعال پروفائل پول کو آپ کی محفوظ کردہ ضروریات کے مقابلے میں درجہ بندی کر کے ہر ایک کو <strong>🟢 اعلیٰ</strong>، <strong>🟡 درمیانہ</strong>، یا <strong>⚪ کم</strong> میچ کا نشان دیتا ہے (کوئی امیدوار تب ہی دکھایا جاتا ہے جب وہ ہر لازمی شرط پوری کرے) تاکہ آپ اندھیرے میں تلاش نہ کریں۔</p>
 
-<h3>مرحلہ 4 — تصدیق کسٹمر سروس کرتی ہے</h3>
-<p>آپ کلائنٹ کی تصدیق نہیں کرتے اور نہ تصدیقی فیس لیتے ہیں (مالک کا فیصلہ، 28 نومبر 2026)۔ اپنے کسی کلائنٹ کو رجسٹر کرنے کے بعد <strong>کسٹمر سروس</strong> (تصدیق کا نمائندہ، 0339 111 4962) اسے فون کر کے تصدیق کرتی ہے اور تصدیقی فیس لیتی ہے۔ تب تک اس کلائنٹ پر کام نہ کریں — نہ شارٹ لسٹ، نہ تجاویز۔ دیر ہو تو کلائنٹ کا نام اور پروفائل نمبر لکھ کر کسٹمر سروس کو واٹس ایپ کریں۔</p>
-<p>جو کلائنٹ سلامتی کی طرف سے آتے ہیں، کسٹمر سروس پہلے ان کی تصدیق کرتی ہے پھر وہ تصدیق شدہ حالت میں آپ کو ملتے ہیں — انہیں فون کریں، پسند پوچھیں اور پیکج بتائیں۔ رضامندی کا اب الگ مرحلہ نہیں: تجویز بیچ شروع کرتے ہی یہ خود ریکارڈ ہو جاتی ہے (ایڈمن اب بھی اسے منسوخ کر سکتا ہے)۔</p>
+<h3>مرحلہ 4 — تصدیق اور فیس</h3>
+<p>ہر ممبر کا تصدیق شدہ ہونا ضروری ہے، اس سے پہلے وہ پروفائلز نہیں دیکھ سکتا اور نہ رشتے لے سکتا ہے: یہی اس کی سنجیدگی کا ثبوت ہے۔ 24 دسمبر 2026 سے آپ کلائنٹ کی <strong>تصدیقی فیس</strong> خود لے سکتے ہیں (یا کسٹمر سروس لیتی ہے): کلائنٹ دکھائے گئے جاز کیش / بینک اکاؤنٹ میں ادائیگی کرتا ہے، اور آپ اس کی پروفائل پر ادائیگی کا اسکرین شاٹ اپلوڈ کرتے ہیں۔ <strong>کسٹمر سروس (CR)</strong> رسید اور پروفائل چیک کرتی ہے ("چیک ہو گیا" یا "مسئلہ")، اور <strong>ایڈمن ادائیگی کی تصدیق کر کے پروفائل verify کرتا ہے</strong>۔ آپ خود کبھی ادائیگی کی تصدیق نہیں کرتے۔</p>
+<p>کلائنٹ کے تصدیق شدہ ہونے تک اسے رشتے نہ بھیجیں۔ نکاح کونسلر کی خدمات تصدیق کے بعد اگلا قدم ہیں۔</p>
 
 <h3>مرحلہ 5 — پیکج کا انتخاب</h3>
 <p>کلائنٹ اب اپنا نکاح مشاورت پیکج خود اپنے محفوظ لنک پر منتخب اور ادا کرتا ہے — اب آپ اسے دستی طور پر تفویض نہیں کرتے۔ وہ ادائیگی کی تفصیلات دیکھتے ہیں (جاز کیش/ایزی پیسہ/بینک ٹرانسفر، ایک کلک میں کاپی کرنے کے بٹن کے ساتھ)، اپنی ادائیگی کی رسید اپلوڈ کرتے ہیں، اور یہ ایڈمن کے جائزے کی قطار میں چلی جاتی ہے۔ ایڈمن کی تصدیق کے بعد آپ کو ان کے خلاصہ پر پیکج نظر آئے گا — آپ کی طرف سے کچھ کرنے کی ضرورت نہیں، بس کلائنٹ کو بتا دیں کہ ان کے لنک پر "پیکج منتخب کریں" کا مرحلہ ان کا منتظر ہے۔</p>
@@ -148,18 +185,15 @@
 <p>ہر کلائنٹ کو بالکل <strong>ایک</strong> لنک ملتا ہے، جو فون نمبر محفوظ کرتے ہی خودکار طور پر بن جاتا ہے۔ ان کے خلاصہ ٹیب پر، <strong>📋 لنک کاپی کریں</strong> دبائیں اور اسے واٹس ایپ، میسنجر، ایس ایم ایس، یا جہاں بھی آپ پہلے سے ان سے بات کر رہے ہوں وہاں پیسٹ کر دیں — لنک کا متن خود کبھی بھی آپ کی سکرین پر نہیں دکھایا جاتا، جان بوجھ کر (اوپر سیکیورٹی نوٹ دیکھیں)۔ یہی لنک ہے جہاں وہ رضامندی دیں گے، پیکج منتخب کر کے ادائیگی کریں گے، تجویز کردہ رشتوں کا جائزہ لیں گے، ضرورت پڑنے پر دستاویزات اپلوڈ کریں گے، اور اپنی حیثیت چیک کریں گے — ہر بار، ہر کام کے لیے الگ کچھ بھیجنے کی ضرورت نہیں۔</p>
 <p>اگر کبھی کچھ غلط محسوس ہو — غلط نمبر، لیک ہونے کا شبہ، کلائنٹ نے لنک کھو دیا اور نیا مانگا — <strong>↻ دوبارہ بنائیں</strong> دبائیں۔ پرانی کاپی فوراً کام کرنا بند کر دیتی ہے، چاہے وہ کہیں بھی پہنچ چکی ہو۔</p>
 
-<h3>مرحلہ 7 — نئے کلائنٹ کی رجسٹریشن</h3>
-<p>اگر کوئی واقعی رجسٹر ہونے کے لیے تیار ہو، تو ان کا کلائنٹ صفحہ کھولیں اور <strong>رجسٹرڈ پروفائل میں تبدیل کریں</strong> دبائیں — یہ آپ کو واک اِن عمل میں لے جاتا ہے، جس میں ان کا نام اور فون/ای میل پہلے سے بھرا ہوتا ہے۔ اگر پروفائل پہلے سے علیحدہ طور پر موجود ہے، تو "کیا ان کے لیے پہلے سے پروفائل موجود ہے؟" باکس استعمال کریں اور پروفائل آئی ڈی درج کریں۔</p>
-<p>کیا آپ کے سامنے کوئی ایسا شخص کھڑا ہے جسے ابھی تک کلائنٹ کے طور پر شامل نہیں کیا گیا؟ سائیڈبار میں <strong>واک اِن کلائنٹ رجسٹر کریں</strong> استعمال کر کے پہلے کلائنٹ ریکارڈ کے بغیر براہ راست وہی عمل شروع کریں — کسی ایسے واک اِن کے لیے مفید جسے آپ فوری طور پر رجسٹر کر رہے ہوں۔ بعد میں انہیں کلائنٹ کے طور پر شامل کر کے مکمل شدہ پروفائل جوڑ سکتے ہیں۔</p>
+<h3>مرحلہ 7 — کلائنٹ کی نکاح پروفائل بنانا</h3>
+<p>جس کلائنٹ کی پروفائل نہیں، اس پر <strong>➕ پروفائل بنائیں</strong> دبائیں: پروفائل وزرڈ کھلے گا، نام اور نمبر پہلے سے بھرے ہوں گے، اور مکمل پروفائل اسی کلائنٹ سے جڑ جائے گی۔ بالکل نئے شخص کے لیے سائیڈبار میں <strong>💍 نیا نکاح پروفائل</strong> استعمال کریں: پہلے کلائنٹ کی تفصیل، پھر سیدھا وزرڈ۔</p>
+<p>اگر کلائنٹ نے اسی نمبر سے <strong>پہلے سے سلامتی اکاؤنٹ بنا لیا ہے</strong> (مثلاً Google سے)، تو وزرڈ دوسرا لاگ اِن نہیں بناتا: پروفائل اسی کے اکاؤنٹ پر بنتی ہے (اس کا پاس ورڈ وہی رہتا ہے)، یا اگر اس اکاؤنٹ کی پروفائل پہلے سے ہے تو وہ اس کلائنٹ سے جڑ جاتی ہے۔ اگر نمبر <strong>کسی اور</strong> کا ہے تو وزرڈ بتاتا ہے کہ یہ کس کا اکاؤنٹ ہے (نام، پروفائل #، کونسلر) اور لنک بھی دیتا ہے: اگر وہی شخص ہے تو دوسری پروفائل بنانے کی بجائے ایڈمن سے جڑوائیں۔</p>
 
 <h3>اگر آپ کسی بندے سے خود مل نہ سکیں</h3>
 <p><strong>کسی کا شناختی کارڈ (CNIC) کبھی بھی واٹس ایپ پر نہ منگوائیں</strong> — نہ نمبر، نہ کارڈ کی تصویر، نہ اُس کی اپنی تصویر۔ اگر کوئی بندہ دور بیٹھا ہے اور آپ اُس سے مل نہیں سکتے، تو ویریفیکیشن والے مرحلے میں یہ باکس ٹک کر دیں:</p>
 <p style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:10px 14px;">"میرے پاس ابھی اِن کا شناختی کارڈ/تصویر نہیں ہے — ایک محفوظ لنک بھیج دیں تاکہ وہ خود اپلوڈ کر سکیں۔"</p>
 <p>یہ ٹک کرنے سے پروفائل بن جائے گی، شناختی کارڈ کے بغیر بھی۔ ان کا محفوظ لنک — وہی ایک لنک جو وہ ہر کام کے لیے استعمال کرتے ہیں — اگلی بار وزٹ کرنے پر دستاویزات اپلوڈ کرنے کا مرحلہ دکھائے گا۔</p>
 <p>یاد رکھیں: یہ تب ہی کام کرے گا جب اُس کا فون/واٹس ایپ نمبر آپ نے درج کیا ہو۔ اگر صرف ای میل ہے، پہلے فون نمبر شامل کریں۔</p>
-
-<h3>تصدیقی فیس لینا آپ کا کام نہیں</h3>
-<p>تصدیقی فیس — سلامتی کی ایک بار کی "حقیقی پروفائل" جانچ — کسٹمر سروس تصدیق کے لیے فون کرتے وقت لیتی ہے، آپ نہیں۔ اگر کوئی کلائنٹ یہ فیس آپ کو دینا چاہے تو اسے کسٹمر سروس (0339 111 4962) کی طرف بھیجیں۔ آپ کا ادائیگی کا کام <strong>نکاح مشاورت پیکج</strong> ہے (مرحلہ 5): یہی آپ بیچتے ہیں، اور اسی سے آپ کا سکور اور لیول بنتا ہے۔</p>
 
 <h3>کلائنٹ کو اصل میں کیا نظر آتا ہے</h3>
 <p>ان کا ایک لنک ہمیشہ <strong>بالکل ایک ہی چیز</strong> دکھاتا ہے — جو بھی ان کے لیے اگلا مرحلہ ہو (کسی رضامندی کی تصدیق، دستاویز اپلوڈ، پیکج کا انتخاب، کسی تجویز کردہ رشتے کا جائزہ)، کبھی بھی ایک ساتھ لمبی فہرست نہیں۔ جب کچھ بھی ان کا منتظر نہ ہو تو "آپ کا سب کچھ مکمل ہے" دکھاتا ہے، اور اگر کچھ اور قطار میں ہو تو ایک چھوٹا سا "+N اور چیزیں باقی ہیں" نوٹ بھی۔ ان کی موجودہ حیثیت، فعال پیکج، مکمل تجویز کی تاریخ، اور مکمل سرگرمی کا ریکارڈ ہمیشہ موجود رہتا ہے — "آپ کی مکمل صورتحال اور تاریخ" کے نیچے، بس اس چیز کے ساتھ مقابلہ نہیں کرتا جس پر ابھی توجہ درکار ہے۔</p>
@@ -173,21 +207,21 @@
 <p>اپنی تصویر پر کلک کریں (یا <strong>میری کارکردگی</strong> کھولیں) تاکہ اپنا کوالٹی سکور دیکھ سکیں — 28 نومبر 2026 سے یہ آپ کی <strong>پیکج کی شرح</strong> ہے: آپ کے تصدیق شدہ کلائنٹس میں سے کتنوں نے پیکج لیا — ساتھ ہی اگلی سطح کی طرف اصل پیش رفت: آپ کو مزید کتنے پیکج، کتنا کوالٹی سکور، اور کتنے مزید دن چاہئیں۔ کسی سطح کی تینوں شرائط پوری ہوتے ہی سطح خودکار طور پر بڑھ جاتی ہے — نہ کچھ درخواست کرنی ہے، نہ کسی کوآرڈینیٹر سے پوچھنا ہے۔ اونچی سطحیں ہر فروخت پر زیادہ کمیشن کماتی ہیں۔</p>
 
 <h3>آپ کی رسائی سے باہر کیا ہے</h3>
-<p>پروفائلز کی منظوری/مسترد کرنا، جمع کروائی گئی تصدیقی یا پیکج ادائیگی کی <strong>تصدیق</strong> کرنا (آپ ثبوت جمع کروا سکتے ہیں، لیکن تصدیق صرف ایڈمن کرتا ہے)، شناختی کارڈ کی تصاویر یا کلائنٹ کا اصل موبائل نمبر دیکھنا، اور حفاظتی رپورٹس کا جائزہ لینے کے لیے مکمل ایڈمن کردار درکار ہے۔ اگر آپ کو کچھ ایسا نظر آئے جس کے لیے اس سطح کی کارروائی درکار ہو، تو خود کوئی راستہ نکالنے کی بجائے ایڈمن کو مطلع کریں۔</p>
+<p>پروفائلز کی منظوری/مسترد کرنا، جمع کروائی گئی تصدیقی یا پیکج ادائیگی کی <strong>تصدیق</strong> کرنا (آپ ثبوت جمع کروا سکتے ہیں، لیکن تصدیق صرف ایڈمن کرتا ہے)، لیڈ بند کرنا (آپ درخواست کرتے ہیں، ایڈمن منظور کرتا ہے)، لیڈ کسی اور کونسلر کو دینا، دوہری لیڈز ملانا، شناختی کارڈ کی تصاویر دیکھنا، اور حفاظتی رپورٹس کا جائزہ ایڈمن کا کام ہے۔ اگر آپ کو کچھ ایسا نظر آئے جس کے لیے اس سطح کی کارروائی درکار ہو، تو خود کوئی راستہ نکالنے کی بجائے ایڈمن کو مطلع کریں۔</p>
 
 <h3>ٹیم کی نگرانی (صرف سینیئر نکاح مشیران)</h3>
 <p>اگر کسی ایڈمن نے آپ کے اکاؤنٹ کو اضافی "لیڈز / نکاح مشیر ڈیسک" اجازت دی ہے، تو <strong>میرے کلائنٹس</strong> ہر نکاح مشیر کے کلائنٹس دکھائے گا، صرف آپ کے اپنے نہیں، ساتھ ہی ایک نکاح مشیر فلٹر بھی ہوگا۔ آپ کسی بھی کلائنٹ کو کھول، ترمیم، اور دوسرے نکاح مشیر کو تفویض بھی کر سکتے ہیں — کسی کی چھٹی کے دوران کام سنبھالنے یا کام کا بوجھ متوازن کرنے کے لیے مفید۔ ہر تفویض کلائنٹ کی ٹائم لائن میں ریکارڈ ہوتی ہے۔ یہ ایک محدود، مخصوص اجازت ہے — یہ شناختی کارڈ/موبائل نمبر تک رسائی، تصدیق کی منظوری، یا کوئی اور چیز نہیں دیتی جس کے لیے اب بھی مکمل ایڈمن کردار درکار ہے۔</p>
 
 <h3>فوری چیک لسٹ</h3>
 <ul>
-    <li>نئی لیڈ آئے → فون نمبر کے ساتھ <strong>کلائنٹ شامل کریں</strong> — لنک خود بن جائے گا، فالو اپ تاریخ مقرر کریں۔</li>
-    <li>سمجھیں وہ کیا چاہتے ہیں → <strong>ضروریات</strong> پُر کریں۔</li>
-    <li>امیدوار تلاش کریں → <strong>تجویز کردہ میچز</strong> (🟢/🟡/⚪ نشانات) دیکھیں، پھر تلاش کریں اور <strong>شارٹ لسٹ</strong> بنائیں۔</li>
-    <li>اپنا کلائنٹ رجسٹر کیا؟ <strong>تصدیق کسٹمر سروس کرتی ہے</strong> — تصدیق تک اس پر کام نہ کریں۔</li>
-    <li>کلائنٹ اپنے لنک پر خود <strong>پیکج</strong> منتخب اور ادا کرے گا — آپ صرف ایڈمن کی تصدیق کا انتظار کریں۔</li>
-    <li>کلائنٹ تصدیق شدہ ہے اور فعال پیکج موجود ہے → <strong>تجویز بیچ</strong> شروع کریں، 5 تک امیدوار شامل کریں، <strong>بھیجا گیا نشان زد کریں</strong> — الگ لنک نہیں، وہ سیدھا اپنے ہی لنک پر جواب دیں گے۔</li>
-    <li>ان کے خلاصہ ٹیب سے ایک بار <strong>لنک کاپی کریں</strong>، جو بھی طریقہ ان تک پہنچے اس سے بھیجیں — وہی ایک لنک ہمیشہ کے لیے سب کچھ سنبھال لے گا۔</li>
-    <li>کچھ غلط محسوس ہو (لنک لیک، مشکوک سرگرمی)؟ <strong>دوبارہ بنائیں</strong> اور ضرورت پڑے تو ایڈمن کو بتائیں۔</li>
+    <li>کام شروع → <strong>آن لائن</strong> دبائیں؛ وقفہ → <strong>وقفہ</strong>؛ کام ختم → <strong>آف لائن</strong>۔</li>
+    <li>سب سے پہلے <strong>📞 آج کی کالیں</strong> کھولیں: ہر ایک کو کال کریں، پھر نئی تاریخ دیں یا اسٹیٹس بدلیں۔</li>
+    <li>نئی لیڈ → <strong>کلائنٹ شامل کریں</strong>۔ "پہلے سے سسٹم میں موجود"؟ دوبارہ شامل کرنے کی بجائے وہی لیڈ کھولیں۔</li>
+    <li>کال / واٹس ایپ صرف نمبر کے ساتھ والے بٹنوں سے کریں (یہ ریکارڈ ہوتے ہیں)۔</li>
+    <li>غلط نمبر / دلچسپی نہیں → وجہ کے ساتھ <strong>بند</strong>؛ ایڈمن منظور کرے گا۔</li>
+    <li>کلائنٹ تیار → <strong>➕ پروفائل بنائیں</strong> (یا <strong>💍 نیا نکاح پروفائل</strong>)، پھر تصدیقی فیس؛ CR چیک کرے گی، ایڈمن تصدیق کرے گا۔</li>
+    <li>تصدیق شدہ → ضروریات، شارٹ لسٹ، پیکج، پھر 5 تک امیدواروں کا <strong>تجویز بیچ</strong>۔</li>
+    <li>ڈیش بورڈ پر اپنا <strong>🎯 ہدف کے مقابلے میں تصدیق شدہ</strong> دیکھتے رہیں۔</li>
 </ul>
 
 </div>

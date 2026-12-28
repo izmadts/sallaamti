@@ -174,7 +174,7 @@ class LeadSixStatusesTest extends TestCase
         $admin = $this->makeUser();
         $admin->forceFill(['email_verified_at' => now()])->save();
         $admin->assignRole('admin');
-        $this->actingAs($admin)->get('/admin/leads')->assertOk()->assertSee('Has profile')->assertSee('>Verified</span>', false);
+        $this->actingAs($admin)->get('/admin/leads')->assertOk()->assertSee('>Verified</span>', false);
     }
 
     public function test_closed_is_never_moved_automatically(): void

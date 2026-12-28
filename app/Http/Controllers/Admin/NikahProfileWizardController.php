@@ -197,10 +197,18 @@ class NikahProfileWizardController extends Controller
         abort_if($step === 'payment' && $this->paymentStepLocked(), 404);
 
         if ($step === 'payment') {
+            // Owner, 29 Dec 2026: a method (or TID) without the receipt photo
+            // used to pass, so the profile was made with no receipt and the
+            // admin never saw it. Now the photo is required with them, unless
+            // one was already uploaded on an earlier visit to this step.
+            $hasEarlierReceipt = ! empty($this->wizardStepData('payment')['payment_screenshot'] ?? null);
             $validated = $request->validate([
-                'payment_method' => ['nullable', 'required_with:payment_screenshot', 'in:jazzcash,bank_transfer'],
+                'payment_method' => ['nullable', 'required_with:payment_screenshot,payment_reference', 'in:jazzcash,bank_transfer'],
                 'payment_reference' => ['nullable', 'string', 'max:100'],
-                'payment_screenshot' => ['nullable', 'image', 'max:4096'],
+                'payment_screenshot' => array_merge($hasEarlierReceipt ? ['nullable'] : ['nullable', 'required_with:payment_method,payment_reference'], ['image', 'max:4096']),
+            ], [
+                'payment_screenshot.required_with' => __('db.Attach the receipt photo, or choose "Not paid yet" to skip the fee for now.'),
+                'payment_method.required_with' => __('db.Choose how the fee was paid (JazzCash or bank).'),
             ]);
 
             if ($request->hasFile('payment_screenshot')) {

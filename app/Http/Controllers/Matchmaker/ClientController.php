@@ -130,7 +130,6 @@ class ClientController extends Controller
             ->paginate(20)->withQueryString();
 
         $statuses = $this->pickedStatuses($request);
-        $today = \App\Support\NcWork::dayBounds(\App\Support\NcWork::today());
         // Status cards / chips count within the other filters (like the admin's).
         [$base] = $this->filteredClients($request, ['status', 'due']);
         $base->reorder();
@@ -139,8 +138,6 @@ class ClientController extends Controller
             'registered' => (clone $base)->whereIn('status', Lead::REGISTERED_STATUSES)->count(),
             'follow_ups_due' => (clone $base)->whereDate('next_follow_up_at', '<=', now())->whereNotIn('status', Lead::NO_FOLLOW_UP_STATUSES)->count(),
             'payment_due' => (clone $base)->where('package_payment_status', 'submitted')->count(),
-            'today_assigned' => (clone $mine)->whereBetween('assigned_at', $today)->count(),
-            'today_changed' => (clone $mine)->whereBetween('status_changed_at', $today)->count(),
         ];
         $stats['by_status'] = (clone $base)->selectRaw('status, COUNT(*) as n')->groupBy('status')->pluck('n', 'status')->map(fn ($n) => (int) $n);
         $stats['all'] = (int) $stats['by_status']->sum();
@@ -148,14 +145,13 @@ class ClientController extends Controller
         $interestCounts = $interestBase->reorder()->selectRaw("COALESCE(interest, 'nikah') as i, COUNT(*) as n")->groupBy('i')->pluck('n', 'i')->map(fn ($n) => (int) $n)->all();
         $cities = (clone $mine)->reorder()->whereNotNull('city')->where('city', '!=', '')
             ->selectRaw('city, COUNT(*) as total')->groupBy('city')->orderByRaw('LOWER(TRIM(city))')->get();
-        $todaySummary = \App\Support\NcWork::isCounselor(auth()->user()) ? \App\Support\NcDaySummary::live(auth()->user()) : null;
 
         // Found live (16 Nov 2026) — same gap as the admin side: a
         // Training/Assessed/Probation counselor (matchmaker_trainee) was
         // invisible to a senior counselor reassigning within their team.
         $matchmakers = $canManageTeam ? User::role(['admin', 'matchmaker', 'matchmaker_trainee'])->orderBy('name')->get() : collect();
 
-        return view('matchmaker.clients.index', compact('clients', 'stats', 'canManageTeam', 'matchmakers', 'sort', 'todaySummary', 'metricFilter', 'statuses', 'interestCounts', 'cities'));
+        return view('matchmaker.clients.index', compact('clients', 'stats', 'canManageTeam', 'matchmakers', 'sort', 'metricFilter', 'statuses', 'interestCounts', 'cities'));
     }
 
     public function create()

@@ -72,39 +72,13 @@
                 <p class="text-xs text-gray-500 -mt-3">Numbers below follow the filters you picked. <a href="{{ route('admin.leads.index') }}" class="text-teal-700 underline">Clear filters</a></p>
             @endif
 
-            <div class="hidden sm:grid grid-cols-2 sm:grid-cols-5 gap-3">
-                {{-- One card per lead status (desktop; phones use the chip row below, audit L1), in order (Lead::STATUSES); counts and links keep the other filters. --}}
-                @foreach (\App\Models\Lead::STATUSES as $key => $st)
-                <a href="{{ route('admin.leads.index', array_merge(request()->except(['status', 'page']), ['status' => [$key]])) }}" class="bg-white rounded-lg shadow-sm p-3 text-center hover:bg-gray-50">
-                    <p class="text-xl font-bold" style="color:{{ $st['fg'] === '#ffffff' ? $st['bg'] : $st['fg'] }}">{{ $stats[$key] ?? 0 }}</p>
-                    <p class="text-xs text-gray-500">{{ $st['label'] }}</p>
-                </a>
-                @endforeach
-                <a href="{{ route('admin.leads.index', array_merge(request()->except(['follow_ups_due', 'page']), ['follow_ups_due' => 1])) }}" class="bg-white rounded-lg shadow-sm p-3 text-center hover:bg-gray-50 {{ request()->boolean('follow_ups_due') ? 'ring-2 ring-red-300' : '' }}">
-                    {{-- Renamed from "Follow-ups Due" (owner, 22 Dec 2026): it was
-                         mixed up with the "Follow-up" status. This counts every
-                         open lead whose next follow-up date has come, any status. --}}
-                    <p class="text-xl font-bold text-red-600">{{ $stats['follow_ups_due'] }}</p>
-                    <p class="text-xs text-gray-500">📞 Calls Due Today</p>
-                    <p class="text-[10px] text-gray-400 leading-tight">follow-up date today or earlier, any status</p>
-                </a>
-                {{-- Renamed from "Payment Due" (owner, 21 Nov 2026) — this is
-                     a matchmaking PACKAGE payment awaiting review
-                     (package_payment_status), a different thing from the
-                     Nikah verification-fee "Pending Payment" card above; the
-                     old shared name made the two easy to mix up. --}}
-                <a href="{{ route('admin.leads.index', array_merge(request()->except(['payment_status', 'page']), ['payment_status' => 'submitted'])) }}" class="bg-white rounded-lg shadow-sm p-3 text-center hover:bg-gray-50">
-                    <p class="text-xl font-bold text-pink-600">{{ $stats['payment_due'] }}</p>
-                    <p class="text-xs text-gray-500">Package Payment Due</p>
-                </a>
-            </div>
+            {{-- Status cards removed (owner, 29 Dec 2026): the chips below show the
+                 same numbers; Calls Due Today and Package Payment Due are chips there. --}}
 
             {{-- Status chips (owner, 12 Nov 2026): colour per status, count, one tap = only that status.
                  Ticking several in the form below filters by all of them together. --}}
             <div class="bg-white p-2 sm:p-3 rounded-lg shadow-sm">
                 <div class="flex flex-nowrap sm:flex-wrap gap-2 overflow-x-auto pb-1">
-                    <a href="{{ route('admin.leads.index', array_merge(request()->except(['follow_ups_due', 'page']), ['follow_ups_due' => 1])) }}"
-                       class="sm:hidden flex-shrink-0 whitespace-nowrap text-xs font-bold px-3 py-2 rounded-full bg-red-50 text-red-700 border-2 {{ request()->boolean('follow_ups_due') ? 'border-red-600' : 'border-transparent' }}">📞 Calls today · {{ $stats['follow_ups_due'] }}</a>
                     <a href="{{ route('admin.leads.index', request()->except(['status', 'page'])) }}"
                        class="flex-shrink-0 whitespace-nowrap text-xs font-semibold px-3 py-2 sm:py-1.5 rounded-full border {{ empty($statuses) ? 'border-gray-700' : 'border-gray-200' }}"
                        style="background:#ffffff;color:#1f2937">All · {{ array_sum($statusCounts) }}</a>
@@ -116,6 +90,13 @@
                         {{ $st['label'] }} · {{ $statusCounts[$value] ?? 0 }}
                     </a>
                     @endforeach
+                    <span class="hidden sm:inline-block w-px bg-gray-200 mx-1"></span>
+                    {{-- Calls Due Today = any open lead whose follow-up date is today or earlier, whatever its status. --}}
+                    <a href="{{ route('admin.leads.index', array_merge(request()->except(['follow_ups_due', 'page']), ['follow_ups_due' => 1])) }}"
+                       title="follow-up date today or earlier, any status"
+                       class="flex-shrink-0 whitespace-nowrap text-xs font-bold px-3 py-2 sm:py-1.5 rounded-full bg-red-50 text-red-700 border-2 {{ request()->boolean('follow_ups_due') ? 'border-red-600' : 'border-transparent' }}">📞 Calls Due Today · {{ $stats['follow_ups_due'] }}</a>
+                    <a href="{{ route('admin.leads.index', array_merge(request()->except(['payment_status', 'page']), ['payment_status' => 'submitted'])) }}"
+                       class="flex-shrink-0 whitespace-nowrap text-xs font-bold px-3 py-2 sm:py-1.5 rounded-full bg-pink-50 text-pink-700 border-2 {{ request('payment_status') === 'submitted' ? 'border-pink-600' : 'border-transparent' }}">💵 Package Payment Due · {{ $stats['payment_due'] }}</a>
                 </div>
             </div>
 
@@ -129,17 +110,10 @@
                     <label class="text-xs text-gray-500">Search (name, phone, email)</label>
                     <input type="text" name="search" value="{{ request('search') }}" class="border-gray-300 rounded text-sm block w-56">
                 </div>
-                <details class="relative" {{ count($statuses) > 1 ? 'open' : '' }}>
-                    <summary class="text-xs text-gray-500 cursor-pointer select-none">Status ({{ $statuses ? count($statuses) . ' selected' : 'All' }}) ▾</summary>
-                    <div class="mt-1 grid grid-cols-2 gap-x-4 gap-y-1 bg-white border border-gray-200 rounded p-2">
-                        @foreach (\App\Models\Lead::statusOptions() as $value => $label)
-                        <label class="flex items-center gap-1.5 text-xs">
-                            <input type="checkbox" name="status[]" value="{{ $value }}" {{ in_array($value, $statuses, true) ? 'checked' : '' }} class="rounded">
-                            <span class="px-1.5 py-0.5 rounded-full" style="{{ \App\Models\Lead::statusStyle($value) }}">{{ $label }}</span>
-                        </label>
-                        @endforeach
-                    </div>
-                </details>
+                {{-- Status and Lead for are picked with the chips / cards above (owner, 29 Dec 2026). --}}
+                @foreach ($statuses as $st)<input type="hidden" name="status[]" value="{{ $st }}">@endforeach
+                @if (request()->filled('interest'))<input type="hidden" name="interest" value="{{ request('interest') }}">@endif
+                @if (request()->boolean('follow_ups_due'))<input type="hidden" name="follow_ups_due" value="1">@endif
                 <div>
                     <label class="text-xs text-gray-500">Sort</label>
                     <select name="sort" class="border-gray-300 rounded text-sm block">
@@ -175,15 +149,6 @@
                         <option value="submitted" {{ request('payment_status') === 'submitted' ? 'selected' : '' }}>Awaiting Review</option>
                         <option value="confirmed" {{ request('payment_status') === 'confirmed' ? 'selected' : '' }}>Confirmed</option>
                         <option value="rejected" {{ request('payment_status') === 'rejected' ? 'selected' : '' }}>Rejected</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="text-xs text-gray-500">Lead for</label>
-                    <select name="interest" class="border-gray-300 rounded text-sm block">
-                        <option value="">All</option>
-                        @foreach (\App\Models\Lead::INTERESTS as $value => $i)
-                        <option value="{{ $value }}" {{ request('interest') === $value ? 'selected' : '' }}>{{ $i[0] }}</option>
-                        @endforeach
                     </select>
                 </div>
                 <div>
@@ -365,22 +330,7 @@
                             <td class="px-4 py-3">
                                 {{-- A real link (6 Dec 2026): right-click / Ctrl+click opens the lead in a new tab. --}}
                                 <a href="{{ route('admin.leads.show', $lead) }}" onclick="event.stopPropagation()" class="font-medium text-gray-800 hover:text-teal-700 hover:underline">{{ $lead->name }}</a>
-                                @if ($lead->isConverted())
-                                <span class="text-xs text-green-600">✓ Has profile</span>
-                                {{-- Owner (30 Nov 2026): the profile's own state next to it — Verified / Pending / Rejected, plus fee due. --}}
-                                @php($p = $lead->nikahProfile)
-                                @if ($p)
-                                    @php($v = ['verified' => ['Verified', '#059669', '#ffffff'], 'rejected' => ['Rejected', '#fee2e2', '#b91c1c']][$p->verification_status] ?? ['Pending', '#fef3c7', '#92400e'])
-                                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ml-1" style="background:{{ $v[1] }};color:{{ $v[2] }}">{{ $v[0] }}</span>
-                                    @if ($p->verification_status !== 'verified' && in_array($p->payment_status, ['unpaid', 'rejected'], true) && (float) $p->applicableVerificationFee() > 0)
-                                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ml-1" style="background:#ffedd5;color:#9a3412">Fee due</span>
-                                    @elseif ($p->payment_status === 'submitted')
-                                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ml-1" style="background:#e0e7ff;color:#3730a3">Fee sent</span>
-                                    @endif
-                                @else
-                                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ml-1" style="background:#f3f4f6;color:#6b7280">Profile deleted</span>
-                                @endif
-                                @endif
+                                {{-- "Has profile / Pending / Fee due / Fee sent" badges removed (owner, 29 Dec 2026): the stage tag below says the same. --}}
                                 <x-lead-stage :lead="$lead" :actions="false" class="mt-1.5" />
                                 <x-lead-profile-links :lead="$lead" class="mt-1.5" />
                             </td>

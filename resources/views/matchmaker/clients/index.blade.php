@@ -23,39 +23,8 @@
          admin's own actions (bulk assign etc.). --}}
     <div class="max-w-6xl mx-auto space-y-6">
 
-        {{-- Owner, 28 Dec 2026: today's own figures, apart from the all-time counts. --}}
-        @if ($todaySummary)
-        <div>
-            <p class="text-xs font-bold uppercase tracking-wide text-gray-500 mb-2">📅 {{ __('db.Today') }}</p>
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                <a href="{{ route('matchmaker.clients.index', ['today' => 'assigned']) }}" class="block rounded-xl shadow-sm p-3 text-center text-white bg-indigo-500 hover:-translate-y-0.5 hover:shadow transition{{ request('today') === 'assigned' ? ' ring-4 ring-indigo-200' : '' }}">
-                    <p class="text-2xl font-bold">{{ $stats['today_assigned'] }}</p>
-                    <p class="text-xs opacity-90">📥 {{ __('db.Given today') }}</p>
-                </a>
-                <a href="{{ route('matchmaker.clients.index', ['today' => 'changed']) }}" class="block rounded-xl shadow-sm p-3 text-center text-white bg-cyan-600 hover:-translate-y-0.5 hover:shadow transition{{ request('today') === 'changed' ? ' ring-4 ring-cyan-200' : '' }}">
-                    <p class="text-2xl font-bold">{{ $stats['today_changed'] }}</p>
-                    <p class="text-xs opacity-90">🔄 {{ __('db.Changed today') }}</p>
-                </a>
-                <div class="rounded-xl shadow-sm p-3 text-center text-white bg-sky-500">
-                    <p class="text-2xl font-bold">{{ $todaySummary['leads_touched'] }}</p>
-                    <p class="text-xs opacity-90">👆 {{ __('db.Leads touched today') }}</p>
-                </div>
-                <div class="rounded-xl shadow-sm p-3 text-center text-white bg-emerald-600">
-                    <p class="text-2xl font-bold">{{ $todaySummary['verified_count'] }}<span class="text-base opacity-80">/{{ $todaySummary['target'] }}</span></p>
-                    <p class="text-xs opacity-90">✅ {{ __('db.Verified today') }}</p>
-                </div>
-                <a href="{{ route('matchmaker.clients.index', ['due' => 1]) }}" class="block rounded-xl shadow-sm p-3 text-center text-white bg-rose-500 hover:-translate-y-0.5 hover:shadow transition{{ request()->boolean('due') ? ' ring-4 ring-rose-200' : '' }}">
-                    <p class="text-2xl font-bold">{{ $todaySummary['follow_ups_due'] }}</p>
-                    <p class="text-xs opacity-90">📞 {{ __('db.Calls Due Today') }}</p>
-                </a>
-            </div>
-        </div>
-        @else
-        <div class="flex flex-wrap gap-2">
-            <a href="{{ route('matchmaker.clients.index', ['today' => 'assigned']) }}" class="text-sm font-semibold px-3 py-1.5 rounded-full transition hover:-translate-y-0.5 {{ request('today') === 'assigned' ? 'bg-indigo-600 text-white shadow' : 'bg-indigo-100 text-indigo-800 hover:bg-indigo-200' }}">📥 {{ __('db.Given today') }} ({{ $stats['today_assigned'] }})</a>
-            <a href="{{ route('matchmaker.clients.index', ['today' => 'changed']) }}" class="text-sm font-semibold px-3 py-1.5 rounded-full transition hover:-translate-y-0.5 {{ request('today') === 'changed' ? 'bg-sky-600 text-white shadow' : 'bg-sky-100 text-sky-800 hover:bg-sky-200' }}">🔄 {{ __('db.Changed today') }} ({{ $stats['today_changed'] }})</a>
-        </div>
-        @endif
+        {{-- The "Today" row moved out (owner, 29 Dec 2026): today's numbers are
+             on the Dashboard (My work → Today), shown once. --}}
 
         {{-- How to work a lead: the admin's guide, for the counselor. --}}
         <details class="rounded-xl border border-teal-200 bg-teal-50 shadow-sm group">
@@ -117,10 +86,8 @@
                 <a href="{{ route('matchmaker.clients.index', array_merge(request()->except(['status', 'registered', 'page']), ['registered' => 1])) }}"
                    title="{{ __('db.Account made: Account Created, Payment Pending, Verified') }}"
                    class="flex-shrink-0 whitespace-nowrap text-xs font-bold px-3 py-2 sm:py-1.5 rounded-full bg-green-50 text-green-700 border-2 hover:-translate-y-0.5 transition {{ request()->boolean('registered') ? 'border-green-600' : 'border-transparent' }}">✅ {{ __('db.Registered') }} · {{ $stats['registered'] }}</a>
-                @unless ($todaySummary)
                 <a href="{{ route('matchmaker.clients.index', array_merge(request()->except(['due', 'page']), ['due' => 1])) }}"
                    class="flex-shrink-0 whitespace-nowrap text-xs font-bold px-3 py-2 sm:py-1.5 rounded-full bg-red-50 text-red-700 border-2 hover:-translate-y-0.5 transition {{ request()->boolean('due') ? 'border-red-600' : 'border-transparent' }}">📞 {{ __('db.Calls Due Today') }} · {{ $stats['follow_ups_due'] }}</a>
-                @endunless
                 <a href="{{ route('matchmaker.clients.index', array_merge(request()->except(['active_batches', 'page']), ['active_batches' => 1])) }}"
                    class="flex-shrink-0 whitespace-nowrap text-xs font-bold px-3 py-2 sm:py-1.5 rounded-full bg-indigo-50 text-indigo-700 border-2 hover:-translate-y-0.5 transition {{ request()->boolean('active_batches') ? 'border-indigo-600' : 'border-transparent' }}">📤 {{ __('db.Proposals out') }}</a>
                 @if ($stats['payment_due'] > 0)
@@ -186,6 +153,11 @@
         {{-- Which list this is, and how many (29 Dec 2026). --}}
         <div class="flex flex-wrap items-center gap-2">
             <span class="text-sm font-bold text-gray-700">🗂️ {{ __('db.:n clients', ['n' => $clients->total()]) }}</span>
+            {{-- Opened from the dashboard's "today" numbers. --}}
+            @if (in_array(request('today'), ['assigned', 'changed'], true))
+            <span class="text-sm font-semibold px-3 py-1 rounded-full text-white bg-indigo-600">{{ request('today') === 'assigned' ? '📥 ' . __('db.Given today') : '🔄 ' . __('db.Changed today') }}</span>
+            <a href="{{ route('matchmaker.clients.index') }}" class="text-sm text-gray-500 hover:underline">✕ {{ __('db.Clear') }}</a>
+            @endif
             @if ($metricFilter)
             <span class="text-sm font-semibold px-3 py-1 rounded-full text-white" style="background: var(--mm-plum);">{{ $metricFilter['label'] }} · {{ $metricFilter['range_label'] }} ({{ \Illuminate\Support\Carbon::parse($metricFilter['from_date'])->format('d M') }}@if ($metricFilter['from_date'] !== $metricFilter['to_date']) – {{ \Illuminate\Support\Carbon::parse($metricFilter['to_date'])->format('d M') }}@endif)</span>
             <a href="{{ route('matchmaker.clients.index') }}" class="text-sm text-gray-500 hover:underline">✕ {{ __('db.Clear') }}</a>

@@ -40,5 +40,8 @@ class NcClientsListLikeAdminTest extends TestCase
         $this->actingAs($nc)->get(route('matchmaker.clients.index', ['city' => 'Multan']))->assertSee('Multan Follow')->assertDontSee('Lahore New');
         $this->actingAs($nc)->get(route('matchmaker.clients.index', ['interest' => 'quran']))->assertSee('Multan Follow')->assertDontSee('Lahore New');
         $this->actingAs($nc)->get(route('matchmaker.clients.index', ['sort' => 'follow_up']))->assertOk();
+
+        // The counselor guide explains the panel as it is now (29 Dec 2026).
+        $this->actingAs($nc)->get(route('guide.index'))->assertOk()->assertSee('My Clients, Explained')->assertSee('Online, Break, Offline');
     }
 }
