@@ -69,6 +69,23 @@
             </div>
         </div>
 
+        {{-- Owner, 28 Dec 2026: the admin's status chips (colour, count, one tap
+             = only that status), for counselors and customer service too. --}}
+        <div class="bg-white p-2 sm:p-3 rounded-xl shadow-sm">
+            <div class="flex flex-nowrap sm:flex-wrap gap-2 overflow-x-auto pb-1">
+                <a href="{{ route('matchmaker.clients.index') }}"
+                   class="flex-shrink-0 whitespace-nowrap text-xs font-semibold px-3 py-2 sm:py-1.5 rounded-full border-2 hover:-translate-y-0.5 transition {{ request()->hasAny(['status', 'registered', 'due', 'today', 'metric']) ? 'border-gray-200' : 'border-gray-700' }}"
+                   style="background:#ffffff;color:#1f2937">{{ __('db.All') }} · {{ $stats['all'] ?? 0 }}</a>
+                @foreach (\App\Models\Lead::statusOptions(true) as $value => $label)
+                <a href="{{ route('matchmaker.clients.index', ['status' => $value]) }}"
+                   class="flex-shrink-0 whitespace-nowrap text-xs font-semibold px-3 py-2 sm:py-1.5 rounded-full border-2 hover:-translate-y-0.5 transition {{ request('status') === $value ? '' : 'border-transparent' }}"
+                   style="{{ \App\Models\Lead::statusStyle($value) }};{{ request('status') === $value ? 'border-color:#111827' : '' }}">
+                    {{ $label }} · {{ $stats['by_status'][$value] ?? 0 }}
+                </a>
+                @endforeach
+            </div>
+        </div>
+
         <div class="bg-white rounded-xl shadow-sm p-4">
             <form method="GET" class="flex flex-wrap gap-3 items-end">
                 {{-- Keep a card's filter (Calls Due / Registered / Active batches) while searching. --}}
@@ -138,6 +155,7 @@
                 <div class="mt-1.5 text-sm text-gray-600">
                     @if ($lead->phone)<x-phone-actions :phone="$lead->phone" :lead="$lead" />@else{{ $lead->email ?: '—' }}@endif
                 </div>
+                <x-lead-stage :lead="$lead" class="mt-2" />
                 <x-lead-facts :lead="$lead" class="mt-2" />
                 <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-gray-500">
                     <x-follow-up-date :lead="$lead" />
@@ -182,6 +200,7 @@
                             <td class="px-4 py-3">
                                 <a href="{{ route('matchmaker.clients.show', $lead) }}" class="font-medium text-gray-800 hover:underline">{{ $lead->name }}</a>
                                 <p class="text-xs text-gray-500 mt-0.5">@if ($lead->phone)<x-phone-actions :phone="$lead->phone" :lead="$lead" />@else{{ $lead->email ?: '—' }}@endif</p>
+                                <x-lead-stage :lead="$lead" class="mt-1.5" />
                                 <x-lead-facts :lead="$lead" class="mt-1.5 max-w-md" />
                                 @unless (in_array($lead->status, \App\Models\Lead::NO_FOLLOW_UP_STATUSES, true))
                                 <x-lead-quick-update :lead="$lead" />

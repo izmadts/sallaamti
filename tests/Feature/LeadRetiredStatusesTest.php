@@ -118,6 +118,32 @@ class LeadRetiredStatusesTest extends TestCase
             ->assertJsonPath('client.facts.profile', null);
     }
 
+    // Owner, 28 Dec 2026: a stage tag on every lead and the profile button.
+    public function test_every_lead_shows_where_the_client_is_and_the_profile_button(): void
+    {
+        $nc = $this->user('matchmaker');
+        $fresh = $this->lead($nc, 'new');
+        $account = $this->lead($nc, 'account_registered');
+        $member = User::factory()->create(['is_active' => true, 'email_verified_at' => now(), 'gender' => 'male']);
+        $profile = \App\Models\NikahProfile::create(['user_id' => $member->id, 'age' => 30, 'city' => 'Lahore', 'payment_status' => 'confirmed', 'verification_status' => 'verified']);
+        $verified = $this->lead($nc, 'verified');
+        $verified->forceFill(['nikah_profile_id' => $profile->id])->saveQuietly();
+
+        $this->assertSame('no_account', $fresh->clientStage()['key']);
+        $this->assertSame('account', $account->clientStage()['key']);
+        $this->assertSame('verified', $verified->fresh()->clientStage()['key']);
+
+        $this->actingAs($nc)->get(route('matchmaker.clients.index'))->assertOk()
+            ->assertSee('No account yet')->assertSee('Account made, no profile yet')
+            ->assertSee('Make profile')->assertSee(route('matchmaker.clients.convert', $fresh))
+            ->assertSee('Profile #' . $profile->id)
+            ->assertSee('Account Created · 1');
+        $this->actingAs($this->user('admin'))->get(route('admin.leads.index'))->assertOk()->assertSee('Account made, no profile yet');
+
+        $row = collect($this->actingAs($nc, 'sanctum')->getJson('/api/v1/matchmaker/clients')->json('clients'))->firstWhere('id', $verified->id);
+        $this->assertSame('verified', $row['facts']['stage']['key']);
+    }
+
     public function test_registered_counts_account_created_too(): void
     {
         $nc = $this->user('matchmaker');

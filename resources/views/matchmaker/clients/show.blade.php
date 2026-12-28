@@ -58,6 +58,7 @@
                 </span>
                 <x-lead-close-status :lead="$lead" :full="true" />
                 {{-- Owner, 29 Dec 2026: the same facts as the admin's lead page. --}}
+                <x-lead-stage :lead="$lead" class="mt-2" :actions="false" />
                 <x-lead-facts :lead="$lead" class="mt-2" />
                 <p class="mt-1 text-xs text-gray-500">
                     {{ __('db.Lead for') }}: <span class="font-semibold px-2 py-0.5 rounded-full" style="{{ \App\Models\Lead::interestStyle($lead->interest) }}">{{ \App\Models\Lead::interestLabel($lead->interest) }}</span>

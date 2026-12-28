@@ -105,6 +105,46 @@ class Lead extends Model
         ];
     }
 
+    // Owner, 28 Dec 2026 (screenshot of the NC list): one clear tag per lead
+    // for where the client is: no account yet, account made, making the
+    // profile (x%), profile made and the fee pending, fee sent (admin
+    // checking), verified, rejected. Same on the website (<x-lead-stage>)
+    // and in the NC app ('stage' in factsPayload()).
+    public const STAGES = [
+        'no_account' => ['🆕', 'No account yet', '#f3f4f6', '#374151'],
+        'account' => ['👤', 'Account made, no profile yet', '#cffafe', '#155e75'],
+        'making_profile' => ['✍️', 'Making the profile', '#fef3c7', '#92400e'],
+        'fee_pending' => ['💵', 'Profile made, fee pending', '#ffedd5', '#9a3412'],
+        'fee_sent' => ['🧾', 'Fee sent, admin checking', '#e0e7ff', '#3730a3'],
+        'verified' => ['✅', 'Verified', '#059669', '#ffffff'],
+        'rejected' => ['⛔', 'Rejected', '#fee2e2', '#b91c1c'],
+        'profile_deleted' => ['🗑️', 'Profile deleted', '#f3f4f6', '#6b7280'],
+    ];
+
+    /** @return array{key: string, icon: string, label: string, bg: string, fg: string, percent: ?int} */
+    public function clientStage(): array
+    {
+        $p = $this->nikah_profile_id ? $this->nikahProfile : null;
+        $percent = null;
+        if ($this->nikah_profile_id && ! $p) {
+            $key = 'profile_deleted';
+        } elseif (! $p) {
+            $key = in_array($this->status, self::REGISTERED_STATUSES, true) ? 'account' : 'no_account';
+        } elseif ($p->verification_status === 'verified' && $p->payment_status === 'confirmed') {
+            $key = 'verified';
+        } elseif ($p->verification_status === 'rejected' || $p->payment_status === 'rejected') {
+            $key = 'rejected';
+        } elseif ($p->payment_status === 'submitted') {
+            $key = 'fee_sent';
+        } else {
+            $percent = $p->completenessPercentage();
+            $key = $percent < 50 ? 'making_profile' : 'fee_pending';
+        }
+        [$icon, $label, $bg, $fg] = self::STAGES[$key];
+
+        return ['key' => $key, 'icon' => $icon, 'label' => self::translateLabel($label), 'bg' => $bg, 'fg' => $fg, 'percent' => $percent];
+    }
+
     // Owner, 29 Dec 2026: the facts the admin's lead list shows, for the NC
     // app (the website uses <x-lead-facts>, built on the same data). The list
     // query adds the journey columns; a single lead falls back to relations.
@@ -132,6 +172,7 @@ class Lead extends Model
         }
 
         return [
+            'stage' => $this->clientStage(),
             'profile' => $profile,
             'gender_label' => $facts['gender'],
             'city' => $this->city,
