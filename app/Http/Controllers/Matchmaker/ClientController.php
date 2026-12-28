@@ -52,33 +52,42 @@ class ClientController extends Controller
         return $query;
     }
 
-    public function index(Request $request)
+    // Owner, 29 Dec 2026: the counselor / CR list works like Admin > Leads
+    // (same cards, chips, filters and columns), on their own clients only.
+    // $except leaves some filters out, so each card row counts within the rest.
+    private function filteredClients(Request $request, array $except = [])
     {
-        $canManageTeam = $this->canManageTeam();
-
         $query = $this->baseQuery();
+        $on = fn (string $key) => ! in_array($key, $except, true);
 
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
+        $statuses = $this->pickedStatuses($request);
+        if ($on('status') && $statuses) {
+            $query->whereIn('status', $statuses);
         }
         // The "Calls Due Today" card links here: same rule as its count.
-        if ($request->boolean('due')) {
+        if ($on('due') && $request->boolean('due')) {
             $query->whereDate('next_follow_up_at', '<=', now())->whereNotIn('status', Lead::NO_FOLLOW_UP_STATUSES);
         }
-        // The dashboard's other two cards link here too.
-        if ($request->boolean('registered')) {
-            $query->whereIn('status', \App\Models\Lead::REGISTERED_STATUSES);
+        if ($on('status') && $request->boolean('registered')) {
+            $query->whereIn('status', Lead::REGISTERED_STATUSES);
         }
         if ($request->boolean('active_batches')) {
             $query->whereHas('proposalBatches', fn ($q) => $q->whereIn('status', ['sent', 'partially_responded']));
         }
-        if ($canManageTeam && $request->filled('assigned_to')) {
-            $query->where('assigned_to', $request->assigned_to);
+        if ($this->canManageTeam() && $request->filled('assigned_to')) {
+            $request->assigned_to === 'none' ? $query->whereNull('assigned_to') : $query->where('assigned_to', $request->assigned_to);
+        }
+        if ($on('interest') && $request->filled('interest') && array_key_exists($request->interest, Lead::INTERESTS)) {
+            $request->interest === 'nikah'
+                ? $query->where(fn ($q) => $q->where('interest', 'nikah')->orWhereNull('interest'))
+                : $query->where('interest', $request->interest);
+        }
+        if ($request->filled('city')) {
+            $query->where('city', $request->city);
         }
         // Owner, 28 Dec 2026: "Aaj mili" / "Aaj badli" (Pakistan day).
-        $today = \App\Support\NcWork::dayBounds(\App\Support\NcWork::today());
         if (in_array($request->input('today'), ['assigned', 'changed'], true)) {
-            $query->whereBetween($request->input('today') === 'assigned' ? 'assigned_at' : 'status_changed_at', $today);
+            $query->whereBetween($request->input('today') === 'assigned' ? 'assigned_at' : 'status_changed_at', \App\Support\NcWork::dayBounds(\App\Support\NcWork::today()));
         }
         $metricFilter = \App\Support\NcStats::applyMetric($query, auth()->user(), $request->input('metric'), $request->input('range'), $request->input('from'), $request->input('to'));
         if ($request->filled('search')) {
@@ -88,30 +97,57 @@ class ClientController extends Controller
                 ->orWhere('email', 'like', "%{$search}%"));
         }
 
+        return [$query, $metricFilter];
+    }
+
+    // ?status=new (old links, the app) or ?status[]=new&status[]=contacted (the form).
+    private function pickedStatuses(Request $request): array
+    {
+        return array_values(array_intersect((array) $request->input('status', []), Lead::statusKeys()));
+    }
+
+    public function index(Request $request)
+    {
+        $canManageTeam = $this->canManageTeam();
+
+        [$query, $metricFilter] = $this->filteredClients($request);
+
         // Default: most urgent call first (Lead::scopeOrderByFollowUpPriority).
-        $sort = $request->input('sort') === 'newest' ? 'newest' : 'priority';
-        $sort === 'newest' ? $query->orderByDesc('created_at')->orderByDesc('id') : $query->orderByFollowUpPriority();
+        $sort = in_array($request->input('sort'), ['newest', 'follow_up'], true) ? $request->input('sort') : 'priority';
+        match ($sort) {
+            'newest' => $query->orderByDesc('created_at')->orderByDesc('id'),
+            'follow_up' => $query->orderByRaw('next_follow_up_at IS NULL')->orderBy('next_follow_up_at'),
+            default => $query->orderByFollowUpPriority(),
+        };
 
         // The same facts as the admin's lead list (owner, 29 Dec 2026; <x-lead-facts>).
         $clients = $query->with(['requirement.items', 'shortlistItems', 'proposalBatches', 'nikahPackage', 'latestCloseRequest', 'createdBy:id,name'])
             ->withExists('requirement')
             ->withCount('shortlistItems')
+            ->withExists(['consents as has_participation_consent' => fn ($q) => $q->active()->where('consent_type', 'matchmaking_participation')])
             ->withExists(['proposalBatches as has_sent_batch' => fn ($q) => $q->where('status', 'sent')])
             ->withExists(['proposalBatches as has_matched_proposal' => fn ($q) => $q->whereHas('proposals', fn ($pq) => $pq->where('response', 'interested'))])
-            ->paginate(15)->withQueryString();
+            ->paginate(20)->withQueryString();
 
+        $statuses = $this->pickedStatuses($request);
+        $today = \App\Support\NcWork::dayBounds(\App\Support\NcWork::today());
+        // Status cards / chips count within the other filters (like the admin's).
+        [$base] = $this->filteredClients($request, ['status', 'due']);
+        $base->reorder();
         $mine = $this->baseQuery();
         $stats = [
-            'new' => (clone $mine)->where('status', 'new')->count(),
-            // Key 'contacted' is the status shown as "Follow-up".
-            'contacted' => (clone $mine)->where('status', 'contacted')->count(),
-            'registered' => (clone $mine)->whereIn('status', \App\Models\Lead::REGISTERED_STATUSES)->count(),
-            'follow_ups_due' => (clone $mine)->whereDate('next_follow_up_at', '<=', now())->whereNotIn('status', \App\Models\Lead::NO_FOLLOW_UP_STATUSES)->count(),
+            'registered' => (clone $base)->whereIn('status', Lead::REGISTERED_STATUSES)->count(),
+            'follow_ups_due' => (clone $base)->whereDate('next_follow_up_at', '<=', now())->whereNotIn('status', Lead::NO_FOLLOW_UP_STATUSES)->count(),
+            'payment_due' => (clone $base)->where('package_payment_status', 'submitted')->count(),
             'today_assigned' => (clone $mine)->whereBetween('assigned_at', $today)->count(),
             'today_changed' => (clone $mine)->whereBetween('status_changed_at', $today)->count(),
         ];
-        $stats['by_status'] = (clone $mine)->reorder()->selectRaw('status, COUNT(*) as n')->groupBy('status')->pluck('n', 'status')->map(fn ($n) => (int) $n);
+        $stats['by_status'] = (clone $base)->selectRaw('status, COUNT(*) as n')->groupBy('status')->pluck('n', 'status')->map(fn ($n) => (int) $n);
         $stats['all'] = (int) $stats['by_status']->sum();
+        [$interestBase] = $this->filteredClients($request, ['interest']);
+        $interestCounts = $interestBase->reorder()->selectRaw("COALESCE(interest, 'nikah') as i, COUNT(*) as n")->groupBy('i')->pluck('n', 'i')->map(fn ($n) => (int) $n)->all();
+        $cities = (clone $mine)->reorder()->whereNotNull('city')->where('city', '!=', '')
+            ->selectRaw('city, COUNT(*) as total')->groupBy('city')->orderByRaw('LOWER(TRIM(city))')->get();
         $todaySummary = \App\Support\NcWork::isCounselor(auth()->user()) ? \App\Support\NcDaySummary::live(auth()->user()) : null;
 
         // Found live (16 Nov 2026) — same gap as the admin side: a
@@ -119,7 +155,7 @@ class ClientController extends Controller
         // invisible to a senior counselor reassigning within their team.
         $matchmakers = $canManageTeam ? User::role(['admin', 'matchmaker', 'matchmaker_trainee'])->orderBy('name')->get() : collect();
 
-        return view('matchmaker.clients.index', compact('clients', 'stats', 'canManageTeam', 'matchmakers', 'sort', 'todaySummary', 'metricFilter'));
+        return view('matchmaker.clients.index', compact('clients', 'stats', 'canManageTeam', 'matchmakers', 'sort', 'todaySummary', 'metricFilter', 'statuses', 'interestCounts', 'cities'));
     }
 
     public function create()

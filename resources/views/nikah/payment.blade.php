@@ -192,7 +192,15 @@
                     @endif
                 </div>
             @else
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+            <div class="max-w-2xl mx-auto space-y-6">
+
+                {{-- Owner, 29 Dec 2026: no Nikah Counselor offer here (a counselor is
+                     the next step, for verified members only); say plainly why
+                     verification is required. --}}
+                <div class="rounded-xl border-2 border-emerald-500 bg-emerald-50 p-4">
+                    <p class="font-bold text-emerald-800">🛡️ {{ __('db.Every member must be verified') }}</p>
+                    <p class="text-sm text-emerald-900 mt-1 leading-relaxed">{{ __('db.Verification is required for every member. This step shows your seriousness: only serious, verified members can see profiles and send proposals, so families can trust each other. After you are verified, the next step is a Nikah Counselor if you want one.') }}</p>
+                </div>
 
                 {{-- Self-service track --}}
                 <div class="rounded-xl border-2 p-5 space-y-4" style="border-color: var(--gold); background: linear-gradient(135deg, #fffbeb 0%, #f0fdfa 100%)">
@@ -292,53 +300,6 @@
                     </div>
                 </div>
 
-                {{-- Counselor-assisted track --}}
-                <div class="rounded-xl border-2 border-teal-200 bg-white p-5 space-y-4">
-                    <div class="flex items-start gap-3">
-                        <span class="text-2xl shrink-0">🤝</span>
-                        <div>
-                            <h3 class="font-bold text-base mb-1" style="color: var(--teal)">{{ __('db.Get a dedicated Nikah Counselor') }}</h3>
-                            <p class="text-sm text-gray-600 leading-relaxed">
-                                {{ __('db.Prefer a consultant to manage your search for you: reviewing profiles, arranging introductions, and guiding your family through the process? Choose a counselor below.') }}
-                            </p>
-                        </div>
-                    </div>
-
-                    <form method="GET" action="{{ route('nikah.payment') }}" class="flex flex-wrap gap-2">
-                        <input type="text" name="city" value="{{ request('city') }}" placeholder="{{ __('db.Filter by city') }}" class="border-gray-300 rounded-md text-sm flex-1 min-w-[140px]">
-                        <select name="gender" class="border-gray-300 rounded-md text-sm">
-                            <option value="">{{ __('db.Any gender') }}</option>
-                            <option value="male" {{ request('gender') === 'male' ? 'selected' : '' }}>{{ __('db.Male') }}</option>
-                            <option value="female" {{ request('gender') === 'female' ? 'selected' : '' }}>{{ __('db.Female') }}</option>
-                        </select>
-                        <button type="submit" class="text-sm px-3 py-1.5 rounded-md border border-gray-300 text-gray-600 hover:bg-gray-50">{{ __('db.Filter') }}</button>
-                    </form>
-
-                    <div class="space-y-3 max-h-96 overflow-y-auto">
-                        @forelse ($counselors as $application)
-                        <div class="flex items-center justify-between gap-3 border border-gray-200 rounded-lg p-3">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold shrink-0" style="background: var(--teal)">
-                                    {{ strtoupper(substr($application->user->name, 0, 1)) }}
-                                </div>
-                                <div class="min-w-0">
-                                    <p class="font-semibold text-gray-800 text-sm truncate">{{ $application->user->name }}</p>
-                                    <p class="text-xs text-gray-500 truncate">{{ $application->user->city ?? __('db.City not set') }} · {{ ucfirst($application->level) }}</p>
-                                </div>
-                            </div>
-                            <form method="POST" action="{{ route('nikah.hire-counselor') }}" onsubmit="return confirm('{{ __('db.Hire :name as your Nikah Counselor?', ['name' => $application->user->name]) }}')">
-                                @csrf
-                                <input type="hidden" name="counselor_id" value="{{ $application->user->id }}">
-                                <button type="submit" class="text-xs font-semibold px-3 py-2 rounded-lg text-white hover:opacity-90" style="background: var(--teal)">{{ __('db.Hire') }}</button>
-                            </form>
-                        </div>
-                        @empty
-                        <p class="text-sm text-gray-400 text-center py-6">{{ __('db.No Nikah Counselors match that filter right now.') }}</p>
-                        @endforelse
-                    </div>
-
-                    <a href="{{ route('nikah.packages') }}" target="_blank" class="text-xs text-teal-600 hover:underline">{{ __('db.Compare package pricing →') }}</a>
-                </div>
 
             </div>
             @endif
