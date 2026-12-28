@@ -131,7 +131,11 @@ class ClientController extends Controller
         // invisible to a senior counselor reassigning within their team.
         $matchmakers = $canManageTeam ? User::role(['admin', 'matchmaker', 'matchmaker_trainee'])->orderBy('name')->get() : collect();
 
-        return view('matchmaker.clients.create', compact('canManageTeam', 'matchmakers'));
+        // Owner, 29 Dec 2026: "New Nikah Profile" in the menu = this form
+        // (step 1: the client), then straight into the profile wizard.
+        $forProfile = request()->boolean('profile');
+
+        return view('matchmaker.clients.create', compact('canManageTeam', 'matchmakers', 'forProfile'));
     }
 
     public function store(Request $request)
@@ -153,8 +157,17 @@ class ClientController extends Controller
             'assigned_to' => [$canManageTeam ? 'nullable' : 'prohibited', 'exists:users,id'],
         ]);
 
+        $thenProfile = $request->boolean('then_profile');
+
         // Same client again with the number written another way (LeadGuard).
         if (!$canManageTeam && ($existing = LeadGuard::leadWithPhone($validated['phone'] ?? null))) {
+            // "New Nikah Profile" for a client already on my list: go on with
+            // that lead instead of refusing (its profile, or the wizard).
+            if ($thenProfile && (int) $existing->assigned_to === (int) auth()->id()) {
+                return $existing->isConverted()
+                    ? redirect()->route('matchmaker.clients.show', $existing)->with('status', __('db.This client is already on your list and has a profile.'))
+                    : $this->convert($existing);
+            }
             // A closed lead whose client got back in touch (owner, 27 Dec 2026).
             $result = \App\Support\LeadReopen::handle($existing, auth()->user(), $validated);
             if ($result['action'] === 'reopened') {
@@ -178,6 +191,10 @@ class ClientController extends Controller
         $lead = Lead::create($validated);
 
         MatchmakingTimelineEvent::log($lead, null, 'lead_received', "Lead received from {$lead->source}.");
+
+        if ($thenProfile) {
+            return $this->convert($lead);
+        }
 
         return redirect()->route('matchmaker.clients.show', $lead)->with('status', 'Client added.');
     }

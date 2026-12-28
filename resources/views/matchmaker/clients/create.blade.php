@@ -9,8 +9,18 @@
 
     <div class="max-w-2xl mx-auto">
         <div class="bg-white rounded-xl shadow-sm p-6">
+            @if ($forProfile)
+            {{-- Owner, 29 Dec 2026: "New Nikah Profile" = client first, then the wizard. --}}
+            <h2 class="text-lg font-bold text-gray-800 mb-1">💍 {{ __('db.New Nikah Profile') }}</h2>
+            <div class="mb-6 flex flex-wrap gap-2 text-xs font-semibold">
+                <span class="px-3 py-1.5 rounded-full text-white" style="background: var(--mm-plum);">1. {{ __('db.Client details') }}</span>
+                <span class="px-3 py-1.5 rounded-full bg-gray-100 text-gray-600">2. {{ __('db.Nikah profile wizard') }} →</span>
+            </div>
+            <p class="text-sm text-gray-500 -mt-3 mb-6">{{ __('db.Fill in who the client is. Next the profile wizard opens with these details filled in, and the finished profile is linked to this client.') }}</p>
+            @else
             <h2 class="text-lg font-bold text-gray-800 mb-1">{{ __('db.Add a New Client') }}</h2>
             <p class="text-sm text-gray-500 mb-6">{{ __("db.They'll be assigned to you automatically.") }}</p>
+            @endif
 
             @if ($errors->any())
             <div class="mb-4 p-4 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm">
@@ -27,6 +37,7 @@
 
             <form method="POST" action="{{ route('matchmaker.clients.store') }}" class="space-y-4">
                 @csrf
+                @if ($forProfile)<input type="hidden" name="then_profile" value="1">@endif
                 <div class="grid grid-cols-2 gap-4">
                     <div class="col-span-2">
                         <x-input-label for="name" :value="__('db.Name')" />
@@ -90,7 +101,7 @@
 
                 <div class="flex justify-end gap-3 pt-2">
                     <a href="{{ route('matchmaker.clients.index') }}" class="text-sm text-gray-500 px-4 py-2.5 hover:underline">{{ __('db.Cancel') }}</a>
-                    <button class="text-white text-sm font-semibold px-5 py-2.5 rounded-lg hover:opacity-90 hover:-translate-y-0.5 transition shadow-sm" style="background: var(--mm-plum);">{{ __('db.Add Client') }}</button>
+                    <button class="text-white text-sm font-semibold px-5 py-2.5 rounded-lg hover:opacity-90 hover:-translate-y-0.5 transition shadow-sm" style="background: var(--mm-plum);">{{ $forProfile ? __('db.Next: profile wizard') . ' →' : __('db.Add Client') }}</button>
                 </div>
             </form>
         </div>

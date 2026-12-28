@@ -91,13 +91,19 @@
 
                 <a href="{{ route('matchmaker.clients.index') }}"
                     class="flex items-center gap-3 px-3 py-2 rounded-lg transition
-                          {{ request()->routeIs('matchmaker.clients.*') ? 'bg-pink-700 text-white' : 'text-pink-100 hover:bg-pink-800' }}">
+                          {{ request()->routeIs('matchmaker.clients.*') && ! request()->routeIs('matchmaker.clients.create') ? 'bg-pink-700 text-white' : 'text-pink-100 hover:bg-pink-800' }}">
                     <span class="text-base">🗂️</span> {{ __('db.My Clients') }}
                 </a>
                 <a href="{{ route('matchmaker.clients.create') }}"
                     class="flex items-center gap-3 px-3 py-2 rounded-lg transition
-                          {{ request()->routeIs('matchmaker.clients.create') ? 'bg-pink-700 text-white' : 'text-pink-100 hover:bg-pink-800' }}">
+                          {{ request()->routeIs('matchmaker.clients.create') && ! request()->boolean('profile') ? 'bg-pink-700 text-white' : 'text-pink-100 hover:bg-pink-800' }}">
                     <span class="text-base">➕</span> {{ __('db.Add Client') }}
+                </a>
+                {{-- Owner, 29 Dec 2026: the client and their profile in one go. --}}
+                <a href="{{ route('matchmaker.clients.create', ['profile' => 1]) }}"
+                    class="flex items-center gap-3 px-3 py-2 rounded-lg transition
+                          {{ (request()->routeIs('matchmaker.clients.create') && request()->boolean('profile')) || request()->routeIs('matchmaker.nikah.profiles.create*') ? 'bg-pink-700 text-white' : 'text-pink-100 hover:bg-pink-800' }}">
+                    <span class="text-base">💍</span> {{ __('db.New Nikah Profile') }}
                 </a>
                 @if (\App\Support\CustomerService::isCsr(auth()->user()))
                 @php $csrWaiting = rescue(fn () => \App\Support\ProfileVerification::queue()->count(), 0, false); @endphp
