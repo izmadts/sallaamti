@@ -233,6 +233,32 @@ class NikahProfileWizardController extends Controller
             // as already taken by... themselves.
             $existingUserId = session("{$this->wizardSessionKey()}.existing_user_id");
 
+            // Owner, 29 Dec 2026: the lead's client already has an account with
+            // this number / email: use it (link its profile, or make the
+            // profile on it) instead of "already registered to another account".
+            $sourceLead = ($sourceLeadId = session("{$this->wizardSessionKey()}.lead_id")) ? \App\Models\Lead::find($sourceLeadId) : null;
+            if (! $existingUserId && ($account = \App\Support\WizardExistingAccount::forLead($sourceLead))
+                && \App\Support\WizardExistingAccount::matches($account, $identifier, $isEmail)) {
+                if ($account->nikahProfile) {
+                    if ($refusal = \App\Support\WizardExistingAccount::linkProfile($sourceLead, $account->nikahProfile)) {
+                        throw \Illuminate\Validation\ValidationException::withMessages(['identifier' => $refusal]);
+                    }
+                    $this->clearWizardSession();
+
+                    return redirect()->route($this->routeNamePrefix() === 'matchmaker' ? 'matchmaker.clients.show' : 'admin.leads.show', $sourceLead)
+                        ->with('status', \App\Support\WizardExistingAccount::linkedMessage($account->nikahProfile));
+                }
+                $existingUserId = $account->id;
+                session(["{$this->wizardSessionKey()}.existing_user_id" => $account->id]);
+                session()->flash('status', \App\Support\WizardExistingAccount::usingAccountMessage($account));
+            }
+
+            // Taken by someone else: say which entry (29 Dec 2026).
+            if ($dupe = \App\Support\WizardExistingAccount::duplicate($identifier, $isEmail, $existingUserId ? (int) $existingUserId : null)) {
+                session()->flash('duplicate_account', $dupe);
+                throw \Illuminate\Validation\ValidationException::withMessages(['identifier' => __('db.This email or phone number is already registered to another account.') . ' ' . $dupe['message']]);
+            }
+
             Validator::make(['identifier' => $identifier], [
                 'identifier' => [
                     $isEmail ? 'email' : new ValidPhoneNumber(),

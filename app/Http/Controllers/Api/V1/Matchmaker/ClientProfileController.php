@@ -113,6 +113,27 @@ class ClientProfileController extends Controller
 
             $identifier = trim((string) $request->input('identifier'));
             $isEmail = str_contains($identifier, '@');
+            // Owner, 29 Dec 2026: the client already has a Sallaamti account
+            // with the lead's number: link its profile, or make the profile on it.
+            $account = \App\Support\WizardExistingAccount::forLead($lead);
+            $useAccount = $account && \App\Support\WizardExistingAccount::matches($account, $identifier, $isEmail);
+            if ($useAccount && $account->nikahProfile) {
+                if ($refusal = \App\Support\WizardExistingAccount::linkProfile($lead, $account->nikahProfile)) {
+                    throw ValidationException::withMessages(['identifier' => $refusal]);
+                }
+
+                return response()->json([
+                    'profile' => $this->profilePayload($account->nikahProfile->fresh()),
+                    'credentials' => null,
+                    'linked_existing' => true,
+                    'message' => \App\Support\WizardExistingAccount::linkedMessage($account->nikahProfile),
+                ]);
+            }
+            if (! $useAccount && ($dupe = \App\Support\WizardExistingAccount::duplicate($identifier, $isEmail))) {
+                throw ValidationException::withMessages(['identifier' => __('db.This email or phone number is already registered to another account.') . ' ' . $dupe['message']]);
+            }
+        }
+        if (! $profile && ! ($useAccount ?? false)) {
             $request->validate([
                 'identifier' => [$isEmail ? 'email' : 'string', $isEmail ? 'unique:users,email' : 'unique:users,phone'],
             ], [], ['identifier' => $this->fieldLabel('identifier')]);
@@ -175,7 +196,18 @@ class ClientProfileController extends Controller
 
         $credentials = null;
 
-        if (! $profile) {
+        if (! $profile && ($useAccount ?? false)) {
+            // On the client's own account: no new login, its password stays.
+            $user = $account;
+            $user->update(array_filter(['gender' => $gender ?: $user->gender]));
+            $validated['user_id'] = $user->id;
+            $validated['public_token'] = Str::random(32);
+            $validated['created_by'] = auth()->id();
+            $validated['payment_amount'] = NikahProfile::feeForMaritalStatus($validated['marital_status'] ?? null, $gender ?: $user->gender, $validated['city'] ?? null);
+            $profile = NikahProfile::create($validated);
+            $lead->update(['nikah_profile_id' => $profile->id, 'status' => Lead::statusForLinkedProfile($profile->id)]);
+            MatchmakingTimelineEvent::log($lead, $profile, 'registration_started', 'Matchmaker made the Nikah profile on the client\'s existing Sallaamti account.');
+        } elseif (! $profile) {
             $identifier = trim((string) $request->input('identifier'));
             $isEmail = str_contains($identifier, '@');
             // Owner, 24 Dec 2026: stored as 03XXXXXXXXX (what the client types

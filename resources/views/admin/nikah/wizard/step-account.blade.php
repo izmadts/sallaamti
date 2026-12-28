@@ -33,6 +33,22 @@
                         <li>{{ $error }}</li>
                         @endforeach
                     </ul>
+                    {{-- Owner, 29 Dec 2026: the entry that already has this number. --}}
+                    @if (session('duplicate_account'))
+                    @php $dupe = session('duplicate_account'); @endphp
+                    <div class="mt-3 p-3 rounded-lg bg-white border border-red-200 text-gray-800 text-sm">
+                        <p class="font-semibold">🔁 {{ __('db.The entry that already has this number') }}</p>
+                        <p class="mt-1">👤 {{ $dupe['user_name'] }} · {{ $dupe['login'] }}
+                            @if ($dupe['profile_id']) · 💍 #{{ $dupe['profile_id'] }} ({{ ucfirst((string) ($dupe['verification_status'] ?: 'pending')) }})@endif
+                            @if ($dupe['counselor']) · 🧑‍💼 {{ $dupe['counselor'] }}@endif
+                        </p>
+                        <div class="mt-2 flex flex-wrap gap-2">
+                            @if ($dupe['profile_url'])<a href="{{ $dupe['profile_url'] }}" target="_blank" class="text-xs font-semibold px-3 py-1.5 rounded-lg text-white hover:opacity-90 hover:-translate-y-0.5 transition" style="background:#0d6b6b">👁️ {{ __('db.Open that profile') }}</a>@endif
+                            @if ($dupe['lead_url'])<a href="{{ $dupe['lead_url'] }}" target="_blank" class="text-xs font-semibold px-3 py-1.5 rounded-lg text-white hover:opacity-90 hover:-translate-y-0.5 transition" style="background:#be185d">🗂️ {{ __('db.Open that client') }}</a>@endif
+                        </div>
+                        <p class="mt-2 text-xs text-gray-500">{{ __('db.If this is the same person, do not make a second profile: ask the admin to link it to this client.') }}</p>
+                    </div>
+                    @endif
                 </div>
                 @endif
 

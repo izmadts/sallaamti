@@ -492,6 +492,21 @@ class ClientController extends Controller
 
         session()->forget($this->wizardSessionKey());
 
+        // The client already has a Sallaamti account with this number / email
+        // (29 Dec 2026, App\Support\WizardExistingAccount): link its profile,
+        // or make the profile on that account instead of a new login.
+        $account = \App\Support\WizardExistingAccount::forLead($lead);
+        if ($account && $account->nikahProfile) {
+            if ($refusal = \App\Support\WizardExistingAccount::linkProfile($lead, $account->nikahProfile)) {
+                return back()->with('error', $refusal);
+            }
+
+            return redirect()->route('matchmaker.clients.show', $lead)->with('status', \App\Support\WizardExistingAccount::linkedMessage($account->nikahProfile));
+        }
+        if ($account) {
+            session(["{$this->wizardSessionKey()}.existing_user_id" => $account->id]);
+        }
+
         // Tracked so finalize() can link the finished profile straight back
         // to this Lead automatically — previously the matchmaker had to
         // remember to come back and use "Already have a profile for them?"
@@ -499,12 +514,12 @@ class ClientController extends Controller
         session(["{$this->wizardSessionKey()}.lead_id" => $lead->id]);
 
         $this->saveWizardStep('account', [
-            'name' => $lead->name,
-            'identifier' => $lead->email ?: $lead->phone,
-            'gender' => $lead->gender,
+            'name' => $account?->name ?: $lead->name,
+            'identifier' => $account ? ($account->email ?: $account->phone) : ($lead->email ?: $lead->phone),
+            'gender' => $account?->gender ?: $lead->gender,
         ]);
 
-        MatchmakingTimelineEvent::log($lead, null, 'registration_started', 'Nikah Counselor started assisted registration.');
+        MatchmakingTimelineEvent::log($lead, null, 'registration_started', 'Nikah Counselor started assisted registration.' . ($account ? ' (on the client\'s existing Sallaamti account)' : ''));
 
         return redirect()->route('matchmaker.nikah.profiles.create.step', 'account')
             ->with('status', "Continue registering {$lead->name} below — their details are pre-filled. Come back to this client afterward to link the finished profile.");
