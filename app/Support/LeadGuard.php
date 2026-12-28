@@ -208,7 +208,7 @@ class LeadGuard
         self::ensureCanReview($request);
         $lead = $request->lead;
 
-        $lead->update(['status' => $request->to_status]);
+        $lead->update(['status' => isset(Lead::RETIRED_STATUSES[$request->to_status]) ? 'closed' : $request->to_status]);
         $request->update(['state' => 'approved', 'reviewed_by' => auth()->id(), 'reviewed_at' => now(), 'review_note' => $note]);
 
         MatchmakingTimelineEvent::log($lead, $lead->nikahProfile, 'close_approved',

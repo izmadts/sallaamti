@@ -67,7 +67,7 @@ class ClientController extends Controller
         }
         // The dashboard's other two cards link here too.
         if ($request->boolean('registered')) {
-            $query->whereIn('status', ['pending_payment', 'verified']);
+            $query->whereIn('status', \App\Models\Lead::REGISTERED_STATUSES);
         }
         if ($request->boolean('active_batches')) {
             $query->whereHas('proposalBatches', fn ($q) => $q->whereIn('status', ['sent', 'partially_responded']));
@@ -92,7 +92,12 @@ class ClientController extends Controller
         $sort = $request->input('sort') === 'newest' ? 'newest' : 'priority';
         $sort === 'newest' ? $query->orderByDesc('created_at')->orderByDesc('id') : $query->orderByFollowUpPriority();
 
-        $clients = $query->with(['requirement.items', 'shortlistItems', 'proposalBatches', 'nikahPackage', 'latestCloseRequest'])
+        // The same facts as the admin's lead list (owner, 29 Dec 2026; <x-lead-facts>).
+        $clients = $query->with(['requirement.items', 'shortlistItems', 'proposalBatches', 'nikahPackage', 'latestCloseRequest', 'createdBy:id,name'])
+            ->withExists('requirement')
+            ->withCount('shortlistItems')
+            ->withExists(['proposalBatches as has_sent_batch' => fn ($q) => $q->where('status', 'sent')])
+            ->withExists(['proposalBatches as has_matched_proposal' => fn ($q) => $q->whereHas('proposals', fn ($pq) => $pq->where('response', 'interested'))])
             ->paginate(15)->withQueryString();
 
         $mine = $this->baseQuery();
@@ -100,7 +105,7 @@ class ClientController extends Controller
             'new' => (clone $mine)->where('status', 'new')->count(),
             // Key 'contacted' is the status shown as "Follow-up".
             'contacted' => (clone $mine)->where('status', 'contacted')->count(),
-            'registered' => (clone $mine)->whereIn('status', ['pending_payment', 'verified'])->count(),
+            'registered' => (clone $mine)->whereIn('status', \App\Models\Lead::REGISTERED_STATUSES)->count(),
             'follow_ups_due' => (clone $mine)->whereDate('next_follow_up_at', '<=', now())->whereNotIn('status', \App\Models\Lead::NO_FOLLOW_UP_STATUSES)->count(),
             'today_assigned' => (clone $mine)->whereBetween('assigned_at', $today)->count(),
             'today_changed' => (clone $mine)->whereBetween('status_changed_at', $today)->count(),
@@ -183,7 +188,7 @@ class ClientController extends Controller
         \App\Models\NcActivityEvent::leadOpened(auth()->user(), $lead->id);
 
         $lead->load([
-            'assignedTo', 'nikahProfile.user',
+            'assignedTo', 'nikahProfile.user', 'createdBy:id,name',
             'shortlistItems.nikahProfile.user', 'shortlistItems.createdBy',
             'requirement.items',
             'proposalBatches.proposals.candidate.user',
@@ -258,6 +263,7 @@ class ClientController extends Controller
 
     public function update(Request $request, Lead $lead)
     {
+        \App\Models\Lead::mapRetiredStatus($request);
         $this->authorizeClient($lead);
         LeadGuard::checkProfileStatus($lead, $request->input('status'));
         $canManageTeam = $this->canManageTeam();
@@ -375,6 +381,7 @@ class ClientController extends Controller
     // needs no date and stops showing up.
     public function quickUpdate(Request $request, Lead $lead)
     {
+        \App\Models\Lead::mapRetiredStatus($request);
         $this->authorizeClient($lead);
         LeadGuard::checkProfileStatus($lead, $request->input('status'), 'quick_' . $lead->id);
 
@@ -387,7 +394,7 @@ class ClientController extends Controller
             'call_note' => ['nullable', 'string', 'max:500'],
             'close_reason' => ['nullable', 'string', 'max:1000'],
         ], [
-            'next_follow_up_at.required' => __('db.Pick the date of the next call (or choose Closed / Not Interested / Wrong Number).'),
+            'next_follow_up_at.required' => __('db.Pick the date of the next call (or choose Closed).'),
             'next_follow_up_at.after' => __('db.The next call date must be after today.'),
             'next_follow_up_at.before_or_equal' => LeadGuard::followUpMessage(),
         ]);

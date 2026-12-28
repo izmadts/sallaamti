@@ -57,6 +57,13 @@
                                     {{ \App\Models\Lead::statusLabel($lead->status, true) }}
                 </span>
                 <x-lead-close-status :lead="$lead" :full="true" />
+                {{-- Owner, 29 Dec 2026: the same facts as the admin's lead page. --}}
+                <x-lead-facts :lead="$lead" class="mt-2" />
+                <p class="mt-1 text-xs text-gray-500">
+                    {{ __('db.Lead for') }}: <span class="font-semibold px-2 py-0.5 rounded-full" style="{{ \App\Models\Lead::interestStyle($lead->interest) }}">{{ \App\Models\Lead::interestLabel($lead->interest) }}</span>
+                    · {{ __('db.Looking for') }}: {{ $lead->looking_for ? str_replace('_', ' ', $lead->looking_for) : __('db.Unknown') }}
+                    · {{ __('db.Counselor') }}: {{ $lead->assignedTo?->name ?? __('db.Unassigned') }}
+                </p>
             </div>
             <div class="flex gap-2">
                 @if ($lead->isConverted())
@@ -121,6 +128,9 @@
 
             {{-- === OVERVIEW === --}}
             <div x-show="tab === 'overview'" class="p-6 space-y-4">
+                @if ($lead->isConverted() && $lead->nikahProfile)
+                <x-admin-profile-summary :profile="$lead->nikahProfile" :actions="auth()->user()->can('nikah.view')" />
+                @endif
                 @unless ($lead->isConverted())
                 @foreach ($profileSuggestions as $sg)
                     @php $sp = $sg['profile']; @endphp
@@ -181,7 +191,8 @@
                     {{-- Owner, 25 Dec 2026: a counselor's close needs a reason and the admin's OK. --}}
                     <div x-show="needsApproval && closing.includes(status) && status !== current" x-cloak class="rounded-lg p-3 bg-amber-50 text-amber-800 text-sm space-y-1">
                         <p class="font-semibold">🔒 {{ __('db.Closing needs the admin\'s approval. Write why (at least 10 letters); the admin may call the client to check.') }}</p>
-                        <textarea name="close_reason" rows="2" maxlength="1000" class="border-gray-300 rounded-md shadow-sm w-full text-gray-800" placeholder="{{ __('db.Why should this lead be closed?') }}">{{ old('close_reason') }}</textarea>
+                        <x-close-reason-picks />
+                        <textarea x-ref="reason" name="close_reason" rows="2" maxlength="1000" class="border-gray-300 rounded-md shadow-sm w-full text-gray-800" placeholder="{{ __('db.Why should this lead be closed?') }}">{{ old('close_reason') }}</textarea>
                         <x-input-error :messages="$errors->get('close_reason')" class="mt-1" />
                     </div>
                     @if ($canManageTeam)

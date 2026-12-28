@@ -358,6 +358,7 @@ class LeadController extends Controller
 
     public function update(Request $request, Lead $lead)
     {
+        \App\Models\Lead::mapRetiredStatus($request);
         $this->authorize_();
         \App\Support\LeadGuard::checkProfileStatus($lead, $request->input('status'));
 

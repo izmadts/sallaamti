@@ -24,11 +24,11 @@ class SyncLeadStatuses extends Command
     {
         $dry = (bool) $this->option('dry-run');
 
-        // Owner (30 Nov 2026): Not Interested and Wrong Number are statuses
-        // again. Leads the 29 Nov run folded from them into Closed go back,
-        // if nobody has changed them since.
+        // Owner (30 Nov 2026) brought Not Interested and Wrong Number back and
+        // this step moved such leads back from Closed. Owner, 29 Dec 2026:
+        // they are gone for good (Lead::RETIRED_STATUSES), so nothing moves back.
         $restored = [];
-        $back = ['Not interested' => 'not_interested', 'Number not valid' => 'number_not_valid'];
+        $back = [];
         foreach ($back as $oldLabel => $key) {
             $ids = \App\Models\MatchmakingTimelineEvent::where('event_type', 'status_changed')
                 ->where('description', 'like', 'Status changed from "' . $oldLabel . '" to Closed (lead statuses reduced to six).')

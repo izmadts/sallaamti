@@ -102,9 +102,11 @@ class LeadAntiFraudTest extends TestCase
         $lead = $this->lead($nc, ['next_follow_up_at' => now()->addDay()]);
 
         // A reason is required (web, or app build 28+).
-        $this->actingAs($nc)->postJson("/api/v1/matchmaker/clients/{$lead->id}/quick-update", ['status' => 'not_interested'])
+        $this->actingAs($nc)->postJson("/api/v1/matchmaker/clients/{$lead->id}/quick-update", ['status' => 'closed'])
             ->assertStatus(422)->assertJsonValidationErrors('close_reason');
 
+        // Owner, 29 Dec 2026: Not Interested is no longer a status; an older
+        // app build that still sends it asks to close, with it as the reason.
         $this->actingAs($nc)->postJson("/api/v1/matchmaker/clients/{$lead->id}/quick-update", ['status' => 'not_interested', 'close_reason' => 'Family found a match elsewhere'])
             ->assertOk()->assertJsonPath('close_requested', true);
         $this->assertSame('reached', $lead->fresh()->status);
@@ -116,7 +118,9 @@ class LeadAntiFraudTest extends TestCase
         $this->actingAs($nc)->post(route('admin.leads.close-requests.approve', $request))->assertStatus(403);
 
         $this->actingAs($admin)->post(route('admin.leads.close-requests.approve', $request))->assertRedirect();
-        $this->assertSame('not_interested', $lead->fresh()->status);
+        $this->assertSame('closed', $request->to_status);
+        $this->assertSame('Not Interested: Family found a match elsewhere', $request->reason);
+        $this->assertSame('closed', $lead->fresh()->status);
         $this->assertSame('approved', $request->fresh()->state);
         $this->assertDatabaseHas('matchmaking_timeline_events', ['lead_id' => $lead->id, 'event_type' => 'close_approved']);
     }
@@ -560,13 +564,13 @@ class LeadAntiFraudTest extends TestCase
         $nc = $this->user('matchmaker');
         $lead = $this->lead($nc);
 
-        $this->actingAs($nc)->post(route('matchmaker.clients.quick-update', $lead), ['quick_lead_id' => $lead->id, 'status' => 'number_not_valid'])
+        $this->actingAs($nc)->post(route('matchmaker.clients.quick-update', $lead), ['quick_lead_id' => $lead->id, 'status' => 'closed'])
             ->assertSessionHasErrors('close_reason', null, 'quick_' . $lead->id);
 
         $this->actingAs($nc)->post(route('matchmaker.clients.quick-update', $lead), ['quick_lead_id' => $lead->id, 'status' => 'number_not_valid', 'close_reason' => 'Number belongs to someone else'])
             ->assertRedirect();
         $this->assertSame('reached', $lead->fresh()->status);
-        $this->assertDatabaseHas('lead_close_requests', ['lead_id' => $lead->id, 'to_status' => 'number_not_valid', 'state' => 'pending']);
+        $this->assertDatabaseHas('lead_close_requests', ['lead_id' => $lead->id, 'to_status' => 'closed', 'reason' => 'Wrong Number: Number belongs to someone else', 'state' => 'pending']);
 
         $this->actingAs($nc)->get(route('matchmaker.clients.index'))->assertOk()->assertSee('Close request waiting for the admin');
     }

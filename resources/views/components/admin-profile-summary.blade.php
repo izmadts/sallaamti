@@ -1,6 +1,8 @@
-@props(['profile'])
+@props(['profile', 'actions' => true])
 {{-- One-glance Nikah profile card for admin pages (lead page, user page).
-     Owner, 25 Dec 2026 audit L5/P1: related details on the same page, no running between pages. --}}
+     Owner, 25 Dec 2026 audit L5/P1: related details on the same page, no running between pages.
+     Owner, 29 Dec 2026: counselors / customer service see the same card on
+     their client page with :actions="false" (no admin buttons). --}}
 @php
     $p = $profile;
     $u = $p->user;
@@ -46,6 +48,14 @@
         @endif
     </div>
 
+    @if (! $actions)
+    <div class="flex flex-wrap gap-2 mt-3">
+        <a href="{{ route('matchmaker.nikah.show', $p) }}" class="text-xs font-semibold text-white px-3 py-1.5 rounded-lg hover:opacity-90" style="background: var(--mm-plum, #0d6b6b);">{{ __('db.Full profile') }} →</a>
+        @if ($p->payment_status === 'submitted')
+        <span class="text-xs text-amber-800 bg-amber-50 px-3 py-1.5 rounded-lg">🧾 {{ __('db.The admin is checking the fee receipt.') }}</span>
+        @endif
+    </div>
+    @else
     <div class="flex flex-wrap gap-2 mt-3">
         <a href="{{ route('admin.nikah.show', $p) }}" class="text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 px-3 py-1.5 rounded-lg">Full profile →</a>
         @if ($p->payment_status === 'submitted')
@@ -61,4 +71,5 @@
             <a href="{{ route('admin.users.show', $u) }}" class="text-xs font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-lg">👤 Account</a>
         @endif
     </div>
+    @endif
 </div>

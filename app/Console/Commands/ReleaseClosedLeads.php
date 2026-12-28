@@ -12,7 +12,7 @@ class ReleaseClosedLeads extends Command
 {
     protected $signature = 'leads:release-closed {--dry-run : Only list what would change}';
 
-    protected $description = 'Unassign every Closed / Not Interested / Wrong Number lead, so it leaves the counselor lists (website and NC app)';
+    protected $description = 'Unassign every Closed lead, so it leaves the counselor lists (website and NC app)';
 
     public function handle(): int
     {

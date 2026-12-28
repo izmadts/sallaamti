@@ -140,7 +140,8 @@
                         @php $closeNeedsApproval = !\App\Support\LeadGuard::trusted($lead); @endphp
                         <div x-show="closeStatuses.includes(status) && status !== current" x-cloak class="rounded-lg p-3 bg-amber-50 text-amber-800 text-sm space-y-1">
                             <p class="font-semibold">{{ $closeNeedsApproval ? '🔒 This is your own lead: closing it goes to the admin for approval. Write why (at least 10 letters).' : 'Reason for closing (optional, saved on the timeline)' }}</p>
-                            <textarea name="close_reason" rows="2" maxlength="1000" class="border-gray-300 rounded-md shadow-sm w-full text-gray-800">{{ old('close_reason') }}</textarea>
+                            <x-close-reason-picks />
+                            <textarea x-ref="reason" name="close_reason" rows="2" maxlength="1000" class="border-gray-300 rounded-md shadow-sm w-full text-gray-800">{{ old('close_reason') }}</textarea>
                             <x-input-error :messages="$errors->get('close_reason')" class="mt-1" />
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">

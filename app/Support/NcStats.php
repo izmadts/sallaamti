@@ -212,7 +212,7 @@ class NcStats
             'registered' => ['label' => __('db.Account created'), 'help' => __('db.Clients who made their account on Sallaamti.'), 'icon' => '👤', 'color' => '#0891b2'],
             'pending_profile' => ['label' => __('db.Profile made, payment pending'), 'help' => __('db.Clients who filled their profile; the fee is still to come.'), 'icon' => '⏳', 'color' => '#ea580c'],
             'verified' => ['label' => __('db.Verified'), 'help' => __('db.Clients whose fee was confirmed and profile verified. This is your target.'), 'icon' => '✅', 'color' => '#059669'],
-            'closed' => ['label' => __('db.Closed'), 'help' => __('db.Leads closed (Not interested, Wrong number, Closed) with the admin\'s approval.'), 'icon' => '🔒', 'color' => '#6b7280'],
+            'closed' => ['label' => __('db.Closed'), 'help' => __('db.Leads closed (wrong number, not interested, ...) with the admin\'s approval.'), 'icon' => '🔒', 'color' => '#6b7280'],
             'called' => ['label' => __('db.Calls'), 'help' => __('db.Times you pressed Call.'), 'icon' => '☎️', 'color' => '#2563eb'],
             'whatsapped' => ['label' => __('db.WhatsApp'), 'help' => __('db.Times you opened WhatsApp with a client.'), 'icon' => '💬', 'color' => '#16a34a'],
             default => ['label' => __('db.Leads worked on'), 'help' => __('db.Different leads you opened, called, messaged or updated.'), 'icon' => '👆', 'color' => '#0284c7'],

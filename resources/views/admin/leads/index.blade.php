@@ -29,8 +29,7 @@
                                 spoke to them → <strong>Contacted</strong>;
                                 no answer or call again later → <strong>Follow-up</strong> (a next follow-up date is required);
                                 no WhatsApp → <strong>No WhatsApp</strong>;
-                                wrong number → <strong>Wrong Number</strong>;
-                                not interested → <strong>Not Interested</strong>.</span></li>
+                                wrong number or not interested → <strong>Closed</strong> (write the reason).</span></li>
                         <li class="flex gap-2"><span class="shrink-0 w-6 h-6 rounded-full bg-cyan-600 text-white text-xs font-bold flex items-center justify-center">3</span>
                             <span><strong>Automatic</strong>, don't set these by hand: <strong>Account Created</strong> (they made an account) →
                                 <strong>Profile · Payment Pending</strong> (profile made, fee not paid yet) → <strong>Verified</strong> (fee confirmed).</span></li>

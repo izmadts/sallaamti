@@ -51,6 +51,7 @@
                 <a href="{{ route('matchmaker.clients.index', ['registered' => 1]) }}" class="block bg-white rounded-xl shadow-sm p-3 text-center border-t-4 border-green-400 hover:-translate-y-0.5 hover:shadow transition{{ request()->boolean('registered') ? ' ring-2 ring-green-400' : '' }}">
                     <p class="text-xl font-bold text-green-600">{{ $stats['registered'] }}</p>
                     <p class="text-xs text-gray-500">{{ __('db.Registered') }}</p>
+                    <p class="text-[10px] text-gray-400 leading-tight">{{ __('db.Account made: Account Created, Payment Pending, Verified') }}</p>
                 </a>
                 <a href="{{ route('matchmaker.clients.index', ['due' => 1]) }}" class="block bg-white rounded-xl shadow-sm p-3 text-center border-t-4 border-red-400 hover:-translate-y-0.5 hover:shadow transition{{ request()->boolean('due') ? ' ring-2 ring-red-400' : '' }}">
                     <p class="text-xl font-bold text-red-600">{{ $stats['follow_ups_due'] }}</p>
@@ -137,6 +138,7 @@
                 <div class="mt-1.5 text-sm text-gray-600">
                     @if ($lead->phone)<x-phone-actions :phone="$lead->phone" :lead="$lead" />@else{{ $lead->email ?: '—' }}@endif
                 </div>
+                <x-lead-facts :lead="$lead" class="mt-2" />
                 <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-gray-500">
                     <x-follow-up-date :lead="$lead" />
                     <span>⭐ {{ $lead->shortlistItems->count() }}</span>
@@ -178,8 +180,9 @@
                         @forelse ($clients as $lead)
                         <tr class="hover:bg-gray-50">
                             <td class="px-4 py-3">
-                                <p class="font-medium text-gray-800">{{ $lead->name }}</p>
+                                <a href="{{ route('matchmaker.clients.show', $lead) }}" class="font-medium text-gray-800 hover:underline">{{ $lead->name }}</a>
                                 <p class="text-xs text-gray-500 mt-0.5">@if ($lead->phone)<x-phone-actions :phone="$lead->phone" :lead="$lead" />@else{{ $lead->email ?: '—' }}@endif</p>
+                                <x-lead-facts :lead="$lead" class="mt-1.5 max-w-md" />
                                 @unless (in_array($lead->status, \App\Models\Lead::NO_FOLLOW_UP_STATUSES, true))
                                 <x-lead-quick-update :lead="$lead" />
                                 @endunless

@@ -57,16 +57,18 @@ class LeadSixStatusesTest extends TestCase
     public function test_the_owners_statuses_in_order(): void
     {
         // Owner: six on 21 Nov 2026, plus Contacted, No WhatsApp, Not
-        // Interested and Wrong Number on 30 Nov 2026.
+        // Interested and Wrong Number on 30 Nov 2026; those last two removed
+        // again on 29 Dec 2026 (Closed + reason). Old rows keep their label.
         $this->assertSame(
-            ['new', 'reached', 'contacted', 'no_whatsapp', 'account_registered', 'pending_payment', 'verified', 'not_interested', 'number_not_valid', 'closed'],
+            ['new', 'reached', 'contacted', 'no_whatsapp', 'account_registered', 'pending_payment', 'verified', 'closed'],
             Lead::statusKeys()
         );
         $this->assertSame('Contacted', Lead::statusLabel('reached'));
         $this->assertSame('Wrong Number', Lead::statusLabel('number_not_valid'));
+        $this->assertArrayNotHasKey('not_interested', Lead::statusOptions());
     }
 
-    public function test_leads_folded_into_closed_on_29_nov_go_back_to_their_status(): void
+    public function test_leads_folded_into_closed_on_29_nov_stay_closed(): void
     {
         $lead = $this->legacyLead('closed');
         MatchmakingTimelineEvent::log($lead, null, 'status_changed', 'Status changed from "Not interested" to Closed (lead statuses reduced to six).');
@@ -76,8 +78,8 @@ class LeadSixStatusesTest extends TestCase
 
         $this->artisan('leads:sync-statuses')->assertSuccessful();
 
-        $this->assertSame('not_interested', $lead->fresh()->status);
-        $this->assertSame('number_not_valid', $wrong->fresh()->status);
+        $this->assertSame('closed', $lead->fresh()->status);
+        $this->assertSame('closed', $wrong->fresh()->status);
         $this->assertSame('closed', $reallyClosed->fresh()->status);
     }
 

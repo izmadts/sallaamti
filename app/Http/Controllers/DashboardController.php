@@ -58,7 +58,7 @@ class DashboardController extends Controller
             'new' => (clone $myLeads)->where('status', 'new')->orderByFollowUpPriority()->take(25)->get(),
             'batches' => (clone $myLeads)->whereHas('proposalBatches', fn ($q) => $q->whereIn('status', ['sent', 'partially_responded']))
                 ->orderByFollowUpPriority()->take(25)->get(),
-            'registered' => (clone $myLeads)->whereIn('status', ['pending_payment', 'verified'])->orderByFollowUpPriority()->take(25)->get(),
+            'registered' => (clone $myLeads)->whereIn('status', \App\Models\Lead::REGISTERED_STATUSES)->orderByFollowUpPriority()->take(25)->get(),
         ];
 
         return view('dashboard.matchmaker', array_merge(['user' => $authUser, 'panels' => $panels], $this->matchmakerDashboardData($authUser)));
@@ -83,7 +83,7 @@ class DashboardController extends Controller
             'approved_requests' => $requests->where('status', 'approved')->count(),
             'new_leads' => (clone $myLeads)->where('status', 'new')->count(),
             'follow_ups_due' => (clone $myLeads)->whereDate('next_follow_up_at', '<=', now())->whereNotIn('status', \App\Models\Lead::NO_FOLLOW_UP_STATUSES)->count(),
-            'registered_leads' => (clone $myLeads)->whereIn('status', ['pending_payment', 'verified'])->count(),
+            'registered_leads' => (clone $myLeads)->whereIn('status', \App\Models\Lead::REGISTERED_STATUSES)->count(),
             'active_batches' => (clone $myBatches)->whereIn('status', ['sent', 'partially_responded'])->count(),
             'awaiting_response' => \App\Models\MatchProposal::whereHas('batch', fn($q) => $q->where('matchmaker_id', $authUser->id))->where('status', 'sent')->count(),
             'interested_this_week' => \App\Models\MatchProposal::whereHas('batch', fn($q) => $q->where('matchmaker_id', $authUser->id))->where('response', 'interested')->where('responded_at', '>=', now()->subDays(7))->count(),

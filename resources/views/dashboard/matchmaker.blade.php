@@ -41,7 +41,7 @@
                 'due' => ['count' => $stats['follow_ups_due'], 'label' => '📞 ' . __('db.Calls Due Today'), 'color' => '#dc2626', 'all' => route('matchmaker.clients.index', ['due' => 1]), 'empty' => __("db.Nothing due — you're caught up.")],
                 'new' => ['count' => $stats['new_leads'], 'label' => '🆕 ' . __('db.New Leads'), 'color' => '#2563eb', 'all' => route('matchmaker.clients.index', ['status' => 'new']), 'empty' => __('db.No new leads right now.')],
                 'batches' => ['count' => $stats['active_batches'], 'label' => '💌 ' . __('db.Active Proposal Batches'), 'color' => '#9d174d', 'all' => route('matchmaker.clients.index', ['active_batches' => 1]), 'empty' => __('db.No proposal batch is waiting on a client.')],
-                'registered' => ['count' => $stats['registered_leads'], 'label' => '✅ ' . __('db.Registered Clients'), 'color' => '#16a34a', 'all' => route('matchmaker.clients.index', ['registered' => 1]), 'empty' => __('db.No registered clients yet.')],
+                'registered' => ['count' => $stats['registered_leads'], 'label' => '✅ ' . __('db.Registered Clients'), 'color' => '#16a34a', 'all' => route('matchmaker.clients.index', ['registered' => 1]), 'empty' => __('db.No registered clients yet.'), 'hint' => __('db.Account made: Account Created, Payment Pending, Verified')],
             ];
         @endphp
         <div x-data="{ panel: localStorage.getItem('mmDashPanel') ?? 'due', pick(key) { this.panel = this.panel === key ? 'none' : key; localStorage.setItem('mmDashPanel', this.panel); } }" class="space-y-4">
@@ -53,6 +53,7 @@
                     style="border-color: {{ $card['color'] }}; --tw-ring-color: {{ $card['color'] }};">
                     <p class="text-2xl font-bold" style="color: {{ $card['color'] }};">{{ $card['count'] }}</p>
                     <p class="text-xs text-gray-500 mt-1">{{ $card['label'] }}</p>
+                    @if (!empty($card['hint']))<p class="text-[10px] text-gray-400 leading-tight">{{ $card['hint'] }}</p>@endif
                     <p class="text-[11px] mt-1 font-semibold" style="color: {{ $card['color'] }};" x-text="panel === '{{ $key }}' ? {{ Js::from('▲ ' . __('db.Hide')) }} : {{ Js::from('▼ ' . __('db.Show')) }}"></p>
                 </button>
                 @endforeach
@@ -65,7 +66,7 @@
                     <a href="{{ $card['all'] }}" class="text-sm font-semibold hover:underline" style="color: {{ $card['color'] }};">{{ __('db.See all') }} →</a>
                 </div>
                 @if ($key === 'due' && $card['count'] > 0)
-                <p class="text-xs text-gray-500 mb-3">{{ __("db.After each call press \"Call done? Update\": choose what happened and the next call date. The client leaves today's list. Closed / Not Interested / Wrong Number removes them for good.") }}</p>
+                <p class="text-xs text-gray-500 mb-3">{{ __("db.After each call press \"Call done? Update\": choose what happened and the next call date. The client leaves today's list. Closed removes them for good.") }}</p>
                 @endif
                 <div class="divide-y divide-gray-100">
                     @forelse ($panels[$key] as $lead)

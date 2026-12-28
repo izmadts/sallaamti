@@ -105,6 +105,49 @@ class Lead extends Model
         ];
     }
 
+    // Owner, 29 Dec 2026: the facts the admin's lead list shows, for the NC
+    // app (the website uses <x-lead-facts>, built on the same data). The list
+    // query adds the journey columns; a single lead falls back to relations.
+    public function factsPayload(): array
+    {
+        $facts = $this->cardFacts();
+        $p = $this->nikah_profile_id ? $this->nikahProfile : null;
+        $batches = $this->proposalBatches ?? collect();
+        $matched = $this->has_matched_proposal ?? $batches->contains(fn ($b) => $b->proposals->contains('response', 'interested'));
+        $sent = $this->has_sent_batch ?? $batches->contains('status', 'sent');
+        $shortlisted = (int) ($this->shortlist_items_count ?? $this->shortlistItems()->count());
+        $hasReq = $this->requirement_exists ?? (bool) $this->requirement;
+
+        $profile = null;
+        if ($this->nikah_profile_id) {
+            $profile = $p ? [
+                'id' => $p->id,
+                'verification_status' => $p->verification_status ?: 'pending',
+                'payment_status' => $p->payment_status,
+                'fee_due' => $p->verification_status !== 'verified' && in_array($p->payment_status, ['unpaid', 'rejected'], true) && (float) $p->applicableVerificationFee() > 0,
+                'fee_sent' => $p->payment_status === 'submitted',
+                'age' => $p->age,
+                'city' => $p->city,
+            ] : ['id' => $this->nikah_profile_id, 'deleted' => true];
+        }
+
+        return [
+            'profile' => $profile,
+            'gender_label' => $facts['gender'],
+            'city' => $this->city,
+            'who' => $facts['who'],
+            'fee_hint' => $facts['fee'],
+            'last_note' => $facts['last_note'] ? \Illuminate\Support\Str::limit($facts['last_note'], 160) : null,
+            'origin' => self::originLabel($this->origin),
+            'created_by' => $this->createdBy?->name,
+            'assigned_at' => $this->assigned_at?->toIso8601String(),
+            'package_payment_sent' => $this->package_payment_status === 'submitted',
+            // matched / proposal_sent / shortlisted / requirements / null
+            'journey' => $matched ? 'matched' : ($sent ? 'proposal_sent' : ($shortlisted > 0 ? 'shortlisted' : ($hasReq ? 'requirements' : null))),
+            'shortlisted' => $shortlisted,
+        ];
+    }
+
     public static function interestLabel(?string $key): string
     {
         return self::INTERESTS[$key][0] ?? self::INTERESTS['nikah'][0];
@@ -161,8 +204,6 @@ class Lead extends Model
         'account_registered' => ['label' => 'Account Created',             'bg' => '#cffafe', 'fg' => '#155e75', 'auto' => true],
         'pending_payment'    => ['label' => 'Profile · Payment Pending',   'bg' => '#ffedd5', 'fg' => '#9a3412', 'auto' => true],
         'verified'           => ['label' => 'Verified',                    'bg' => '#059669', 'fg' => '#ffffff', 'auto' => true],
-        'not_interested'     => ['label' => 'Not Interested',              'bg' => '#fee2e2', 'fg' => '#b91c1c', 'auto' => false],
-        'number_not_valid'   => ['label' => 'Wrong Number',                'bg' => '#e7e5e4', 'fg' => '#44403c', 'auto' => false],
         'closed'             => ['label' => 'Closed',                      'bg' => '#f3f4f6', 'fg' => '#4b5563', 'auto' => false],
     ];
 
@@ -178,6 +219,37 @@ class Lead extends Model
     ];
 
     // No call-back needed for these, so they never show in "Follow-ups Due".
+    // Owner, 29 Dec 2026: Wrong Number and Not Interested are no longer
+    // statuses (website and both apps): such leads are Closed, the old
+    // status kept as the close reason. Old leads and history rows still
+    // carry these keys, so they keep a label; older app builds that still
+    // send them are turned into Closed + that reason (mapRetiredStatus).
+    public const RETIRED_STATUSES = [
+        'not_interested' => 'Not Interested',
+        'number_not_valid' => 'Wrong Number',
+    ];
+
+    // A retired status sent by an older form / app build becomes Closed,
+    // with the old status in front of the close reason.
+    public static function mapRetiredStatus(\Illuminate\Http\Request $request): void
+    {
+        $status = $request->input('status');
+        if (! is_string($status) || ! isset(self::RETIRED_STATUSES[$status])) {
+            return;
+        }
+        $reason = trim((string) $request->input('close_reason'));
+        $label = self::RETIRED_STATUSES[$status];
+        $request->merge([
+            'status' => 'closed',
+            'close_reason' => $reason === '' ? $label : (str_starts_with($reason, $label) ? $reason : $label . ': ' . $reason),
+        ]);
+    }
+
+    // "Registered" on every card and filter (owner, 29 Dec 2026): the client
+    // made an account on Sallaamti: Account Created, Profile · Payment
+    // Pending or Verified.
+    public const REGISTERED_STATUSES = ['account_registered', 'pending_payment', 'verified'];
+
     public const NO_FOLLOW_UP_STATUSES = ['verified', 'not_interested', 'number_not_valid', 'closed'];
 
     // Dead ends: not anyone's open task.
@@ -218,7 +290,7 @@ class Lead extends Model
 
     public static function statusLabel(?string $status, bool $translate = false): string
     {
-        $label = self::STATUSES[$status]['label'] ?? ucfirst(str_replace('_', ' ', (string) $status));
+        $label = self::STATUSES[$status]['label'] ?? self::RETIRED_STATUSES[$status] ?? ucfirst(str_replace('_', ' ', (string) $status));
 
         return $translate ? self::translateLabel($label) : $label;
     }
@@ -226,7 +298,7 @@ class Lead extends Model
     // Inline style for a status badge/chip.
     public static function statusStyle(?string $status): string
     {
-        $s = self::STATUSES[$status] ?? ['bg' => '#f3f4f6', 'fg' => '#4b5563'];
+        $s = self::STATUSES[$status] ?? self::STATUSES['closed'] ?? ['bg' => '#f3f4f6', 'fg' => '#4b5563'];
 
         return "background:{$s['bg']};color:{$s['fg']}";
     }

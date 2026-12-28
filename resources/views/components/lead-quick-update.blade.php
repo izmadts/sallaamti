@@ -3,8 +3,8 @@
 {{-- Owner, 24 Dec 2026: the one-step "I called them" form, so a counselor
      can move a lead on (new status + next call date + note) right from the
      dashboard or the client list, instead of opening its page. Saving with a
-     date after today takes it off "Calls Due Today"; Closed / Not Interested
-     / Wrong Number take it off for good. Posts to
+     date after today takes it off "Calls Due Today"; Closed takes it off for
+     good. Posts to
      Matchmaker\ClientController::quickUpdate(); errors use their own bag per
      lead so they show under this row. --}}
 @php
@@ -55,7 +55,8 @@
         </div>
         <div x-show="needsApproval && approvalFor.includes(status) && status !== current" x-cloak class="rounded-md p-2 bg-amber-50 text-amber-800 text-xs space-y-1">
             <p class="font-semibold">🔒 {{ __('db.Closing needs the admin\'s approval. Write why (at least 10 letters); the admin may call the client to check.') }}</p>
-            <textarea name="close_reason" rows="2" maxlength="1000" :disabled="!(needsApproval && approvalFor.includes(status) && status !== current)"
+            <x-close-reason-picks />
+            <textarea x-ref="reason" name="close_reason" rows="2" maxlength="1000" :disabled="!(needsApproval && approvalFor.includes(status) && status !== current)"
                 class="w-full border-gray-300 rounded-md text-sm text-gray-800" placeholder="{{ __('db.Why should this lead be closed?') }}">{{ $isOld ? old('close_reason') : '' }}</textarea>
         </div>
         <input type="text" name="call_note" maxlength="500" value="{{ $isOld ? old('call_note') : '' }}"

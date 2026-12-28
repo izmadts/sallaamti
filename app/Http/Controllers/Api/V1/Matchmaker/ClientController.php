@@ -100,7 +100,7 @@ class ClientController extends Controller
             $query->whereDate('next_follow_up_at', '<=', now())->whereNotIn('status', \App\Models\Lead::NO_FOLLOW_UP_STATUSES);
         }
         if ($request->boolean('registered')) {
-            $query->whereIn('status', ['pending_payment', 'verified']);
+            $query->whereIn('status', \App\Models\Lead::REGISTERED_STATUSES);
         }
         if ($request->boolean('active_batches')) {
             $query->whereHas('proposalBatches', fn ($q) => $q->whereIn('status', ['sent', 'partially_responded']));
@@ -135,13 +135,19 @@ class ClientController extends Controller
         // One subquery instead of a count per card (listPayload reads it).
         $clients = $query
             ->withCount(['clientMessages as unread_message_count' => fn ($q) => $q->where('sender_id', '!=', auth()->id())->where('is_read', false)])
+            // The admin's lead facts (29 Dec 2026, Lead::factsPayload()).
+            ->with('createdBy:id,name')
+            ->withExists('requirement')
+            ->withCount('shortlistItems')
+            ->withExists(['proposalBatches as has_sent_batch' => fn ($q) => $q->where('status', 'sent')])
+            ->withExists(['proposalBatches as has_matched_proposal' => fn ($q) => $q->whereHas('proposals', fn ($pq) => $pq->where('response', 'interested'))])
             ->paginate(15)->withQueryString();
 
         $mine = $this->baseQuery();
         $stats = [
             'new' => (clone $mine)->where('status', 'new')->count(),
             'contacted' => (clone $mine)->where('status', 'contacted')->count(),
-            'registered' => (clone $mine)->whereIn('status', ['pending_payment', 'verified'])->count(),
+            'registered' => (clone $mine)->whereIn('status', \App\Models\Lead::REGISTERED_STATUSES)->count(),
             'follow_ups_due' => (clone $mine)->whereDate('next_follow_up_at', '<=', now())->whereNotIn('status', \App\Models\Lead::NO_FOLLOW_UP_STATUSES)->count(),
             'active_batches' => (clone $mine)->whereHas('proposalBatches', fn ($q) => $q->whereIn('status', ['sent', 'partially_responded']))->count(),
             'today_assigned' => (clone $mine)->whereBetween('assigned_at', \App\Support\NcWork::dayBounds(\App\Support\NcWork::today()))->count(),
@@ -233,6 +239,7 @@ class ClientController extends Controller
 
     public function update(Request $request, Lead $lead): JsonResponse
     {
+        \App\Models\Lead::mapRetiredStatus($request);
         $this->authorizeClient($lead);
         LeadGuard::checkProfileStatus($lead, $request->input('status'));
         $canManageTeam = $this->canManageTeam();
@@ -329,6 +336,7 @@ class ClientController extends Controller
     // Number / Verified) clears the date instead.
     public function quickUpdate(Request $request, Lead $lead): JsonResponse
     {
+        \App\Models\Lead::mapRetiredStatus($request);
         $this->authorizeClient($lead);
         LeadGuard::checkProfileStatus($lead, $request->input('status'));
 
@@ -340,7 +348,7 @@ class ClientController extends Controller
             'call_note' => ['nullable', 'string', 'max:500'],
             'close_reason' => ['nullable', 'string', 'max:1000'],
         ], [
-            'next_follow_up_at.required' => __('db.Pick the date of the next call (or choose Closed / Not Interested / Wrong Number).'),
+            'next_follow_up_at.required' => __('db.Pick the date of the next call (or choose Closed).'),
             'next_follow_up_at.after' => __('db.The next call date must be after today.'),
             'next_follow_up_at.before_or_equal' => LeadGuard::followUpMessage(),
         ]);
@@ -904,6 +912,8 @@ class ClientController extends Controller
             'unread_message_count' => array_key_exists('unread_message_count', $lead->getAttributes())
                 ? (int) $lead->unread_message_count
                 : $lead->clientMessages()->where('sender_id', '!=', auth()->id())->where('is_read', false)->count(),
+            // 29 Dec 2026: the same facts as the admin's lead list.
+            'facts' => $lead->factsPayload(),
         ];
     }
 
@@ -938,6 +948,9 @@ class ClientController extends Controller
             // 25 Dec 2026: name/phone/email/source the app must show read-only
             // (already filled, and this user may not change them).
             'close_request' => $lead->visibleCloseRequest()?->apiPayload(),
+            // 29 Dec 2026: the same facts as the admin's lead page.
+            'facts' => $lead->factsPayload(),
+            'interest' => $lead->interest,
             'locked_fields' => LeadIdentityLock::locksFor($lead)
                 ? array_values(array_filter(LeadIdentityLock::FIELDS, fn ($f) => filled($lead->{$f})))
                 : [],
