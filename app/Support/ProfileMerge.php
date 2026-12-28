@@ -10,8 +10,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 // Owner, 29 Dec 2026: two duplicate leads of one person can each have a
-// Nikah profile, one verified and one still pending. The verified one is
-// kept as it is: nothing on it is overwritten. Only its empty fields are
+// Nikah profile. The verified one is kept (neither verified: the one whose
+// fee is further along, else the Keep lead's own), as it is: nothing on it is overwritten. Only its empty fields are
 // filled from the pending one, and new free text (about / expectations /
 // other preferences) is added under its own. Everything that points at the
 // pending profile (photos, interests, shortlists, proposals, requests,
@@ -69,16 +69,21 @@ class ProfileMerge
         if ($av && $bv) {
             return __('db.Both Nikah profiles (#:a and #:b) are verified. These are likely two different people, so they are not merged.', ['a' => $a->id, 'b' => $b->id]);
         }
-        if (! $av && ! $bv) {
-            return __('db.Neither Nikah profile (#:a or #:b) is verified yet. Verify the right one first (or reject the wrong one), then merge.', ['a' => $a->id, 'b' => $b->id]);
-        }
         $ga = $a->user?->gender;
         $gb = $b->user?->gender;
         if ($ga && $gb && $ga !== $gb) {
             return __('db.Nikah profiles #:a and #:b are of different genders, so they are two different people.', ['a' => $a->id, 'b' => $b->id]);
         }
+        if ($av || $bv) {
+            return $av ? [$a, $b] : [$b, $a];
+        }
 
-        return $av ? [$a, $b] : [$b, $a];
+        // Neither verified yet (owner, 29 Dec 2026): the one whose fee is
+        // further along stays (confirmed, then submitted); a tie keeps $a,
+        // the profile of the lead the admin marked Keep.
+        $rank = fn (NikahProfile $p) => ['confirmed' => 2, 'submitted' => 1][$p->payment_status] ?? 0;
+
+        return $rank($b) > $rank($a) ? [$b, $a] : [$a, $b];
     }
 
     /** Moves the duplicate onto the kept profile. Returns a note for the admin (e.g. a payment to check), or null. */
@@ -130,15 +135,15 @@ class ProfileMerge
             DB::table('nikah_profiles')->where('id', $dupe->id)->update([
                 'is_active' => false,
                 'verification_status' => 'rejected',
-                'rejection_reason' => 'Duplicate profile: your details were joined to your verified profile #' . $keep->id . ($login ? ' (log in with ' . $login . ')' : '') . '.',
+                'rejection_reason' => 'Duplicate profile: your details were joined to your ' . ($keep->verification_status === 'verified' ? 'verified ' : '') . 'profile #' . $keep->id . ($login ? ' (log in with ' . $login . ')' : '') . '.',
                 'updated_at' => now(),
             ]);
 
             // 4. A payment on the duplicate is left for the admin to check (refund?).
             $note = null;
             if (in_array($dupe->payment_status, ['submitted', 'confirmed'], true)) {
-                $note = __('db.Profile #:id has a verification payment (:status, Rs :amount, TID :tid). The verified profile already paid: check whether to refund it.', [
-                    'id' => $dupe->id, 'status' => $dupe->payment_status, 'amount' => number_format((float) $dupe->payment_amount), 'tid' => $dupe->payment_reference ?: '—',
+                $note = __('db.Profile #:id has a verification payment (:status, Rs :amount, TID :tid). The kept profile #:keep has its own: check whether to refund it.', [
+                    'id' => $dupe->id, 'status' => $dupe->payment_status, 'amount' => number_format((float) $dupe->payment_amount), 'tid' => $dupe->payment_reference ?: '—', 'keep' => $keep->id,
                 ]);
             }
 
@@ -148,7 +153,7 @@ class ProfileMerge
                     'lead_id' => $leadId,
                     'nikah_profile_id' => $keep->id,
                     'event_type' => 'profile_merged',
-                    'description' => "Duplicate Nikah profile #{$dupe->id} (" . ($dupe->user?->name ?? '—') . ") joined to this verified profile by {$by->name}."
+                    'description' => "Duplicate Nikah profile #{$dupe->id} (" . ($dupe->user?->name ?? '—') . ") joined to this profile by {$by->name}."
                         . ($filled ? ' Filled / added: ' . implode(', ', $filled) . '.' : ' Nothing new on it.')
                         . ($note ? ' ' . $note : ''),
                     'meta' => ['merged_profile_id' => $dupe->id, 'filled' => $filled, 'by' => $by->id],

@@ -190,12 +190,15 @@ class LeadDuplicates
     public static function suggestedKeeper(Collection $group): Lead
     {
         $order = array_flip(array_keys(Lead::STATUSES));
-        $verifiedIds = NikahProfile::whereIn('id', $group->pluck('nikah_profile_id')->filter()->all())
-            ->where('verification_status', 'verified')->pluck('id')->all();
-        $verified = fn ($l) => (int) in_array((int) $l->nikah_profile_id, $verifiedIds, true);
+        $order['closed'] = -1; // a closed lead is never "furthest along"
+        $profiles = NikahProfile::whereIn('id', $group->pluck('nikah_profile_id')->filter()->all())
+            ->get(['id', 'verification_status', 'payment_status'])->keyBy('id');
+        $verified = fn ($l) => (int) (($profiles[$l->nikah_profile_id]->verification_status ?? null) === 'verified');
+        $paid = fn ($l) => ['confirmed' => 2, 'submitted' => 1][$profiles[$l->nikah_profile_id]->payment_status ?? ''] ?? 0;
 
         return $group->sortBy([
             fn ($a, $b) => $verified($b) <=> $verified($a),
+            fn ($a, $b) => $paid($b) <=> $paid($a),
             fn ($a, $b) => (int) (bool) $b->nikah_profile_id <=> (int) (bool) $a->nikah_profile_id,
             fn ($a, $b) => ($order[$b->status] ?? -1) <=> ($order[$a->status] ?? -1),
             fn ($a, $b) => $a->id <=> $b->id,

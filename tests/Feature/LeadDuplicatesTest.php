@@ -170,17 +170,37 @@ class LeadDuplicatesTest extends TestCase
         $this->assertSame('closed', $b->fresh()->status);
     }
 
-    public function test_two_pending_or_two_verified_profiles_are_not_merged(): void
+    public function test_two_pending_profiles_keep_the_one_whose_fee_was_sent(): void
     {
         $admin = $this->user('admin', 'Admin');
-        $p1 = $this->profile($this->user('member'), ['verification_status' => 'pending']);
-        $p2 = $this->profile($this->user('member'), ['verification_status' => 'pending']);
+        $old = $this->profile($this->user('member'), ['verification_status' => 'pending', 'caste' => 'Arain']);
+        $new = $this->profile($this->user('member'), ['verification_status' => 'pending', 'payment_status' => 'submitted', 'payment_reference' => 'TID1']);
+        $closed = $this->lead(['phone' => '03270872280', 'nikah_profile_id' => $old->id, 'status' => 'closed']);
+        $live = $this->lead(['phone' => '0327 0872280', 'nikah_profile_id' => $new->id, 'status' => 'pending_payment']);
+
+        $this->assertSame($live->id, LeadDuplicates::suggestedKeeper(collect([$closed, $live]))->id);
+
+        // Even if the admin keeps the closed lead, the profile with the fee stays.
+        $this->actingAs($admin)->post(route('admin.leads.duplicates.merge'), ['keep_id' => $closed->id, 'lead_ids' => [$closed->id, $live->id]])
+            ->assertSessionHas('status');
+        $this->assertSame('submitted', $new->fresh()->payment_status);
+        $this->assertSame('pending', $new->fresh()->verification_status);
+        $this->assertSame('Arain', $new->fresh()->caste);
+        $this->assertFalse((bool) $old->fresh()->is_active);
+        $this->assertSame($new->id, (int) $closed->fresh()->nikah_profile_id);
+    }
+
+    public function test_two_verified_profiles_are_not_merged(): void
+    {
+        $admin = $this->user('admin', 'Admin');
+        $p1 = $this->profile($this->user('member'), ['verification_status' => 'verified']);
+        $p2 = $this->profile($this->user('member'), ['verification_status' => 'verified']);
         $a = $this->lead(['phone' => '03001112223', 'nikah_profile_id' => $p1->id]);
         $b = $this->lead(['phone' => '03001112223', 'nikah_profile_id' => $p2->id]);
 
         $this->actingAs($admin)->post(route('admin.leads.duplicates.merge'), ['keep_id' => $a->id, 'lead_ids' => [$a->id, $b->id]])
             ->assertSessionHas('error');
-        $this->assertSame('pending', $p2->fresh()->verification_status);
+        $this->assertSame('verified', $p2->fresh()->verification_status);
         $this->assertSame($p2->id, (int) $b->fresh()->nikah_profile_id);
     }
 }
