@@ -115,6 +115,8 @@ class NikahProfile extends Model
             'payment_confirmed_at' => 'datetime',
             'payment_submitted_at' => 'datetime',
             'payment_submitted_by' => 'integer',
+            'csr_checked_by' => 'integer',
+            'csr_checked_at' => 'datetime',
             'payment_conversion_sent_at' => 'datetime',
             'payment_conversion_browser_at' => 'datetime',
             'meta_attribution' => 'array',
@@ -341,6 +343,12 @@ class NikahProfile extends Model
     public function paymentSubmittedBy()
     {
         return $this->belongsTo(User::class, 'payment_submitted_by');
+    }
+
+    // Customer service (CR) who checked the receipt and profile (29 Dec 2026).
+    public function csrCheckedBy()
+    {
+        return $this->belongsTo(User::class, 'csr_checked_by');
     }
 
     /**

@@ -80,6 +80,7 @@ class ClientController extends Controller
         if (in_array($request->input('today'), ['assigned', 'changed'], true)) {
             $query->whereBetween($request->input('today') === 'assigned' ? 'assigned_at' : 'status_changed_at', $today);
         }
+        $metricFilter = \App\Support\NcStats::applyMetric($query, auth()->user(), $request->input('metric'), $request->input('range'), $request->input('from'), $request->input('to'));
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(fn ($q) => $q->where('name', 'like', "%{$search}%")
@@ -104,6 +105,8 @@ class ClientController extends Controller
             'today_assigned' => (clone $mine)->whereBetween('assigned_at', $today)->count(),
             'today_changed' => (clone $mine)->whereBetween('status_changed_at', $today)->count(),
         ];
+        $stats['by_status'] = (clone $mine)->reorder()->selectRaw('status, COUNT(*) as n')->groupBy('status')->pluck('n', 'status')->map(fn ($n) => (int) $n);
+        $stats['all'] = (int) $stats['by_status']->sum();
         $todaySummary = \App\Support\NcWork::isCounselor(auth()->user()) ? \App\Support\NcDaySummary::live(auth()->user()) : null;
 
         // Found live (16 Nov 2026) — same gap as the admin side: a
@@ -111,7 +114,7 @@ class ClientController extends Controller
         // invisible to a senior counselor reassigning within their team.
         $matchmakers = $canManageTeam ? User::role(['admin', 'matchmaker', 'matchmaker_trainee'])->orderBy('name')->get() : collect();
 
-        return view('matchmaker.clients.index', compact('clients', 'stats', 'canManageTeam', 'matchmakers', 'sort', 'todaySummary'));
+        return view('matchmaker.clients.index', compact('clients', 'stats', 'canManageTeam', 'matchmakers', 'sort', 'todaySummary', 'metricFilter'));
     }
 
     public function create()

@@ -94,6 +94,15 @@ class AttendanceController extends Controller
         return response()->json(['saved' => count($rows), 'skipped' => $skipped]);
     }
 
+    // The NC dashboard for a period (owner, 29 Dec 2026): ?range=today|yesterday|
+    // this_week|last_week|last_7|last_28|this_month|last_month|custom(&from=&to=).
+    public function overview(Request $request): JsonResponse
+    {
+        $range = \App\Support\NcStats::range($request->input('range'), $request->input('from'), $request->input('to'));
+
+        return response()->json(\App\Support\NcStats::overview($request->user(), $range));
+    }
+
     public function today(Request $request): JsonResponse
     {
         return response()->json(['today' => NcDaySummary::live($request->user())]);

@@ -110,6 +110,9 @@ class ClientController extends Controller
         if (in_array($request->input('today'), ['assigned', 'changed'], true)) {
             $query->whereBetween($request->input('today') === 'assigned' ? 'assigned_at' : 'status_changed_at', \App\Support\NcWork::dayBounds(\App\Support\NcWork::today()));
         }
+        // Owner, 29 Dec 2026: a dashboard number opens its list
+        // (?metric=verified&range=this_week, or range=custom&from=&to=).
+        $metricFilter = \App\Support\NcStats::applyMetric($query, auth()->user(), $request->input('metric'), $request->input('range'), $request->input('from'), $request->input('to'));
         if ($request->filled('search')) {
             $search = trim($request->search);
             // "1234" or "#1234" also matches the client's Profile # (owner,
@@ -144,6 +147,9 @@ class ClientController extends Controller
             'today_assigned' => (clone $mine)->whereBetween('assigned_at', \App\Support\NcWork::dayBounds(\App\Support\NcWork::today()))->count(),
             'today_changed' => (clone $mine)->whereBetween('status_changed_at', \App\Support\NcWork::dayBounds(\App\Support\NcWork::today()))->count(),
         ];
+        // Count on every status chip (29 Dec 2026).
+        $stats['by_status'] = (clone $mine)->reorder()->selectRaw('status, COUNT(*) as n')->groupBy('status')->pluck('n', 'status')->map(fn ($n) => (int) $n);
+        $stats['all'] = (int) $stats['by_status']->sum();
 
         return response()->json([
             'clients' => collect($clients->items())->map(fn ($lead) => $this->listPayload($lead)),
@@ -152,6 +158,7 @@ class ClientController extends Controller
             'total' => $clients->total(),
             'stats' => $stats,
             'can_manage_team' => $canManageTeam,
+            'metric_filter' => $metricFilter,
         ]);
     }
 

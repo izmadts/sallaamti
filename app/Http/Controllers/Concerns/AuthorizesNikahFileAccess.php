@@ -31,6 +31,11 @@ trait AuthorizesNikahFileAccess
             return Storage::disk('private')->response($path);
         }
 
+        // Customer service (CR) checks the fee receipt (owner, 29 Dec 2026). Never the CNIC.
+        if ($type === 'payment_screenshot' && \App\Support\CustomerService::isCsr($user)) {
+            return Storage::disk('private')->response($path);
+        }
+
         if (in_array($type, ['cnic_front_image', 'cnic_back_image', 'payment_screenshot'])) {
             abort_unless((int) $profile->user_id === (int) $user->id, 403);
 

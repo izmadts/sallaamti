@@ -115,6 +115,12 @@
             <!-- Profiles -->
             @forelse ($profiles as $profile)
             <div class="bg-white shadow-sm rounded-lg p-6">
+                {{-- Customer service's check (29 Dec 2026). --}}
+                @if ($profile->csr_check === 'ok' && $profile->verification_status !== 'verified')
+                <p class="mb-2 text-sm"><span class="font-semibold px-2 py-0.5 rounded-full bg-green-600 text-white">✓ CR checked: all good</span>@if ($profile->csr_check_note) <span class="text-gray-600">“{{ $profile->csr_check_note }}”</span>@endif</p>
+                @elseif ($profile->csr_check === 'problem' && $profile->verification_status !== 'verified')
+                <p class="mb-2 text-sm"><span class="font-semibold px-2 py-0.5 rounded-full bg-red-600 text-white">⚠️ CR found a problem</span> <span class="text-red-700">“{{ $profile->csr_check_note }}”</span></p>
+                @endif
                 <div class="flex justify-between items-start flex-wrap gap-3">
                     <div class="flex gap-4">
                         @if ($profile->payment_status === 'confirmed' && $profile->verification_status !== 'verified')

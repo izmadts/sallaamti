@@ -49,8 +49,10 @@ class NikahPaymentAdminController extends Controller
 
     public function index(Request $request)
     {
-        $profiles = NikahProfile::with(['user', 'paymentSubmittedBy'])
+        $profiles = NikahProfile::with(['user', 'paymentSubmittedBy', 'csrCheckedBy:id,name'])
             ->where('payment_status', 'submitted')
+            // Checked by customer service first (29 Dec 2026).
+            ->orderByRaw("CASE WHEN csr_check = 'ok' THEN 0 WHEN csr_check = 'problem' THEN 1 ELSE 2 END")
             ->latest()
             ->paginate(10);
 
@@ -95,6 +97,24 @@ class NikahPaymentAdminController extends Controller
         $back = back()->with('status', "{$profiles->count()} payment(s) confirmed.");
 
         return $skipped->isEmpty() ? $back : $back->with('warning', 'Not confirmed, same receipt or transaction ID found on another profile: #'.$skipped->pluck('id')->implode(', #').'. Check them one by one.');
+    }
+
+    // Owner, 29 Dec 2026: customer service checked it; the admin's final
+    // step confirms the payment and verifies the profile in one click.
+    public function confirmAndVerify(NikahProfile $profile)
+    {
+        if ($profile->payment_status === 'submitted') {
+            $this->confirm($profile);
+            $profile->refresh();
+        }
+        if ($profile->payment_status !== 'confirmed') {
+            return back()->with('error', "This payment is {$profile->payment_status}, so the profile can't be verified.");
+        }
+        if ($profile->verification_status !== 'verified') {
+            \App\Support\ProfileVerification::approve($profile, auth()->user());
+        }
+
+        return back()->with('status', 'Payment confirmed and profile verified.');
     }
 
     public function confirm(NikahProfile $profile)

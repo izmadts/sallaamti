@@ -332,6 +332,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::post('presence', [MatchmakerApi\AttendanceController::class, 'updatePresence'])->middleware('throttle:30,1')->name('presence.update');
             Route::post('activity/batch', [MatchmakerApi\AttendanceController::class, 'batch'])->middleware('throttle:30,1')->name('activity.batch');
             Route::get('today', [MatchmakerApi\AttendanceController::class, 'today'])->name('today');
+            Route::get('overview', [MatchmakerApi\AttendanceController::class, 'overview'])->name('overview');
 
 
             Route::get('clients', [MatchmakerApi\ClientController::class, 'index'])->name('clients.index');
@@ -389,6 +390,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::get('verify-queue', [MatchmakerApi\CustomerServiceController::class, 'queue'])->name('csr.queue');
             Route::post('verify/{profile}/approve', [MatchmakerApi\CustomerServiceController::class, 'approve'])->name('csr.approve');
             Route::post('verify/{profile}/reject', [MatchmakerApi\CustomerServiceController::class, 'reject'])->name('csr.reject');
+            Route::get('verify/{profile}/receipt', [MatchmakerApi\CustomerServiceController::class, 'receipt'])->name('csr.receipt');
             Route::post('notifications/{id}/read', [MatchmakerApi\NotificationController::class, 'markRead'])->name('notifications.read');
             Route::post('notifications/read-all', [MatchmakerApi\NotificationController::class, 'markAllRead'])->name('notifications.read-all');
 

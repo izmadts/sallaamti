@@ -35,9 +35,18 @@ class CustomerServiceController extends Controller
         return view('matchmaker.customer-service.queue', compact('profiles', 'leads'));
     }
 
-    public function approve(NikahProfile $profile)
+    // Owner, 29 Dec 2026: customer service checks, the admin decides. For a CR
+    // "Verify" = "Checked ✓" and "Reject" = "Problem"; an admin keeps the
+    // final buttons.
+    public function approve(Request $request, NikahProfile $profile)
     {
         $this->ensureCsr();
+        if (ProfileVerification::checksOnly(auth()->user())) {
+            $note = $request->validate(['note' => ['nullable', 'string', 'max:500']])['note'] ?? null;
+            ProfileVerification::csrCheck($profile, 'ok', $note, auth()->user());
+
+            return back()->with('status', __('db.Marked as checked. The admin will confirm and verify it.'));
+        }
         ProfileVerification::approve($profile, auth()->user());
 
         return back()->with('status', __('db.Profile verified. The member and their counselor can now start matchmaking.'));
@@ -47,6 +56,11 @@ class CustomerServiceController extends Controller
     {
         $this->ensureCsr();
         $data = $request->validate(['rejection_reason' => ['required', 'string', 'min:5', 'max:500']]);
+        if (ProfileVerification::checksOnly(auth()->user())) {
+            ProfileVerification::csrCheck($profile, 'problem', $data['rejection_reason'], auth()->user());
+
+            return back()->with('status', __('db.Problem noted. The admin will see your note before deciding.'));
+        }
         ProfileVerification::reject($profile, $data['rejection_reason'], auth()->user());
 
         return back()->with('status', __('db.Profile rejected. The member has been told why.'));

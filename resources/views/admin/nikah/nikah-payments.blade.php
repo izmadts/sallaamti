@@ -34,6 +34,14 @@
                             @else
                             <p class="text-xs text-gray-400 mt-1">Uploaded by the member{{ $profile->payment_submitted_at ? ' · '.$profile->payment_submitted_at->timezone('Asia/Karachi')->format('d M, g:i a') : '' }}</p>
                             @endif
+                            {{-- Customer service's check (29 Dec 2026). --}}
+                            @if ($profile->csr_check === 'ok')
+                            <p class="text-sm mt-1"><span class="font-semibold px-2 py-0.5 rounded-full bg-green-600 text-white">✓ CR checked: all good</span> <span class="text-xs text-gray-500">{{ $profile->csrCheckedBy?->name }} · {{ $profile->csr_checked_at?->timezone('Asia/Karachi')->format('d M, g:i a') }}{{ $profile->csr_check_note ? ' · “'.$profile->csr_check_note.'”' : '' }}</span></p>
+                            @elseif ($profile->csr_check === 'problem')
+                            <p class="text-sm mt-1"><span class="font-semibold px-2 py-0.5 rounded-full bg-red-600 text-white">⚠️ CR found a problem</span> <span class="text-sm text-red-700">“{{ $profile->csr_check_note }}”</span> <span class="text-xs text-gray-500">{{ $profile->csrCheckedBy?->name }}</span></p>
+                            @else
+                            <p class="text-xs text-gray-400 mt-1">Not checked by customer service yet.</p>
+                            @endif
                             @php $dupes = $profile->duplicatePaymentProfiles(); @endphp
                             @if ($dupes->isNotEmpty())
                             <div class="mt-2 p-2 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">
@@ -55,7 +63,11 @@
                 </div>
                 @endif
 
-                <div class="mt-4 flex gap-3">
+                <div class="mt-4 flex flex-wrap gap-3">
+                    <form method="POST" action="{{ route('admin.nikah.payments.confirm-verify', $profile) }}">
+                        @csrf
+                        <button class="bg-emerald-700 text-white text-sm font-semibold px-4 py-2 rounded hover:bg-emerald-800">✅ Confirm payment + Verify profile</button>
+                    </form>
                     <form method="POST" action="{{ route('admin.nikah.payments.confirm', $profile) }}">
                         @csrf
                         <button class="bg-green-600 text-white text-sm px-4 py-2 rounded hover:bg-green-700">Confirm Payment</button>

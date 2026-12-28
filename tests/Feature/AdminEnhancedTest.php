@@ -64,26 +64,61 @@ test('customer service sees the full phone, a plain counselor sees it masked', f
     expect(\App\Support\LeadGuard::phoneForViewer($lead))->not->toBe('03451234567');
 });
 
-test('customer service verifies a paid profile from the matchmaker desk, a counselor cannot', function () {
-    $profile = aeProfile(['payment_status' => 'confirmed', 'verification_status' => 'pending']);
+// Owner, 29 Dec 2026: customer service (CR) checks; the admin gives the final verify.
+test('customer service checks a profile from the matchmaker desk, a counselor cannot, and only the admin verifies', function () {
+    $profile = aeProfile(['payment_status' => 'submitted', 'verification_status' => 'pending']);
 
     $this->actingAs(aeNc())->post(route('matchmaker.csr.approve', $profile))->assertForbidden();
-    expect($profile->fresh()->verification_status)->toBe('pending');
 
     $csr = aeCsr();
     $this->actingAs($csr)->get(route('matchmaker.csr.queue'))->assertOk()->assertSee('#' . $profile->id);
-    $this->actingAs($csr)->post(route('matchmaker.csr.approve', $profile))->assertRedirect();
-    expect($profile->fresh()->verification_status)->toBe('verified');
+    $this->actingAs($csr)->post(route('matchmaker.csr.approve', $profile))->assertRedirect()->assertSessionHas('status');
+    $fresh = $profile->fresh();
+    expect($fresh->verification_status)->toBe('pending')
+        ->and($fresh->payment_status)->toBe('submitted')
+        ->and($fresh->csr_check)->toBe('ok')
+        ->and($fresh->csr_checked_by)->toBe($csr->id);
+
+    $admin = aeAdmin();
+    $this->actingAs($admin)->get(route('admin.nikah.payments'))->assertOk()->assertSee('CR checked');
+    $this->actingAs($admin)->post(route('admin.nikah.payments.confirm-verify', $profile))->assertSessionHas('status');
+    expect($profile->fresh()->payment_status)->toBe('confirmed')
+        ->and($profile->fresh()->verification_status)->toBe('verified');
 });
 
-test('customer service cannot verify before admin confirms the payment, and must give a reason to reject', function () {
+test('customer service notes a problem with a reason, which does not reject the profile', function () {
     $profile = aeProfile(['payment_status' => 'submitted', 'verification_status' => 'pending']);
     $csr = aeCsr();
 
-    $this->actingAs($csr)->post(route('matchmaker.csr.approve', $profile))->assertForbidden();
     $this->actingAs($csr)->post(route('matchmaker.csr.reject', $profile), ['rejection_reason' => ''])->assertSessionHasErrors('rejection_reason');
     $this->actingAs($csr)->post(route('matchmaker.csr.reject', $profile), ['rejection_reason' => 'CNIC does not match'])->assertRedirect();
-    expect($profile->fresh()->verification_status)->toBe('rejected');
+    expect($profile->fresh()->verification_status)->toBe('pending')
+        ->and($profile->fresh()->csr_check)->toBe('problem')
+        ->and($profile->fresh()->csr_check_note)->toBe('CNIC does not match');
+});
+
+test('an admin on the matchmaker desk still verifies and rejects for real', function () {
+    $profile = aeProfile(['payment_status' => 'confirmed', 'verification_status' => 'pending']);
+    $admin = aeAdmin();
+    $admin->assignRole('matchmaker');
+
+    $this->actingAs($admin)->post(route('matchmaker.csr.approve', $profile))->assertRedirect();
+    expect($profile->fresh()->verification_status)->toBe('verified');
+});
+
+test('customer service may open the fee receipt but never the CNIC', function () {
+    \Illuminate\Support\Facades\Storage::fake('private');
+    \Illuminate\Support\Facades\Storage::disk('private')->put('pay/r.jpg', 'x');
+    \Illuminate\Support\Facades\Storage::disk('private')->put('cnic/f.jpg', 'x');
+    $profile = aeProfile(['payment_status' => 'submitted']);
+    $profile->forceFill(['payment_screenshot' => 'pay/r.jpg', 'cnic_front_image' => 'cnic/f.jpg'])->save();
+
+    $csr = aeCsr();
+    $this->actingAs($csr)->get(route('nikah.file', [$profile, 'payment_screenshot']))->assertOk();
+    $this->actingAs($csr)->get(route('nikah.file', [$profile, 'cnic_front_image']))->assertForbidden();
+    $this->actingAs(aeNc())->get(route('nikah.file', [$profile, 'payment_screenshot']))->assertForbidden();
+    $this->actingAs($csr, 'sanctum')->get("/api/v1/matchmaker/verify/{$profile->id}/receipt")->assertOk();
+    $this->actingAs(aeNc(), 'sanctum')->get("/api/v1/matchmaker/verify/{$profile->id}/receipt")->assertForbidden();
 });
 
 test('a lead cannot be set to Verified by hand before its profile is verified', function () {
@@ -166,9 +201,11 @@ test('the NC app verify queue works for customer service only', function () {
 
     $csr = aeCsr();
     $this->actingAs($csr, 'sanctum')->getJson('/api/v1/matchmaker/verify-queue')
-        ->assertOk()->assertJsonPath('data.0.profile_id', $profile->id)->assertJsonPath('data.0.ready_to_verify', true);
-    $this->actingAs($csr, 'sanctum')->postJson("/api/v1/matchmaker/verify/{$profile->id}/approve")->assertOk();
-    expect($profile->fresh()->verification_status)->toBe('verified');
+        ->assertOk()->assertJsonPath('data.0.profile_id', $profile->id)->assertJsonPath('data.0.ready_to_verify', true)
+        ->assertJsonPath('data.0.csr_check', null);
+    $this->actingAs($csr, 'sanctum')->postJson("/api/v1/matchmaker/verify/{$profile->id}/approve")->assertOk()->assertJsonPath('csr_check', 'ok');
+    expect($profile->fresh()->verification_status)->toBe('pending')->and($profile->fresh()->csr_check)->toBe('ok');
+    $this->actingAs($csr, 'sanctum')->getJson('/api/v1/auth/me')->assertJsonPath('user.is_csr', true);
 });
 
 test('staff with edit rights can open the list, and their menu shows only their areas', function () {

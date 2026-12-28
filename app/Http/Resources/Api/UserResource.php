@@ -66,6 +66,8 @@ class UserResource extends JsonResource
             // Customer service (CSR) in the NC app: may upload a client's
             // verification-fee receipt (owner, 20 Dec 2026).
             'can_collect_verification_fee' => \App\Support\CustomerService::canCollectFee($this->resource),
+            // Customer service (CR): the verify queue in the NC app (29 Dec 2026).
+            'is_csr' => \App\Support\CustomerService::isCsr($this->resource),
         ];
     }
 

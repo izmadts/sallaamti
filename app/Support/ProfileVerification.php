@@ -21,7 +21,7 @@ class ProfileVerification
     public static function queue()
     {
         return NikahProfile::query()
-            ->with('user:id,name,phone,email,gender')
+            ->with(['user:id,name,phone,email,gender', 'csrCheckedBy:id,name'])
             ->whereIn('payment_status', ['submitted', 'confirmed'])
             ->whereNotIn('verification_status', ['verified', 'rejected'])
             ->orderByRaw("CASE WHEN payment_status = 'confirmed' THEN 0 ELSE 1 END")
@@ -54,6 +54,35 @@ class ProfileVerification
         }
 
         self::log($profile, 'profile_rejected', 'Profile rejected' . ($by ? ' by ' . $by->name : '') . ': ' . $reason);
+    }
+
+    /**
+     * Owner, 29 Dec 2026: customer service (CR) checks the fee receipt and the
+     * profile; the admin gives the final Confirm + Verify. "ok" puts it on
+     * top of the admin's list with "CR checked ✓"; "problem" needs a note
+     * and shows it to the admin. Nothing is verified or rejected here.
+     */
+    public static function csrCheck(NikahProfile $profile, string $result, ?string $note, User $by): void
+    {
+        abort_unless(in_array($result, ['ok', 'problem'], true), 422);
+        abort_if(in_array($profile->verification_status, ['verified', 'rejected'], true), 422, __('db.This profile has already been decided by the admin.'));
+
+        $profile->forceFill([
+            'csr_check' => $result,
+            'csr_check_note' => $note,
+            'csr_checked_by' => $by->id,
+            'csr_checked_at' => now(),
+        ])->save();
+
+        self::log($profile, 'csr_checked', $result === 'ok'
+            ? 'Customer service (' . $by->name . ') checked the fee receipt and profile: OK.' . ($note ? ' Note: ' . $note : '')
+            : 'Customer service (' . $by->name . ') found a problem: ' . $note);
+    }
+
+    /** Is this user's Verify / Reject only a check (CR), not the final decision (admin)? */
+    public static function checksOnly(?User $user): bool
+    {
+        return ! $user?->hasRole('admin');
     }
 
     private static function log(NikahProfile $profile, string $type, string $text): void

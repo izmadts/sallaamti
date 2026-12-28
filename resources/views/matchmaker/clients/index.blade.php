@@ -48,10 +48,10 @@
                     {{-- Key 'contacted' is the status shown as "Follow-up" (it said "Contacted" here). --}}
                     <p class="text-xs text-gray-500">{{ \App\Models\Lead::statusLabel('contacted', true) }}</p>
                 </a>
-                <div class="bg-white rounded-xl shadow-sm p-3 text-center border-t-4 border-green-400">
+                <a href="{{ route('matchmaker.clients.index', ['registered' => 1]) }}" class="block bg-white rounded-xl shadow-sm p-3 text-center border-t-4 border-green-400 hover:-translate-y-0.5 hover:shadow transition{{ request()->boolean('registered') ? ' ring-2 ring-green-400' : '' }}">
                     <p class="text-xl font-bold text-green-600">{{ $stats['registered'] }}</p>
                     <p class="text-xs text-gray-500">{{ __('db.Registered') }}</p>
-                </div>
+                </a>
                 <a href="{{ route('matchmaker.clients.index', ['due' => 1]) }}" class="block bg-white rounded-xl shadow-sm p-3 text-center border-t-4 border-red-400 hover:-translate-y-0.5 hover:shadow transition{{ request()->boolean('due') ? ' ring-2 ring-red-400' : '' }}">
                     <p class="text-xl font-bold text-red-600">{{ $stats['follow_ups_due'] }}</p>
                     <p class="text-xs text-gray-500">📞 {{ __('db.Calls Due Today') }}</p>
@@ -75,12 +75,15 @@
                 @if (request()->boolean($cardFilter))<input type="hidden" name="{{ $cardFilter }}" value="1">@endif
                 @endforeach
                 @if (in_array(request('today'), ['assigned', 'changed'], true))<input type="hidden" name="today" value="{{ request('today') }}">@endif
+                @foreach (['metric', 'range', 'from', 'to'] as $keep)
+                @if (request()->filled($keep))<input type="hidden" name="{{ $keep }}" value="{{ request($keep) }}">@endif
+                @endforeach
                 <div>
                     <label class="text-xs font-semibold text-gray-500 block mb-1">{{ __('db.Status') }}</label>
                     <select name="status" class="border-gray-300 rounded-lg text-sm">
                         <option value="">{{ __('db.Any') }}</option>
                         @foreach (\App\Models\Lead::statusOptions(true) as $value => $label)
-                        <option value="{{ $value }}" {{ request('status') === $value ? 'selected' : '' }}>{{ $label }}</option>
+                        <option value="{{ $value }}" {{ request('status') === $value ? 'selected' : '' }}>{{ $label }} ({{ $stats['by_status'][$value] ?? 0 }})</option>
                         @endforeach
                     </select>
                 </div>
@@ -107,10 +110,20 @@
                         <option value="newest" {{ $sort === 'newest' ? 'selected' : '' }}>{{ __('db.Newest added') }}</option>
                     </select>
                 </div>
-                @if (request()->hasAny(['status', 'search', 'assigned_to', 'due', 'registered', 'active_batches', 'sort', 'today']))
+                @if (request()->hasAny(['status', 'search', 'assigned_to', 'due', 'registered', 'active_batches', 'sort', 'today', 'metric']))
                 <a href="{{ route('matchmaker.clients.index') }}" class="text-sm text-gray-500 px-2 py-2 hover:underline">{{ __('db.Clear') }}</a>
                 @endif
             </form>
+        </div>
+
+        {{-- Which list this is, and how many (29 Dec 2026). --}}
+        <div class="flex flex-wrap items-center gap-2">
+            <span class="text-sm font-bold text-gray-700">🗂️ {{ __('db.:n clients', ['n' => $clients->total()]) }}</span>
+            @if ($metricFilter)
+            <span class="text-sm font-semibold px-3 py-1 rounded-full text-white" style="background: var(--mm-plum);">{{ $metricFilter['label'] }} · {{ $metricFilter['range_label'] }} ({{ \Illuminate\Support\Carbon::parse($metricFilter['from_date'])->format('d M') }}@if ($metricFilter['from_date'] !== $metricFilter['to_date']) – {{ \Illuminate\Support\Carbon::parse($metricFilter['to_date'])->format('d M') }}@endif)</span>
+            <a href="{{ route('matchmaker.clients.index') }}" class="text-sm text-gray-500 hover:underline">✕ {{ __('db.Clear') }}</a>
+            <span class="w-full text-xs text-gray-500">{{ __('db.Only clients still with you are listed; closed or moved ones are counted on the dashboard but not shown.') }}</span>
+            @endif
         </div>
 
         {{-- Phones: one card per client (the wide table needs side-scrolling there). --}}

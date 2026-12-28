@@ -413,12 +413,30 @@ class Lead extends Model
         if (!self::canAutoMove($this->status, $status)) {
             return false;
         }
-        $this->forceFill(['status' => $status])->saveQuietly();
+        $from = $this->status;
+        $this->forceFill(['status' => $status, 'status_changed_at' => now()])->saveQuietly();
+        // saveQuietly() skips the hooks, so the status history is written here.
+        if ($from !== $status) {
+            $this->recordStatusChange($from, $this->assigned_to);
+        }
         MatchmakingTimelineEvent::log($this, $this->nikahProfile, 'status_changed', 'Status changed automatically to ' . self::statusLabel($status) . '.');
         // saveQuietly() skips the saved() hook below, so report here too.
         $this->reportStageToMeta();
 
         return true;
+    }
+
+    // One row of the status history (29 Dec 2026, App\Support\NcStats).
+    public function recordStatusChange(?string $from, $holder): void
+    {
+        rescue(fn () => LeadStatusChange::create([
+            'lead_id' => $this->id,
+            'from_status' => $from,
+            'to_status' => $this->status ?? 'new',
+            'assigned_to' => $holder,
+            'changed_by' => auth()->id(),
+            'changed_at' => now(),
+        ]), null, true);
     }
 
     // Leads that belong to this profile: linked directly, or same phone as
@@ -543,6 +561,8 @@ class Lead extends Model
             // in-memory model has no status — which skipped this sync and left
             // such leads at New even with a verified profile (30 Nov 2026).
             $lead->status ??= 'new';
+            // First row of the status history, before any automatic move below.
+            $lead->recordStatusChange(null, $lead->assigned_to);
             // Statuses follow the Nikah account/profile, so only Nikah leads.
             if (($lead->interest ?? 'nikah') !== 'nikah' || !in_array($lead->status, self::AUTO_FROM_STATUSES, true)) {
                 return;
@@ -598,14 +618,27 @@ class Lead extends Model
             }
         });
 
+        // Status history for the NC dashboard's per-period counts (29 Dec 2026):
+        // who held the lead when it changed (a closed lead loses its counselor
+        // in this same save, so the one before counts).
+        // (created / updated, not saved: wasRecentlyCreated stays true on the
+        // same model for later saves in the request.)
+        static::updated(function (Lead $lead) {
+            if ($lead->wasChanged('status')) {
+                $lead->recordStatusChange($lead->getOriginal('status'), $lead->getOriginal('assigned_to') ?? $lead->assigned_to);
+            }
+        });
+
         // A counselor set the next call: counted in their day summary.
-        static::saved(function (Lead $lead) {
+        $followUpSet = function (Lead $lead, bool $created) {
             $user = auth()->user();
-            $set = $lead->wasRecentlyCreated ? (bool) $lead->next_follow_up_at : ($lead->wasChanged('next_follow_up_at') && $lead->next_follow_up_at);
+            $set = $created ? (bool) $lead->next_follow_up_at : ($lead->wasChanged('next_follow_up_at') && $lead->next_follow_up_at);
             if ($set && $user && \App\Support\NcWork::isCounselor($user)) {
                 NcActivityEvent::record($user->id, 'follow_up_set', $lead->id, ['for' => $lead->next_follow_up_at?->toDateString()]);
             }
-        });
+        };
+        static::created(fn (Lead $lead) => $followUpSet($lead, true));
+        static::updated(fn (Lead $lead) => $followUpSet($lead, false));
 
         static::saved(function (Lead $lead) {
             if ($lead->meta_lead_id && ($lead->wasRecentlyCreated || $lead->wasChanged(['status', 'meta_lead_id']))) {

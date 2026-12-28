@@ -6,6 +6,9 @@
 
     <div class="max-w-6xl mx-auto space-y-6">
 
+        {{-- Numbers for a period, like Google Analytics (29 Dec 2026). --}}
+        <x-nc-overview />
+
         <a href="{{ route('guide.index') }}" class="rounded-xl p-4 flex items-center gap-3 bg-white border border-gray-200 hover:border-teal-300 hover:shadow-sm transition group">
             <span class="text-2xl">📘</span>
             <div class="flex-1">
