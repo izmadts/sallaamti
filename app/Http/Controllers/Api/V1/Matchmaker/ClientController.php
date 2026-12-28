@@ -208,6 +208,7 @@ class ClientController extends Controller
     public function show(Lead $lead): JsonResponse
     {
         $this->authorizeClient($lead);
+        \App\Models\NcActivityEvent::leadOpened(auth()->user(), $lead->id);
 
         $lead->load([
             'assignedTo', 'nikahProfile.user',

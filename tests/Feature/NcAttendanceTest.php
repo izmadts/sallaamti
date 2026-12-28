@@ -363,6 +363,21 @@ class NcAttendanceTest extends TestCase
         $this->actingAs($admin)->get(route('admin.nc-attendance.index', ['date' => '2026-12-29']))->assertOk()->assertSee($nc->name)->assertSee('Leave');
     }
 
+    public function test_opening_a_client_counts_as_touched_once_per_ten_minutes(): void
+    {
+        $nc = $this->user();
+        $lead = $this->lead($nc);
+
+        $this->actingAs($nc)->getJson("/api/v1/matchmaker/clients/{$lead->id}")->assertOk();
+        $this->actingAs($nc)->getJson("/api/v1/matchmaker/clients/{$lead->id}")->assertOk();
+        $this->assertSame(1, NcActivityEvent::where('type', 'lead_opened')->where('lead_id', $lead->id)->count());
+
+        $this->travel(11)->minutes();
+        $this->actingAs($nc)->get(route('matchmaker.clients.show', $lead))->assertOk();
+        $this->assertSame(2, NcActivityEvent::where('type', 'lead_opened')->count());
+        $this->assertSame(1, NcDaySummary::compute($nc, NcWork::today())['leads_touched']);
+    }
+
     public function test_prune_deletes_old_activity_only(): void
     {
         $nc = $this->user();
