@@ -220,7 +220,7 @@ class LeadAntiFraudTest extends TestCase
         $lead->update(['status' => 'closed']);
 
         $this->actingAs($other)->postJson('/api/v1/matchmaker/clients', ['name' => 'X', 'phone' => '03451112225', 'source' => 'whatsapp'])
-            ->assertStatus(422)->assertJsonValidationErrors('phone');
+            ->assertStatus(422)->assertJsonValidationErrors(['phone', 'reopen_requested']);
         $this->assertNull($lead->fresh()->assigned_to);
         $request = \App\Models\LeadReopenRequest::where('lead_id', $lead->id)->firstOrFail();
         $this->assertSame('pending', $request->state);
@@ -258,6 +258,49 @@ class LeadAntiFraudTest extends TestCase
         $this->actingAs($other)->postJson('/api/v1/matchmaker/clients', ['name' => 'Y', 'phone' => '03451112227', 'source' => 'phone'])->assertStatus(422);
         $this->assertSame(0, \App\Models\LeadReopenRequest::where('lead_id', $open->id)->count());
         $this->assertSame($first->id, (int) $open->fresh()->assigned_to);
+    }
+
+    // Owner, 28 Dec 2026: the counselor sees their reopen requests and hears the answer.
+    public function test_counselor_sees_their_reopen_requests_and_is_told_the_answer(): void
+    {
+        \Illuminate\Support\Facades\Notification::fake();
+        $first = $this->user('matchmaker');
+        $other = $this->user('matchmaker');
+        $admin = $this->user('admin');
+        $a = $this->lead($first, ['phone' => '03451112228']);
+        $a->update(['status' => 'closed']);
+        $b = $this->lead($first, ['phone' => '03451112229']);
+        $b->update(['status' => 'closed']);
+
+        $this->actingAs($other)->postJson('/api/v1/matchmaker/clients', ['name' => 'X', 'phone' => '03451112228', 'source' => 'phone'])->assertStatus(422);
+        $this->actingAs($other)->postJson('/api/v1/matchmaker/clients', ['name' => 'Y', 'phone' => '03451112229', 'source' => 'phone'])->assertStatus(422);
+
+        $this->actingAs($other)->getJson('/api/v1/matchmaker/reopen-requests')->assertOk()
+            ->assertJsonCount(2, 'requests')->assertJsonPath('pending_count', 2)
+            ->assertJsonPath('requests.0.state', 'pending')
+            ->assertJsonPath('requests.0.phone_display', \App\Support\LeadGuard::maskPhone('03451112229'));
+        // Only my own requests.
+        $this->actingAs($first)->getJson('/api/v1/matchmaker/reopen-requests')->assertOk()->assertJsonCount(0, 'requests');
+        $this->actingAs($other)->get(route('matchmaker.reopen-requests'))->assertOk()->assertSee('#' . $a->id)->assertSee('#' . $b->id);
+
+        $ra = \App\Models\LeadReopenRequest::where('lead_id', $a->id)->firstOrFail();
+        $rb = \App\Models\LeadReopenRequest::where('lead_id', $b->id)->firstOrFail();
+        $this->actingAs($admin)->post(route('admin.leads.reopen-requests.approve', $ra))->assertRedirect();
+        $this->actingAs($admin)->post(route('admin.leads.reopen-requests.reject', $rb), ['review_note' => 'Client asked not to be called'])->assertRedirect();
+
+        \Illuminate\Support\Facades\Notification::assertSentTo($other, \App\Notifications\LeadReopenDecided::class, 2);
+        $sent = \Illuminate\Support\Facades\Notification::sent($other, \App\Notifications\LeadReopenDecided::class);
+        $payloads = $sent->map(fn ($n) => $n->toArray($other))->keyBy('state');
+        $this->assertSame($a->id, $payloads['approved']['lead_id']);
+        $this->assertStringContainsString('open again', $payloads['approved']['message']);
+        $this->assertStringContainsString('Client asked not to be called', $payloads['rejected']['message']);
+        $this->assertSame('nikah_counselor', $sent->first()->toFcm($other)['app']);
+
+        $res = $this->actingAs($other)->getJson('/api/v1/matchmaker/reopen-requests')->assertOk()->json('requests');
+        $byLead = collect($res)->keyBy('lead_id');
+        $this->assertTrue($byLead[$a->id]['can_open']);
+        $this->assertFalse($byLead[$b->id]['can_open']);
+        $this->assertSame('Client asked not to be called', $byLead[$b->id]['review_note']);
     }
 
     public function test_old_app_build_without_reason_still_only_requests(): void

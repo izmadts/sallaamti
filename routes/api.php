@@ -327,6 +327,8 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::get('dashboard', [MatchmakerApi\DashboardController::class, 'index'])->name('dashboard');
 
             Route::get('clients', [MatchmakerApi\ClientController::class, 'index'])->name('clients.index');
+            // A counselor's own requests to reopen a closed lead (28 Dec 2026).
+            Route::get('reopen-requests', [MatchmakerApi\ClientController::class, 'reopenRequests'])->name('reopen-requests');
             Route::post('clients', [MatchmakerApi\ClientController::class, 'store'])->name('clients.store');
             Route::get('clients/{lead}', [MatchmakerApi\ClientController::class, 'show'])->name('clients.show');
             Route::patch('clients/{lead}', [MatchmakerApi\ClientController::class, 'update'])->name('clients.update');

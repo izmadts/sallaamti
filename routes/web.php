@@ -912,6 +912,7 @@ Route::middleware(['auth', 'matchmaker'])->prefix('matchmaker')->name('matchmake
     Route::resource('clients', \App\Http\Controllers\Matchmaker\ClientController::class)->except(['edit', 'destroy'])->parameters(['clients' => 'lead']);
     Route::post('/clients/{lead}/quick-update', [\App\Http\Controllers\Matchmaker\ClientController::class, 'quickUpdate'])->name('clients.quick-update');
     Route::post('/clients/{lead}/contact', [\App\Http\Controllers\Matchmaker\ClientController::class, 'contactAction'])->middleware('throttle:60,1')->name('clients.contact');
+    Route::get('/reopen-requests', [\App\Http\Controllers\Matchmaker\ClientController::class, 'reopenRequests'])->name('reopen-requests');
     Route::post('/clients/{lead}/convert', [\App\Http\Controllers\Matchmaker\ClientController::class, 'convert'])->name('clients.convert');
     Route::post('/clients/{lead}/link-profile', [\App\Http\Controllers\Matchmaker\ClientController::class, 'linkProfile'])->name('clients.link-profile');
     Route::post('/clients/{lead}/shortlist', [\App\Http\Controllers\Matchmaker\ClientController::class, 'addToShortlist'])->name('clients.shortlist.add');

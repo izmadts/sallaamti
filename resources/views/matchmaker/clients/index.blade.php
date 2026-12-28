@@ -27,7 +27,15 @@
                     <p class="text-xs text-gray-500">📞 {{ __('db.Calls Due Today') }}</p>
                 </a>
             </div>
-            <a href="{{ route('matchmaker.clients.create') }}" class="text-white text-sm font-semibold px-4 py-2.5 rounded-lg hover:opacity-90 hover:-translate-y-0.5 transition shadow-sm whitespace-nowrap" style="background: var(--mm-plum);">➕ {{ __('db.Add Client') }}</a>
+            @php
+                $myReopenPending = \App\Models\LeadReopenRequest::pending()->where('requested_by', auth()->id())->count();
+            @endphp
+            <div class="flex flex-wrap gap-2">
+                <a href="{{ route('matchmaker.reopen-requests') }}" class="text-sm font-semibold px-4 py-2.5 rounded-lg hover:-translate-y-0.5 transition shadow-sm whitespace-nowrap bg-amber-500 text-white hover:opacity-90">
+                    🔓 {{ __('db.My reopen requests') }}@if ($myReopenPending) <span class="ml-1 bg-white text-amber-700 rounded-full px-2 text-xs">{{ $myReopenPending }}</span>@endif
+                </a>
+                <a href="{{ route('matchmaker.clients.create') }}" class="text-white text-sm font-semibold px-4 py-2.5 rounded-lg hover:opacity-90 hover:-translate-y-0.5 transition shadow-sm whitespace-nowrap" style="background: var(--mm-plum);">➕ {{ __('db.Add Client') }}</a>
+            </div>
         </div>
 
         <div class="bg-white rounded-xl shadow-sm p-4">

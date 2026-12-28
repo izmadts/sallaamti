@@ -148,7 +148,8 @@ class ClientController extends Controller
                 ? \App\Support\LeadReopen::requestedMessage($existing)
                 : LeadGuard::duplicateLeadMessage($existing);
 
-            return back()->withInput()->withErrors(['phone' => $message]);
+            return back()->withInput()->withErrors(['phone' => $message])
+                ->with('reopen_requested', $result['action'] === 'requested');
         }
 
         $validated['city'] = Lead::normalizeCity($validated['city'] ?? null);
@@ -423,6 +424,14 @@ class ClientController extends Controller
         }
 
         return back()->with('status', __('db.Saved for :name.', ['name' => $lead->name]));
+    }
+
+    // Owner, 28 Dec 2026: "My reopen requests" (same list as the NC app).
+    public function reopenRequests()
+    {
+        $requests = \App\Support\LeadReopen::forCounselor(auth()->user());
+
+        return view('matchmaker.clients.reopen-requests', compact('requests'));
     }
 
     // Owner, 25 Dec 2026: every Call / WhatsApp tap is recorded with who and

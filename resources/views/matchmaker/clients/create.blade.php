@@ -19,6 +19,9 @@
                     <li>{{ $error }}</li>
                     @endforeach
                 </ul>
+                @if (session('reopen_requested'))
+                <a href="{{ route('matchmaker.reopen-requests') }}" class="inline-block mt-3 text-white text-sm font-semibold px-4 py-2 rounded-lg bg-amber-500 hover:opacity-90 hover:-translate-y-0.5 transition shadow-sm">🔓 {{ __('db.My reopen requests') }} →</a>
+                @endif
             </div>
             @endif
 

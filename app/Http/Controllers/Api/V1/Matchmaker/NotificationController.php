@@ -21,6 +21,7 @@ class NotificationController extends Controller
         \App\Notifications\CounselorLevelPromoted::class,
         \App\Notifications\LeadsBatchAssigned::class,
         \App\Notifications\LeadClientMessageReceived::class,
+        \App\Notifications\LeadReopenDecided::class,
         \App\Notifications\MatchmakerClientHired::class,
         \App\Notifications\MatchmakerClientRegistered::class,
         \App\Notifications\MatchmakerCommissionEarned::class,

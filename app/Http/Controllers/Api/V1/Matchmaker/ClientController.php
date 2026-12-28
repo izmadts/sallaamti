@@ -177,10 +177,15 @@ class ClientController extends Controller
                     'message' => \App\Support\LeadReopen::reopenedMessage(),
                 ]);
             }
-            $message = $result['action'] === 'requested'
-                ? \App\Support\LeadReopen::requestedMessage($existing)
-                : LeadGuard::duplicateLeadMessage($existing);
-            throw \Illuminate\Validation\ValidationException::withMessages(['phone' => $message]);
+            if ($result['action'] === 'requested') {
+                // 28 Dec 2026: the extra key lets the app offer "My reopen
+                // requests"; older builds show the first error (phone) only.
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'phone' => \App\Support\LeadReopen::requestedMessage($existing),
+                    'reopen_requested' => '1',
+                ]);
+            }
+            throw \Illuminate\Validation\ValidationException::withMessages(['phone' => LeadGuard::duplicateLeadMessage($existing)]);
         }
 
         $validated['created_by'] = auth()->id();
@@ -371,6 +376,32 @@ class ClientController extends Controller
         return response()->json([
             'message' => __('db.Saved for :name.', ['name' => $lead->name]),
             'client' => $this->listPayload($lead->fresh(['assignedTo', 'nikahProfile.user'])),
+        ]);
+    }
+
+    // Owner, 28 Dec 2026: "My reopen requests": what happened to each closed
+    // lead the counselor asked to reopen (pending / approved / not approved
+    // with the admin's note). Last 60 days.
+    public function reopenRequests(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $rows = \App\Support\LeadReopen::forCounselor($user);
+
+        return response()->json([
+            'requests' => $rows->map(fn ($r) => [
+                'id' => $r->id,
+                'lead_id' => $r->lead_id,
+                'name' => $r->lead?->name,
+                'phone_display' => $r->lead ? LeadGuard::maskPhone($r->lead->phone) : null,
+                'state' => $r->state,
+                'note' => $r->note,
+                'review_note' => $r->review_note,
+                'created_at' => $r->created_at?->toIso8601String(),
+                'reviewed_at' => $r->reviewed_at?->toIso8601String(),
+                // Approved and still mine: the client page opens.
+                'can_open' => $r->state === 'approved' && $r->lead && (int) $r->lead->assigned_to === (int) $user->id,
+            ])->values(),
+            'pending_count' => $rows->where('state', 'pending')->count(),
         ]);
     }
 

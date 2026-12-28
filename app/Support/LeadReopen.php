@@ -92,6 +92,28 @@ class LeadReopen
         $request->update(['state' => 'approved', 'reviewed_by' => auth()->id(), 'reviewed_at' => now(), 'review_note' => $note]);
         self::reopenFor($lead, $counselor, null,
             'Admin reopened this lead for '.$counselor->name.' (the client got back in touch).'.($note ? ' Note: '.$note : ''), $request->note);
+        self::tell($counselor, $request);
+    }
+
+    // The counselor hears the answer (owner, 28 Dec 2026). A failing push
+    // must never undo the admin's decision.
+    private static function tell(?User $counselor, LeadReopenRequest $request): void
+    {
+        if (! $counselor) {
+            return;
+        }
+        rescue(fn () => $counselor->notify(new \App\Notifications\LeadReopenDecided($request->id)), null, true);
+    }
+
+    // The counselor's own requests (web panel and NC app), newest first.
+    public static function forCounselor(User $counselor, int $days = 60)
+    {
+        return LeadReopenRequest::with('lead')
+            ->where('requested_by', $counselor->id)
+            ->where('created_at', '>=', now()->subDays($days))
+            ->latest('id')
+            ->limit(100)
+            ->get();
     }
 
     public static function reject(LeadReopenRequest $request, string $note): void
@@ -102,6 +124,7 @@ class LeadReopen
             MatchmakingTimelineEvent::log($request->lead, $request->lead->nikahProfile, 'reopen_rejected',
                 'Admin did not reopen this lead for '.($request->requester?->name ?? 'the counselor').'. Note: '.$note);
         }
+        self::tell($request->requester, $request);
     }
 
     public static function requestedMessage(Lead $lead): string
