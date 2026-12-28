@@ -105,6 +105,11 @@ class ClientController extends Controller
         if ($request->boolean('active_batches')) {
             $query->whereHas('proposalBatches', fn ($q) => $q->whereIn('status', ['sent', 'partially_responded']));
         }
+        // Owner, 28 Dec 2026: "Aaj mili" (given to the counselor today) and
+        // "Aaj badli" (status changed today), Pakistan day.
+        if (in_array($request->input('today'), ['assigned', 'changed'], true)) {
+            $query->whereBetween($request->input('today') === 'assigned' ? 'assigned_at' : 'status_changed_at', \App\Support\NcWork::dayBounds(\App\Support\NcWork::today()));
+        }
         if ($request->filled('search')) {
             $search = trim($request->search);
             // "1234" or "#1234" also matches the client's Profile # (owner,
@@ -136,6 +141,8 @@ class ClientController extends Controller
             'registered' => (clone $mine)->whereIn('status', ['pending_payment', 'verified'])->count(),
             'follow_ups_due' => (clone $mine)->whereDate('next_follow_up_at', '<=', now())->whereNotIn('status', \App\Models\Lead::NO_FOLLOW_UP_STATUSES)->count(),
             'active_batches' => (clone $mine)->whereHas('proposalBatches', fn ($q) => $q->whereIn('status', ['sent', 'partially_responded']))->count(),
+            'today_assigned' => (clone $mine)->whereBetween('assigned_at', \App\Support\NcWork::dayBounds(\App\Support\NcWork::today()))->count(),
+            'today_changed' => (clone $mine)->whereBetween('status_changed_at', \App\Support\NcWork::dayBounds(\App\Support\NcWork::today()))->count(),
         ];
 
         return response()->json([

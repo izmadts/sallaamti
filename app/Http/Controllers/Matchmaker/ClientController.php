@@ -75,6 +75,11 @@ class ClientController extends Controller
         if ($canManageTeam && $request->filled('assigned_to')) {
             $query->where('assigned_to', $request->assigned_to);
         }
+        // Owner, 28 Dec 2026: "Aaj mili" / "Aaj badli" (Pakistan day).
+        $today = \App\Support\NcWork::dayBounds(\App\Support\NcWork::today());
+        if (in_array($request->input('today'), ['assigned', 'changed'], true)) {
+            $query->whereBetween($request->input('today') === 'assigned' ? 'assigned_at' : 'status_changed_at', $today);
+        }
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(fn ($q) => $q->where('name', 'like', "%{$search}%")
@@ -96,14 +101,17 @@ class ClientController extends Controller
             'contacted' => (clone $mine)->where('status', 'contacted')->count(),
             'registered' => (clone $mine)->whereIn('status', ['pending_payment', 'verified'])->count(),
             'follow_ups_due' => (clone $mine)->whereDate('next_follow_up_at', '<=', now())->whereNotIn('status', \App\Models\Lead::NO_FOLLOW_UP_STATUSES)->count(),
+            'today_assigned' => (clone $mine)->whereBetween('assigned_at', $today)->count(),
+            'today_changed' => (clone $mine)->whereBetween('status_changed_at', $today)->count(),
         ];
+        $todaySummary = \App\Support\NcWork::isCounselor(auth()->user()) ? \App\Support\NcDaySummary::live(auth()->user()) : null;
 
         // Found live (16 Nov 2026) — same gap as the admin side: a
         // Training/Assessed/Probation counselor (matchmaker_trainee) was
         // invisible to a senior counselor reassigning within their team.
         $matchmakers = $canManageTeam ? User::role(['admin', 'matchmaker', 'matchmaker_trainee'])->orderBy('name')->get() : collect();
 
-        return view('matchmaker.clients.index', compact('clients', 'stats', 'canManageTeam', 'matchmakers', 'sort'));
+        return view('matchmaker.clients.index', compact('clients', 'stats', 'canManageTeam', 'matchmakers', 'sort', 'todaySummary'));
     }
 
     public function create()

@@ -588,6 +588,23 @@ class Lead extends Model
             if ($lead->exists && $lead->isDirty('status') && \App\Support\LeadGuard::isClosing($lead->status) && $lead->assigned_to) {
                 $lead->assigned_to = null;
             }
+            // Owner, 28 Dec 2026: "Aaj mili" / "Aaj badli" on the counselor's
+            // list, and the day summary (App\Support\NcDaySummary).
+            if ($lead->assigned_to && $lead->isDirty('assigned_to')) {
+                $lead->assigned_at = now();
+            }
+            if ($lead->exists && $lead->isDirty('status')) {
+                $lead->status_changed_at = now();
+            }
+        });
+
+        // A counselor set the next call: counted in their day summary.
+        static::saved(function (Lead $lead) {
+            $user = auth()->user();
+            $set = $lead->wasRecentlyCreated ? (bool) $lead->next_follow_up_at : ($lead->wasChanged('next_follow_up_at') && $lead->next_follow_up_at);
+            if ($set && $user && \App\Support\NcWork::isCounselor($user)) {
+                NcActivityEvent::record($user->id, 'follow_up_set', $lead->id, ['for' => $lead->next_follow_up_at?->toDateString()]);
+            }
         });
 
         static::saved(function (Lead $lead) {
@@ -664,6 +681,8 @@ class Lead extends Model
             'package_started_at' => 'date',
             'package_expires_at' => 'date',
             'account_setup_skipped_at' => 'datetime',
+            'assigned_at' => 'datetime',
+            'status_changed_at' => 'datetime',
             // Without these, PDO hands back these foreign keys as PHP
             // strings, which json_encode then quotes — the NC mobile app's
             // `as int?` cast on nikah_profile_id (Api\V1\Matchmaker\

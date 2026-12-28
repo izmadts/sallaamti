@@ -26,6 +26,10 @@ Schedule::command('matchmaker:promote-eligible-counselors')->dailyAt('02:00');
 Schedule::command('nikah:send-payment-deadline-reminders')->dailyAt('09:00');
 // Owner, 25 Dec 2026: each Nikah Counselor gets a morning nudge to finish their leads.
 Schedule::command('leads:remind-counselors')->dailyAt('10:00');
+// NC attendance (owner, 28 Dec 2026). The app runs in UTC; these are Pakistan times.
+Schedule::command('nc:auto-offline')->everyFiveMinutes()->withoutOverlapping();
+Schedule::command('nc:daily-summary')->dailyAt('23:30')->timezone('Asia/Karachi')->withoutOverlapping();
+Schedule::command('nc:prune-activity')->dailyAt('03:30')->timezone('Asia/Karachi');
 
 // Admin-configurable via Settings (Admin > Integrations) — read fresh on
 // every schedule:run tick, so a changed batch size/time takes effect

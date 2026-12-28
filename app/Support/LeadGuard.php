@@ -192,6 +192,10 @@ class LeadGuard
         if (!$recent) {
             MatchmakingTimelineEvent::log($lead, $lead->nikahProfile, $type, $text);
         }
+        // The dialer opens and the app goes to the back: that is work time.
+        if ($action === 'call' && auth()->user()) {
+            rescue(fn () => NcPresence::callStarted(auth()->user(), $lead->id), null, true);
+        }
 
         if ($lead->status === 'new') {
             $lead->update(['status' => 'reached']);

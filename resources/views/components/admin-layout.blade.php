@@ -168,6 +168,13 @@
                     <span class="bg-amber-400 text-amber-900 text-xs font-bold px-1.5 py-0.5 rounded-full" title="Members waiting for approval to change counselor">{{ $pendingCounselorChanges }}</span>
                     @endif
                 </a>
+                @if (auth()->user()->hasRole('admin'))
+                <a href="{{ route('admin.nc-attendance.index') }}"
+                    class="flex items-center gap-3 px-3 py-2 rounded-lg transition
+                          {{ request()->routeIs('admin.nc-attendance*') ? 'bg-teal-700 text-white' : 'text-teal-100 hover:bg-teal-800' }}">
+                    <span class="text-base">🕒</span> NC Attendance
+                </a>
+                @endif
                 <a href="{{ route('admin.nikah.profiles') }}"
                     class="flex items-center gap-3 px-3 py-2 rounded-lg transition
                           {{ request()->routeIs('admin.nikah.profiles') ? 'bg-teal-700 text-white' : 'text-teal-100 hover:bg-teal-800' }}">

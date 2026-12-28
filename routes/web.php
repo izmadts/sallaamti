@@ -597,6 +597,14 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/leads/counselor-changes', [\App\Http\Controllers\Admin\CounselorChangeRequestController::class, 'index'])->name('leads.counselor-changes.index');
     Route::post('/leads/counselor-changes/{changeRequest}/approve', [\App\Http\Controllers\Admin\CounselorChangeRequestController::class, 'approve'])->name('leads.counselor-changes.approve');
     Route::post('/leads/counselor-changes/{changeRequest}/reject', [\App\Http\Controllers\Admin\CounselorChangeRequestController::class, 'reject'])->name('leads.counselor-changes.reject');
+    // NC attendance (owner, 28 Dec 2026, Hissa 1): admin role only.
+    Route::middleware('admin.only')->prefix('nc-attendance')->name('nc-attendance.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Admin\NcAttendanceController::class, 'index'])->name('index');
+        Route::post('/rules', [\App\Http\Controllers\Admin\NcAttendanceController::class, 'updateRules'])->name('rules');
+        Route::post('/{user}/override', [\App\Http\Controllers\Admin\NcAttendanceController::class, 'override'])->name('override');
+        Route::post('/{user}/profile', [\App\Http\Controllers\Admin\NcAttendanceController::class, 'updateProfile'])->name('profile');
+        Route::post('/{user}/allow-outside', [\App\Http\Controllers\Admin\NcAttendanceController::class, 'allowOutside'])->name('allow-outside');
+    });
     Route::get('/leads/by-counselor', [\App\Http\Controllers\Admin\LeadController::class, 'byCounselorReport'])->name('leads.by-counselor');
     Route::resource('leads', \App\Http\Controllers\Admin\LeadController::class)->except(['edit']);
     Route::post('/leads/bulk-assign', [\App\Http\Controllers\Admin\LeadController::class, 'bulkAssign'])->name('leads.bulk-assign');
@@ -877,7 +885,12 @@ Route::middleware(['auth', 'counselor'])->prefix('counselor')->name('counselor.'
 // contact detail is only visible once admin approves a specific request.
 // ============================================================
 
-Route::middleware(['auth', 'matchmaker'])->prefix('matchmaker')->name('matchmaker.')->group(function () {
+Route::middleware(['auth', 'matchmaker', 'nc.presence'])->prefix('matchmaker')->name('matchmaker.')->group(function () {
+    // NC attendance (owner, 28 Dec 2026, Hissa 1): the same JSON endpoints as the app, for the web panel.
+    Route::get('/presence', [\App\Http\Controllers\Api\V1\Matchmaker\AttendanceController::class, 'presence'])->name('presence.show');
+    Route::post('/presence', [\App\Http\Controllers\Api\V1\Matchmaker\AttendanceController::class, 'updatePresence'])->middleware('throttle:30,1')->name('presence.update');
+    Route::post('/activity/batch', [\App\Http\Controllers\Api\V1\Matchmaker\AttendanceController::class, 'batch'])->middleware('throttle:30,1')->name('activity.batch');
+
     Route::get('/nikah-profiles', [\App\Http\Controllers\Matchmaker\NikahBrowseController::class, 'index'])->name('nikah.index');
     Route::get('/nikah-requests', [\App\Http\Controllers\Matchmaker\NikahBrowseController::class, 'myRequests'])->name('nikah.requests');
 

@@ -323,8 +323,16 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         // Nikah Counselor (matchmaker) app — see EnsureUserIsMatchmakerApi's
         // class docblock for why this uses its own 'api.matchmaker' gate
         // instead of the web-only 'matchmaker' alias.
-        Route::prefix('matchmaker')->name('matchmaker.')->middleware('api.matchmaker')->group(function () {
+        Route::prefix('matchmaker')->name('matchmaker.')->middleware(['api.matchmaker', 'nc.presence'])->group(function () {
             Route::get('dashboard', [MatchmakerApi\DashboardController::class, 'index'])->name('dashboard');
+
+            // NC attendance (owner, 28 Dec 2026, Hissa 1): Online / Break / Offline,
+            // the app's activity upload and today's figures.
+            Route::get('presence', [MatchmakerApi\AttendanceController::class, 'presence'])->name('presence.show');
+            Route::post('presence', [MatchmakerApi\AttendanceController::class, 'updatePresence'])->middleware('throttle:30,1')->name('presence.update');
+            Route::post('activity/batch', [MatchmakerApi\AttendanceController::class, 'batch'])->middleware('throttle:30,1')->name('activity.batch');
+            Route::get('today', [MatchmakerApi\AttendanceController::class, 'today'])->name('today');
+
 
             Route::get('clients', [MatchmakerApi\ClientController::class, 'index'])->name('clients.index');
             // A counselor's own requests to reopen a closed lead (28 Dec 2026).

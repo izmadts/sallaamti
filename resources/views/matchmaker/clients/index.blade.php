@@ -6,6 +6,36 @@
 
     <div class="max-w-6xl mx-auto space-y-6">
 
+        {{-- Owner, 28 Dec 2026: today's own figures, apart from the all-time counts. --}}
+        @if ($todaySummary)
+        <div>
+            <p class="text-xs font-bold uppercase tracking-wide text-gray-500 mb-2">📅 {{ __('db.Today') }}</p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <a href="{{ route('matchmaker.clients.index', ['today' => 'assigned']) }}" class="block rounded-xl shadow-sm p-3 text-center text-white bg-indigo-500 hover:-translate-y-0.5 hover:shadow transition{{ request('today') === 'assigned' ? ' ring-4 ring-indigo-200' : '' }}">
+                    <p class="text-2xl font-bold">{{ $stats['today_assigned'] }}</p>
+                    <p class="text-xs opacity-90">📥 {{ __('db.Leads given today') }}</p>
+                </a>
+                <div class="rounded-xl shadow-sm p-3 text-center text-white bg-sky-500">
+                    <p class="text-2xl font-bold">{{ $todaySummary['leads_touched'] }}</p>
+                    <p class="text-xs opacity-90">👆 {{ __('db.Leads touched today') }}</p>
+                </div>
+                <div class="rounded-xl shadow-sm p-3 text-center text-white bg-emerald-600">
+                    <p class="text-2xl font-bold">{{ $todaySummary['verified_count'] }}<span class="text-base opacity-80">/{{ $todaySummary['target'] }}</span></p>
+                    <p class="text-xs opacity-90">✅ {{ __('db.Verified today') }}</p>
+                </div>
+                <a href="{{ route('matchmaker.clients.index', ['due' => 1]) }}" class="block rounded-xl shadow-sm p-3 text-center text-white bg-rose-500 hover:-translate-y-0.5 hover:shadow transition">
+                    <p class="text-2xl font-bold">{{ $todaySummary['follow_ups_due'] }}</p>
+                    <p class="text-xs opacity-90">⏰ {{ __('db.Follow-ups left') }}</p>
+                </a>
+            </div>
+        </div>
+        @endif
+
+        <div class="flex flex-wrap gap-2">
+            <a href="{{ route('matchmaker.clients.index', ['today' => 'assigned']) }}" class="text-sm font-semibold px-3 py-1.5 rounded-full transition hover:-translate-y-0.5 {{ request('today') === 'assigned' ? 'bg-indigo-600 text-white shadow' : 'bg-indigo-100 text-indigo-800 hover:bg-indigo-200' }}">📥 {{ __('db.Given today') }} ({{ $stats['today_assigned'] }})</a>
+            <a href="{{ route('matchmaker.clients.index', ['today' => 'changed']) }}" class="text-sm font-semibold px-3 py-1.5 rounded-full transition hover:-translate-y-0.5 {{ request('today') === 'changed' ? 'bg-sky-600 text-white shadow' : 'bg-sky-100 text-sky-800 hover:bg-sky-200' }}">🔄 {{ __('db.Changed today') }} ({{ $stats['today_changed'] }})</a>
+        </div>
+
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 flex-1">
                 {{-- Tap a card to see just those clients. --}}
@@ -44,6 +74,7 @@
                 @foreach (['due', 'registered', 'active_batches'] as $cardFilter)
                 @if (request()->boolean($cardFilter))<input type="hidden" name="{{ $cardFilter }}" value="1">@endif
                 @endforeach
+                @if (in_array(request('today'), ['assigned', 'changed'], true))<input type="hidden" name="today" value="{{ request('today') }}">@endif
                 <div>
                     <label class="text-xs font-semibold text-gray-500 block mb-1">{{ __('db.Status') }}</label>
                     <select name="status" class="border-gray-300 rounded-lg text-sm">
@@ -76,7 +107,7 @@
                         <option value="newest" {{ $sort === 'newest' ? 'selected' : '' }}>{{ __('db.Newest added') }}</option>
                     </select>
                 </div>
-                @if (request()->hasAny(['status', 'search', 'assigned_to', 'due', 'registered', 'active_batches', 'sort']))
+                @if (request()->hasAny(['status', 'search', 'assigned_to', 'due', 'registered', 'active_batches', 'sort', 'today']))
                 <a href="{{ route('matchmaker.clients.index') }}" class="text-sm text-gray-500 px-2 py-2 hover:underline">{{ __('db.Clear') }}</a>
                 @endif
             </form>
