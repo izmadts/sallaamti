@@ -47,7 +47,9 @@
     </div>
 
     {{-- Target --}}
-    <div class="rounded-xl shadow-sm p-4 text-white bg-emerald-600">
+    {{-- Owner, 29 Dec 2026: the only "Verified" on the dashboard (the
+         period tile with the same number is gone); tap = those clients. --}}
+    <a @if ($verified['opens_list'] ?? false) href="{{ $listUrl('verified') }}" @endif class="block rounded-xl shadow-sm p-4 text-white bg-emerald-600 {{ ($verified['opens_list'] ?? false) ? 'hover:-translate-y-0.5 hover:shadow-md transition' : '' }}">
         <div class="flex items-center justify-between gap-2">
             <p class="font-bold">🎯 {{ __('db.Verified against your target') }}</p>
             <p class="text-2xl font-extrabold">{{ $verified['count'] }} / {{ $goal }}</p>
@@ -55,13 +57,15 @@
         <div class="mt-2 h-3 rounded-full bg-white/30 overflow-hidden">
             <div class="h-3 rounded-full bg-white" style="width: {{ $goal > 0 ? min(100, round($verified['count'] * 100 / $goal)) : 0 }}%"></div>
         </div>
-        <p class="text-xs mt-1 opacity-90">{{ __('db.Target: :n verified a day.', ['n' => $ov['target']['daily']]) }}</p>
-    </div>
+        <p class="text-xs mt-1 opacity-90">{{ __('db.Target: :n verified a day.', ['n' => $ov['target']['daily']]) }}
+            · {{ __('db.before') }}: {{ $verified['previous'] }}@if ($verified['change_percent'] !== null) ({{ $verified['change_percent'] > 0 ? '▲' : '▼' }} {{ abs($verified['change_percent']) }}%)@endif</p>
+    </a>
 
     <div>
         <p class="text-xs font-bold uppercase tracking-wide text-gray-500 mb-2">{{ __('db.What happened in this period') }}</p>
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
             @foreach ($ov['period'] as $m)
+            @continue($m['key'] === 'verified')
             @php
                 $up = $m['change_percent'] !== null && $m['change_percent'] > 0;
                 $down = $m['change_percent'] !== null && $m['change_percent'] < 0;

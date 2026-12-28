@@ -18,16 +18,7 @@
             <span class="text-teal-600 text-sm font-semibold">Open →</span>
         </a>
 
-        {{-- Quick actions --}}
-        <div class="flex flex-wrap gap-3">
-            <a href="{{ route('matchmaker.clients.create') }}" class="text-white text-sm font-semibold px-4 py-2.5 rounded-lg hover:opacity-90 hover:-translate-y-0.5 transition shadow-sm" style="background: var(--mm-plum);">➕ Add Client</a>
-            <a href="{{ route('matchmaker.clients.create', ['profile' => 1]) }}" class="text-white text-sm font-semibold px-4 py-2.5 rounded-lg hover:opacity-90 hover:-translate-y-0.5 transition shadow-sm" style="background: #be185d;">💍 {{ __('db.New Nikah Profile') }}</a>
-            <a href="{{ route('matchmaker.clients.index') }}" class="text-white text-sm font-semibold px-4 py-2.5 rounded-lg hover:opacity-90 hover:-translate-y-0.5 transition shadow-sm" style="background: var(--mm-plum-dark);">🗂️ My Clients</a>
-            @if (\App\Support\ClientCandidatePool::bypasses())
-            <a href="{{ route('matchmaker.nikah.index') }}" class="text-white text-sm font-semibold px-4 py-2.5 rounded-lg hover:opacity-90 hover:-translate-y-0.5 transition shadow-sm" style="background: var(--mm-gold);">🔎 Browse Nikah Profiles</a>
-            @endif
-            <a href="{{ route('matchmaker.nikah.requests') }}" class="text-gray-700 text-sm font-semibold px-4 py-2.5 rounded-lg border border-gray-300 hover:bg-gray-50 transition">📨 My Contact Requests</a>
-        </div>
+        {{-- Quick action buttons removed (owner, 29 Dec 2026): the same links are in the sidebar. --}}
 
         {{-- Headline numbers — trimmed from the previous 8-tile grid to the
              ones a counselor actually acts on day to day; everything else
