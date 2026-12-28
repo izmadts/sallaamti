@@ -196,7 +196,8 @@ class ClientController extends Controller
         $thenProfile = $request->boolean('then_profile');
 
         // Same client again with the number written another way (LeadGuard).
-        if (!$canManageTeam && ($existing = LeadGuard::leadWithPhone($validated['phone'] ?? null))) {
+        // Owner, 29 Dec 2026: one lead per person, for everyone (phone / email).
+        if ($existing = \App\Support\LeadDuplicates::find($validated['phone'] ?? null, $validated['email'] ?? null)) {
             // "New Nikah Profile" for a client already on my list: go on with
             // that lead instead of refusing (its profile, or the wizard).
             if ($thenProfile && (int) $existing->assigned_to === (int) auth()->id()) {
@@ -211,9 +212,11 @@ class ClientController extends Controller
             }
             $message = $result['action'] === 'requested'
                 ? \App\Support\LeadReopen::requestedMessage($existing)
-                : LeadGuard::duplicateLeadMessage($existing);
+                : \App\Support\LeadDuplicates::message($existing);
+            // The lead that has it, with a link (owner, 29 Dec 2026).
+            session()->flash('duplicate_lead', \App\Support\LeadDuplicates::reference($existing));
 
-            return back()->withInput()->withErrors(['phone' => $message])
+            return back()->withInput()->withErrors([\App\Support\LeadDuplicates::field($existing, $validated['phone'] ?? null) => $message])
                 ->with('reopen_requested', $result['action'] === 'requested');
         }
 
@@ -375,6 +378,7 @@ class ClientController extends Controller
         // Name, phone, email and source: a plain counselor can only fill an
         // empty one (App\Support\LeadIdentityLock); every change is logged.
         [$validated, $identityChanges] = \App\Support\LeadIdentityLock::apply($lead, $validated);
+        \App\Support\LeadDuplicates::guardUpdate($lead, $validated);
 
         if (!empty($validated['next_follow_up_at']) && $validated['next_follow_up_at'] !== $lead->next_follow_up_at?->toDateString()) {
             LeadGuard::countFollowUp($lead, $validated['status'] ?? null);

@@ -500,7 +500,14 @@ class NikahProfileWizardController extends Controller
             // via Browse instead. Lead is meant to be the one model every
             // client routes through (see ClientController's class comment,
             // spec doc §52), so this brings walk-ins in line with that.
-            $lead = \App\Models\Lead::create([
+            // One lead per person (29 Dec 2026): the person's existing lead
+            // gets the profile instead of a second lead.
+            $lead = \App\Support\LeadDuplicates::find($isEmail ? null : $identifier, $isEmail ? $identifier : null);
+            if ($lead && ! $lead->nikah_profile_id) {
+                $lead->update(['nikah_profile_id' => $profile->id, 'status' => \App\Models\Lead::statusForLinkedProfile($profile->id)]);
+                \App\Models\MatchmakingTimelineEvent::log($lead, $profile, 'profile_linked', 'Nikah profile made in the wizard and joined to this existing lead (same number / email).');
+            }
+            $lead ??= \App\Models\Lead::create([
                 'name' => $accountData['name'],
                 'gender' => $accountData['gender'],
                 'phone' => $isEmail ? null : $identifier,

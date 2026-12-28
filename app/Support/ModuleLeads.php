@@ -90,20 +90,9 @@ class ModuleLeads
 
     private static function findExisting(string $interest, ?string $phone, ?string $email): ?Lead
     {
-        $key = Lead::phoneKey($phone);
-
-        return Lead::where('interest', $interest)
-            ->whereNotIn('status', Lead::INACTIVE_STATUSES)
-            ->where(function ($q) use ($key, $email) {
-                if ($key) {
-                    $q->orWhere('phone', 'like', '%' . $key);
-                }
-                if ($email) {
-                    $q->orWhere('email', $email);
-                }
-            })
-            ->latest('id')
-            ->first();
+        // Owner, 29 Dec 2026: one lead per person, whatever it is for: a
+        // Quran / course / challenge sign-up is a note on their lead.
+        return \App\Support\LeadDuplicates::find($phone, $email);
     }
 
     private static function safely(callable $fn): void

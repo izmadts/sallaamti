@@ -185,7 +185,8 @@ class ClientController extends Controller
         ]);
 
         // Same client again with the number written another way (LeadGuard).
-        if (!$canManageTeam && ($existing = LeadGuard::leadWithPhone($validated['phone'] ?? null))) {
+        // Owner, 29 Dec 2026: one lead per person, for everyone (phone / email).
+        if ($existing = \App\Support\LeadDuplicates::find($validated['phone'] ?? null, $validated['email'] ?? null)) {
             // A closed lead whose client got back in touch (owner, 27 Dec
             // 2026): theirs before = open again for them; otherwise the admin
             // is asked. Older app builds show the message of a 422.
@@ -205,7 +206,11 @@ class ClientController extends Controller
                     'reopen_requested' => '1',
                 ]);
             }
-            throw \Illuminate\Validation\ValidationException::withMessages(['phone' => LeadGuard::duplicateLeadMessage($existing)]);
+            // The message names the lead; duplicate_lead_id lets the app open it when it is the NC's own.
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                \App\Support\LeadDuplicates::field($existing, $validated['phone'] ?? null) => \App\Support\LeadDuplicates::message($existing),
+                'duplicate_lead_id' => (string) $existing->id,
+            ]);
         }
 
         $validated['created_by'] = auth()->id();
@@ -294,6 +299,7 @@ class ClientController extends Controller
         // Name, phone, email and source: a plain counselor can only fill an
         // empty one (App\Support\LeadIdentityLock); every change is logged.
         [$validated, $identityChanges] = LeadIdentityLock::apply($lead, $validated);
+        \App\Support\LeadDuplicates::guardUpdate($lead, $validated);
 
         if (!empty($validated['next_follow_up_at']) && $validated['next_follow_up_at'] !== $lead->next_follow_up_at?->toDateString()) {
             LeadGuard::countFollowUp($lead, $validated['status'] ?? null);

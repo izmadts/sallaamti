@@ -106,6 +106,8 @@
                     </div>
                     @endif
 
+                    <x-duplicate-lead />
+
                     <form method="POST" action="{{ route('admin.leads.update', $lead) }}" class="space-y-4" x-data="{ status: @js(old('status', $lead->status)), current: @js($lead->status), closing: @js(\App\Models\Lead::NO_FOLLOW_UP_STATUSES), closeStatuses: @js(\App\Support\LeadGuard::CLOSING_STATUSES) }">
                         @csrf
                         @method('PUT')

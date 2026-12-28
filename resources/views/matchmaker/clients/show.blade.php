@@ -154,6 +154,8 @@
                 </div>
                 @endunless
 
+                <x-duplicate-lead />
+
                 <form method="POST" action="{{ route('matchmaker.clients.update', $lead) }}" class="space-y-4"
                     x-data="{ status: @js(old('status', $lead->status)), current: @js($lead->status), closing: @js(\App\Support\LeadGuard::CLOSING_STATUSES), needsApproval: @js(!\App\Support\LeadGuard::trusted($lead)) }">
                     @csrf

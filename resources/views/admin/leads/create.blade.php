@@ -21,6 +21,8 @@
                 </div>
                 @endif
 
+                <x-duplicate-lead />
+
                 <form method="POST" action="{{ route('admin.leads.store') }}" class="space-y-4">
                     @csrf
                     <div>

@@ -3,6 +3,9 @@
         <div class="flex justify-between items-center">
             <h2 class="font-semibold text-xl text-gray-800 leading-tight">Leads</h2>
             <div class="flex items-center gap-2">
+                @if (auth()->user()->hasRole('admin'))
+                <a href="{{ route('admin.leads.duplicates.index') }}" class="text-sm font-semibold px-4 py-2 rounded-lg text-white hover:opacity-90" style="background:#d97706">🔁 Duplicates</a>
+                @endif
                 <a href="{{ route('admin.leads.by-counselor') }}" class="text-sm font-semibold px-4 py-2 rounded-lg text-gray-600 border border-gray-300 hover:bg-gray-50">📊 By Counselor</a>
                 <a href="{{ route('admin.leads.create') }}" class="text-sm font-semibold px-4 py-2 rounded-lg text-white hover:opacity-90" style="background: #0d6b6b">+ Add Lead</a>
             </div>

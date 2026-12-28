@@ -587,6 +587,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // These two GET routes must stay ahead of the resource() call below —
     // same reason leads/message-reports does above — or Route::resource's
     // own GET /leads/{lead} (show) would swallow them first.
+    // Owner, 29 Dec 2026: leads sharing a number / email, merged by the admin (App\Support\LeadDuplicates).
+    Route::get('/leads/duplicates', [\App\Http\Controllers\Admin\LeadDuplicateController::class, 'index'])->middleware('admin.only')->name('leads.duplicates.index');
+    Route::post('/leads/duplicates/merge', [\App\Http\Controllers\Admin\LeadDuplicateController::class, 'merge'])->middleware('admin.only')->name('leads.duplicates.merge');
     Route::get('/leads/counselors-for-assignment', [\App\Http\Controllers\Admin\LeadController::class, 'counselorsForAssignment'])->name('leads.counselors-for-assignment');
     // Owner, 25 Dec 2026: counselors ask, the admin approves closing a lead (App\Support\LeadGuard).
     Route::get('/leads/close-requests', [\App\Http\Controllers\Admin\LeadCloseRequestController::class, 'index'])->name('leads.close-requests.index');

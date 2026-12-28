@@ -35,6 +35,8 @@
             </div>
             @endif
 
+            <x-duplicate-lead />
+
             <form method="POST" action="{{ route('matchmaker.clients.store') }}" class="space-y-4">
                 @csrf
                 @if ($forProfile)<input type="hidden" name="then_profile" value="1">@endif

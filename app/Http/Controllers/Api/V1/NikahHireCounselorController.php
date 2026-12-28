@@ -101,6 +101,12 @@ class NikahHireCounselorController extends Controller
         // The office's lead with this phone counts too (no second lead), and
         // a lead the office gave a counselor moves only with the admin's OK.
         $lead = CounselorSwitch::leadFor($profile);
+        // One lead per person (29 Dec 2026): a lead with the member's email
+        // (or number) that has no profile yet is theirs.
+        if (! $lead && ($dupe = \App\Support\LeadDuplicates::find($user->phone, $user->email)) && ! $dupe->nikah_profile_id) {
+            $dupe->update(['nikah_profile_id' => $profile->id]);
+            $lead = $dupe;
+        }
 
         if ($lead && ! CounselorSwitch::memberMayChange($lead, $counselor->id)) {
             CounselorSwitch::requestAndStop($lead, $user, $counselor);
@@ -138,6 +144,12 @@ class NikahHireCounselorController extends Controller
         $profile = $this->myProfile($request);
         // The office lead with the member's phone counts too (25 Dec 2026).
         $lead = CounselorSwitch::leadFor($profile);
+        // One lead per person (29 Dec 2026): a lead with the member's email
+        // (or number) that has no profile yet is theirs.
+        if (! $lead && ($dupe = \App\Support\LeadDuplicates::find($user->phone, $user->email)) && ! $dupe->nikah_profile_id) {
+            $dupe->update(['nikah_profile_id' => $profile->id]);
+            $lead = $dupe;
+        }
         $lead = $lead && $lead->assigned_to ? $lead : null;
 
         return response()->json(['lead' => $lead ? $this->leadPayload($lead) : null]);

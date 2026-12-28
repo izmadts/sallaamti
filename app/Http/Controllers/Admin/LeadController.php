@@ -246,6 +246,11 @@ class LeadController extends Controller
             'next_follow_up_at' => ['nullable', 'date'],
         ]);
 
+        // Owner, 29 Dec 2026: one lead per person (phone / email unique).
+        if ($existing = \App\Support\LeadDuplicates::find($validated['phone'] ?? null, $validated['email'] ?? null)) {
+            \App\Support\LeadDuplicates::refuse($existing, $validated['phone'] ?? null);
+        }
+
         $validated['city'] = Lead::normalizeCity($validated['city'] ?? null);
         $validated['created_by'] = auth()->id();
         $validated['assigned_to'] = $validated['assigned_to'] ?? auth()->id();
@@ -406,6 +411,7 @@ class LeadController extends Controller
         $validated['city'] = Lead::normalizeCity($validated['city'] ?? null);
         // Staff here may change name/phone/email/source; the change is still logged (LeadIdentityLock).
         [$validated, $identityChanges] = \App\Support\LeadIdentityLock::apply($lead, $validated);
+        \App\Support\LeadDuplicates::guardUpdate($lead, $validated);
         $packageChanged = ($validated['nikah_package_id'] ?? null) != $lead->nikah_package_id;
 
         // Price/dates are derived from the chosen package by default (an
