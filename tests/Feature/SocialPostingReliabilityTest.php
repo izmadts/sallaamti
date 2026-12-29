@@ -14,6 +14,7 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Sleep;
 use Tests\TestCase;
 
 // Owner, 25 Dec 2026: Instagram "failed" that later posted anyway, duplicate
@@ -26,6 +27,7 @@ class SocialPostingReliabilityTest extends TestCase
     {
         parent::setUp();
         Storage::fake('public');
+        Sleep::fake();
     }
 
     private function makePost(array $paths): CommunityPost
@@ -93,6 +95,35 @@ class SocialPostingReliabilityTest extends TestCase
         $this->assertSame(3, $created, 'no second upload');
 
         Http::assertSent(fn (Request $r) => ($r['media_type'] ?? null) === 'CAROUSEL' && $r['children'] === 'container-1,container-2');
+    }
+
+    // Owner, 29 Dec 2026 (A4): a photo that is ready within seconds goes out
+    // in the same run, not on the next queue run 5 minutes later.
+    public function test_instagram_waits_a_few_seconds_and_posts_in_the_same_run(): void
+    {
+        $post = $this->makePost(['community-posts/a.jpg']);
+        $dispatch = $this->dispatchFor($post, $this->account('instagram'));
+
+        $checks = 0;
+        Http::fake(function (Request $request) use (&$checks) {
+            if (str_ends_with($request->url(), '/media_publish')) {
+                return Http::response(['id' => 'ig-post-9']);
+            }
+            if (str_ends_with(parse_url($request->url(), PHP_URL_PATH), '/media')) {
+                return Http::response(['id' => 'container-9']);
+            }
+            $checks++;
+
+            return Http::response(['status_code' => $checks < 3 ? 'IN_PROGRESS' : 'FINISHED']);
+        });
+
+        (new PublishCommunityPostToSocialJob($dispatch))->handle();
+
+        $dispatch->refresh();
+        $this->assertSame('sent', $dispatch->status);
+        $this->assertSame('ig-post-9', $dispatch->external_post_id);
+        $this->assertSame(3, $checks);
+        Sleep::assertSleptTimes(2);
     }
 
     public function test_a_sent_dispatch_is_never_posted_again(): void

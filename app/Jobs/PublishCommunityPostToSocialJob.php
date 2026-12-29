@@ -82,7 +82,7 @@ class PublishCommunityPostToSocialJob implements ShouldQueue
 
         if (!empty($result['pending'])) {
             if ($this->attempts() >= $this->tries) {
-                $this->dispatch->update(['status' => 'failed', 'error_message' => ucfirst($this->dispatch->platform) . ' was still processing after about 20 minutes. Check the account: it may have posted. Retry continues with the same upload, so it will not post twice.']);
+                $this->dispatch->update(['status' => 'failed', 'error_message' => ucfirst($this->dispatch->platform) . ' was still processing after 20 checks. Check the account: it may have posted. Retry continues with the same upload, so it will not post twice.']);
 
                 return;
             }

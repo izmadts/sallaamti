@@ -9,6 +9,7 @@ use App\Services\SocialPublishing\Concerns\FormatsPostContent;
 use App\Services\SocialPublishing\Contracts\ResumableSocialPublisher;
 use App\Services\SocialPublishing\Contracts\SocialPublisher;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
 
 class InstagramPublisher implements SocialPublisher, ResumableSocialPublisher
 {
@@ -18,6 +19,15 @@ class InstagramPublisher implements SocialPublisher, ResumableSocialPublisher
 
     // Instagram allows at most 10 items in one carousel.
     private const CAROUSEL_MAX = 10;
+
+    // Owner, 29 Dec 2026 (A4): the live queue worker runs every 5 minutes, so
+    // "check again in a minute" really meant 5-10 minutes in "processing".
+    // A photo is ready within seconds: wait here a little (asking every 5
+    // seconds) and post it in the same run. Only a slow video still goes back
+    // to the queue.
+    private const WAIT_SECONDS = 45;
+
+    private const WAIT_STEP = 5;
 
     // Instagram has no text-only post type and no separate login of its own —
     // the account here is a Business account whose posts are authenticated
@@ -36,7 +46,7 @@ class InstagramPublisher implements SocialPublisher, ResumableSocialPublisher
         $token = $account->access_token;
 
         if ($dispatch->container_id) {
-            $state = $this->containerState($dispatch->container_id, $token);
+            $state = $this->waitWhileProcessing($dispatch->container_id, $token);
 
             if ($state['code'] === 'PUBLISHED') {
                 return $this->ok($dispatch->external_post_id);
@@ -62,7 +72,7 @@ class InstagramPublisher implements SocialPublisher, ResumableSocialPublisher
             }
             $this->remember($dispatch, ['container_id' => $created['id']]);
 
-            $state = $this->containerState($created['id'], $token);
+            $state = $this->waitWhileProcessing($created['id'], $token);
             if ($state['code'] === 'ERROR') {
                 $this->remember($dispatch, ['container_id' => null]);
 
@@ -153,6 +163,18 @@ class InstagramPublisher implements SocialPublisher, ResumableSocialPublisher
         return ['id' => (string) $response->json('id')];
     }
 
+    // The container's state once it leaves IN_PROGRESS, or IN_PROGRESS after WAIT_SECONDS.
+    private function waitWhileProcessing(string $containerId, ?string $token): array
+    {
+        $state = $this->containerState($containerId, $token);
+        for ($waited = 0; $state['code'] === 'IN_PROGRESS' && $waited < self::WAIT_SECONDS; $waited += self::WAIT_STEP) {
+            Sleep::for(self::WAIT_STEP)->seconds();
+            $state = $this->containerState($containerId, $token);
+        }
+
+        return $state;
+    }
+
     // code: FINISHED | IN_PROGRESS | PUBLISHED | ERROR | EXPIRED | null (could not ask)
     private function containerState(string $containerId, ?string $token): array
     {
@@ -194,7 +216,7 @@ class InstagramPublisher implements SocialPublisher, ResumableSocialPublisher
 
     private function pending(): array
     {
-        return ['success' => false, 'external_id' => null, 'error' => 'Instagram is still processing the media; checking again in a minute.', 'pending' => true];
+        return ['success' => false, 'external_id' => null, 'error' => 'Instagram is still processing the video; checking again in a few minutes.', 'pending' => true];
     }
 
     private function extractError($response): string
