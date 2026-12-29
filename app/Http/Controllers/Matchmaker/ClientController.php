@@ -90,12 +90,8 @@ class ClientController extends Controller
             $query->whereBetween($request->input('today') === 'assigned' ? 'assigned_at' : 'status_changed_at', \App\Support\NcWork::dayBounds(\App\Support\NcWork::today()));
         }
         $metricFilter = \App\Support\NcStats::applyMetric($query, auth()->user(), $request->input('metric'), $request->input('range'), $request->input('from'), $request->input('to'));
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $query->where(fn ($q) => $q->where('name', 'like', "%{$search}%")
-                ->orWhere('phone', 'like', "%{$search}%")
-                ->orWhere('email', 'like', "%{$search}%"));
-        }
+        // Smart search (29 Dec 2026): any way of typing the number, # numbers, name/email/city.
+        \App\Support\LeadSearch::apply($query, $request->input('search'));
 
         return [$query, $metricFilter];
     }

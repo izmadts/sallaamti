@@ -113,8 +113,8 @@
                 @if (request()->filled($keep))<input type="hidden" name="{{ $keep }}" value="{{ request($keep) }}">@endif
                 @endforeach
                 <div>
-                    <label class="text-xs text-gray-500">{{ __('db.Search (name, phone, email)') }}</label>
-                    <input type="text" name="search" value="{{ request('search') }}" class="border-gray-300 rounded text-sm block w-56">
+                    <label class="text-xs text-gray-500">{{ __('db.Search: number in any form, name, city or #') }}</label>
+                    <x-live-search />
                 </div>
                 <div>
                     <label class="text-xs text-gray-500">{{ __('db.Sort') }}</label>

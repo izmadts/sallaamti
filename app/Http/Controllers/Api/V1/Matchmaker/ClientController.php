@@ -113,16 +113,10 @@ class ClientController extends Controller
         // Owner, 29 Dec 2026: a dashboard number opens its list
         // (?metric=verified&range=this_week, or range=custom&from=&to=).
         $metricFilter = \App\Support\NcStats::applyMetric($query, auth()->user(), $request->input('metric'), $request->input('range'), $request->input('from'), $request->input('to'));
-        if ($request->filled('search')) {
-            $search = trim($request->search);
-            // "1234" or "#1234" also matches the client's Profile # (owner,
-            // 28 Nov 2026: counselors must be able to find a client by it).
-            $profileId = preg_match('/^#?\s*(\d+)$/', $search, $m) ? (int) $m[1] : null;
-            $query->where(fn ($q) => $q->where('name', 'like', "%{$search}%")
-                ->orWhere('phone', 'like', "%{$search}%")
-                ->orWhere('email', 'like', "%{$search}%")
-                ->when($profileId, fn ($q) => $q->orWhere('nikah_profile_id', $profileId)));
-        }
+        // Smart search (29 Dec 2026), same as the web panel and admin: any way
+        // of typing the number, "1234"/"#1234" as the Profile # (28 Nov 2026),
+        // name / email / city. The response shape is unchanged for old builds.
+        \App\Support\LeadSearch::apply($query, $request->input('search'));
 
         // Most urgent call first (overdue, today, upcoming, no date, done),
         // like the web panel; ?sort=newest keeps the old order.

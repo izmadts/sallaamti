@@ -73,12 +73,8 @@ class LeadController extends Controller
         if ($statuses) {
             $query->whereIn('status', $statuses);
         }
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $query->where(fn ($q) => $q->where('name', 'like', "%{$search}%")
-                ->orWhere('phone', 'like', "%{$search}%")
-                ->orWhere('email', 'like', "%{$search}%"));
-        }
+        // Smart search (29 Dec 2026): any way of typing the number, # numbers, name/email/city.
+        \App\Support\LeadSearch::apply($query, $request->input('search'));
         if ($request->input('assigned_to') === 'none') {
             $query->whereNull('assigned_to');
         } elseif ($request->filled('assigned_to')) {

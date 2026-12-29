@@ -47,13 +47,12 @@ class LeadDuplicates
         }
 
         if ($key) {
-            $byPhone = Lead::where('phone', 'like', '%' . substr($key, -4) . '%')
+            // phone_key is indexed (29 Dec 2026): no more reading every lead.
+            $byPhone = Lead::where('phone_key', $key)
                 ->when($exceptId, fn ($q) => $q->where('id', '!=', $exceptId))
-                ->orderBy('id')
-                ->get(['id', 'phone'])
-                ->first(fn (Lead $l) => Lead::phoneKey($l->phone) === $key);
+                ->orderBy('id')->first();
             if ($byPhone) {
-                return Lead::find($byPhone->id);
+                return $byPhone;
             }
         }
         if ($mail) {
@@ -271,6 +270,7 @@ class LeadDuplicates
                 'status' => 'closed',
                 'notes' => trim('Duplicate of lead #' . $keep->id . ($other->notes ? "\n" . $other->notes : '')),
                 'phone' => null,
+                'phone_key' => null,
                 'email' => null,
                 'nikah_profile_id' => null,
                 'next_follow_up_at' => null,

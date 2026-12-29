@@ -707,6 +707,11 @@ class Lead extends Model
         // away and it drops out of every "Calls Due" counter, whichever
         // screen (admin, NC web, NC app, profile sync) changed the status.
         static::saving(function (Lead $lead) {
+            // Smart search (29 Dec 2026): the last 10 digits of the phone, indexed,
+            // so 0300-1234567, +92 300 1234567 and 3001234567 all find the lead.
+            if ($lead->isDirty('phone') || ($lead->phone && ! $lead->phone_key)) {
+                $lead->phone_key = self::phoneKey($lead->phone);
+            }
             if (in_array($lead->status, self::NO_FOLLOW_UP_STATUSES, true)) {
                 $lead->next_follow_up_at = null;
             }

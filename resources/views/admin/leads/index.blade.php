@@ -107,8 +107,8 @@
             </button>
             <form x-show="f" x-cloak method="GET" class="bg-white p-4 rounded-lg shadow-sm flex flex-wrap gap-3 items-end mt-2 md:mt-0">
                 <div>
-                    <label class="text-xs text-gray-500">Search (name, phone, email)</label>
-                    <input type="text" name="search" value="{{ request('search') }}" class="border-gray-300 rounded text-sm block w-56">
+                    <label class="text-xs text-gray-500">{{ __('db.Search: number in any form, name, city or #') }}</label>
+                    <x-live-search />
                 </div>
                 {{-- Status and Lead for are picked with the chips / cards above (owner, 29 Dec 2026). --}}
                 @foreach ($statuses as $st)<input type="hidden" name="status[]" value="{{ $st }}">@endforeach
