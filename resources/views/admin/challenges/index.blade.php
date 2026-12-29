@@ -8,6 +8,7 @@
     </x-slot>
 
     <div class="max-w-5xl space-y-4">
+        <x-admin.project-stats project="challenges" />
         <div class="flex flex-wrap items-center justify-between gap-3">
             <p class="text-sm text-gray-500">Members join a challenge, tick it once a day and keep a streak. Only totals are public.</p>
             @can('challenges.manage')

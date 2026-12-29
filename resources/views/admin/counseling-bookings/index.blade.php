@@ -3,6 +3,7 @@
         <h2 class="font-semibold text-xl text-gray-800">Counseling Bookings</h2>
     </x-slot>
     <div class="space-y-6 max-w-6xl">
+        <x-admin.project-stats project="family" />
 
         {{-- Filters --}}
         <form method="GET" class="bg-white rounded-xl shadow-sm p-4 flex flex-wrap gap-3 items-end">

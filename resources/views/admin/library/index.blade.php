@@ -6,6 +6,7 @@
         </div>
     </x-slot>
     <div class="space-y-4">
+        <x-admin.project-stats project="library" />
         <p class="text-sm text-gray-500">Free PDFs shown on <a href="{{ route('library.index') }}" target="_blank" class="text-teal-700 underline">/library</a>. Only published items are visible. Code (BK1…) matches the ulama review sheet.</p>
         <div class="bg-white rounded-lg shadow-sm overflow-x-auto">
             <table class="min-w-full text-sm">

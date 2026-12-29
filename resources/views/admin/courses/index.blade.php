@@ -6,6 +6,9 @@
     {{-- Audit C1/C2/C4 (25 Dec 2026): cover, category, numbers and one "Go live" button per course. --}}
     <div class="py-6 sm:py-10">
         <div class="max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 space-y-4">
+            {{-- Project numbers (owner, 29 Dec 2026). --}}
+            @if (request('track') !== 'skills')<x-admin.project-stats project="quran" />@endif
+            @if (request('track') !== 'quran')<x-admin.project-stats project="skills" />@endif
 
 
             <div class="flex justify-between items-center flex-wrap gap-3">

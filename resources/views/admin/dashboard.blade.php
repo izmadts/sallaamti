@@ -126,6 +126,14 @@
             @endif
         </section>
 
+        {{-- ===== EVERY PROJECT AT A GLANCE (owner, 29 Dec 2026) ===== --}}
+        <section class="space-y-5">
+            <p class="text-xs font-semibold text-gray-400 uppercase tracking-widest">All projects at a glance</p>
+            @foreach (array_keys(\App\Support\ProjectStats::PROJECTS) as $project)
+                <x-admin.project-stats :project="$project" />
+            @endforeach
+        </section>
+
         {{-- ===== QURAN SELF-PACED COURSES ===== --}}
         <section>
             <div class="flex justify-between items-center mb-2">

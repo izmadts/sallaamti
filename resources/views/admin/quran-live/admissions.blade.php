@@ -5,6 +5,7 @@
 
     <div class="py-12">
         <div class="max-w-6xl mx-auto sm:px-6 lg:px-8 space-y-4">
+            <x-admin.project-stats project="quran" />
 
             @forelse ($admissions as $admission)
             <div class="bg-white shadow-sm rounded-lg p-5">

@@ -4,6 +4,7 @@
     </x-slot>
     <div class="py-12">
         <div class="max-w-5xl mx-auto sm:px-6 lg:px-8 space-y-4">
+            <x-admin.project-stats project="quran" />
             <a href="{{ route('admin.quran-live-courses.create') }}" class="inline-block bg-gray-800 text-white text-sm px-4 py-2 rounded">+ New Course</a>
             <div class="bg-white rounded-lg shadow-sm divide-y">
                 @foreach ($courses as $course)
