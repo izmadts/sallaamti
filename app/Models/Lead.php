@@ -336,15 +336,106 @@ class Lead extends Model
 
     public static function statusLabel(?string $status, bool $translate = false): string
     {
-        $label = self::STATUSES[$status]['label'] ?? self::RETIRED_STATUSES[$status] ?? ucfirst(str_replace('_', ' ', (string) $status));
+        $label = self::STATUSES[$status]['label'] ?? ($status === 'late' ? self::LATE['label'] : null) ?? self::RETIRED_STATUSES[$status] ?? ucfirst(str_replace('_', ' ', (string) $status));
 
         return $translate ? self::translateLabel($label) : $label;
+    }
+
+    // Owner, 29 Dec 2026: a lead is "New" for 24 hours only. Still New after
+    // that (nobody has called) it shows as "Late: no contact", in every
+    // project (Nikah, Quran, courses ...). The stored status stays 'new':
+    // the first call moves it on as before. 'late' is a filter/badge key
+    // only, never a status a form can save.
+    public const NEW_FOR_HOURS = 24;
+
+    public const LATE = ['label' => 'Late: no contact', 'bg' => '#dc2626', 'fg' => '#ffffff'];
+
+    // The status chips above a list: Late right after New.
+    public static function chipStatuses(): array
+    {
+        $out = [];
+        foreach (self::STATUSES as $key => $s) {
+            $out[$key] = $s;
+            if ($key === 'new') {
+                $out['late'] = self::LATE + ['auto' => true];
+            }
+        }
+
+        return $out;
+    }
+
+    public static function lateCutoff(): \Illuminate\Support\Carbon
+    {
+        return now()->subHours(self::NEW_FOR_HOURS);
+    }
+
+    public function isLate(): bool
+    {
+        return $this->status === 'new' && $this->created_at && $this->created_at->lt(self::lateCutoff());
+    }
+
+    public function scopeLate($query)
+    {
+        return $query->where('status', 'new')->where('created_at', '<', self::lateCutoff());
+    }
+
+    // Status keys a list filter accepts: every status plus 'late'.
+    public static function filterKeys(): array
+    {
+        return array_merge(self::statusKeys(), ['late']);
+    }
+
+    // Status filter with 'late': 'new' then means New for less than 24 hours.
+    public static function applyStatusFilter($query, array $keys): void
+    {
+        $keys = array_values(array_intersect($keys, self::filterKeys()));
+        if (! $keys) {
+            return;
+        }
+        $cutoff = self::lateCutoff();
+        $plain = array_values(array_diff($keys, ['new', 'late']));
+        $query->where(function ($q) use ($keys, $plain, $cutoff) {
+            if ($plain) {
+                $q->orWhereIn('status', $plain);
+            }
+            if (in_array('new', $keys, true)) {
+                $q->orWhere(fn ($w) => $w->where('status', 'new')->where('created_at', '>=', $cutoff));
+            }
+            if (in_array('late', $keys, true)) {
+                $q->orWhere(fn ($w) => $w->where('status', 'new')->where('created_at', '<', $cutoff));
+            }
+        });
+    }
+
+    // Status counts ['new' => n, ...] split into New (24 h) and 'late'.
+    public static function splitLateCount(array $byStatus, $baseQuery): array
+    {
+        $late = (int) (clone $baseQuery)->reorder()->late()->count();
+        $byStatus['new'] = max(0, (int) ($byStatus['new'] ?? 0) - $late);
+        $byStatus['late'] = $late;
+
+        return $byStatus;
+    }
+
+    // Badge for this lead: Late instead of New after 24 hours.
+    public function displayStatusLabel(bool $translate = false): string
+    {
+        if ($this->isLate()) {
+            return $translate ? self::translateLabel(self::LATE['label']) : self::LATE['label'];
+        }
+
+        return self::statusLabel($this->status, $translate);
+    }
+
+    public function displayStatusStyle(): string
+    {
+        return $this->isLate() ? 'background:' . self::LATE['bg'] . ';color:' . self::LATE['fg'] : self::statusStyle($this->status);
     }
 
     // Inline style for a status badge/chip.
     public static function statusStyle(?string $status): string
     {
-        $s = self::STATUSES[$status] ?? self::STATUSES['closed'] ?? ['bg' => '#f3f4f6', 'fg' => '#4b5563'];
+        $s = self::STATUSES[$status] ?? ($status === 'late' ? self::LATE : null) ?? self::STATUSES['closed'] ?? ['bg' => '#f3f4f6', 'fg' => '#4b5563'];
 
         return "background:{$s['bg']};color:{$s['fg']}";
     }

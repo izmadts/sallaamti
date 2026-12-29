@@ -35,6 +35,9 @@ use Illuminate\Support\Str;
 // (redirect+flash vs JSON).
 class ClientController extends Controller
 {
+    // NC app builds from here show New (24 hours) and Late as two chips.
+    public const LATE_FROM_BUILD = 33;
+
     private function canManageTeam(): bool
     {
         return auth()->user()->hasRole('admin') || auth()->user()->can('leads.manage');
@@ -88,7 +91,12 @@ class ClientController extends Controller
 
         $query = $this->baseQuery();
 
-        if ($request->filled('status')) {
+        // Owner, 29 Dec 2026: New for 24 hours, then Late. Builds before
+        // LATE_FROM_BUILD know no 'late' chip, so their 'new' stays every New lead.
+        $lateSplit = (int) $request->header('X-App-Build', 0) >= self::LATE_FROM_BUILD;
+        if ($request->input('status') === 'late' || ($lateSplit && $request->input('status') === 'new')) {
+            \App\Models\Lead::applyStatusFilter($query, [$request->input('status')]);
+        } elseif ($request->filled('status')) {
             $query->where('status', $request->status);
         }
         if ($canManageTeam && $request->filled('assigned_to')) {
@@ -149,6 +157,11 @@ class ClientController extends Controller
         ];
         // Count on every status chip (29 Dec 2026).
         $stats['by_status'] = (clone $mine)->reorder()->selectRaw('status, COUNT(*) as n')->groupBy('status')->pluck('n', 'status')->map(fn ($n) => (int) $n);
+        if ($lateSplit) {
+            $stats['by_status'] = collect(\App\Models\Lead::splitLateCount($stats['by_status']->all(), $mine));
+            $stats['new'] = $stats['by_status']['new'];
+            $stats['late'] = $stats['by_status']['late'];
+        }
         $stats['all'] = (int) $stats['by_status']->sum();
 
         return response()->json([
@@ -889,6 +902,8 @@ class ClientController extends Controller
             'phone_display' => LeadGuard::phoneForViewer($lead),
             'email' => $lead->email,
             'status' => $lead->status,
+            // New for more than 24 hours, nobody has called (29 Dec 2026).
+            'is_late' => $lead->isLate(),
             'source' => $lead->source,
             'assigned_to' => $lead->assignedTo ? ['id' => $lead->assignedTo->id, 'name' => $lead->assignedTo->name] : null,
             'is_converted' => $lead->isConverted(),
@@ -929,6 +944,8 @@ class ClientController extends Controller
             'email' => $lead->email,
             'looking_for' => $lead->looking_for,
             'status' => $lead->status,
+            // New for more than 24 hours, nobody has called (29 Dec 2026).
+            'is_late' => $lead->isLate(),
             'source' => $lead->source,
             'notes' => $lead->notes,
             'next_follow_up_at' => $lead->next_follow_up_at?->toDateString(),

@@ -53,8 +53,8 @@
             <div>
                 <h2 class="text-xl font-bold text-gray-800">{{ $lead->name }}</h2>
                 <p class="text-sm text-gray-500">@if ($lead->phone)<x-phone-actions :phone="$lead->phone" :lead="$lead" />@else{{ __('db.— no phone —') }}@endif · {{ $lead->email ?: __('db.— no email —') }}</p>
-                <span class="inline-block mt-2 text-xs px-2 py-0.5 rounded-full font-semibold" style="{{ \App\Models\Lead::statusStyle($lead->status) }}">
-                                    {{ \App\Models\Lead::statusLabel($lead->status, true) }}
+                <span class="inline-block mt-2 text-xs px-2 py-0.5 rounded-full font-semibold" style="{{ $lead->displayStatusStyle() }}">
+                                    {{ $lead->displayStatusLabel(true) }}
                 </span>
                 <x-lead-close-status :lead="$lead" :full="true" />
                 {{-- Owner, 29 Dec 2026: the same facts as the admin's lead page. --}}

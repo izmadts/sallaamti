@@ -26,6 +26,8 @@ Schedule::command('matchmaker:promote-eligible-counselors')->dailyAt('02:00');
 Schedule::command('nikah:send-payment-deadline-reminders')->dailyAt('09:00');
 // Owner, 25 Dec 2026: each Nikah Counselor gets a morning nudge to finish their leads.
 Schedule::command('leads:remind-counselors')->dailyAt('10:00');
+// New for 24 hours, then Late: tell the counselor once (29 Dec 2026).
+Schedule::command('leads:late-alerts')->hourly()->withoutOverlapping();
 // NC attendance (owner, 28 Dec 2026). The app runs in UTC; these are Pakistan times.
 Schedule::command('nc:auto-offline')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('nc:daily-summary')->dailyAt('23:30')->timezone('Asia/Karachi')->withoutOverlapping();

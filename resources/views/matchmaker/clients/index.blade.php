@@ -73,7 +73,7 @@
                 <a href="{{ route('matchmaker.clients.index', request()->except(['status', 'registered', 'due', 'page'])) }}"
                    class="flex-shrink-0 whitespace-nowrap text-xs font-semibold px-3 py-2 sm:py-1.5 rounded-full border-2 hover:-translate-y-0.5 transition {{ empty($statuses) && ! $cardFilterOn ? 'border-gray-700' : 'border-gray-200' }}"
                    style="background:#ffffff;color:#1f2937">{{ __('db.All') }} · {{ $stats['all'] }}</a>
-                @foreach (\App\Models\Lead::STATUSES as $value => $st)
+                @foreach (\App\Models\Lead::chipStatuses() as $value => $st)
                 <a href="{{ route('matchmaker.clients.index', array_merge(request()->except(['status', 'registered', 'page']), ['status' => [$value]])) }}"
                    class="flex-shrink-0 whitespace-nowrap text-xs font-semibold px-3 py-2 sm:py-1.5 rounded-full border-2 hover:-translate-y-0.5 transition {{ in_array($value, $statuses, true) ? '' : 'border-transparent' }}"
                    style="{{ \App\Models\Lead::statusStyle($value) }};{{ in_array($value, $statuses, true) ? 'border-color:#111827' : '' }}"
@@ -177,7 +177,7 @@
                 <a href="{{ route('matchmaker.clients.show', $lead) }}" class="font-semibold text-gray-900 hover:underline">{{ $lead->name }}</a>
                 <div class="flex flex-wrap gap-1 mt-1">
                     <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full" style="{{ \App\Models\Lead::interestStyle($lead->interest) }}">{{ __('db.' . \App\Models\Lead::interestLabel($lead->interest)) }}</span>
-                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full" style="{{ \App\Models\Lead::statusStyle($lead->status) }}">{{ \App\Models\Lead::statusLabel($lead->status, true) }}</span>
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full" style="{{ $lead->displayStatusStyle() }}">{{ $lead->displayStatusLabel(true) }}</span>
                     @if ($lead->package_payment_status === 'submitted')<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">💵 {{ __('db.Payment Due') }}</span>@endif
                     @if ($facts['gender'])<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full {{ $facts['gender'] === 'Aurat' ? 'bg-pink-50 text-pink-700' : 'bg-sky-50 text-sky-700' }}">{{ $facts['gender'] }}</span>@endif
                     @if ($facts['fee'] === 'today')<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-green-600 text-white">💵 Aaj fee</span>
@@ -254,7 +254,7 @@
                             <span class="block text-gray-400">{{ $lead->created_at?->format('d M Y, g:i a') }}@if ($lead->createdBy) · {{ \Illuminate\Support\Str::limit($lead->createdBy->name, 18) }}@endif</span>
                         </td>
                         <td class="px-4 py-3">
-                            <span class="text-xs px-2 py-1 rounded-full font-semibold whitespace-nowrap" style="{{ \App\Models\Lead::statusStyle($lead->status) }}">{{ \App\Models\Lead::statusLabel($lead->status, true) }}</span>
+                            <span class="text-xs px-2 py-1 rounded-full font-semibold whitespace-nowrap" style="{{ $lead->displayStatusStyle() }}">{{ $lead->displayStatusLabel(true) }}</span>
                             {{-- The matchmaking journey, like the admin's. --}}
                             <div class="flex flex-wrap gap-1 mt-1">
                                 @if ($lead->has_matched_proposal)

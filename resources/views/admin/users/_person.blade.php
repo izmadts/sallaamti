@@ -52,7 +52,7 @@
                 <div class="rounded-xl border p-4 flex flex-wrap items-center justify-between gap-2">
                     <div class="text-sm">
                         <p class="font-semibold text-gray-800">📞 Lead #{{ $lead->id }}
-                            <span class="ml-1 text-[11px] font-semibold px-2 py-0.5 rounded-full" style="{{ \App\Models\Lead::statusStyle($lead->status) }}">{{ \App\Models\Lead::statusLabel($lead->status) }}</span>
+                            <span class="ml-1 text-[11px] font-semibold px-2 py-0.5 rounded-full" style="{{ $lead->displayStatusStyle() }}">{{ $lead->displayStatusLabel() }}</span>
                         </p>
                         <p class="text-gray-500">Counselor: {{ $lead->assignedTo?->name ?? 'Unassigned' }} · Next call {{ $lead->next_follow_up_at?->format('d M') ?? '—' }}</p>
                     </div>

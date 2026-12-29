@@ -69,10 +69,8 @@ class LeadController extends Controller
         $query = Lead::query();
 
         // One or many statuses (the coloured chips above the table).
-        $statuses = array_values(array_intersect((array) $request->input('status', []), Lead::statusKeys()));
-        if ($statuses) {
-            $query->whereIn('status', $statuses);
-        }
+        // 'late' = New for more than 24 hours (owner, 29 Dec 2026).
+        Lead::applyStatusFilter($query, (array) $request->input('status', []));
         // Smart search (29 Dec 2026): any way of typing the number, # numbers, name/email/city.
         \App\Support\LeadSearch::apply($query, $request->input('search'));
         if ($request->input('assigned_to') === 'none') {
@@ -149,7 +147,7 @@ class LeadController extends Controller
 
         // Fix (21 Nov 2026): the view still uses $statuses and $sort, which moved into
         // filteredLeadsQuery() in 8f815c4 — compact() on undefined vars made /admin/leads a 500.
-        $statuses = array_values(array_intersect((array) $request->input('status', []), Lead::statusKeys()));
+        $statuses = array_values(array_intersect((array) $request->input('status', []), Lead::filterKeys()));
         $sort = in_array($request->input('sort'), ['priority', 'newest', 'follow_up'], true) ? $request->input('sort') : 'priority';
 
         $today = now()->toDateString();
@@ -179,7 +177,7 @@ class LeadController extends Controller
                 ->get();
 
             return [
-                'by_status' => $agg->pluck('n', 'status')->map(fn ($n) => (int) $n)->all(),
+                'by_status' => Lead::splitLateCount($agg->pluck('n', 'status')->map(fn ($n) => (int) $n)->all(), $base),
                 'due' => (int) $agg->sum('due'),
                 'pay' => (int) $agg->sum('pay'),
                 'interest' => $without(['interest', 'page'])->selectRaw('interest, COUNT(*) as n')->groupBy('interest')->pluck('n', 'interest')->all(),
@@ -187,7 +185,7 @@ class LeadController extends Controller
         });
         $byStatus = collect($counts['by_status']);
         $interestCounts = $counts['interest'];
-        $stats = collect(Lead::statusKeys())->mapWithKeys(fn ($k) => [$k => (int) ($byStatus[$k] ?? 0)])->all() + [
+        $stats = collect(Lead::filterKeys())->mapWithKeys(fn ($k) => [$k => (int) ($byStatus[$k] ?? 0)])->all() + [
             'follow_ups_due' => $counts['due'],
             'payment_due' => $counts['pay'],
         ];

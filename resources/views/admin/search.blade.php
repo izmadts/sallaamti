@@ -34,7 +34,7 @@
                             <p class="font-semibold text-gray-800">{{ $l->name }} <span class="text-xs text-gray-400">L{{ $l->id }}</span></p>
                             <p class="text-xs text-gray-500">{{ $l->phone }} · {{ $l->city }} · {{ $l->assignedTo?->name ?? 'Unassigned' }}</p>
                         </div>
-                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full" style="{{ \App\Models\Lead::statusStyle($l->status) }}">{{ \App\Models\Lead::statusLabel($l->status) }}</span>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full" style="{{ $l->displayStatusStyle() }}">{{ $l->displayStatusLabel() }}</span>
                         <span class="text-gray-300">›</span>
                     </a>
                 @empty

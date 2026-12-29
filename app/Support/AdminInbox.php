@@ -31,6 +31,7 @@ class AdminInbox
 
         $rows = [
             ['🆕', 'New leads today', fn () => Lead::where('created_at', '>=', now()->startOfDay())->count(), route('admin.leads.index', ['sort' => 'newest']), 'blue', 'leads'],
+            ['🔴', 'Late: new leads with no call for 24 hours', fn () => Lead::late()->count(), route('admin.leads.index', ['status' => ['late']]), 'red', 'leads'],
             ['👤', 'Leads with no counselor', fn () => Lead::whereNull('assigned_to')->whereIn('status', $open)->count(), route('admin.leads.index', ['assigned_to' => 'none']), 'red', 'leads'],
             ['📞', 'Calls due today', fn () => Lead::whereNotNull('next_follow_up_at')->where('next_follow_up_at', '<', $tomorrow)->whereNotIn('status', Lead::NO_FOLLOW_UP_STATUSES)->count(), route('admin.leads.index', ['follow_ups_due' => 1]), 'amber', 'leads'],
             ['🔒', 'Close requests', fn () => LeadCloseRequest::pending()->count(), route('admin.leads.close-requests.index'), 'gray', 'leads'],

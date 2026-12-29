@@ -43,7 +43,7 @@
                     <div class="flex-1 min-w-0">
                         <div class="flex flex-wrap items-center gap-2">
                             <a href="{{ route('admin.leads.show', $lead) }}" target="_blank" class="font-semibold text-gray-900 hover:underline">#{{ $lead->id }} · {{ $lead->name }}</a>
-                            <span class="text-xs font-semibold px-2 py-0.5 rounded-full" style="{{ \App\Models\Lead::statusStyle($lead->status) }}">{{ \App\Models\Lead::statusLabel($lead->status) }}</span>
+                            <span class="text-xs font-semibold px-2 py-0.5 rounded-full" style="{{ $lead->displayStatusStyle() }}">{{ $lead->displayStatusLabel() }}</span>
                             <span class="text-xs font-semibold px-2 py-0.5 rounded-full" style="{{ \App\Models\Lead::interestStyle($lead->interest) }}">{{ \App\Models\Lead::interestLabel($lead->interest) }}</span>
                             @if ($lead->nikah_profile_id)<span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-pink-100 text-pink-700">💍 #{{ $lead->nikah_profile_id }} {{ $lead->nikahProfile?->verification_status }}</span>@endif
                             @if ($suggested[$gi] === $lead->id)<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-teal-600 text-white">{{ __('db.Suggested keep') }}</span>@endif

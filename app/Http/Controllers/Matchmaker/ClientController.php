@@ -62,7 +62,7 @@ class ClientController extends Controller
 
         $statuses = $this->pickedStatuses($request);
         if ($on('status') && $statuses) {
-            $query->whereIn('status', $statuses);
+            Lead::applyStatusFilter($query, $statuses); // 'late' = New for more than 24 hours
         }
         // The "Calls Due Today" card links here: same rule as its count.
         if ($on('due') && $request->boolean('due')) {
@@ -99,7 +99,7 @@ class ClientController extends Controller
     // ?status=new (old links, the app) or ?status[]=new&status[]=contacted (the form).
     private function pickedStatuses(Request $request): array
     {
-        return array_values(array_intersect((array) $request->input('status', []), Lead::statusKeys()));
+        return array_values(array_intersect((array) $request->input('status', []), Lead::filterKeys()));
     }
 
     public function index(Request $request)
@@ -140,7 +140,7 @@ class ClientController extends Controller
                 'follow_ups_due' => (clone $base)->whereDate('next_follow_up_at', '<=', now())->whereNotIn('status', Lead::NO_FOLLOW_UP_STATUSES)->count(),
                 'payment_due' => (clone $base)->where('package_payment_status', 'submitted')->count(),
             ];
-            $stats['by_status'] = (clone $base)->selectRaw('status, COUNT(*) as n')->groupBy('status')->pluck('n', 'status')->map(fn ($n) => (int) $n);
+            $stats['by_status'] = collect(Lead::splitLateCount((clone $base)->selectRaw('status, COUNT(*) as n')->groupBy('status')->pluck('n', 'status')->map(fn ($n) => (int) $n)->all(), $base));
             $stats['all'] = (int) $stats['by_status']->sum();
             [$interestBase] = $this->filteredClients($request, ['interest']);
             $interestCounts = $interestBase->reorder()->selectRaw("COALESCE(interest, 'nikah') as i, COUNT(*) as n")->groupBy('i')->pluck('n', 'i')->map(fn ($n) => (int) $n)->all();
