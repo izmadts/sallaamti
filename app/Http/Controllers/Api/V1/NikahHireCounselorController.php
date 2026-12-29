@@ -142,6 +142,7 @@ class NikahHireCounselorController extends Controller
     public function myLead(Request $request): JsonResponse
     {
         $profile = $this->myProfile($request);
+        $user = $request->user();
         // The office lead with the member's phone counts too (25 Dec 2026).
         $lead = CounselorSwitch::leadFor($profile);
         // One lead per person (29 Dec 2026): a lead with the member's email
