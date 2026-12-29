@@ -31,6 +31,8 @@ return Application::configure(basePath: dirname(__DIR__))
         'feature' => \App\Http\Middleware\EnsureFeatureUnlocked::class,
         ]);
     })->withMiddleware(function (Middleware $middleware) {
+    // Bad Gateway (29 Dec 2026): slow requests go to laravel.log.
+    $middleware->append(\App\Http\Middleware\LogSlowRequests::class);
     $middleware->web(append: [
         \App\Http\Middleware\SetLocale::class,
         \App\Http\Middleware\MaintenanceMode::class,

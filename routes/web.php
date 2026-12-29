@@ -894,6 +894,8 @@ Route::middleware(['auth', 'matchmaker', 'nc.presence'])->prefix('matchmaker')->
     Route::get('/presence', [\App\Http\Controllers\Api\V1\Matchmaker\AttendanceController::class, 'presence'])->name('presence.show');
     Route::post('/presence', [\App\Http\Controllers\Api\V1\Matchmaker\AttendanceController::class, 'updatePresence'])->middleware('throttle:30,1')->name('presence.update');
     Route::post('/activity/batch', [\App\Http\Controllers\Api\V1\Matchmaker\AttendanceController::class, 'batch'])->middleware('throttle:30,1')->name('activity.batch');
+    // A dashboard panel's clients, loaded when it is opened (Bad Gateway fix, 29 Dec 2026).
+    Route::get('/dashboard-panel/{key}', [DashboardController::class, 'matchmakerPanel'])->name('dashboard.panel');
 
     Route::get('/nikah-profiles', [\App\Http\Controllers\Matchmaker\NikahBrowseController::class, 'index'])->name('nikah.index');
     Route::get('/nikah-requests', [\App\Http\Controllers\Matchmaker\NikahBrowseController::class, 'myRequests'])->name('nikah.requests');

@@ -50,18 +50,58 @@ class DashboardController extends Controller
         // right below it (first 25, with call/WhatsApp and the quick
         // "call done" form), plus a link to the full filtered list. Web only:
         // matchmakerDashboardData() also feeds the NC app's API.
-        $myLeads = \App\Models\Lead::where('assigned_to', $authUser->id)->with(['nikahProfile', 'latestCloseRequest']);
-        $panels = [
-            'due' => (clone $myLeads)->whereDate('next_follow_up_at', '<=', now())
-                ->whereNotIn('status', \App\Models\Lead::NO_FOLLOW_UP_STATUSES)
-                ->orderByFollowUpPriority()->take(25)->get(),
-            'new' => (clone $myLeads)->where('status', 'new')->orderByFollowUpPriority()->take(25)->get(),
-            'batches' => (clone $myLeads)->whereHas('proposalBatches', fn ($q) => $q->whereIn('status', ['sent', 'partially_responded']))
-                ->orderByFollowUpPriority()->take(25)->get(),
-            'registered' => (clone $myLeads)->whereIn('status', \App\Models\Lead::REGISTERED_STATUSES)->orderByFollowUpPriority()->take(25)->get(),
-        ];
+        // Bad Gateway, 29 Dec 2026: the page used to build all four panels
+        // (100 client cards, each with its call form) on every load, at 10 AM
+        // for every counselor at once. Now only the counts come with the page;
+        // a panel's clients load when it is opened (matchmakerPanel()).
+        // A "Call done" form that came back with errors is in that panel, so
+        // its errors and old input are kept for the panel's own request.
+        if (session()->has('errors')) {
+            session()->reflash();
+        }
 
-        return view('dashboard.matchmaker', array_merge(['user' => $authUser, 'panels' => $panels], $this->matchmakerDashboardData($authUser)));
+        return view('dashboard.matchmaker', array_merge(['user' => $authUser], $this->matchmakerDashboardData($authUser)));
+    }
+
+    public const NC_PANELS = ['due', 'new', 'batches', 'registered'];
+
+    // One dashboard panel's clients (first 25), loaded when it is opened.
+    public function matchmakerPanel(string $key)
+    {
+        $authUser = Auth::user();
+        abort_unless($authUser->hasRole('matchmaker') && in_array($key, self::NC_PANELS, true), 404);
+
+        $q = \App\Models\Lead::where('assigned_to', $authUser->id);
+        match ($key) {
+            'due' => $q->whereDate('next_follow_up_at', '<=', now())->whereNotIn('status', \App\Models\Lead::NO_FOLLOW_UP_STATUSES),
+            'new' => $q->where('status', 'new'),
+            'batches' => $q->whereHas('proposalBatches', fn ($b) => $b->whereIn('status', ['sent', 'partially_responded'])),
+            'registered' => $q->whereIn('status', \App\Models\Lead::REGISTERED_STATUSES),
+        };
+        $count = (clone $q)->count();
+        $leads = $q->with(['nikahProfile', 'latestCloseRequest'])->orderByFollowUpPriority()->take(25)->get();
+
+        return view('dashboard.partials.matchmaker-panel', [
+            'key' => $key,
+            'card' => self::ncPanelCards([$key => $count])[$key],
+            'leads' => $leads,
+        ]);
+    }
+
+    /** The four dashboard cards, given their counts. */
+    public static function ncPanelCards(array $counts): array
+    {
+        $cards = [
+            'due' => ['label' => '📞 ' . __('db.Calls Due Today'), 'color' => '#dc2626', 'all' => route('matchmaker.clients.index', ['due' => 1]), 'empty' => __("db.Nothing due — you're caught up.")],
+            'new' => ['label' => '🆕 ' . __('db.New Leads'), 'color' => '#2563eb', 'all' => route('matchmaker.clients.index', ['status' => 'new']), 'empty' => __('db.No new leads right now.')],
+            'batches' => ['label' => '💌 ' . __('db.Active Proposal Batches'), 'color' => '#9d174d', 'all' => route('matchmaker.clients.index', ['active_batches' => 1]), 'empty' => __('db.No proposal batch is waiting on a client.')],
+            'registered' => ['label' => '✅ ' . __('db.Registered Clients'), 'color' => '#16a34a', 'all' => route('matchmaker.clients.index', ['registered' => 1]), 'empty' => __('db.No registered clients yet.'), 'hint' => __('db.Account made: Account Created, Payment Pending, Verified')],
+        ];
+        foreach ($cards as $k => $c) {
+            $cards[$k]['count'] = (int) ($counts[$k] ?? 0);
+        }
+
+        return array_intersect_key($cards, $counts);
     }
 
     // Split out from matchmakerDashboard() so Api\V1\Matchmaker\DashboardController

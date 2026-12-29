@@ -29,14 +29,28 @@
              one-step "Call done? Update" form, so Calls Due Today actually
              goes down as calls are made. The last card opened is remembered. --}}
         @php
-            $cards = [
-                'due' => ['count' => $stats['follow_ups_due'], 'label' => '📞 ' . __('db.Calls Due Today'), 'color' => '#dc2626', 'all' => route('matchmaker.clients.index', ['due' => 1]), 'empty' => __("db.Nothing due — you're caught up.")],
-                'new' => ['count' => $stats['new_leads'], 'label' => '🆕 ' . __('db.New Leads'), 'color' => '#2563eb', 'all' => route('matchmaker.clients.index', ['status' => 'new']), 'empty' => __('db.No new leads right now.')],
-                'batches' => ['count' => $stats['active_batches'], 'label' => '💌 ' . __('db.Active Proposal Batches'), 'color' => '#9d174d', 'all' => route('matchmaker.clients.index', ['active_batches' => 1]), 'empty' => __('db.No proposal batch is waiting on a client.')],
-                'registered' => ['count' => $stats['registered_leads'], 'label' => '✅ ' . __('db.Registered Clients'), 'color' => '#16a34a', 'all' => route('matchmaker.clients.index', ['registered' => 1]), 'empty' => __('db.No registered clients yet.'), 'hint' => __('db.Account made: Account Created, Payment Pending, Verified')],
-            ];
+            $cards = \App\Http\Controllers\DashboardController::ncPanelCards([
+                'due' => $stats['follow_ups_due'], 'new' => $stats['new_leads'],
+                'batches' => $stats['active_batches'], 'registered' => $stats['registered_leads'],
+            ]);
         @endphp
-        <div x-data="{ panel: localStorage.getItem('mmDashPanel') ?? 'due', pick(key) { this.panel = this.panel === key ? 'none' : key; localStorage.setItem('mmDashPanel', this.panel); } }" class="space-y-4">
+        {{-- Bad Gateway fix (29 Dec 2026): a panel's clients load only when it
+             is opened, instead of all four (100 cards) on every page load. --}}
+        <div x-data="{
+                panel: localStorage.getItem('mmDashPanel') ?? 'due', html: {}, failed: false,
+                url: {{ Js::from(route('matchmaker.dashboard.panel', 'KEY')) }},
+                init() { this.load(this.panel) },
+                pick(key) { this.panel = this.panel === key ? 'none' : key; localStorage.setItem('mmDashPanel', this.panel); this.load(this.panel) },
+                async load(key) {
+                    if (! ['due', 'new', 'batches', 'registered'].includes(key) || this.html[key]) return;
+                    this.failed = false;
+                    try {
+                        const r = await fetch(this.url.replace(/KEY$/, key), { headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'text/html' } });
+                        if (! r.ok) throw new Error(r.status);
+                        this.html[key] = await r.text();
+                    } catch (e) { this.failed = true }
+                },
+            }" class="space-y-4">
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 @foreach ($cards as $key => $card)
                 <button type="button" @click="pick('{{ $key }}')"
@@ -52,41 +66,15 @@
             </div>
 
             @foreach ($cards as $key => $card)
-            <div x-show="panel === '{{ $key }}'" x-cloak class="bg-white rounded-xl shadow-sm p-5 border-l-4" style="border-color: {{ $card['color'] }};">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    <h3 class="font-semibold text-gray-700">{{ $card['label'] }} <span class="text-gray-400 font-normal">({{ $card['count'] }})</span></h3>
-                    <a href="{{ $card['all'] }}" class="text-sm font-semibold hover:underline" style="color: {{ $card['color'] }};">{{ __('db.See all') }} →</a>
-                </div>
-                @if ($key === 'due' && $card['count'] > 0)
-                <p class="text-xs text-gray-500 mb-3">{{ __("db.After each call press \"Call done? Update\": choose what happened and the next call date. The client leaves today's list. Closed removes them for good.") }}</p>
-                @endif
-                <div class="divide-y divide-gray-100">
-                    @forelse ($panels[$key] as $lead)
-                    <div class="py-3">
-                        <div class="flex flex-wrap items-start justify-between gap-2">
-                            <div class="min-w-0">
-                                <a href="{{ route('matchmaker.clients.show', $lead) }}" class="font-medium text-gray-800 hover:underline">{{ $lead->name }}</a>
-                                <span class="ml-1 text-[11px] px-2 py-0.5 rounded-full font-semibold" style="{{ \App\Models\Lead::statusStyle($lead->status) }}">{{ \App\Models\Lead::statusLabel($lead->status, true) }}</span>
-                                <p class="text-xs text-gray-500 mt-1">@if ($lead->phone)<x-phone-actions :phone="$lead->phone" :lead="$lead" />@else{{ $lead->email ?: '—' }}@endif</p>
-                            </div>
-                            <div class="text-right text-xs">
-                                <p class="mb-1"><x-follow-up-date :lead="$lead" /></p>
-                                <a href="{{ route('matchmaker.clients.show', $lead) }}" class="hover:underline" style="color: var(--mm-plum);">{{ __('db.Open') }} →</a>
-                            </div>
-                        </div>
-                        @if (in_array($key, ['due', 'new'], true))
-                        <x-lead-quick-update :lead="$lead" />
-                        @endif
-                    </div>
-                    @empty
-                    <p class="text-sm text-gray-400 py-2">{{ $card['empty'] }}</p>
-                    @endforelse
-                </div>
-                @if ($card['count'] > $panels[$key]->count())
-                <a href="{{ $card['all'] }}" class="mt-3 block text-center text-sm font-semibold text-white rounded-lg py-2 hover:opacity-90 transition" style="background: {{ $card['color'] }};">{{ __('db.See all :count', ['count' => $card['count']]) }} →</a>
-                @endif
+            <div x-show="panel === '{{ $key }}'" x-cloak>
+                <div x-show="! html['{{ $key }}'] && ! failed" class="bg-white rounded-xl shadow-sm p-5 border-l-4 text-sm text-gray-400 animate-pulse" style="border-color: {{ $card['color'] }};">⏳ {{ __('db.Loading…') }}</div>
+                <div x-html="html['{{ $key }}'] ?? ''"></div>
             </div>
             @endforeach
+            <div x-show="failed" x-cloak class="p-4 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm flex items-center justify-between gap-3">
+                <span>⚠️ {{ __('db.Could not load these clients. Check your internet and try again.') }}</span>
+                <button type="button" @click="load(panel)" class="text-white bg-red-600 hover:bg-red-700 rounded-lg px-3 py-1.5 text-xs font-semibold">{{ __('db.Try again') }}</button>
+            </div>
         </div>
 
         <div>

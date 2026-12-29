@@ -21,6 +21,16 @@ class AppServiceProvider extends ServiceProvider
         // Fix for shared hosting MySQL key length limit
         Schema::defaultStringLength(191);
 
+        // Bad Gateway (29 Dec 2026): a request whose queries add up to over
+        // 1 s is logged with its page, next to LogSlowRequests' page timing.
+        \Illuminate\Support\Facades\DB::whenQueryingForLongerThan(1000, function ($connection) {
+            rescue(fn () => \Illuminate\Support\Facades\Log::warning('Slow queries', [
+                'ms' => (int) $connection->totalQueryDuration(),
+                'path' => app()->runningInConsole() ? 'console' : '/' . ltrim(request()->path(), '/'),
+                'user' => app()->runningInConsole() ? null : request()->user()?->id,
+            ]), null, false);
+        });
+
         // A new in-app notification clears the member's cached unread count,
         // so the app's badge shows it on its next ask.
         \Illuminate\Support\Facades\Event::listen(\Illuminate\Notifications\Events\NotificationSent::class, function ($event) {

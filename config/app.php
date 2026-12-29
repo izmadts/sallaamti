@@ -67,6 +67,9 @@ return [
 
     'timezone' => 'UTC',
 
+    // Requests slower than this (ms) are written to laravel.log (LogSlowRequests, 29 Dec 2026).
+    'slow_request_ms' => (int) env('SLOW_REQUEST_MS', 2000),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

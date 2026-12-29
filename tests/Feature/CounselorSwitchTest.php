@@ -190,3 +190,19 @@ test('owner scenario: fee confirmed with NC1 stays NC1, then after an approved s
     expect($verified)->toHaveCount(1)->and($verified->first()->matchmaker_id)->toBe($nc1->id)
         ->and($package)->toHaveCount(1)->and($package->first()->matchmaker_id)->toBe($nc2->id);
 });
+
+// 29 Dec 2026 log: my-lead gave a 500 ("Undefined variable $user") to every
+// member without a lead, on each app open.
+test('my-lead answers a member without any lead, and joins a profile-less lead with their email', function () {
+    $member = User::factory()->create(['phone' => '03119998877', 'email' => 'nolead@example.test', 'gender' => 'female', 'is_active' => true, 'email_verified_at' => now()]);
+    $profile = NikahProfile::create(['user_id' => $member->id, 'age' => 25, 'city' => 'Multan', 'marital_status' => 'never_married', 'guardian_name' => 'G', 'guardian_contact' => '03001234567']);
+
+    $member = $member->fresh();
+    $r = $this->actingAs($member, 'sanctum')->getJson('/api/v1/nikah/my-lead');
+    $r->assertOk()->assertJsonPath('lead', null);
+
+    $nc = switchUser('matchmaker');
+    $lead = Lead::create(['name' => 'Client', 'email' => 'NoLead@example.test', 'source' => 'facebook', 'status' => 'new', 'assigned_to' => $nc->id]);
+    $this->actingAs($member, 'sanctum')->getJson('/api/v1/nikah/my-lead')->assertOk()->assertJsonPath('lead.counselor.id', $nc->id);
+    expect($lead->fresh()->nikah_profile_id)->toBe($profile->id);
+});

@@ -308,7 +308,7 @@
                         <h5 class="font-bold text-gray-800 mb-0.5">📍 {{ __('db.Our Location') }}</h5>
                         <p class="text-gray-500 text-sm mb-0">{{ setting('site_address', 'Karachi, Sindh, Pakistan') }}</p>
                     </div>
-                    <a href="https://maps.google.com/?q=Karachi+Pakistan" target="_blank"
+                    <a href="{{ setting('office_directions_url') ?: 'https://maps.google.com/?q=30.158553,71.494084' }}" target="_blank"
                         class="btn-base btn-teal text-sm px-5 py-3">
                         <i class="fa fa-map-marker-alt mr-2"></i>{{ __('db.Get Directions') }}
                     </a>

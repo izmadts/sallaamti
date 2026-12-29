@@ -224,11 +224,30 @@ class MatchmakerWebPanelParityTest extends TestCase
         $due = $this->makeLead($counselor, null, ['status' => 'reached', 'next_follow_up_at' => now()->subDay()]);
         $new = $this->makeLead($counselor, null, ['status' => 'new']);
 
+        // Bad Gateway fix (29 Dec 2026): the page carries the counts; a panel's
+        // clients load from matchmaker.dashboard.panel when it is opened.
         $this->actingAs($counselor)->get(route('dashboard.matchmaker'))
             ->assertOk()
-            ->assertSee($due->name)->assertSee($new->name)
-            ->assertSee(route('matchmaker.clients.quick-update', $due), false)
+            ->assertDontSee(route('matchmaker.clients.quick-update', $due), false)
+            ->assertSee('dashboard-panel', false)
+            ->assertSee('Registered Clients');
+        $this->actingAs($counselor)->get(route('matchmaker.dashboard.panel', 'registered'))->assertOk()
             ->assertSee(route('matchmaker.clients.index', ['registered' => 1]), false);
+        $this->actingAs($counselor)->get(route('matchmaker.dashboard.panel', 'due'))
+            ->assertOk()->assertSee($due->name)->assertDontSee($new->name)
+            ->assertSee(route('matchmaker.clients.quick-update', $due), false);
+        $this->actingAs($counselor)->get(route('matchmaker.dashboard.panel', 'new'))
+            ->assertOk()->assertSee($new->name)->assertSee('New Leads');
+        $this->actingAs($counselor)->get(route('matchmaker.dashboard.panel', 'nope'))->assertNotFound();
+        // A "Call done" error comes back to the dashboard; the panel still shows it.
+        $this->actingAs($counselor)->from(route('dashboard.matchmaker'))
+            ->post(route('matchmaker.clients.quick-update', $due), ['status' => 'contacted'])->assertRedirect(route('dashboard.matchmaker'));
+        $this->actingAs($counselor)->get(route('dashboard.matchmaker'))->assertOk();
+        $html = $this->actingAs($counselor)->get(route('matchmaker.dashboard.panel', 'due'))->assertOk()->getContent();
+        $this->assertStringContainsString('open: true', $html);
+        // another counselor sees only their own
+        $this->actingAs($this->makeUser('matchmaker'))->get(route('matchmaker.dashboard.panel', 'due'))
+            ->assertOk()->assertDontSee($due->name);
 
         $this->actingAs($counselor)->get(route('matchmaker.clients.index', ['registered' => 1]))->assertOk()->assertDontSee($due->name);
         $this->actingAs($counselor)->get(route('matchmaker.clients.index', ['active_batches' => 1]))->assertOk();
