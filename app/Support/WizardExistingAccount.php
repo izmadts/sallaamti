@@ -49,6 +49,8 @@ class WizardExistingAccount
         if ((int) $lead->nikah_profile_id === (int) $profile->id) {
             return null;
         }
+        // The member's own-profile lead (no counselor yet) gives way (29 Dec 2026).
+        Lead::releaseSelfMadeFor($profile, $lead);
         if ($refusal = LeadGuard::linkRefusal($lead, $profile)) {
             return $refusal;
         }

@@ -31,6 +31,8 @@ class DuaRequest extends Model
 
     protected static function booted(): void
     {
+        static::deleted(fn (DuaRequest $d) => \App\Support\WallModeration::forget('dua', $d->id));
+
         // Followers hear about a post the moment it goes live.
         static::saved(function (DuaRequest $d) {
             if ($d->status === 'approved' && ($d->wasRecentlyCreated || $d->wasChanged('status'))) {

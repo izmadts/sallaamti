@@ -126,15 +126,16 @@ class LeadSixStatusesTest extends TestCase
     public function test_data_check_reports_and_links_phone_matches(): void
     {
         $user = $this->makeUser('+92 300 1112233');
-        $profile = NikahProfile::create([
+        // Old data: profiles made before own-profile leads existed (29 Dec 2026).
+        $profile = NikahProfile::withoutEvents(fn () => NikahProfile::create([
             'user_id' => $user->id, 'age' => 30, 'city' => 'Lahore',
             'guardian_name' => 'G', 'guardian_contact' => '03001234567',
-        ]);
-        $profile->forceFill(['verification_status' => 'verified'])->save();
+            'verification_status' => 'verified',
+        ]));
         $lead = $this->legacyLead('contacted');
         $lead->forceFill(['phone' => '0300-111 2233'])->saveQuietly();
-        $wrong = $this->legacyLead('verified', $this->makeProfile('pending')->id);
-        $deletedProfile = $this->makeProfile('verified');
+        $wrong = $this->legacyLead('verified', NikahProfile::withoutEvents(fn () => $this->makeProfile('pending'))->id);
+        $deletedProfile = NikahProfile::withoutEvents(fn () => $this->makeProfile('verified'));
         $dangling = $this->legacyLead('verified', $deletedProfile->id);
 
         \Illuminate\Support\Facades\DB::table('nikah_profiles')->where('id', $deletedProfile->id)->delete();

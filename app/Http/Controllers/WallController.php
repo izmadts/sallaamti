@@ -12,6 +12,7 @@ use App\Services\ImageOptimizer;
 use App\Services\MemberSocial;
 use App\Support\SocialPush;
 use App\Support\WallFeed;
+use App\Support\WallModeration;
 use App\Support\WallText;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -162,6 +163,7 @@ class WallController extends Controller
         ], [
             'body.required_without_all' => __('db.Write something or add a photo.'),
         ]);
+        WallModeration::ensureMayPost(Auth::user());
 
         $fields = [
             'user_id' => Auth::id(),
@@ -311,9 +313,30 @@ class WallController extends Controller
     {
         abort_unless((int) $comment->user_id === (int) Auth::id(), 403);
         $validated = $request->validate(['body' => ['required', 'string', 'max:1000']]);
-        $comment->update(['body' => trim($validated['body'])]);
+        $comment->update(['body' => trim($validated['body'])] + WallModeration::statusAfterEdit($comment, Auth::user(), $validated['body']));
 
-        return response()->json(['updated' => true, 'body' => $comment->body, 'body_html' => nl2br(e($comment->body))]);
+        return response()->json(['updated' => true, 'body' => $comment->body, 'body_html' => nl2br(e($comment->body)),
+            'message' => $comment->status === 'pending' ? __('db.Your comment has a link or a phone number, so our team will check it before it shows.') : null]);
+    }
+
+    // W1 (owner, 29 Dec 2026): report a post or a comment from the website.
+    public function report(Request $request)
+    {
+        $validated = $request->validate([
+            'type' => ['required', 'in:dua,post,comment'],
+            'id' => ['required', 'integer'],
+            'reason' => ['required', 'string', 'in:' . implode(',', array_keys(WallModeration::REASONS))],
+            'note' => ['nullable', 'string', 'max:500'],
+        ], ['reason.required' => __('db.Choose why you are reporting it.')]);
+        $result = WallModeration::report(Auth::user(), $validated['type'], (int) $validated['id'], $validated['reason'], $validated['note'] ?? null);
+
+        return response()->json([
+            'reported' => true,
+            'hidden' => $result['hidden'],
+            'message' => $result['already']
+                ? __('db.You have already reported this. Our team will look at it.')
+                : __('db.Thank you. Our team will look at it.'),
+        ]);
     }
 
     public function destroyComment(Comment $comment)
@@ -343,19 +366,26 @@ class WallController extends Controller
             abort_unless($parent, 422, 'Cannot reply to that comment.');
         }
 
+        WallModeration::ensureMayPost(Auth::user());
+        $status = WallModeration::commentStatus(Auth::user(), $validated['body']);
         $comment = Comment::create([
             'commentable_type' => get_class($commentable),
             'commentable_id' => $commentable->id,
             'user_id' => Auth::id(),
             'parent_id' => $parent?->id,
             'body' => $validated['body'],
+            'status' => $status,
         ]);
         $comment->load('user');
 
-        $this->notifyOnComment($commentable, $parent, $comment);
+        if ($status === 'visible') {
+            $this->notifyOnComment($commentable, $parent, $comment);
+        }
 
         return response()->json([
             'html' => $this->renderComments($commentable),
+            // W2 (29 Dec 2026): a newer member's link / phone waits for the admin.
+            'message' => $status === 'pending' ? __('db.Your comment has a link or a phone number, so our team will check it before it shows.') : null,
         ]);
     }
 

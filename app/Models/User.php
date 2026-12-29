@@ -71,6 +71,7 @@ class User extends Authenticatable
             'id' => 'integer',
             'email_verified_at' => 'datetime',
             'deactivated_at' => 'datetime',
+            'wall_blocked_until' => 'datetime',
             'teacher_vetted_at' => 'datetime',
             'last_active_date' => 'date',
             'password' => 'hashed',

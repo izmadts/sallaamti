@@ -21,6 +21,9 @@
             @auth
             <button type="button" data-reply-toggle class="text-[11px] font-semibold text-gray-500 hover:text-[--teal]">{{ __('db.Reply') }}</button>
             @endauth
+            @auth @if (auth()->id() !== $comment->user_id)
+            <button type="button" data-report data-type="comment" data-id="{{ $comment->id }}" class="text-[11px] font-semibold text-gray-400 hover:text-red-600">🚩 {{ __('db.Report') }}</button>
+            @endif @endauth
             @if ($canDelete)
             <button type="button" data-comment-delete data-url="{{ route('comments.destroy', $comment) }}" class="text-[11px] font-semibold text-red-500 hover:underline">{{ __('db.Delete') }}</button>
             @endif
@@ -56,6 +59,9 @@
                         @if (auth()->check() && auth()->id() === $reply->user_id)
                         <button type="button" data-comment-edit data-url="{{ route('comments.update', $reply) }}" class="text-[11px] font-semibold text-gray-500 hover:text-[--teal]">{{ __('db.Edit') }}</button>
                         @endif
+                        @auth @if (auth()->id() !== $reply->user_id)
+                        <button type="button" data-report data-type="comment" data-id="{{ $reply->id }}" class="text-[11px] font-semibold text-gray-400 hover:text-red-600">🚩 {{ __('db.Report') }}</button>
+                        @endif @endauth
                         @if ($canDeleteReply)
                         <button type="button" data-comment-delete data-url="{{ route('comments.destroy', $reply) }}" class="text-[11px] font-semibold text-red-500 hover:underline">{{ __('db.Delete') }}</button>
                         @endif

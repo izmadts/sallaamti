@@ -14,6 +14,7 @@ use App\Services\MemberSocial;
 use App\Services\Referrals;
 use App\Support\SocialPush;
 use App\Support\WallFeed;
+use App\Support\WallModeration;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -122,6 +123,8 @@ class WallController extends Controller
             // Wall v2 (26 Dec 2026): new fields only, older builds ignore them.
             'is_edited' => $comment->updated_at && $comment->created_at && $comment->updated_at->gt($comment->created_at->copy()->addMinute()),
             'can_edit' => request()->user() && (int) request()->user()->id === (int) $comment->user_id,
+            // 29 Dec 2026 (W2): 'pending' = waits for the admin (link / phone from a newer member).
+            'status' => $comment->status ?? 'visible',
             'replies' => $comment->relationLoaded('replies') ? $comment->replies->map(fn ($r) => $this->commentPayload($r))->all() : [],
         ];
     }
@@ -229,6 +232,7 @@ class WallController extends Controller
 
     public function storeDua(Request $request): JsonResponse
     {
+        WallModeration::ensureMayPost($request->user());
         $validated = $request->validate([
             // Text OR photos (owner, 26 Dec 2026: a photo alone is a post too).
             'body' => ['nullable', 'string', 'max:1000', 'required_without_all:image,images'],
@@ -416,14 +420,25 @@ class WallController extends Controller
         }
 
         $user = $request->user();
+        WallModeration::ensureMayPost($user);
+        $status = WallModeration::commentStatus($user, $validated['body']);
         $comment = Comment::create([
             'commentable_type' => get_class($item),
             'commentable_id' => $item->id,
             'user_id' => $user->id,
             'parent_id' => $parent?->id,
             'body' => $validated['body'],
+            'status' => $status,
         ]);
         $comment->load('user');
+
+        if ($status === 'pending') {
+            // Not live yet: nobody is notified until the admin lets it through.
+            return response()->json([
+                'comment' => $this->commentPayload($comment),
+                'message' => __('db.Your comment has a link or a phone number, so our team will check it before it shows.'),
+            ], 201);
+        }
 
         // Post author, parent comment author and @mentions (levels plan).
         SocialPush::comment($comment, $item, $parent, $user);
@@ -436,9 +451,44 @@ class WallController extends Controller
     {
         abort_unless((int) $comment->user_id === (int) $request->user()->id, 403);
         $validated = $request->validate(['body' => ['required', 'string', 'max:1000']]);
-        $comment->update(['body' => trim($validated['body'])]);
+        $comment->update(['body' => trim($validated['body'])] + WallModeration::statusAfterEdit($comment, $request->user(), $validated['body']));
 
-        return response()->json(['comment' => $this->commentPayload($comment->fresh('user'))]);
+        return response()->json(['comment' => $this->commentPayload($comment->fresh('user')),
+            'message' => $comment->status === 'pending' ? __('db.Your comment has a link or a phone number, so our team will check it before it shows.') : null]);
+    }
+
+    // W1 (owner, 29 Dec 2026): report a post or a comment. New endpoints, so
+    // older builds are not affected. GET report-reasons gives the choices.
+    public function reportReasons(): JsonResponse
+    {
+        return response()->json(['reasons' => WallModeration::reasons()]);
+    }
+
+    public function report(string $type, int $id, Request $request): JsonResponse
+    {
+        return $this->doReport($type, $id, $request);
+    }
+
+    public function reportComment(Comment $comment, Request $request): JsonResponse
+    {
+        return $this->doReport('comment', $comment->id, $request);
+    }
+
+    private function doReport(string $type, int $id, Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'reason' => ['required', 'string', 'in:' . implode(',', array_keys(WallModeration::REASONS))],
+            'note' => ['nullable', 'string', 'max:500'],
+        ]);
+        $result = WallModeration::report($request->user(), $type, $id, $validated['reason'], $validated['note'] ?? null);
+
+        return response()->json([
+            'reported' => true,
+            'hidden' => $result['hidden'],
+            'message' => $result['already']
+                ? __('db.You have already reported this. Our team will look at it.')
+                : __('db.Thank you. Our team will look at it.'),
+        ]);
     }
 
     public function destroyComment(Comment $comment, Request $request): JsonResponse

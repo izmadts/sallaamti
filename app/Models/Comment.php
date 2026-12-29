@@ -14,6 +14,17 @@ class Comment extends Model
         'parent_id' => 'integer',
     ];
 
+    protected static function booted(): void
+    {
+        static::deleted(fn (Comment $c) => \App\Support\WallModeration::forget('comment', $c->id));
+        // The admin's Wall badge counts comments waiting for a check.
+        static::saved(function (Comment $c) {
+            if ($c->status === 'pending' || $c->wasChanged('status')) {
+                \App\Support\AdminBadges::flush();
+            }
+        });
+    }
+
     public function commentable(): MorphTo
     {
         return $this->morphTo();

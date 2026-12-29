@@ -290,7 +290,7 @@
                     class="flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition
                           {{ request()->routeIs('admin.wall*') ? 'bg-teal-700 text-white' : 'text-teal-100 hover:bg-teal-800' }}">
                     <span class="flex items-center gap-3"><span class="text-base">🤲</span> Sallaamti Wall</span>
-                    @php $pendingDuas = \App\Support\AdminBadges::count('pendingDuas', fn () => \App\Models\DuaRequest::where('status','pending')->count()); @endphp
+                    @php $pendingDuas = \App\Support\AdminBadges::count('pendingWall', fn () => \App\Models\DuaRequest::where('status','pending')->count() + \App\Models\Comment::where('status','pending')->count() + \App\Support\WallModeration::openReportsCount()); @endphp
                     @if ($pendingDuas > 0)
                     <span class="bg-yellow-400 text-yellow-900 text-xs font-bold px-1.5 py-0.5 rounded-full">{{ $pendingDuas }}</span>
                     @endif

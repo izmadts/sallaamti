@@ -287,14 +287,33 @@
                     },
                     body: new FormData(form),
                 });
-                if (!res.ok) throw new Error('failed');
-                const data = await res.json();
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    // e.g. stopped from posting by the admin: say why (W1, 29 Dec 2026).
+                    const first = data.errors ? Object.values(data.errors)[0][0] : null;
+                    throw new Error(first || data.message || @js(__('db.Something went wrong. Please try again.')));
+                }
                 container.innerHTML = data.html;
                 container.dataset.loaded = '1';
                 syncCommentsCount(container);
+                if (data.message) {
+                    // W2: a link / phone from a newer member waits for the admin.
+                    const note = document.createElement('p');
+                    note.className = 'text-xs font-semibold text-amber-700 bg-amber-50 rounded-lg px-3 py-2 mb-2';
+                    note.textContent = data.message;
+                    container.prepend(note);
+                }
             } catch (e) {
                 textarea.disabled = false;
                 button.disabled = false;
+                let err = form.querySelector('[data-comment-error]');
+                if (!err) {
+                    err = document.createElement('p');
+                    err.dataset.commentError = '';
+                    err.className = 'text-xs font-semibold text-red-600 mt-1';
+                    form.appendChild(err);
+                }
+                err.textContent = e.message && e.message !== 'Failed to fetch' ? e.message : @js(__('db.Something went wrong. Please try again.'));
             }
         });
 
@@ -424,3 +443,79 @@
         });
     })();
 </script>
+@auth
+{{-- Report a post or a comment (owner, 29 Dec 2026, W1). One dialog for the page. --}}
+<dialog id="wall-report-dialog" class="rounded-2xl p-0 w-[92vw] max-w-sm shadow-2xl backdrop:bg-black/40">
+    <form method="dialog" class="p-5 space-y-3" data-report-form>
+        <h3 class="text-lg font-bold text-gray-800">🚩 {{ __('db.Report') }}</h3>
+        <p class="text-sm text-gray-500">{{ __('db.Why should our team look at this?') }}</p>
+        <div class="space-y-1.5">
+            @foreach (\App\Support\WallModeration::REASONS as $key => $label)
+            <label class="flex items-center gap-2 text-sm text-gray-700 rounded-lg border border-gray-200 px-3 py-2 cursor-pointer has-[:checked]:border-red-400 has-[:checked]:bg-red-50">
+                <input type="radio" name="reason" value="{{ $key }}" class="text-red-600 focus:ring-red-500"> {{ __('db.' . $label) }}
+            </label>
+            @endforeach
+        </div>
+        <textarea name="note" rows="2" maxlength="500" placeholder="{{ __('db.Anything to add? (optional)') }}" class="w-full border-gray-300 rounded-lg text-sm"></textarea>
+        <p class="text-sm font-semibold hidden" data-report-msg></p>
+        <div class="flex gap-2 justify-end">
+            <button type="button" data-report-cancel class="px-4 py-2 rounded-lg text-sm font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200">{{ __('db.Cancel') }}</button>
+            <button type="submit" data-report-send class="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-red-600 hover:bg-red-700 transition hover:-translate-y-0.5">{{ __('db.Send report') }}</button>
+        </div>
+    </form>
+</dialog>
+<script>
+    (function () {
+        const dlg = document.getElementById('wall-report-dialog');
+        if (!dlg) return;
+        const form = dlg.querySelector('[data-report-form]');
+        const msg = dlg.querySelector('[data-report-msg]');
+        const send = dlg.querySelector('[data-report-send]');
+        let target = null;
+        const say = (text, ok) => { msg.textContent = text; msg.className = 'text-sm font-semibold ' + (ok ? 'text-emerald-700' : 'text-red-600'); };
+
+        document.addEventListener('click', function (event) {
+            const btn = event.target.closest('[data-report]');
+            if (!btn) return;
+            event.preventDefault();
+            target = btn;
+            form.reset(); msg.className = 'hidden'; send.disabled = false;
+            dlg.showModal();
+        });
+        dlg.querySelector('[data-report-cancel]').addEventListener('click', () => dlg.close());
+
+        form.addEventListener('submit', async function (event) {
+            event.preventDefault();
+            const reason = form.querySelector('input[name="reason"]:checked');
+            if (!reason) { say(@js(__('db.Choose why you are reporting it.')), false); return; }
+            send.disabled = true;
+            try {
+                const res = await fetch(@js(route('wall.report')), {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ type: target.dataset.type, id: target.dataset.id, reason: reason.value, note: form.note.value }),
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    const first = data.errors ? Object.values(data.errors)[0][0] : null;
+                    say(first || data.message || @js(__('db.Something went wrong. Please try again.')), false);
+                    send.disabled = false;
+                    return;
+                }
+                say(data.message, true);
+                target.disabled = true;
+                if (data.hidden) target.closest('[data-comment-id]')?.remove();
+                setTimeout(() => dlg.close(), 1600);
+            } catch (e) {
+                say(@js(__('db.Something went wrong. Please try again.')), false);
+                send.disabled = false;
+            }
+        });
+    })();
+</script>
+@endauth

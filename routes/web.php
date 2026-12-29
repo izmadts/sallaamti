@@ -313,6 +313,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/wall/post/{communityPost}/save', [WallController::class, 'postSave'])->name('wall.post.save');
     Route::post('/wall/{duaRequest}/comments', [WallController::class, 'storeComment'])->middleware('throttle:10,1')->name('wall.comments.store');
     Route::post('/wall/post/{communityPost}/comments', [WallController::class, 'storePostComment'])->middleware('throttle:10,1')->name('wall.post.comments.store');
+    Route::post('/wall/report', [WallController::class, 'report'])->middleware('throttle:20,1')->name('wall.report');
     Route::delete('/comments/{comment}', [WallController::class, 'destroyComment'])->name('comments.destroy');
     Route::patch('/comments/{comment}', [WallController::class, 'updateComment'])->middleware('throttle:20,1')->name('comments.update');
 
@@ -745,6 +746,14 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('wall', [DuaWallAdminController::class, 'index'])->name('wall.index')->middleware('can:wall.view');
     Route::post('wall/{duaRequest}/approve', [DuaWallAdminController::class, 'approve'])->name('wall.approve')->middleware('can:wall.manage');
     Route::post('wall/{duaRequest}/reject', [DuaWallAdminController::class, 'reject'])->name('wall.reject')->middleware('can:wall.manage');
+    // Wall safety (29 Dec 2026, W1 + W2): reports and comments.
+    Route::get('wall/reports', [\App\Http\Controllers\Admin\WallModerationController::class, 'reports'])->name('wall.reports')->middleware('can:wall.view');
+    Route::post('wall/reports/resolve', [\App\Http\Controllers\Admin\WallModerationController::class, 'resolve'])->name('wall.reports.resolve')->middleware('can:wall.manage');
+    Route::post('wall/members/{user}/block', [\App\Http\Controllers\Admin\WallModerationController::class, 'block'])->name('wall.members.block')->middleware('can:wall.manage');
+    Route::get('wall/comments', [\App\Http\Controllers\Admin\WallModerationController::class, 'comments'])->name('wall.comments')->middleware('can:wall.view');
+    Route::post('wall/comments/{comment}/approve', [\App\Http\Controllers\Admin\WallModerationController::class, 'approveComment'])->name('wall.comments.approve')->middleware('can:wall.manage');
+    Route::post('wall/comments/{comment}/hide', [\App\Http\Controllers\Admin\WallModerationController::class, 'hideComment'])->name('wall.comments.hide')->middleware('can:wall.manage');
+    Route::delete('wall/comments/{comment}', [\App\Http\Controllers\Admin\WallModerationController::class, 'destroyComment'])->name('wall.comments.destroy')->middleware('can:wall.delete');
     // Must stay above wall/{duaRequest} — Laravel matches routes in
     // registration order, so a literal segment declared after a parameter
     // route at the same position never gets a chance to match.

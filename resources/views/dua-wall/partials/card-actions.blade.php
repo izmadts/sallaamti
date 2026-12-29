@@ -15,6 +15,7 @@
         <span data-react-emojis>{{ implode('', $summary['emojis']) }}</span>
         <span class="reaction-total">{{ $summary['count'] ?: '' }}</span>
     </span>
+    <span class="flex items-center gap-3">
     @if ($commentsCount)
     @if (!empty($detail))
     <span>{{ __('db.:count comments', ['count' => $commentsCount]) }}</span>
@@ -22,6 +23,17 @@
     <a href="{{ $permalink }}#comments" class="hover:underline">{{ __('db.:count comments', ['count' => $commentsCount]) }}</a>
     @endif
     @endif
+    {{-- Report (W1, 29 Dec 2026): not on one's own post. --}}
+    @php
+        $reportType = $model instanceof \App\Models\DuaRequest ? 'dua' : 'post';
+        $ownerId = $reportType === 'dua' ? $model->user_id : $model->author_id;
+    @endphp
+    @auth
+    @if ((int) $ownerId !== (int) auth()->id())
+    <button type="button" data-report data-type="{{ $reportType }}" data-id="{{ $model->id }}" class="text-gray-400 hover:text-red-600" title="{{ __('db.Report') }}">🚩 <span class="sr-only sm:not-sr-only">{{ __('db.Report') }}</span></button>
+    @endif
+    @endauth
+    </span>
 </div>
 
 <div class="mt-2 pt-1.5 border-t border-gray-100 grid grid-cols-4 gap-1 text-[13px] font-semibold text-gray-600">

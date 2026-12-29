@@ -224,7 +224,7 @@ test('staff with edit rights can open the list, and their menu shows only their 
 
 test('a lead shows the profile with the same phone and links it in one tap', function () {
     $admin = aeAdmin();
-    $profile = aeProfile(); // member phone 03001234567
+    $profile = \App\Models\NikahProfile::withoutEvents(fn () => aeProfile()); // member phone 03001234567, made before own-profile leads
     $lead = Lead::create(['name' => 'Walk-in', 'phone' => '+92 300 1234567']);
 
     $found = \App\Support\ProfileSuggestions::forLead($lead);

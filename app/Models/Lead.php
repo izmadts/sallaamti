@@ -64,8 +64,13 @@ class Lead extends Model
         'member_app' => 'Member app',
         'website' => 'Website',
         'member_self' => 'Member (chose a counselor)',
+        'self_profile' => 'Member (own Nikah profile)',
         'system' => 'System',
     ];
+
+    // Lead::createForSelfMadeProfile() (29 Dec 2026). Until a counselor holds
+    // it, such a lead gives way to a real lead for the same person.
+    public const SELF_PROFILE_ORIGIN = 'self_profile';
 
     // Owner (23 Dec 2026): the phone card shows enough to understand a lead
     // at a glance. Facebook-form leads carry "Kis ke liye" and "Fee" in their
@@ -604,10 +609,128 @@ class Lead extends Model
 
     public static function syncForProfile(NikahProfile $profile): void
     {
-        self::linkProfile($profile);
+        self::linkProfile($profile) ?? self::createForSelfMadeProfile($profile);
         $status = self::statusFromProfile($profile, true);
         foreach (self::forProfile($profile) as $lead) {
             $lead->applyAutoStatus($status);
+        }
+    }
+
+    // Owner, 29 Dec 2026 ("is lead ko find karta hon... na koi NC assigned or
+    // status"): a member who makes their own Nikah profile on the app or the
+    // website gets an unassigned lead, so the office sees them in Admin >
+    // Leads and can give them a counselor. Staff-made profiles (created_by)
+    // get their lead from the wizard. One lead per person: a lead with the
+    // same phone or email is used instead of a new one.
+    public static function createForSelfMadeProfile(NikahProfile $profile, bool $dryRun = false): ?self
+    {
+        if ($profile->created_by || $profile->is_demo) {
+            return null;
+        }
+        if ($linked = self::where('nikah_profile_id', $profile->id)->orderBy('id')->first()) {
+            return $linked;
+        }
+
+        $user = $profile->user;
+        if (! $user || (! self::phoneKey($user->phone) && ! filled($user->email))) {
+            return null;
+        }
+
+        $existing = \App\Support\LeadDuplicates::find($user->phone, $user->email);
+        if ($existing) {
+            // A Nikah lead with this email (the phone case is linkProfile's)
+            // and no profile yet is this member's.
+            if (! $existing->nikah_profile_id && $existing->interest === 'nikah'
+                && ! in_array($existing->status, \App\Support\LeadGuard::CLOSING_STATUSES, true)) {
+                if (! $dryRun) {
+                    $existing->forceFill(['nikah_profile_id' => $profile->id])->saveQuietly();
+                    MatchmakingTimelineEvent::log($existing, $profile, 'profile_linked', 'Joined to ' . ($user->name ?? 'the member') . "'s Nikah profile (same email).");
+                }
+
+                return $existing;
+            }
+
+            return null; // the person already has a lead
+        }
+
+        if ($dryRun) {
+            return new self(['name' => $user->name, 'phone' => $user->phone]);
+        }
+
+        $lead = self::create([
+            'name' => $user->name ?: 'Member',
+            'phone' => $user->phone,
+            'email' => $user->email,
+            'gender' => $user->gender,
+            'city' => $profile->city ?: $user->city,
+            'looking_for' => 'self',
+            'interest' => 'nikah',
+            'source' => 'website',
+            'origin' => self::SELF_PROFILE_ORIGIN,
+            'status' => self::statusFromProfile($profile, true),
+            'nikah_profile_id' => $profile->id,
+            'created_by' => $user->id,
+            'notes' => now()->format('d M Y') . ": Made their own Nikah profile #{$profile->id} on the app or website (no counselor yet).",
+        ]);
+        MatchmakingTimelineEvent::log($lead, $profile, 'profile_linked', 'Lead made from ' . ($user->name ?? 'the member') . "'s own Nikah profile #{$profile->id}.");
+
+        return $lead;
+    }
+
+    // An own-profile lead nobody holds yet (no counselor).
+    public function isWaitingSelfMade(): bool
+    {
+        return $this->origin === self::SELF_PROFILE_ORIGIN && ! $this->assigned_to;
+    }
+
+    // A new lead for the same person (Facebook form, office, counselor) takes
+    // the waiting own-profile lead's Nikah profile and history; that lead goes.
+    // One lead per person stays true.
+    public static function absorbSelfMadeInto(self $lead): void
+    {
+        if ($lead->origin === self::SELF_PROFILE_ORIGIN) {
+            return;
+        }
+        $key = $lead->phone_key ?: self::phoneKey($lead->phone);
+        $mail = \App\Support\LeadDuplicates::emailKey($lead->email);
+        if (! $key && ! $mail) {
+            return;
+        }
+        $auto = self::where('origin', self::SELF_PROFILE_ORIGIN)->whereNull('assigned_to')->where('id', '!=', $lead->id)
+            ->where(function ($q) use ($key, $mail) {
+                if ($key) {
+                    $q->orWhere('phone_key', $key);
+                }
+                if ($mail) {
+                    $q->orWhereRaw('LOWER(TRIM(email)) = ?', [$mail]);
+                }
+            })->orderBy('id')->first();
+        if (! $auto || ($lead->nikah_profile_id && (int) $lead->nikah_profile_id !== (int) $auto->nikah_profile_id)) {
+            return;
+        }
+
+        self::retire($auto, $lead);
+    }
+
+    // Before a lead is joined to this profile: a waiting own-profile lead on
+    // it gives way (the wizard's "already linked to another client" check).
+    public static function releaseSelfMadeFor(NikahProfile $profile, self $keep): void
+    {
+        foreach (self::where('nikah_profile_id', $profile->id)->where('id', '!=', $keep->id)->get() as $auto) {
+            if ($auto->isWaitingSelfMade()) {
+                self::retire($auto, $keep);
+            }
+        }
+    }
+
+    private static function retire(self $auto, self $keep): void
+    {
+        $profileId = $auto->nikah_profile_id;
+        MatchmakingTimelineEvent::where('lead_id', $auto->id)->update(['lead_id' => $keep->id]);
+        $auto->delete();
+        if ($profileId && ! $keep->nikah_profile_id) {
+            $keep->forceFill(['nikah_profile_id' => $profileId])->saveQuietly();
+            $keep->applyAutoStatus(self::statusForLinkedProfile((int) $profileId));
         }
     }
 
@@ -756,6 +879,8 @@ class Lead extends Model
             }
         };
         static::created(fn (Lead $lead) => $followUpSet($lead, true));
+        // A real lead for someone with a waiting own-profile lead takes it over.
+        static::created(fn (Lead $lead) => rescue(fn () => self::absorbSelfMadeInto($lead), null, true));
         static::updated(fn (Lead $lead) => $followUpSet($lead, false));
 
         static::saved(function (Lead $lead) {

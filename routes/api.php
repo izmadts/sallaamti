@@ -317,6 +317,10 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::get('{type}/{id}/comments', [WallController::class, 'comments'])->whereIn('type', ['dua', 'post'])->whereNumber('id')->name('comments.index');
             Route::post('{type}/{id}/comments', [WallController::class, 'storeComment'])->whereIn('type', ['dua', 'post'])->whereNumber('id')->middleware('throttle:10,1')->name('comments.store');
             Route::delete('comments/{comment}', [WallController::class, 'destroyComment'])->name('comments.destroy');
+            // Report a post or a comment (W1, 29 Dec 2026).
+            Route::get('report-reasons', [WallController::class, 'reportReasons'])->name('report-reasons');
+            Route::post('{type}/{id}/report', [WallController::class, 'report'])->whereIn('type', ['dua', 'post'])->whereNumber('id')->middleware('throttle:20,1')->name('report');
+            Route::post('comments/{comment}/report', [WallController::class, 'reportComment'])->middleware('throttle:20,1')->name('comments.report');
             Route::patch('comments/{comment}', [WallController::class, 'updateComment'])->middleware('throttle:20,1')->name('comments.update');
         });
 

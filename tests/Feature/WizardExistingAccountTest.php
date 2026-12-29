@@ -81,7 +81,7 @@ class WizardExistingAccountTest extends TestCase
     {
         $nc = $this->nc();
         $client = $this->user('03006651217', null, 'Ch Younas');
-        $profile = NikahProfile::create(['user_id' => $client->id, 'age' => 28, 'city' => 'Lahore', 'guardian_name' => 'G', 'guardian_contact' => '03001234567']);
+        $profile = NikahProfile::withoutEvents(fn () => NikahProfile::create(['user_id' => $client->id, 'age' => 28, 'city' => 'Lahore', 'guardian_name' => 'G', 'guardian_contact' => '03001234567'])); // made before own-profile leads
         $lead = $this->lead($nc, '03006651217');
 
         $this->actingAs($nc)->post(route('matchmaker.clients.convert', $lead))
@@ -126,7 +126,7 @@ class WizardExistingAccountTest extends TestCase
     {
         $nc = $this->nc();
         $client = $this->user('03006651217', null, 'Ch Younas');
-        $profile = NikahProfile::create(['user_id' => $client->id, 'age' => 28, 'city' => 'Lahore', 'guardian_name' => 'G', 'guardian_contact' => '03001234567']);
+        $profile = NikahProfile::withoutEvents(fn () => NikahProfile::create(['user_id' => $client->id, 'age' => 28, 'city' => 'Lahore', 'guardian_name' => 'G', 'guardian_contact' => '03001234567'])); // made before own-profile leads
         $lead = $this->lead($nc, '03006651217');
         $base = ['gender' => 'male', 'date_of_birth' => now()->subYears(28)->toDateString(), 'city' => 'Lahore'];
 
