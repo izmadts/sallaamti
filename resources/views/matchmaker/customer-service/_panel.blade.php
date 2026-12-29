@@ -54,5 +54,8 @@
         @error('rejection_reason') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
     @endif
 
-    <a href="{{ route('matchmaker.nikah.show', $profile) }}" class="inline-block text-sm text-teal-700 font-semibold hover:underline">👤 {{ __('db.Open full profile') }}</a>
+    <div class="flex flex-wrap items-center gap-3">
+        <a href="{{ route('matchmaker.csr.profile.edit', $profile) }}" class="inline-block text-sm font-semibold px-4 py-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 hover:-translate-y-0.5 transition shadow-sm">✏️ {{ __('db.Edit profile') }}</a>
+        <a href="{{ route('matchmaker.nikah.show', $profile) }}" class="inline-block text-sm text-teal-700 font-semibold hover:underline">👤 {{ __('db.Open full profile') }}</a>
+    </div>
 </div>

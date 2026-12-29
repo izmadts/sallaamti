@@ -69,6 +69,11 @@ class ClientProfileController extends Controller
         if (auth()->user()->hasRole('admin') || auth()->user()->can('leads.manage')) {
             return;
         }
+        // Owner, 29 Dec 2026: customer service edits any client's existing
+        // Nikah profile (never makes one on another counselor's lead).
+        if ($lead->nikah_profile_id && \App\Support\CustomerService::isCsr(auth()->user())) {
+            return;
+        }
 
         abort_unless((int) $lead->assigned_to === (int) auth()->id(), 403, 'This client is assigned to another Nikah Counselor, so it is hidden from your account for privacy. If this client should be yours, ask your admin to reassign it to you.');
     }

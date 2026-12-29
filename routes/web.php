@@ -931,6 +931,9 @@ Route::middleware(['auth', 'matchmaker', 'nc.presence'])->prefix('matchmaker')->
     Route::get('/verify-queue', [\App\Http\Controllers\Matchmaker\CustomerServiceController::class, 'queue'])->name('csr.queue');
     Route::post('/verify/{profile}/approve', [\App\Http\Controllers\Matchmaker\CustomerServiceController::class, 'approve'])->name('csr.approve');
     Route::post('/verify/{profile}/reject', [\App\Http\Controllers\Matchmaker\CustomerServiceController::class, 'reject'])->name('csr.reject');
+    // Owner, 29 Dec 2026: customer service edits a client's Nikah profile like the admin does.
+    Route::get('/verify/{profile}/edit', [\App\Http\Controllers\Matchmaker\CustomerServiceController::class, 'editProfile'])->name('csr.profile.edit');
+    Route::put('/verify/{profile}', [\App\Http\Controllers\Matchmaker\CustomerServiceController::class, 'updateProfile'])->name('csr.profile.update');
     Route::post('/nikah-interests/{interest}/accept', [\App\Http\Controllers\Matchmaker\NikahBrowseController::class, 'acceptInterestOnBehalf'])->name('nikah.interests.accept');
     Route::post('/nikah-interests/{interest}/decline', [\App\Http\Controllers\Matchmaker\NikahBrowseController::class, 'declineInterestOnBehalf'])->name('nikah.interests.decline');
 

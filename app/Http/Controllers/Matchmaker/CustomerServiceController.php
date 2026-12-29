@@ -52,6 +52,31 @@ class CustomerServiceController extends Controller
         return back()->with('status', __('db.Profile verified. The member and their counselor can now start matchmaking.'));
     }
 
+    /**
+     * Owner, 29 Dec 2026: a CR edits a client's Nikah profile the way the
+     * admin does (same form, same save code), from the dashboard.
+     */
+    public function editProfile(NikahProfile $profile)
+    {
+        $this->ensureCsr();
+
+        return view('admin.nikah.edit', [
+            'profile' => $profile,
+            'countries' => \App\Support\CountryStates::countries(),
+            'countryStates' => \App\Support\CountryStates::map(),
+            'editLayout' => 'matchmaker-layout',
+            'updateUrl' => route('matchmaker.csr.profile.update', $profile),
+            'backUrl' => route('matchmaker.nikah.show', $profile),
+        ]);
+    }
+
+    public function updateProfile(Request $request, NikahProfile $profile)
+    {
+        $this->ensureCsr();
+
+        return app(\App\Http\Controllers\Admin\NikahVerificationController::class)->update($request, $profile);
+    }
+
     public function reject(Request $request, NikahProfile $profile)
     {
         $this->ensureCsr();

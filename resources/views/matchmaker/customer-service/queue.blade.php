@@ -50,6 +50,7 @@
 
                 <div class="mt-3 flex flex-wrap gap-2">
                     <a href="{{ route('matchmaker.nikah.show', $profile) }}" class="text-sm font-semibold px-4 py-2 rounded-lg bg-teal-600 text-white hover:bg-teal-700 hover:-translate-y-0.5 transition">👤 {{ __('db.Open profile') }}</a>
+                    <a href="{{ route('matchmaker.csr.profile.edit', $profile) }}" class="text-sm font-semibold px-4 py-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 hover:-translate-y-0.5 transition">✏️ {{ __('db.Edit profile') }}</a>
                     @if ($checksOnly)
                     <form method="POST" action="{{ route('matchmaker.csr.approve', $profile) }}">
                         @csrf

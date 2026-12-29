@@ -636,11 +636,19 @@ class NikahVerificationController extends Controller
 
         // See nikah/edit.blade.php's script (reused as-is for this admin
         // view) for why this form submits via fetch() and expects JSON back.
+        // Customer service saves through here too (Matchmaker\CustomerServiceController):
+        // send her back to the matchmaker dashboard, not into /admin.
+        $back = request()->routeIs('matchmaker.*')
+            ? route('matchmaker.nikah.show', $profile)
+            : route('admin.nikah.show', $profile);
+
         if ($request->wantsJson()) {
-            return response()->json(['redirect' => route('admin.nikah.show', $profile)]);
+            session()->flash('status', __('db.Profile saved.'));
+
+            return response()->json(['redirect' => $back]);
         }
 
-        return redirect()->route('admin.nikah.show', $profile)->with('status', 'Profile updated.');
+        return redirect()->to($back)->with('status', 'Profile updated.');
     }
 
     public function bulkApprove(Request $request)
