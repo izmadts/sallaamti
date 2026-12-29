@@ -19,6 +19,13 @@ class AdminBadges
         return (int) Cache::remember(self::prefix() . $key, self::TTL_SECONDS, $query);
     }
 
+    // Any value (e.g. a list page's status / city counts), kept until a lead
+    // or profile changes (same version) or $ttl seconds pass (29 Dec 2026).
+    public static function remember(string $key, int $ttl, callable $build): mixed
+    {
+        return rescue(fn () => Cache::remember(self::prefix() . $key, $ttl, $build), $build, false);
+    }
+
     // Bumps the version so every cached badge is recounted on the next view.
     public static function flush(): void
     {

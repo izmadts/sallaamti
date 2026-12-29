@@ -53,7 +53,7 @@ class AdminInbox
             if (!$isAdmin && ($perm === null || !($user?->can($perm . '.view') || $user?->can($perm . '.manage')))) {
                 continue;
             }
-            $items[] = ['icon' => $icon, 'label' => $label, 'count' => (int) rescue($count, 0, false), 'url' => $url, 'tone' => $tone];
+            $items[] = ['icon' => $icon, 'label' => $label, 'count' => AdminBadges::count('inbox.' . md5($label), fn () => (int) rescue($count, 0, false)), 'url' => $url, 'tone' => $tone];
         }
 
         return $items;
@@ -61,6 +61,12 @@ class AdminInbox
 
     /** Last 7 days at a glance. */
     public static function week(): array
+    {
+        // Kept 5 minutes: a weekly glance (29 Dec 2026, server load).
+        return (array) rescue(fn () => \Illuminate\Support\Facades\Cache::remember('admin_inbox.week', 300, fn () => self::weekCounts()), fn () => self::weekCounts(), false);
+    }
+
+    private static function weekCounts(): array
     {
         $since = now()->subDays(7);
 

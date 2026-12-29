@@ -164,20 +164,32 @@ class LeadController extends Controller
         // Payment Due" (were three; audit F3, 25 Dec 2026: /admin/leads hit 504s).
         $tomorrow = now()->addDay()->startOfDay()->toDateTimeString();
         $noDue = implode(',', array_fill(0, count($dueStatuses), '?'));
-        $agg = (clone $base)
-            ->selectRaw(
-                "status, COUNT(*) as n,
-                 SUM(CASE WHEN next_follow_up_at IS NOT NULL AND next_follow_up_at < ? AND status NOT IN ({$noDue}) THEN 1 ELSE 0 END) as due,
-                 SUM(CASE WHEN package_payment_status = 'submitted' THEN 1 ELSE 0 END) as pay",
-                array_merge([$tomorrow], $dueStatuses)
-            )
-            ->groupBy('status')
-            ->get();
-        $byStatus = $agg->pluck('n', 'status');
-        $interestCounts = $without(['interest', 'page'])->selectRaw('interest, COUNT(*) as n')->groupBy('interest')->pluck('n', 'interest')->all();
+        // 29 Dec 2026 (504s on /admin/leads): the counts are kept per viewer and
+        // filters until any lead or profile changes (AdminBadges version), 60 s at most.
+        $countsKey = 'admin.leads.counts.' . auth()->id() . '.' . md5(json_encode(collect($request->query())->except(['page', 'sort'])->sortKeys()->all()));
+        $counts = \App\Support\AdminBadges::remember($countsKey, 60, function () use ($base, $without, $noDue, $tomorrow, $dueStatuses) {
+            $agg = (clone $base)
+                ->selectRaw(
+                    "status, COUNT(*) as n,
+                     SUM(CASE WHEN next_follow_up_at IS NOT NULL AND next_follow_up_at < ? AND status NOT IN ({$noDue}) THEN 1 ELSE 0 END) as due,
+                     SUM(CASE WHEN package_payment_status = 'submitted' THEN 1 ELSE 0 END) as pay",
+                    array_merge([$tomorrow], $dueStatuses)
+                )
+                ->groupBy('status')
+                ->get();
+
+            return [
+                'by_status' => $agg->pluck('n', 'status')->map(fn ($n) => (int) $n)->all(),
+                'due' => (int) $agg->sum('due'),
+                'pay' => (int) $agg->sum('pay'),
+                'interest' => $without(['interest', 'page'])->selectRaw('interest, COUNT(*) as n')->groupBy('interest')->pluck('n', 'interest')->all(),
+            ];
+        });
+        $byStatus = collect($counts['by_status']);
+        $interestCounts = $counts['interest'];
         $stats = collect(Lead::statusKeys())->mapWithKeys(fn ($k) => [$k => (int) ($byStatus[$k] ?? 0)])->all() + [
-            'follow_ups_due' => (int) $agg->sum('due'),
-            'payment_due' => (int) $agg->sum('pay'),
+            'follow_ups_due' => $counts['due'],
+            'payment_due' => $counts['pay'],
         ];
         $statusCounts = $byStatus->all();
 

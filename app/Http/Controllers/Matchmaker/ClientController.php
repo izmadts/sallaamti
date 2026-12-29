@@ -126,21 +126,30 @@ class ClientController extends Controller
             ->paginate(20)->withQueryString();
 
         $statuses = $this->pickedStatuses($request);
-        // Status cards / chips count within the other filters (like the admin's).
-        [$base] = $this->filteredClients($request, ['status', 'due']);
-        $base->reorder();
-        $mine = $this->baseQuery();
-        $stats = [
-            'registered' => (clone $base)->whereIn('status', Lead::REGISTERED_STATUSES)->count(),
-            'follow_ups_due' => (clone $base)->whereDate('next_follow_up_at', '<=', now())->whereNotIn('status', Lead::NO_FOLLOW_UP_STATUSES)->count(),
-            'payment_due' => (clone $base)->where('package_payment_status', 'submitted')->count(),
-        ];
-        $stats['by_status'] = (clone $base)->selectRaw('status, COUNT(*) as n')->groupBy('status')->pluck('n', 'status')->map(fn ($n) => (int) $n);
-        $stats['all'] = (int) $stats['by_status']->sum();
-        [$interestBase] = $this->filteredClients($request, ['interest']);
-        $interestCounts = $interestBase->reorder()->selectRaw("COALESCE(interest, 'nikah') as i, COUNT(*) as n")->groupBy('i')->pluck('n', 'i')->map(fn ($n) => (int) $n)->all();
-        $cities = (clone $mine)->reorder()->whereNotNull('city')->where('city', '!=', '')
-            ->selectRaw('city, COUNT(*) as total')->groupBy('city')->orderByRaw('LOWER(TRIM(city))')->get();
+        // 29 Dec 2026 (504s on /matchmaker/clients): the counts below are kept per
+        // counselor and filters until any lead or profile changes (AdminBadges
+        // version), 60 s at most.
+        $countsKey = 'nc.clients.counts.' . auth()->id() . '.' . md5(json_encode(collect($request->query())->except(['page', 'sort'])->sortKeys()->all()));
+        [$stats, $interestCounts, $cities] = \App\Support\AdminBadges::remember($countsKey, 60, function () use ($request) {
+            // Status cards / chips count within the other filters (like the admin's).
+            [$base] = $this->filteredClients($request, ['status', 'due']);
+            $base->reorder();
+            $mine = $this->baseQuery();
+            $stats = [
+                'registered' => (clone $base)->whereIn('status', Lead::REGISTERED_STATUSES)->count(),
+                'follow_ups_due' => (clone $base)->whereDate('next_follow_up_at', '<=', now())->whereNotIn('status', Lead::NO_FOLLOW_UP_STATUSES)->count(),
+                'payment_due' => (clone $base)->where('package_payment_status', 'submitted')->count(),
+            ];
+            $stats['by_status'] = (clone $base)->selectRaw('status, COUNT(*) as n')->groupBy('status')->pluck('n', 'status')->map(fn ($n) => (int) $n);
+            $stats['all'] = (int) $stats['by_status']->sum();
+            [$interestBase] = $this->filteredClients($request, ['interest']);
+            $interestCounts = $interestBase->reorder()->selectRaw("COALESCE(interest, 'nikah') as i, COUNT(*) as n")->groupBy('i')->pluck('n', 'i')->map(fn ($n) => (int) $n)->all();
+            $cities = (clone $mine)->reorder()->whereNotNull('city')->where('city', '!=', '')
+                ->selectRaw('city, COUNT(*) as total')->groupBy('city')->orderByRaw('LOWER(TRIM(city))')->get()
+                ->map(fn ($c) => (object) ['city' => $c->city, 'total' => (int) $c->total]);
+
+            return [$stats, $interestCounts, $cities];
+        });
 
         // Found live (16 Nov 2026) — same gap as the admin side: a
         // Training/Assessed/Probation counselor (matchmaker_trainee) was

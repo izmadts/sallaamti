@@ -25,7 +25,21 @@ class AdminDashboardController extends Controller
 {
     public function index()
     {
-        $stats = [
+        // 29 Dec 2026: GET /admin failed 24 times in the morning rush. These 35
+        // counts are kept for 60 seconds (the inbox below uses AdminBadges, which
+        // clears itself when a lead or profile changes).
+        $build = fn () => $this->stats();
+        $stats = rescue(fn () => \Illuminate\Support\Facades\Cache::remember('admin_dashboard.stats', 60, $build), $build, false);
+
+        $inbox = \App\Support\AdminInbox::items();
+        $week = \App\Support\AdminInbox::week();
+
+        return view('admin.dashboard', compact('stats', 'inbox', 'week'));
+    }
+
+    private function stats(): array
+    {
+        return [
             // Users
             'total_users'               => User::count(),
             'new_users_this_month'      => User::whereMonth('created_at', now()->month)->count(),
@@ -84,10 +98,5 @@ class AdminDashboardController extends Controller
             'counseling_completed' => CounselingBooking::where('status', 'completed')->count(),
             'counseling_cancelled' => CounselingBooking::whereIn('status', ['cancelled', 'no_show'])->count(),
         ];
-
-        $inbox = \App\Support\AdminInbox::items();
-        $week = \App\Support\AdminInbox::week();
-
-        return view('admin.dashboard', compact('stats', 'inbox', 'week'));
     }
 }
