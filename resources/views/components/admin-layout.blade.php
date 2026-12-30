@@ -159,7 +159,16 @@
                     <span class="bg-amber-400 text-amber-900 text-xs font-bold px-1.5 py-0.5 rounded-full" title="Counselors waiting for approval to close or reopen a lead">{{ $pendingCloseRequests }}</span>
                     @endif
                 </a>
-                @php $pendingCounselorChanges = \App\Support\AdminBadges::count('pendingCounselorChanges', fn () => \App\Models\CounselorChangeRequest::pending()->count()); @endphp
+                @php $noWhatsappWaiting = \App\Support\AdminBadges::count('noWhatsappWaiting', fn () => \App\Support\NoWhatsappQueue::waitingCount()); @endphp
+                <a href="{{ route('admin.leads.no-whatsapp.index') }}"
+                    class="flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition
+                          {{ request()->routeIs('admin.leads.no-whatsapp*') ? 'bg-teal-700 text-white' : 'text-teal-100 hover:bg-teal-800' }}">
+                    <span class="flex items-center gap-3"><span class="text-base">📵</span> No WhatsApp Queue</span>
+                    @if ($noWhatsappWaiting > 0)
+                    <span class="text-xs font-bold px-1.5 py-0.5 rounded-full" style="background:#f0abfc;color:#701a75" title="Closed No WhatsApp leads nobody has: give them to a CR / NC to call">{{ $noWhatsappWaiting }}</span>
+                    @endif
+                </a>
+                @php $pendingCounselorChanges =\App\Support\AdminBadges::count('pendingCounselorChanges', fn () => \App\Models\CounselorChangeRequest::pending()->count()); @endphp
                 <a href="{{ route('admin.leads.counselor-changes.index') }}"
                     class="flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition
                           {{ request()->routeIs('admin.leads.counselor-changes*') ? 'bg-teal-700 text-white' : 'text-teal-100 hover:bg-teal-800' }}">
