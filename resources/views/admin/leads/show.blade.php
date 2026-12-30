@@ -36,6 +36,74 @@
                 @endif
             </div>
 
+            {{-- Owner, 30 Dec 2026: who held or worked on this lead (App\Support\LeadHolders),
+                 so an unassigned lead whose client paid later goes back to the right
+                 counselor / CR and their commission is made. --}}
+            @php
+                $holders = \App\Support\LeadHolders::for($lead);
+                $suggested = \App\Support\LeadHolders::suggested($holders);
+                $receiptWaiting = $lead->nikahProfile?->payment_status === 'submitted';
+            @endphp
+            @if ($holders->isNotEmpty() || ! $lead->assigned_to)
+            <div class="bg-white rounded-xl shadow-sm border-l-4 p-4 space-y-3" style="border-color:{{ ! $lead->assigned_to ? '#d97706' : '#0d9488' }}">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="font-bold text-gray-800">👥 Who worked on this lead</h3>
+                    @if (! $lead->assigned_to)
+                    <span class="px-2 py-0.5 rounded-full text-xs font-semibold" style="background:#fef3c7;color:#92400e">Nobody has it now</span>
+                    @endif
+                </div>
+
+                @if (! $lead->assigned_to && $suggested)
+                <div class="rounded-lg p-3 flex flex-col sm:flex-row sm:items-center gap-3" style="background:{{ $receiptWaiting ? '#fff7ed' : '#f0fdfa' }}">
+                    <p class="flex-1 text-sm text-gray-800">
+                        @if ($receiptWaiting)
+                        ⚠️ <strong>A fee receipt is waiting</strong> and nobody holds this lead. It was last with <strong>{{ $suggested['user']->name }}</strong>: give it back before you confirm the receipt, so the commission goes to them.
+                        @else
+                        It was last with <strong>{{ $suggested['user']->name }}</strong>{{ $suggested['is_cr'] ? ' (CR)' : '' }}.
+                        @endif
+                    </p>
+                    <form method="POST" action="{{ route('admin.leads.assign-back', $lead) }}" onsubmit="return confirm({{ \Illuminate\Support\Js::from('Give this lead back to ' . $suggested['user']->name . '?') }})">
+                        @csrf
+                        <input type="hidden" name="counselor_id" value="{{ $suggested['user']->id }}">
+                        <button class="px-4 py-2 rounded-lg text-white text-sm font-semibold shadow-sm hover:-translate-y-0.5 transition whitespace-nowrap" style="background:#0d9488">↩️ Give back to {{ $suggested['user']->name }}</button>
+                    </form>
+                </div>
+                @endif
+
+                @forelse ($holders as $h)
+                <div class="rounded-lg border border-gray-100 p-3 flex flex-col sm:flex-row sm:items-center gap-2">
+                    <div class="flex-1 min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-semibold text-gray-800">{{ $h['user']->name }}</span>
+                            @if ($h['is_cr'])<span class="px-2 py-0.5 rounded-full text-xs font-semibold" style="background:#e0e7ff;color:#3730a3">CR</span>@endif
+                            @if ($h['holds_now'])<span class="px-2 py-0.5 rounded-full text-xs font-semibold text-white" style="background:#059669">Has it now</span>@endif
+                            @if ($h['created'])<span class="px-2 py-0.5 rounded-full text-xs font-semibold" style="background:#fef9c3;color:#854d0e">Added this lead</span>@endif
+                            @if ($h['receipt'])<span class="px-2 py-0.5 rounded-full text-xs font-semibold" style="background:#ffedd5;color:#9a3412">Uploaded the receipt</span>@endif
+                            @if (! $h['user']->is_active)<span class="px-2 py-0.5 rounded-full text-xs font-semibold" style="background:#fee2e2;color:#991b1b">Inactive</span>@endif
+                        </div>
+                        <div class="text-xs text-gray-500 mt-1 space-x-2">
+                            @foreach ($h['periods'] as [$from, $to])
+                            <span>🗂 Held {{ $from ? $from->format('d M Y') : 'from the start' }} → {{ $to ? $to->format('d M Y') : 'now' }}</span>
+                            @endforeach
+                            @if ($h['contacts'])<span>📞 {{ $h['contacts'] }} call / WhatsApp</span>@endif
+                            @if ($h['notes'])<span>📝 {{ $h['notes'] }} other actions</span>@endif
+                            @if ($h['last_at'])<span>· last {{ $h['last_at']->format('d M Y, h:i A') }}</span>@endif
+                        </div>
+                    </div>
+                    @if (! $h['holds_now'] && $h['user']->is_active && (! $suggested || $suggested['user']->id !== $h['user']->id || $lead->assigned_to))
+                    <form method="POST" action="{{ route('admin.leads.assign-back', $lead) }}" onsubmit="return confirm({{ \Illuminate\Support\Js::from('Give this lead to ' . $h['user']->name . '?') }})">
+                        @csrf
+                        <input type="hidden" name="counselor_id" value="{{ $h['user']->id }}">
+                        <button class="px-3 py-1.5 rounded-lg text-white text-xs font-semibold shadow-sm hover:-translate-y-0.5 transition" style="background:#0d6b6b">↩️ Give to {{ $h['user']->name }}</button>
+                    </form>
+                    @endif
+                </div>
+                @empty
+                <p class="text-sm text-gray-500">No counselor or CR has held or worked on this lead yet (for example, the member made their own profile). Pick someone under <strong>Assigned To</strong> below.</p>
+                @endforelse
+            </div>
+            @endif
+
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
                 {{-- Lead details + editable status/package --}}

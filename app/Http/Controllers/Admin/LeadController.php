@@ -555,6 +555,42 @@ class LeadController extends Controller
     // The walk-in wizard's finalize() step doesn't know about leads, so the
     // link-back happens here: the matchmaker picks which of their leads
     // this newly-created profile belongs to, once it's created.
+    // Owner, 30 Dec 2026: the lead went back to unassigned and the client
+    // came back (paid, for example). One tap gives it to someone who held or
+    // worked on it before (LeadHolders), so their commission is made. A
+    // closed lead opens again on their list.
+    public function assignBack(Request $request, Lead $lead)
+    {
+        $this->authorize_();
+        $validated = $request->validate(['counselor_id' => ['required', 'integer']], ['counselor_id.required' => 'Pick who gets the lead.']);
+
+        $row = \App\Support\LeadHolders::for($lead)->first(fn ($r) => (int) $r['user']->id === (int) $validated['counselor_id']);
+        if (! $row) {
+            return back()->with('error', 'That person never held or worked on this lead. Use "Assigned To" below to give it to someone new.');
+        }
+        $counselor = $row['user'];
+        if (! $counselor->is_active) {
+            return back()->with('error', "{$counselor->name}'s account is not active, so the lead cannot go to them.");
+        }
+        if ($row['holds_now']) {
+            return back()->with('status', "{$counselor->name} already has this lead.");
+        }
+        if ($this->isLockedToCreator($lead) && (int) $lead->created_by !== (int) $counselor->id) {
+            return back()->with('error', 'This lead was created by ' . ($lead->createdBy?->name ?? 'a counselor') . ' and stays theirs.');
+        }
+
+        $admin = auth()->user();
+        if (\App\Support\LeadGuard::isClosing($lead->status)) {
+            \App\Support\LeadReopen::reopenFor($lead, $counselor, null, "Admin {$admin->name} gave this closed lead back to {$counselor->name} (they held it before) and opened it again.");
+        } else {
+            $lead->update(['assigned_to' => $counselor->id]);
+            MatchmakingTimelineEvent::log($lead, $lead->nikahProfile, 'status_changed', "Given back to {$counselor->name} by {$admin->name} (they held or worked on this lead before).");
+        }
+        $this->notifyAssignment($lead->fresh());
+
+        return back()->with('status', "Lead given back to {$counselor->name}. It is on their list again" . ($lead->nikahProfile?->payment_status === 'submitted' ? '; confirm the receipt now and the commission goes to them.' : '.'));
+    }
+
     public function linkProfile(Request $request, Lead $lead)
     {
         $this->authorize_();

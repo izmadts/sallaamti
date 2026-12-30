@@ -618,6 +618,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/leads/{lead}/convert', [\App\Http\Controllers\Admin\LeadController::class, 'convert'])->name('leads.convert');
     Route::post('/leads/{lead}/contact', [\App\Http\Controllers\Admin\LeadController::class, 'contactAction'])->middleware('throttle:60,1')->name('leads.contact');
     Route::post('/leads/{lead}/link-profile', [\App\Http\Controllers\Admin\LeadController::class, 'linkProfile'])->name('leads.link-profile');
+    // Owner, 30 Dec 2026: give the lead back to someone who held it (App\Support\LeadHolders).
+    Route::post('/leads/{lead}/assign-back', [\App\Http\Controllers\Admin\LeadController::class, 'assignBack'])->name('leads.assign-back');
     Route::post('/leads/{lead}/shortlist', [\App\Http\Controllers\Admin\LeadController::class, 'addToShortlist'])->name('leads.shortlist.add');
     Route::post('/leads/{lead}/shortlist/{item}/sent', [\App\Http\Controllers\Admin\LeadController::class, 'markShortlistSent'])->name('leads.shortlist.sent');
     Route::delete('/leads/{lead}/shortlist/{item}', [\App\Http\Controllers\Admin\LeadController::class, 'removeFromShortlist'])->name('leads.shortlist.remove');
