@@ -63,13 +63,14 @@ test('a CSR uploads the receipt, admin confirms and the CSR earns the commission
 
     $this->actingAs($csr, 'sanctum')->getJson('/api/v1/auth/me')->assertJsonPath('user.can_collect_verification_fee', true);
 
-    // JazzCash without a transaction ID is refused.
+    // Owner, 30 Dec 2026: the receipt is enough, the transaction ID is optional;
+    // the receipt itself is still required.
     $this->actingAs($csr, 'sanctum')->postJson("/api/v1/matchmaker/clients/{$lead->id}/profile/payment", [
-        'payment_method' => 'jazzcash', 'payment_screenshot' => receipt(),
-    ])->assertJsonValidationErrors('payment_reference');
+        'payment_method' => 'jazzcash',
+    ])->assertJsonValidationErrors('payment_screenshot')->assertJsonMissingValidationErrors('payment_reference');
 
     $this->actingAs($csr, 'sanctum')->postJson("/api/v1/matchmaker/clients/{$lead->id}/profile/payment", [
-        'payment_method' => 'jazzcash', 'payment_reference' => 'TID123', 'payment_screenshot' => receipt(),
+        'payment_method' => 'jazzcash', 'payment_screenshot' => receipt(),
     ])->assertOk();
 
     $profile = $lead->nikahProfile->fresh();

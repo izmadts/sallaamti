@@ -300,12 +300,10 @@ class ClientProfileController extends Controller
 
         $validated = $request->validate([
             'payment_method' => ['required', 'in:jazzcash,bank_transfer,cash,whatsapp,other'],
-            // The transaction ID is how admin matches the receipt to the
-            // account statement, so it is required for JazzCash and bank.
-            'payment_reference' => ['nullable', 'required_if:payment_method,jazzcash,bank_transfer', 'string', 'max:100'],
+            // Owner, 30 Dec 2026: the receipt is enough; the transaction ID is
+            // optional (the admin reads it off the receipt when it is missing).
+            'payment_reference' => ['nullable', 'string', 'max:100'],
             'payment_screenshot' => ['required', 'image', 'max:4096'],
-        ], [
-            'payment_reference.required_if' => __('db.Enter the transaction ID (TID) from the receipt.'),
         ]);
 
         $screenshotPath = ImageOptimizer::store($request->file('payment_screenshot'), 'nikah/payments', 'private');

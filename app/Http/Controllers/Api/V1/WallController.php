@@ -94,6 +94,9 @@ class WallController extends Controller
                 ->map(fn (Comment $c) => $this->commentPayload($c))->values(),
             'views_count' => (int) ($item->views_count ?? 0),
             'is_saved' => $isSaved,
+            // 30 Dec 2026 (C4): the app shows Report only on other people's posts.
+            // Only ever true for the writer, so an anonymous dua stays anonymous.
+            'is_mine' => (bool) ($userId && (int) ($isDua ? $item->user_id : $item->author_id) === (int) $userId),
             // Only ever non-null for a CommunityPost with poll_options set
             // (CommunityPost::isPoll()) — a DuaRequest can never be a poll.
             'poll_results' => (! $isDua && $item->isPoll()) ? $item->pollResults() : null,

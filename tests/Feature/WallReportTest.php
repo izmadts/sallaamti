@@ -153,3 +153,13 @@ it('the website shows Report buttons to others, not on own posts', function () {
     $this->actingAs(reportMember())->get(route('wall.dua.show', $post))->assertOk()->assertSee('data-report', false)->assertSee('wall-report-dialog', false);
     $this->actingAs($author)->get(route('wall.dua.show', $post))->assertOk()->assertDontSee('data-type="dua" data-id="' . $post->id . '"', false);
 });
+
+it('tells the app which posts are the member\'s own (is_mine), so Report shows only on others\' posts', function () {
+    $author = reportMember(5);
+    $post = DuaRequest::create(['user_id' => $author->id, 'body' => 'post', 'status' => 'approved', 'is_anonymous' => true]);
+
+    Sanctum::actingAs($author);
+    $this->getJson("/api/v1/wall/dua/{$post->id}")->assertOk()->assertJsonPath('item.is_mine', true);
+    Sanctum::actingAs(reportMember());
+    $this->getJson("/api/v1/wall/dua/{$post->id}")->assertOk()->assertJsonPath('item.is_mine', false)->assertJsonPath('item.author', null);
+});
