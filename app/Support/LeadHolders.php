@@ -98,8 +98,11 @@ class LeadHolders
         return collect($rows)
             ->map(function ($row, $id) use ($users, $lead) {
                 $user = $users[$id] ?? null;
-                if (! $user || ! ($user->hasRole('matchmaker') || $user->hasRole('matchmaker_trainee'))) {
-                    return null; // admins / office staff and members are not "counselors" here
+                // Admins / office staff and members are not "counselors" here,
+                // even when the admin account also has the counselor role (31 Dec 2026).
+                if (! $user || ! ($user->hasRole('matchmaker') || $user->hasRole('matchmaker_trainee'))
+                    || $user->hasRole('admin') || (bool) rescue(fn () => $user->checkPermissionTo('leads.manage'), false, false)) {
+                    return null;
                 }
 
                 return $row + [

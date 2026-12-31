@@ -79,3 +79,15 @@ test('a lead nobody worked on says so', function () {
     $this->actingAs($admin)->get(route('admin.leads.show', $lead))->assertOk()
         ->assertSee('No counselor or CR has held or worked on this lead yet');
 });
+
+test('an admin account that also has the counselor role is not listed', function () {
+    $admin = lhUser('admin', 'Office Admin');
+    $admin->assignRole('matchmaker');
+    $nc = lhUser('matchmaker', 'Gull Counselor');
+    $this->actingAs($admin);
+    $lead = Lead::create(['name' => 'From Admin', 'phone' => '03009990005', 'assigned_to' => $admin->id, 'created_by' => $admin->id]);
+    $lead->update(['assigned_to' => $nc->id]);
+
+    expect(LeadHolders::for($lead->fresh())->pluck('user.name')->all())->toBe(['Gull Counselor']);
+    $this->get(route('admin.leads.show', $lead))->assertOk()->assertDontSee('Give to Office Admin');
+});
