@@ -295,7 +295,7 @@
                     </div>
                     @if ($place)<div class="mt-1 text-xs text-gray-600">📍 {{ $place }}</div>@endif
                     <div class="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-gray-500">
-                        <span>👤 {{ $lead->assignedTo?->name ?? 'Unassigned' }}</span>
+                        <span>👤 {{ $lead->holderLabel() }}</span>
                         <span class="{{ $followUpDue ? 'text-red-600 font-semibold' : '' }}">📅 {{ $lead->next_follow_up_at?->format('d M') ?? '—' }}{{ $followUpDue ? ' · due' : '' }}</span>
                         @if ((int) $lead->follow_up_count > 0)<span class="{{ (int) $lead->follow_up_count >= 3 ? 'text-red-600 font-semibold' : '' }}">🔁 {{ (int) $lead->follow_up_count }}/3</span>@endif
                         <span>🕒 {{ $lead->created_at?->format('d M Y') }}</span>
@@ -373,7 +373,7 @@
                                     @endif
                                 </div>
                             </td>
-                            <td class="px-4 py-3 text-gray-500">{{ $lead->assignedTo?->name ?? '—' }}</td>
+                            <td class="px-4 py-3 text-gray-500">{{ $lead->holderLabel('—') }}</td>
                             <td class="px-4 py-3 text-xs {{ $lead->next_follow_up_at && $lead->next_follow_up_at->isPast() ? 'text-red-600 font-semibold' : 'text-gray-400' }}">
                                 {{ $lead->next_follow_up_at?->format('d M Y') ?? '—' }}
                                 @if ($followUpDue)

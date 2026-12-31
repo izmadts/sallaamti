@@ -136,7 +136,7 @@ class LeadController extends Controller
         // column, computed as EXISTS/COUNT subqueries rather than N+1
         // per-row queries across a paginated list.
         $query = $this->filteredLeadsQuery($request)
-            ->with(['assignedTo', 'createdBy:id,name', 'nikahProfile.user', 'nikahPackage'])
+            ->with(['assignedTo', 'previousAssignee:id,name', 'createdBy:id,name', 'nikahProfile.user', 'nikahPackage'])
             ->withExists('requirement')
             ->withCount('shortlistItems')
             ->withExists(['consents as has_participation_consent' => fn ($q) => $q->active()->where('consent_type', 'matchmaking_participation')])

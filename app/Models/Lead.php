@@ -635,6 +635,14 @@ class Lead extends Model
         return true;
     }
 
+    // closed_by / previous_assigned_to exist (migration of 31 Dec 2026 ran).
+    private static ?bool $tracksClosers = null;
+
+    public static function tracksClosers(): bool
+    {
+        return self::$tracksClosers ??= (bool) rescue(fn () => \Illuminate\Support\Facades\Schema::hasColumn('leads', 'closed_by'), false, false);
+    }
+
     // One row of the status history (29 Dec 2026, App\Support\NcStats).
     public function recordStatusChange(?string $from, $holder): void
     {
@@ -940,6 +948,21 @@ class Lead extends Model
             if ($lead->exists && $lead->isDirty('status') && \App\Support\LeadGuard::isClosing($lead->status) && $lead->assigned_to) {
                 $lead->assigned_to = null;
             }
+            // Owner, 31 Dec 2026: who held it last (shown when nobody has it
+            // now), and who closed it (only a plain counselor's close goes to
+            // the No WhatsApp queue; LeadGuard::approve() passes the requester).
+            if (! self::tracksClosers()) {
+                // Columns not there yet (code deployed before the migration).
+            } elseif ($lead->exists && $lead->isDirty('assigned_to') && $lead->getOriginal('assigned_to')) {
+                $lead->previous_assigned_to = (int) $lead->getOriginal('assigned_to');
+            }
+            if (self::tracksClosers() && $lead->isDirty('status')) {
+                if (! \App\Support\LeadGuard::isClosing($lead->status)) {
+                    $lead->closed_by = null;
+                } elseif (! $lead->isDirty('closed_by')) {
+                    $lead->closed_by = auth()->id();
+                }
+            }
             // Owner, 28 Dec 2026: "Aaj mili" / "Aaj badli" on the counselor's
             // list, and the day summary (App\Support\NcDaySummary).
             if ($lead->assigned_to && $lead->isDirty('assigned_to')) {
@@ -1066,6 +1089,23 @@ class Lead extends Model
     public function assignedTo()
     {
         return $this->belongsTo(User::class, 'assigned_to');
+    }
+
+    // Who held it last (owner, 31 Dec 2026), shown when nobody has it now.
+    public function previousAssignee()
+    {
+        return $this->belongsTo(User::class, 'previous_assigned_to');
+    }
+
+    // "Unassigned · was Ali" on the lead lists.
+    public function holderLabel(string $none = 'Unassigned'): string
+    {
+        if ($this->assignedTo) {
+            return $this->assignedTo->name;
+        }
+        $was = self::tracksClosers() ? $this->previousAssignee?->name : null;
+
+        return $was ? $none . ' · was ' . $was : $none;
     }
 
     public function createdBy()

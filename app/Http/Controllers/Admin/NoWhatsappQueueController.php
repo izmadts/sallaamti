@@ -23,7 +23,7 @@ class NoWhatsappQueueController extends Controller
 
         $part = in_array($request->input('part'), ['all', 'closed', 'open'], true) ? $request->input('part') : 'closed';
 
-        $query = NoWhatsappQueue::query($part)->with(['assignedTo:id,name']);
+        $query = NoWhatsappQueue::query($part)->with(['assignedTo:id,name', 'previousAssignee:id,name']);
         \App\Support\LeadSearch::apply($query, $request->input('search'));
         if ($request->filled('city')) {
             $query->where('city', $request->input('city'));

@@ -24,8 +24,15 @@ class NoWhatsappQueue
     {
         $query = Lead::query();
 
-        $closed = function (Builder $q) {
-            $q->whereIn('status', Lead::INACTIVE_STATUSES)->where(function (Builder $w) {
+        // Owner, 31 Dec 2026: only leads a plain Nikah Counselor closed. Closed
+        // by the admin or a CR (customer service) = closed for good.
+        $byNc = self::plainCounselorIds();
+        $closed = function (Builder $q) use ($byNc) {
+            $q->whereIn('status', Lead::INACTIVE_STATUSES);
+            if (Lead::tracksClosers()) {
+                $q->whereIn('closed_by', $byNc ?: [0]);
+            }
+            $q->where(function (Builder $w) {
                 $w->whereIn('id', LeadStatusChange::query()->select('lead_id')->where('to_status', 'no_whatsapp'))
                     ->orWhereIn('id', LeadCloseRequest::query()->select('lead_id')
                         ->where(fn ($c) => $c->where('from_status', 'no_whatsapp')->orWhere('reason', 'like', '%whatsapp%')))
@@ -45,6 +52,16 @@ class NoWhatsappQueue
         }
 
         return $query->where(fn (Builder $q) => $q->where('status', 'no_whatsapp')->orWhere($closed));
+    }
+
+    // Nikah Counselors who are not admin, office staff (leads.manage) or CR.
+    // Worked out once per request (once() is cleared between requests / tests).
+    public static function plainCounselorIds(): array
+    {
+        return once(fn () => User::role(['matchmaker', 'matchmaker_trainee'])->with(['roles', 'permissions'])->get()
+            ->reject(fn (User $u) => $u->hasRole('admin') || CustomerService::isCsr($u)
+                || (bool) rescue(fn () => $u->checkPermissionTo('leads.manage'), false, false))
+            ->pluck('id')->map(fn ($id) => (int) $id)->all());
     }
 
     // Closed No WhatsApp leads nobody has yet: the sidebar badge.

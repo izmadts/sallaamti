@@ -208,7 +208,9 @@ class LeadGuard
         self::ensureCanReview($request);
         $lead = $request->lead;
 
-        $lead->update(['status' => isset(Lead::RETIRED_STATUSES[$request->to_status]) ? 'closed' : $request->to_status]);
+        // closed_by = the counselor who asked (owner, 31 Dec 2026: No WhatsApp queue).
+        $lead->forceFill(['status' => isset(Lead::RETIRED_STATUSES[$request->to_status]) ? 'closed' : $request->to_status]
+            + (Lead::tracksClosers() ? ['closed_by' => $request->requested_by] : []))->save();
         $request->update(['state' => 'approved', 'reviewed_by' => auth()->id(), 'reviewed_at' => now(), 'review_note' => $note]);
 
         MatchmakingTimelineEvent::log($lead, $lead->nikahProfile, 'close_approved',

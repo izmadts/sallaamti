@@ -54,7 +54,7 @@
                         <p class="font-semibold text-gray-800">📞 Lead #{{ $lead->id }}
                             <span class="ml-1 text-[11px] font-semibold px-2 py-0.5 rounded-full" style="{{ $lead->displayStatusStyle() }}">{{ $lead->displayStatusLabel() }}</span>
                         </p>
-                        <p class="text-gray-500">Counselor: {{ $lead->assignedTo?->name ?? 'Unassigned' }} · Next call {{ $lead->next_follow_up_at?->format('d M') ?? '—' }}</p>
+                        <p class="text-gray-500">Counselor: {{ $lead->holderLabel() }} · Next call {{ $lead->next_follow_up_at?->format('d M') ?? '—' }}</p>
                     </div>
                     <a href="{{ route('admin.leads.show', $lead) }}" class="text-sm font-semibold text-white bg-pink-700 hover:bg-pink-800 px-4 py-2 rounded-lg">Open lead →</a>
                 </div>

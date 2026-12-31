@@ -34,6 +34,7 @@
 
             <div class="rounded-xl p-4 text-white shadow-sm" style="background:linear-gradient(135deg,#a21caf,#7c3aed)">
                 <p class="font-bold">These numbers have no WhatsApp, so the client needs a phone call.</p>
+                <p class="text-sm opacity-90 mt-1">Closed leads come here only when a Nikah Counselor closed them. A lead closed by the admin or a CR stays closed for good.</p>
                 <p class="text-sm opacity-90 mt-1">Tick leads, pick a CR / NC and press Give. A closed lead opens again as <strong>No WhatsApp</strong> on their list, with all its history and a call due tomorrow.</p>
             </div>
 
@@ -118,7 +119,7 @@
                         </div>
                         <div class="text-sm text-gray-700">📞 {{ $lead->phone ?: '—' }} @if ($lead->city) · 📍 {{ $lead->city }} @endif</div>
                         <div class="text-xs text-gray-500">
-                            {{ $lead->assignedTo ? 'With ' . $lead->assignedTo->name : 'Nobody has it' }}
+                            {{ $lead->assignedTo ? 'With ' . $lead->assignedTo->name : $lead->holderLabel('Nobody has it') }}
                             @if ($lead->status_changed_at) · status since {{ $lead->status_changed_at->format('d M Y') }} @endif
                         </div>
                     </div>
