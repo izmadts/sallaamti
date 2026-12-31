@@ -74,11 +74,21 @@ class CounselorSwitch
     }
 
     /** True when the member may make this change without the admin. */
+    // Owner, 31 Dec 2026: once ANY counselor holds the lead (the office gave
+    // it, or the member picked them), the member can't move to someone else
+    // or to self-service alone: the admin asks the counselor, then approves
+    // or rejects. Free only while nobody holds it, or back to the office
+    // counselor.
     public static function memberMayChange(Lead $lead, ?int $toCounselorId): bool
     {
+        $current = $lead->assigned_to ? (int) $lead->assigned_to : null;
+        if ($current === null || $current === $toCounselorId) {
+            return true;
+        }
+
         $office = self::officeCounselorId($lead);
 
-        return $office === null || $office === $toCounselorId;
+        return $office !== null && $office === $toCounselorId;
     }
 
     public static function pendingFor(Lead $lead): ?CounselorChangeRequest

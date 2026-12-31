@@ -23,7 +23,7 @@
             @endif
 
             <div class="rounded-lg bg-sky-50 text-sky-900 text-sm px-4 py-3">
-                A member asked to leave the counselor the office gave them. Before approving, call the client: was the counselor working with them? Was someone else asking them to switch? Approve moves the lead (and the commission) to the new counselor.
+                A member asked to leave their counselor. Before deciding, call the counselor (buttons on each card) and the client: was the counselor working with them? Was someone else asking them to switch? Approve moves the lead (and the commission) to the new counselor; Reject keeps it with the current one.
             </div>
 
             <div class="flex flex-wrap gap-2">
@@ -63,6 +63,12 @@
 
                 <div class="flex flex-wrap items-center gap-2 text-sm">
                     <span class="px-2 py-1 rounded-lg bg-gray-100 font-semibold text-gray-700">👤 {{ $req->fromCounselor?->name ?? 'No counselor' }}</span>
+                    @php $ncPhone = preg_replace('/\D+/', '', (string) $req->fromCounselor?->phone); $ncWa = str_starts_with($ncPhone, '0') ? '92' . substr($ncPhone, 1) : $ncPhone; @endphp
+                    @if ($req->state === 'pending' && $ncPhone)
+                    {{-- Owner, 31 Dec 2026: the admin asks the counselor before deciding. --}}
+                    <a href="tel:{{ $ncPhone }}" class="px-2 py-1 rounded-lg text-white text-xs font-semibold hover:-translate-y-0.5 transition" style="background:#0d6b6b" title="Ask the counselor">📞 Ask NC</a>
+                    <a href="https://wa.me/{{ $ncWa }}" target="_blank" rel="noopener" class="px-2 py-1 rounded-lg text-white text-xs font-semibold hover:-translate-y-0.5 transition" style="background:#22c55e">💬 NC WhatsApp</a>
+                    @endif
                     <span class="text-gray-400">→</span>
                     <span class="px-2 py-1 rounded-lg font-semibold text-white" style="background:#0d6b6b">👤 {{ $req->toCounselor?->name ?? 'Self-service (no counselor)' }}</span>
                     @if ($profile && in_array($profile->payment_status, ['submitted', 'confirmed'], true))

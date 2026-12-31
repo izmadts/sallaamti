@@ -108,7 +108,8 @@ test('the admin can reject with a note; going back to the office counselor needs
     $this->actingAs($member, 'sanctum')->postJson('/api/v1/nikah/hire-counselor', ['counselor_id' => $nc1->id])->assertCreated();
 });
 
-test('a member who chose a counselor themselves (no office lead) still switches freely', function () {
+// Owner, 31 Dec 2026: any counselor on the lead, even one the member picked, needs the admin to change.
+test('a member who chose a counselor themselves needs the admin to switch to another', function () {
     $nc1 = switchUser('matchmaker');
     $nc2 = switchUser('matchmaker');
     $member = User::factory()->create(['phone' => '03009998877', 'is_active' => true, 'email_verified_at' => now()]);
@@ -116,10 +117,15 @@ test('a member who chose a counselor themselves (no office lead) still switches 
     $member = $member->fresh();
 
     $this->actingAs($member, 'sanctum')->postJson('/api/v1/nikah/hire-counselor', ['counselor_id' => $nc1->id])->assertCreated();
-    $this->actingAs($member, 'sanctum')->postJson('/api/v1/nikah/hire-counselor', ['counselor_id' => $nc2->id])->assertCreated();
+    $this->actingAs($member, 'sanctum')->postJson('/api/v1/nikah/hire-counselor', ['counselor_id' => $nc2->id])->assertStatus(422);
 
-    expect(Lead::count())->toBe(1)->and(Lead::first()->assigned_to)->toBe($nc2->id)
-        ->and(CounselorChangeRequest::count())->toBe(0);
+    expect(Lead::count())->toBe(1)->and(Lead::first()->assigned_to)->toBe($nc1->id)
+        ->and(CounselorChangeRequest::pending()->count())->toBe(1)
+        ->and(CounselorChangeRequest::first()->to_counselor_id)->toBe($nc2->id);
+
+    // Self-service too goes to the admin.
+    $this->actingAs($member, 'sanctum')->postJson('/api/v1/nikah/release-counselor')->assertStatus(422);
+    expect(Lead::first()->assigned_to)->toBe($nc1->id);
 });
 
 test('the verification commission goes to the office counselor, whoever uploads the receipt', function () {
