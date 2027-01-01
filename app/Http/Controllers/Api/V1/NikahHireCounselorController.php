@@ -209,10 +209,17 @@ class NikahHireCounselorController extends Controller
         ];
     }
 
-    public function packages(): JsonResponse
+    public function packages(Request $request): JsonResponse
     {
+        // Older app builds open this screen right after a counselor is
+        // hired. Until the member's verification fee is confirmed there
+        // are no packages to show (owner, 1 Jan 2027: the Rs 5,000 /
+        // 12,000 prices scared clients away while the counselor was asking
+        // for the verification fee).
+        $verified = $request->user()?->nikahProfile()->value('payment_status') === 'confirmed';
+
         return response()->json([
-            'packages' => NikahPackage::active()->ordered()->get()->reject->isOneTime()->values()->map(fn (NikahPackage $p) => [
+            'packages' => ! $verified ? [] : NikahPackage::active()->ordered()->get()->reject->isOneTime()->values()->map(fn (NikahPackage $p) => [
                 'id' => $p->id,
                 'name' => $p->localizedName(),
                 'tagline' => $p->localizedTagline(),

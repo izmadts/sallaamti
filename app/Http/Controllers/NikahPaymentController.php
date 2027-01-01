@@ -47,7 +47,12 @@ class NikahPaymentController extends Controller
         $counselors = null;
         $packages = null;
 
-        if ($lead) {
+        // Owner, 1 Jan 2027: clients ran away when a Nikah Counselor asked
+        // for the verification fee and the page showed Rs 5,000 / 12,000
+        // packages instead. Until the profile's verification fee is
+        // confirmed the page shows only that fee (with their counselor's
+        // name); packages come after verification.
+        if ($lead && $profile->payment_status === 'confirmed') {
             $packages = NikahPackage::active()->ordered()->get()->reject->isOneTime()->values();
         } else {
             $city = trim((string) $request->query('city', ''));

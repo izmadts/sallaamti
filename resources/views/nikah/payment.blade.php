@@ -45,7 +45,7 @@
                 <p class="text-xs text-amber-600 mt-2">{{ __('db.You\'ve used all your self-service extensions. Our team can reactivate it for you.') }}</p>
                 @endif
             </div>
-            @elseif (in_array($profile->payment_status, ['unpaid', 'rejected']) && !$lead)
+            @elseif (in_array($profile->payment_status, ['unpaid', 'rejected']))
             <div class="flex items-center gap-2 flex-wrap">
                 <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide px-3 py-1 rounded-full text-white" style="background: var(--teal)">
                     🎯 {{ __('db.Final Step') }}
@@ -68,7 +68,7 @@
             @endif
             @endif
 
-            @if ($lead)
+            @if ($lead && $packages !== null)
                 {{-- A counselor has been hired — the page pivots entirely to
                      package selection/payment. The self-service fee track
                      stays available independently (see nikah.show), this
@@ -194,6 +194,18 @@
             @else
             <div class="max-w-2xl mx-auto space-y-6">
 
+                @if ($lead)
+                {{-- Counselor already on the lead, verification still due: show
+                     only the verification fee (no packages) and who is helping. --}}
+                <div class="rounded-xl p-4 flex items-center gap-3 text-white" style="background: var(--teal)">
+                    <span class="text-2xl">🤝</span>
+                    <div>
+                        <p class="font-bold">{{ __('db.Your Nikah Counselor') }}: {{ $lead->assignedTo?->name }}</p>
+                        <p class="text-sm opacity-90">{{ __('db.Your counselor will help you complete this verification. This is the only payment for now.') }}</p>
+                    </div>
+                </div>
+                @endif
+
                 {{-- Owner, 29 Dec 2026: no Nikah Counselor offer here (a counselor is
                      the next step, for verified members only); say plainly why
                      verification is required. --}}
@@ -208,15 +220,17 @@
                         <span class="text-2xl shrink-0">🛡️</span>
                         <div>
                             <h3 class="font-bold text-base mb-1" style="color: var(--teal)">
-                                {{ __('db.Continue on your own') }}
+                                {{ $lead ? __('db.Verification Fee Payment') : __('db.Continue on your own') }}
                             </h3>
                             <p class="text-sm text-gray-700 leading-relaxed">
                                 {{ __("db.This small, one-time fee is not a service charge. It's how we keep Sallaamti's Nikah section safe. This fee filters out fake accounts and confirms every profile belongs to a real, serious family: so once verified, you speak directly with the interested family, with no middleman in between.") }}
                             </p>
                             <ul class="mt-3 space-y-1 text-sm text-gray-700">
                                 <li>✅ {{ __('db.Charged only once, never again') }}</li>
+                                @unless ($lead)
                                 <li>✅ {{ __('db.Zero Nikah Counselor or agent commission') }}</li>
                                 <li>✅ {{ __('db.Direct contact with the interested family') }}</li>
+                                @endunless
                             </ul>
                         </div>
                     </div>
