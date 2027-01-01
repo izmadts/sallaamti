@@ -120,6 +120,7 @@
                     <a class="text-gray-300 hover:text-white mb-2" href="{{ url('/team') }}"><i class="fa fa-check text-[--teal] mr-2"></i>{{ __('db.Team') }}</a>
                     <a class="text-gray-300 hover:text-white mb-2" href="{{ url('/testimonial') }}"><i class="fa fa-check text-[--teal] mr-2"></i>{{ __('db.Testimonials') }}</a>
                     <a class="text-gray-300 hover:text-white mb-2" href="{{ url('/contact') }}"><i class="fa fa-check text-[--teal] mr-2"></i>{{ __('db.Contact us') }}</a>
+                    <a class="text-gray-300 hover:text-white mb-2" href="{{ route('services') }}"><i class="fa fa-check text-[--teal] mr-2"></i>{{ __('db.Services & Prices') }}</a>
                     <a class="text-gray-300 hover:text-white mb-2" href="{{ url('/donate') }}"><i class="fa fa-check text-[--teal] mr-2"></i>{{ __('db.Donations') }}</a>
                     <a class="text-gray-300 hover:text-white mb-2" href="{{ url('/volunteer') }}"><i class="fa fa-check text-[--teal] mr-2"></i>{{ __('db.Become Volunteer') }}</a>
                     <a class="text-gray-300 hover:text-white mb-2" href="{{ url('/nikah-counselor/apply') }}"><i class="fa fa-check text-[--teal] mr-2"></i>{{ __('db.Become a Nikah Counselor') }}</a>
@@ -222,6 +223,10 @@
                     <a class="hover:text-white inline-block py-2" href="{{ route('delete-account') }}">{{ __('db.Delete Your Account') }}</a>
                     <span class="mx-2 text-gray-600">·</span>
                     <a class="hover:text-white inline-block py-2" href="{{ route('terms-of-service') }}">{{ __('db.Terms of Service') }}</a>
+                    <span class="mx-2 text-gray-600">·</span>
+                    <a class="hover:text-white inline-block py-2" href="{{ route('refund-policy') }}">{{ __('db.Refund & Cancellation Policy') }}</a>
+                    <span class="mx-2 text-gray-600">·</span>
+                    <a class="hover:text-white inline-block py-2" href="{{ route('service-policy') }}">{{ __('db.Service Delivery Policy') }}</a>
                     <span class="mx-2 text-gray-600">·</span>
                     <a class="hover:text-white" href="{{ route('nikah-counselor.code-of-conduct') }}">{{ __('db.Nikah Counselor Code of Conduct') }}</a>
                 </div>

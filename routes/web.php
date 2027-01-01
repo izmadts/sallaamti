@@ -111,6 +111,10 @@ Route::get('/privacy-policy', fn() => view('privacy-policy'))->name('privacy-pol
 // anonymous visitor.
 Route::get('/delete-account', fn() => view('delete-account'))->name('delete-account');
 Route::get('/terms-of-service', fn() => view('terms-of-service'))->name('terms-of-service');
+// Payment gateway requirements (1 Jan 2027): refund, service delivery, services with prices.
+Route::get('/refund-policy', fn() => view('refund-policy'))->name('refund-policy');
+Route::get('/service-policy', fn() => view('service-policy'))->name('service-policy');
+Route::get('/services', fn() => view('services'))->name('services');
 
 // Public module pages (browsable without login)
 // The bare /nikah URL has no page of its own — only POST /nikah (profile
