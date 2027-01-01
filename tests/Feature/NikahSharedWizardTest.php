@@ -22,7 +22,7 @@ function websiteWizardData(): array
         'deen' => ['sect' => 'Sunni', 'education' => 'Other', 'education_other' => 'Dars-e-Nizami', 'profession' => 'Teacher'],
         'family' => ['guardian_name' => 'Irfan Ali', 'guardian_contact' => '03001234567', 'guardian_relation' => 'Father'],
         'about' => ['expectations' => 'Practising and kind', 'pref_min_age' => 26, 'pref_max_age' => 35,
-            'pref_sect' => ['Sunni', 'Deobandi'], 'pref_marital_status' => ['Any']],
+            'pref_sect' => ['Sunni', 'Deobandi'], 'pref_marital_status' => ['Any'], 'pref_education' => 'Any'],
         'verification' => ['visibility' => 'members_only'],
     ];
 }
@@ -174,7 +174,7 @@ test('the member edit page shows the shared sections and saves list preferences'
         'date_of_birth' => now()->subYears(27)->toDateString(), 'height' => "5'4\"", 'marital_status' => 'never_married',
         'country' => 'Pakistan', 'state' => 'Punjab', 'city' => 'Lahore', 'sect' => 'Sunni', 'education' => 'N/A', 'profession' => 'Doctor',
         'guardian_name' => 'G', 'guardian_contact' => '03001112233', 'guardian_relation' => 'Mother', 'expectations' => 'x',
-        'pref_min_age' => 27, 'pref_max_age' => 34, 'pref_sect' => ['Any'], 'pref_marital_status' => ['never_married', 'khula'],
+        'pref_min_age' => 27, 'pref_max_age' => 34, 'pref_sect' => ['Any'], 'pref_marital_status' => ['never_married', 'khula'], 'pref_education' => "Bachelor's",
         'visibility' => 'members_only',
     ])->assertSessionHasNoErrors();
 

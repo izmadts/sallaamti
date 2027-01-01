@@ -54,7 +54,9 @@ class NewProfileMatchNotifier
             ->where(fn ($q) => $q->whereRaw('LOWER(TRIM(city)) = ?', [$city])->orWhereRaw('LOWER(TRIM(pref_city)) = ?', [$city]))
             ->with('user')
             ->get()
-            ->filter(fn (NikahProfile $other) => $this->fits($other, $new) && $this->fits($new, $other))
+            // 1 Jan 2027: and each meets the other's requirements (incl. minimum education).
+            ->filter(fn (NikahProfile $other) => $this->fits($other, $new) && $this->fits($new, $other)
+                && \App\Support\NikahRequirements::meets($other, $new) && \App\Support\NikahRequirements::meets($new, $other))
             ->values();
     }
 

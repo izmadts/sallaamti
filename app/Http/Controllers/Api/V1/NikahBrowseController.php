@@ -187,6 +187,12 @@ class NikahBrowseController extends Controller
         // by the Sallaamti Score — see App\Support\NikahScore.
         $profiles = $query->orderByDesc('last_active_at')->orderByDesc('created_at')->limit(1000)->get();
 
+        // Owner, 1 Jan 2027: only profiles whose requirements the viewer meets
+        // (marital status / age / minimum education; "Any" or empty = anyone).
+        if ($myProfile) {
+            $profiles = $profiles->filter(fn ($p) => \App\Support\NikahRequirements::meets($myProfile, $p))->values();
+        }
+
         // No profile yet means nothing to compare preferences against —
         // every card is an equal teaser rather than a 0% match (which would
         // read as "none of these suit you" instead of "create a profile to
@@ -248,7 +254,21 @@ class NikahBrowseController extends Controller
 
         $isSaved = NikahSavedProfile::where('nikah_profile_id', $myProfile->id)->where('saved_profile_id', $profile->id)->exists();
 
-        return response()->json([
+        // Owner, 1 Jan 2027: reached by a direct link, the profile still opens,
+        // but the app shows "you don't meet this profile's requirements"
+        // instead of the Send interest button (new builds only; older builds
+        // are stopped by send()'s 409).
+        $extra = [];
+        if (\App\Support\NikahRequirements::newBuild($request)) {
+            $failed = \App\Support\NikahRequirements::blockingFor($myProfile, $profile);
+            $extra = [
+                'can_send_interest' => $failed === [],
+                'requirements_failed' => $failed,
+                'requirements_failed_labels' => \App\Support\NikahRequirements::labels($failed),
+            ];
+        }
+
+        return response()->json($extra + [
             'profile' => $this->cardPayload($profile, [], [], detailed: true),
             'match_percentage' => $breakdown['percentage'],
             'match_criteria' => $breakdown['criteria'],

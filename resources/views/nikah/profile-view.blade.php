@@ -89,6 +89,11 @@
                             <button disabled class="bg-gray-200 text-gray-500 text-sm px-4 py-2 rounded-lg">
                                 ✓ {{ __('db.Interest Sent') }}
                             </button>
+                            @elseif (!$sentInterest && ($myReqFailed = (auth()->user()->nikahProfile ? \App\Support\NikahRequirements::blockingFor(auth()->user()->nikahProfile, $profile) : [])))
+                            {{-- Owner, 1 Jan 2027: requirements not met, no Send button. --}}
+                            <div class="text-sm px-4 py-2 rounded-lg font-semibold" style="background:#fef3c7;color:#92400e">
+                                ⚠️ {{ __('db.You don\'t meet this profile\'s requirements') }} ({{ implode(', ', \App\Support\NikahRequirements::labels($myReqFailed)) }})
+                            </div>
                             @elseif (!$sentInterest)
                             <form method="POST" action="{{ route('nikah.interest.send', $profile) }}">
                                 @csrf

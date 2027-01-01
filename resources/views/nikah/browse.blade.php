@@ -26,6 +26,7 @@
 
     <div class="py-6" style="background: #fbfaf7; min-height: 60vh">
         <div class="max-w-6xl mx-auto sm:px-6 lg:px-8 space-y-6">
+            @include('nikah.partials.requirements-reminder')
 
             {{-- Preferences reminder --}}
             @if (!$myProfile->pref_min_age && !$myProfile->pref_city && !$myProfile->pref_sect)

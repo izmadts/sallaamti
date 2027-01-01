@@ -161,6 +161,8 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::get('interests', [NikahInterestController::class, 'index'])->name('interests.index');
             Route::post('interests/{interest}/accept', [NikahInterestController::class, 'accept'])->name('interests.accept');
             Route::post('interests/{interest}/decline', [NikahInterestController::class, 'decline'])->name('interests.decline');
+            // Owner, 1 Jan 2027: "requirements not met" report (App\Support\NikahInterestReports).
+            Route::post('interests/{interest}/report', [NikahInterestController::class, 'report'])->middleware('throttle:30,1')->name('interests.report');
             Route::delete('interests/{interest}/cancel', [NikahInterestController::class, 'cancel'])->name('interests.cancel');
 
             Route::get('interests/{interest}/messages', [NikahGuardianMessageController::class, 'index'])->name('messages.index');

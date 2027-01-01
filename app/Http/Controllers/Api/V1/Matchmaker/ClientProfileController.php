@@ -172,7 +172,7 @@ class ClientProfileController extends Controller
             $submittedKeys[] = 'education_other';
         }
 
-        $rules = collect($this->nikahProfileRules($profile, $this->sharedWizard()))->only(array_unique($submittedKeys))->toArray();
+        $rules = collect($this->nikahProfileRules($profile, $this->sharedWizard(), false))->only(array_unique($submittedKeys))->toArray();
 
         if ($request->has('gender')) {
             $rules['gender'] = ['required', 'in:male,female'];

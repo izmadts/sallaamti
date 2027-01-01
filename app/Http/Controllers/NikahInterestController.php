@@ -33,6 +33,11 @@ class NikahInterestController extends Controller
 
         $this->guardAgainstBruteForce('nikah-interest-send:' . Auth::id());
 
+        // Owner, 1 Jan 2027: requirements, daily limit, pause (App\Support\NikahInterestGate).
+        if ($myProfile->canInteract() && ($stop = \App\Support\NikahInterestGate::check($myProfile, $profile))) {
+            return back()->with('error', $stop['message']);
+        }
+
         $result = $this->sendInterestBetweenProfiles($myProfile, $profile);
 
         return match ($result['error']) {
@@ -41,6 +46,16 @@ class NikahInterestController extends Controller
             'previously_declined' => back()->with('status', 'This person already declined your interest — you can\'t resend it.'),
             default => back()->with('status', 'Interest sent! You will be notified if accepted.'),
         };
+    }
+
+    // Owner, 1 Jan 2027: "requirements not met" (App\Support\NikahInterestReports).
+    public function report(NikahInterest $interest)
+    {
+        $myProfile = Auth::user()->nikahProfile;
+        abort_unless($myProfile && (int) $interest->receiver_profile_id === (int) $myProfile->id, 403);
+        $result = \App\Support\NikahInterestReports::report($interest, $myProfile, request('note'));
+
+        return back()->with('status', $result['already'] ? __('db.You have already reported this interest.') : __('db.Reported. The interest is declined and our team will look at it.'));
     }
 
     public function index()

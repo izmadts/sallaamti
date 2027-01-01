@@ -70,9 +70,28 @@ class MetaController extends Controller
         $app = $request->get('app', 'member');
         $minimumBuildNumber = setting($app.'_app_min_build');
 
+        // Owner, 1 Jan 2027: "what's new" lines for the update screen, both
+        // languages, from Admin > Settings (one line each). Extra keys, older
+        // builds ignore them.
+        $lines = fn (?string $text, array $default) => ($l = array_values(array_filter(array_map('trim', preg_split('/\r?\n/', (string) $text)), fn ($v) => $v !== ''))) ? $l : $default;
+        $notes = $app === 'matchmaker' ? ['ur' => [], 'en' => []] : [
+            'ur' => $lines(setting('member_app_update_notes_ur'), [
+                'اب صرف وہی لوگ رشتہ بھیج سکیں گے جو آپ کی شرائط پوری کرتے ہوں',
+                'آنے والے رشتے دو حصوں میں: آپ کی شرائط والے اور باقی',
+                'نامناسب رشتے کی رپورٹ کا بٹن',
+            ]),
+            'en' => $lines(setting('member_app_update_notes_en'), [
+                'Only people who meet your requirements can now send you interest',
+                'Incoming interests in two tabs',
+                'Report button for unsuitable interests',
+            ]),
+        ];
+
         return response()->json([
             'minimum_build_number' => $minimumBuildNumber ? (int) $minimumBuildNumber : null,
             'update_url' => $app === 'matchmaker' ? setting('matchmaker_app_android_url') : setting('mobile_app_android_url'),
+            'notes_ur' => $notes['ur'],
+            'notes_en' => $notes['en'],
         ])->setPublic()->setMaxAge(300)->setSharedMaxAge(300); // audit F2: a forced update still applies within 5 minutes
     }
 

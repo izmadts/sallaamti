@@ -20,8 +20,11 @@ trait ValidatesNikahProfile
      *        so members on an old build aren't stuck on fields their app
      *        never shows.
      */
-    protected function nikahProfileRules(?NikahProfile $profile = null, bool $strict = true): array
+    protected function nikahProfileRules(?NikahProfile $profile = null, bool $strict = true, ?bool $minEducation = null): array
     {
+        // Owner, 1 Jan 2027: minimum education (or Any) is required too, on
+        // the web and on member-app builds that show it as required.
+        $needEducation = ($minEducation ?? $strict) ? 'required' : 'nullable';
         $familyDetails = implode(',', NikahOptions::FAMILY_DETAIL_STATUSES);
         $need = $strict ? 'required' : 'nullable';
 
@@ -113,7 +116,7 @@ trait ValidatesNikahProfile
             'pref_city' => ['nullable', 'string', 'max:100'],
             // One value, a list (multi-select), or "Any".
             'pref_sect' => [$need, $this->prefListRule(NikahOptions::SECTS)],
-            'pref_education' => ['nullable', 'string', 'max:100'],
+            'pref_education' => [$needEducation, 'string', 'max:100'],
             'pref_marital_status' => [$need, $this->prefListRule(array_keys(NikahOptions::MARITAL_STATUSES))],
             'pref_income' => ['nullable', 'string', 'max:255'],
             'pref_other' => ['nullable', 'string', 'max:1000'],
@@ -126,6 +129,7 @@ trait ValidatesNikahProfile
             'cnic_number.unique' => __('db.This CNIC number is already registered to another profile.'),
             'date_of_birth.before_or_equal' => __('db.You must be at least 18 years old to create a Nikah profile.'),
             'date_of_birth.after' => __('db.Please enter a valid date of birth.'),
+            'pref_education.required' => __('db.Please choose the minimum education (or Any).'),
             'has_children.required_if' => __('db.Please let us know if you have children.'),
             'living_situation.required_if' => __('db.Please let us know who you currently live with.'),
             'city.regex' => __('db.Please enter a real city name.'),

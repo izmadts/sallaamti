@@ -29,7 +29,7 @@ test('a receipt uploaded in the counselor website wizard reaches Admin > Nikah P
         'deen' => ['sect' => 'Sunni', 'education' => "Bachelor's", 'profession' => 'Teacher'],
         'family' => ['guardian_name' => 'Irfan Ali', 'guardian_contact' => '03001234567', 'guardian_relation' => 'Father'],
         'about' => ['expectations' => 'Practising and kind', 'pref_min_age' => 26, 'pref_max_age' => 35,
-            'pref_sect' => ['Any'], 'pref_marital_status' => ['Any'], 'visibility' => 'members_only'],
+            'pref_sect' => ['Any'], 'pref_marital_status' => ['Any'], 'pref_education' => 'Any', 'visibility' => 'members_only'],
         'payment' => ['payment_method' => 'jazzcash', 'payment_reference' => 'TID123456', 'payment_screenshot' => UploadedFile::fake()->image('receipt.jpg')],
     ];
     foreach ($steps as $step => $fields) {

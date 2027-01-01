@@ -88,6 +88,10 @@ class SettingsController extends Controller
             // update" screen on next launch, logged in or not.
             'member_app_min_build'      => ['nullable', 'integer', 'min:1'],
             'matchmaker_app_min_build'  => ['nullable', 'integer', 'min:1'],
+            // Owner, 1 Jan 2027: "what's new" lines on the update screen, and the daily interest limit.
+            'member_app_update_notes_ur' => ['nullable', 'string', 'max:1000'],
+            'member_app_update_notes_en' => ['nullable', 'string', 'max:1000'],
+            'nikah_interest_daily_limit' => ['nullable', 'integer', 'min:1', 'max:100'],
             'matchmaker_app_android_url' => ['nullable', 'url', 'max:500'],
             'recaptcha_site_key'       => ['nullable', 'string', 'max:255'],
             'recaptcha_secret_key'     => ['nullable', 'string', 'max:255'],
@@ -144,6 +148,7 @@ class SettingsController extends Controller
             'mobile_app_ios_url'       => 'general',
             'member_app_min_build'      => 'general',
             'matchmaker_app_min_build'  => 'general',
+            'nikah_interest_daily_limit' => 'payment',
             'matchmaker_app_android_url' => 'general',
             'recaptcha_site_key'       => 'security',
             'recaptcha_secret_key'     => 'security',
@@ -232,6 +237,9 @@ class SettingsController extends Controller
         // empty) so unchecking every box, or clearing the cities list,
         // actually clears the restriction instead of the last-saved value
         // silently sticking around forever.
+        // Always written, so clearing the box removes the lines.
+        Setting::set('member_app_update_notes_ur', trim((string) $request->input('member_app_update_notes_ur', '')), 'general');
+        Setting::set('member_app_update_notes_en', trim((string) $request->input('member_app_update_notes_en', '')), 'general');
         Setting::set('nikah_discount_marital_statuses', implode(',', $request->input('nikah_discount_marital_statuses', [])), 'payment');
         Setting::set('nikah_discount_genders', implode(',', $request->input('nikah_discount_genders', [])), 'payment');
         Setting::set('nikah_discount_cities', trim((string) $request->input('nikah_discount_cities', '')), 'payment');

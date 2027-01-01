@@ -45,6 +45,8 @@ return Application::configure(basePath: dirname(__DIR__))
     $middleware->api(append: [
         \App\Http\Middleware\SetApiLocale::class,
         \App\Http\Middleware\NormalizeFormInput::class,
+        // Owner, 1 Jan 2027: a build below the admin's minimum gets 426.
+        \App\Http\Middleware\RequireMinAppBuild::class,
     ]);
     // GitHub can't send a Laravel CSRF token — this route is authenticated
     // instead by an HMAC signature over the raw body (see

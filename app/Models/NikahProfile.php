@@ -114,6 +114,7 @@ class NikahProfile extends Model
             'last_active_at' => 'datetime',
             'payment_confirmed_at' => 'datetime',
             'payment_submitted_at' => 'datetime',
+            'interest_blocked_until' => 'datetime',
             'payment_submitted_by' => 'integer',
             'csr_checked_by' => 'integer',
             'csr_checked_at' => 'datetime',
@@ -569,11 +570,15 @@ class NikahProfile extends Model
         }
 
         // Education match
-        if ($viewer->pref_education) {
+        // 1 Jan 2027: "at least" this level (Master's meets Bachelor's), not
+        // a text match; "Any" / N/A / old free text add no criterion.
+        $prefEducation = \App\Support\NikahRequirements::educationOption(NikahOptions::prefList($viewer->pref_education)[0] ?? null);
+        if ($prefEducation && $prefEducation !== 'N/A') {
             $criteria[] = [
-                'label' => 'Education ('.$viewer->pref_education.')',
+                'label' => 'Education (at least '.$prefEducation.')',
                 'weight' => 10,
-                'matched' => str_contains(strtolower($this->education ?? ''), strtolower($viewer->pref_education)),
+                'matched' => ! \App\Support\NikahRequirements::educationFails($this->education, $prefEducation)
+                    && \App\Support\NikahRequirements::educationOption($this->education) !== null,
             ];
         }
 

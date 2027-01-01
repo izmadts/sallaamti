@@ -51,6 +51,13 @@ class NikahInterestController extends Controller
             return response()->json(['message' => __('db.This person already declined your interest — you can\'t resend it.')], 409);
         }
 
+        // Owner, 1 Jan 2027: the receiver's requirements, a daily limit and a
+        // pause after reports (App\Support\NikahInterestGate). Older builds
+        // show `message` as they do for not_verified.
+        if ($stop = \App\Support\NikahInterestGate::check($myProfile, $profile)) {
+            return response()->json(['code' => $stop['code'], 'message' => $stop['message'], 'failed' => $stop['failed']], $stop['status']);
+        }
+
         $interest = NikahInterest::firstOrCreate([
             'sender_profile_id' => $myProfile->id,
             'receiver_profile_id' => $profile->id,
@@ -86,9 +93,45 @@ class NikahInterestController extends Controller
         // lookup query per interest).
         $blockedProfileIds = NikahBlock::excludedProfileIds($myProfile->id);
 
+        // Owner, 1 Jan 2027 (build 81+): each received interest says whether
+        // the sender meets my requirements, for the two tabs, and whether I
+        // reported it. Older builds get the list exactly as before.
+        $newBuild = \App\Support\NikahRequirements::newBuild($request);
+        $reported = $newBuild
+            ? \App\Models\NikahInterestReport::where('reporter_profile_id', $myProfile->id)->pluck('interest_id')->flip()->all()
+            : [];
+
         return response()->json([
-            'received' => $received->map(fn ($i) => $this->interestPayload($i, $i->sender, $blockedProfileIds)),
+            'received' => $received->map(function ($i) use ($blockedProfileIds, $newBuild, $myProfile, $reported) {
+                $row = $this->interestPayload($i, $i->sender, $blockedProfileIds);
+                if ($newBuild) {
+                    $failed = $i->sender ? \App\Support\NikahRequirements::failsFor($i->sender, $myProfile) : [];
+                    $row['meets_requirements'] = $failed === [];
+                    $row['requirements_failed'] = $failed;
+                    $row['requirements_failed_labels'] = \App\Support\NikahRequirements::labels($failed);
+                    $row['reported'] = isset($reported[$i->id]);
+                }
+
+                return $row;
+            }),
             'sent' => $sent->map(fn ($i) => $this->interestPayload($i, $i->receiver, $blockedProfileIds)),
+        ]);
+    }
+
+    // Owner, 1 Jan 2027: "requirements not met" report on a received interest.
+    // The interest is declined; repeated reports warn and then pause the sender.
+    public function report(Request $request, NikahInterest $interest): JsonResponse
+    {
+        $myProfile = $request->user()->nikahProfile;
+        abort_unless($myProfile && (int) $interest->receiver_profile_id === (int) $myProfile->id, 403);
+        $validated = $request->validate(['note' => ['nullable', 'string', 'max:500']]);
+
+        $result = \App\Support\NikahInterestReports::report($interest, $myProfile, $validated['note'] ?? null);
+
+        return response()->json([
+            'message' => $result['already'] ? __('db.You have already reported this interest.') : __('db.Reported. The interest is declined and our team will look at it.'),
+            'status' => $interest->fresh()->status,
+            'reported' => true,
         ]);
     }
 

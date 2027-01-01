@@ -137,6 +137,11 @@
                         <x-input-label value="Nikah Verification Fee (Rs.)" />
                         <x-text-input name="nikah_verification_fee" type="number" class="w-full mt-1" :value="($settings['nikah_verification_fee'] ?? '') ?: '500'" />
                     </div>
+                    <div>
+                        <x-input-label value="Nikah: interests a member may send per day" />
+                        <x-text-input name="nikah_interest_daily_limit" type="number" min="1" max="100" class="w-full mt-1" :value="($settings['nikah_interest_daily_limit'] ?? '') ?: '5'" />
+                        <p class="text-xs text-gray-400 mt-1">Counted per Pakistan day. Counselor / office proposals have no limit.</p>
+                    </div>
                 </div>
                 <div class="flex items-center gap-3 pt-2">
                     <input type="checkbox" name="nikah_payment_required" id="nikah_payment_required" value="1"
@@ -281,6 +286,15 @@
                     <div>
                         <x-input-label value="Nikah Counselor App — Minimum Build Number" />
                         <x-text-input type="number" name="matchmaker_app_min_build" class="w-full mt-1" :value="$settings['matchmaker_app_min_build'] ?? ''" placeholder="e.g. 4" />
+                    </div>
+                    <div>
+                        <x-input-label value="Member App — What's new (Urdu, one line each)" />
+                        <textarea name="member_app_update_notes_ur" rows="4" dir="rtl" class="w-full mt-1 border-gray-300 rounded-md shadow-sm text-sm">{{ $settings['member_app_update_notes_ur'] ?? '' }}</textarea>
+                    </div>
+                    <div>
+                        <x-input-label value="Member App — What's new (English, one line each)" />
+                        <textarea name="member_app_update_notes_en" rows="4" class="w-full mt-1 border-gray-300 rounded-md shadow-sm text-sm">{{ $settings['member_app_update_notes_en'] ?? '' }}</textarea>
+                        <p class="text-xs text-gray-400 mt-1">Shown on the update screen in both languages. Change it for each release, no new app build needed.</p>
                     </div>
                     <div>
                         <x-input-label value="Nikah Counselor App — Play Store URL" />

@@ -337,6 +337,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/nikah/interests', [NikahInterestController::class, 'index'])->name('nikah.interests');
     Route::post('/nikah/interests/{interest}/accept', [NikahInterestController::class, 'accept'])->name('nikah.interest.accept');
     Route::post('/nikah/interests/{interest}/decline', [NikahInterestController::class, 'decline'])->name('nikah.interest.decline');
+    Route::post('/nikah/interests/{interest}/report', [NikahInterestController::class, 'report'])->middleware('throttle:30,1')->name('nikah.interest.report');
     Route::delete('/nikah/interests/{interest}/cancel', [NikahInterestController::class, 'cancel'])->name('nikah.interest.cancel');
     Route::get('/nikah/interests/{interest}/messages', [NikahGuardianMessageController::class, 'show'])->name('nikah.messages.show');
     Route::post('/nikah/interests/{interest}/messages', [NikahGuardianMessageController::class, 'store'])->middleware('throttle:30,1')->name('nikah.messages.store');
@@ -563,6 +564,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::get('/nikah-guardian-group/{contact}', [NikahVerificationController::class, 'guardianGroup'])->name('nikah.guardian-group')->where('contact', '.*');
         Route::get('/nikah-payments', [NikahPaymentAdminController::class, 'index'])->name('nikah.payments');
         Route::get('nikah-reports', [NikahSafetyController::class, 'adminReports'])->name('nikah.reports');
+        // Owner, 1 Jan 2027: interests that didn't meet the receiver's requirements (App\Support\NikahInterestReports).
+        Route::get('nikah-interest-reports', [\App\Http\Controllers\Admin\NikahInterestReportController::class, 'index'])->name('nikah.interest-reports');
         Route::get('nikah-reports/{report}/conversation', [NikahSafetyController::class, 'reportConversation'])->name('nikah.reports.conversation');
         Route::get('leads/message-reports', [\App\Http\Controllers\Admin\LeadMessageReportController::class, 'index'])->name('leads.message-reports.index');
         Route::get('leads/message-reports/{report}/conversation', [\App\Http\Controllers\Admin\LeadMessageReportController::class, 'conversation'])->name('leads.message-reports.conversation');
@@ -659,6 +662,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::post('/nikah-payments/{profile}/waive', [NikahPaymentAdminController::class, 'waive'])->name('nikah.payments.waive');
         Route::post('nikah-reports/{report}/dismiss', [NikahSafetyController::class, 'dismissReport'])->name('nikah.reports.dismiss');
         Route::post('nikah-reports/{report}/suspend', [NikahSafetyController::class, 'suspendReportedProfile'])->name('nikah.reports.suspend');
+        Route::post('nikah-interest-reports/{profile}/unblock', [\App\Http\Controllers\Admin\NikahInterestReportController::class, 'unblock'])->name('nikah.interest-reports.unblock');
         Route::post('leads/message-reports/{report}/dismiss', [\App\Http\Controllers\Admin\LeadMessageReportController::class, 'dismiss'])->name('leads.message-reports.dismiss');
     });
 

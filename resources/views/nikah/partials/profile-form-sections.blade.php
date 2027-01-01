@@ -261,13 +261,14 @@
         </div>
         @php $prefEducation = old('pref_education', $profile->pref_education); @endphp
         <div>
-            <x-input-label for="pref_education" :value="__('db.Preferred Education')" />
+            <x-input-label for="pref_education" :value="__('db.Minimum education') . ' *'" />
             <select id="pref_education" name="pref_education" class="border-gray-300 rounded-md shadow-sm w-full mt-1">
-                <option value="">{{ __('db.Any') }}</option>
+                <option value="">{{ __('db.-- Select --') }}</option>
+                <option value="Any" {{ $prefEducation === 'Any' ? 'selected' : '' }}>{{ __('db.Any') }}</option>
                 @foreach (array_diff(\App\Support\NikahOptions::EDUCATION_LEVELS, ['N/A', 'Other']) as $level)
                 <option value="{{ $level }}" {{ $prefEducation === $level ? 'selected' : '' }}>{{ __('db.' . $level) }}</option>
                 @endforeach
-                @if ($prefEducation && !in_array($prefEducation, \App\Support\NikahOptions::EDUCATION_LEVELS, true))
+                @if ($prefEducation && $prefEducation !== 'Any' && !in_array($prefEducation, \App\Support\NikahOptions::EDUCATION_LEVELS, true))
                 <option value="{{ $prefEducation }}" selected>{{ $prefEducation }}</option>
                 @endif
             </select>

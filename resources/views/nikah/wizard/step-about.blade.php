@@ -69,10 +69,11 @@
                                 $educationLevels = array_diff(\App\Support\NikahOptions::EDUCATION_LEVELS, ['N/A', 'Other']);
                             @endphp
                             <div>
-                                <x-input-label for="pref_education" :value="__('db.Preferred Education')" />
-                                <select id="pref_education" name="pref_education" class="border-gray-300 rounded-md shadow-sm w-full mt-1"
+                                <x-input-label for="pref_education" :value="__('db.Minimum education') . ' *'" />
+                                <select id="pref_education" name="pref_education" required class="border-gray-300 rounded-md shadow-sm w-full mt-1"
                                     title="{{ __('db.Leave as Any if education level doesn\'t matter to you.') }}">
-                                    <option value="">{{ __('db.Any') }}</option>
+                                    <option value="">{{ __('db.-- Select --') }}</option>
+                                    <option value="Any" {{ $prefEducation === 'Any' ? 'selected' : '' }}>{{ __('db.Any') }}</option>
                                     @foreach ($educationLevels as $level)
                                     <option value="{{ $level }}" {{ $prefEducation === $level ? 'selected' : '' }}>{{ $level }}</option>
                                     @endforeach

@@ -282,6 +282,9 @@ class NikahProfileController extends Controller
         // Sallaamti Score (match + Quran courses + complete profile + activity).
         $profiles = $query->orderByDesc('last_active_at')->orderByDesc('created_at')->limit(1000)->get();
 
+        // Owner, 1 Jan 2027: only profiles whose requirements the viewer meets.
+        $profiles = $profiles->filter(fn ($p) => \App\Support\NikahRequirements::meets($myProfile, $p))->values();
+
         $profiles = $profiles->map(function ($profile) use ($myProfile) {
             $breakdown = $profile->matchBreakdownWith($myProfile);
             $profile->match_percentage = $breakdown['percentage'];

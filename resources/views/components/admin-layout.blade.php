@@ -216,6 +216,15 @@
                     <span class="bg-red-400 text-red-900 text-xs font-bold px-1.5 py-0.5 rounded-full">{{ $pendingReports }}</span>
                     @endif
                 </a>
+                <a href="{{ route('admin.nikah.interest-reports') }}"
+                    class="flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition
+                          {{ request()->routeIs('admin.nikah.interest-reports*') ? 'bg-teal-700 text-white' : 'text-teal-100 hover:bg-teal-800' }}">
+                    <span class="flex items-center gap-3"><span class="text-base">🙅</span> Interest Reports</span>
+                    @php $pausedSenders = \App\Support\AdminBadges::count('pausedInterestSenders', fn () => rescue(fn () => \App\Models\NikahProfile::where('interest_blocked_until', '>', now())->count(), 0, false)); @endphp
+                    @if ($pausedSenders > 0)
+                    <span class="bg-red-400 text-red-900 text-xs font-bold px-1.5 py-0.5 rounded-full">{{ $pausedSenders }}</span>
+                    @endif
+                </a>
                 <a href="{{ route('admin.nikah.contact-requests') }}"
                     class="flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition
                           {{ request()->routeIs('admin.nikah.contact-requests*') ? 'bg-teal-700 text-white' : 'text-teal-100 hover:bg-teal-800' }}">

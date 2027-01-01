@@ -78,7 +78,18 @@ class NikahProfileController extends Controller
             ]);
         }
 
-        return response()->json(['has_profile' => true, 'profile' => $this->profilePayload($profile)]);
+        $body = ['has_profile' => true, 'profile' => $this->profilePayload($profile)];
+
+        // Owner, 1 Jan 2027: build 81+ reminds the member (every 3 days) to
+        // fill the partner requirements that aren't set yet.
+        if (\App\Support\NikahRequirements::newBuild($request)) {
+            $missing = \App\Support\NikahRequirements::missing($profile);
+            $body['requirements_missing'] = $missing !== [];
+            $body['requirements_missing_fields'] = $missing;
+            $body['requirements_missing_labels'] = \App\Support\NikahRequirements::labels($missing);
+        }
+
+        return response()->json($body);
     }
 
     public function store(Request $request): JsonResponse
@@ -119,7 +130,7 @@ class NikahProfileController extends Controller
         }
 
         $strict = (int) $request->header('X-App-Build', 0) >= self::SHARED_WIZARD_FROM_BUILD;
-        $rules = collect($this->nikahProfileRules($profile, $strict))->only(array_unique($submittedKeys))->toArray();
+        $rules = collect($this->nikahProfileRules($profile, $strict, \App\Support\NikahRequirements::newBuild($request)))->only(array_unique($submittedKeys))->toArray();
 
         if ($request->has('gender')) {
             $rules['gender'] = ['required', 'in:male,female'];
