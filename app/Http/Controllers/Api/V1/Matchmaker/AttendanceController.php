@@ -31,6 +31,16 @@ class AttendanceController extends Controller
             'lat' => ['nullable', 'numeric', 'between:-90,90'],
             'lng' => ['nullable', 'numeric', 'between:-180,180'],
         ]);
+
+        // Owner, 1 Jan 2027: today's report first (NC app build 36+).
+        if ($data['state'] === 'offline' && \App\Support\NcDailyReports::missingBeforeOffline($request->user(), $request)) {
+            return response()->json([
+                'code' => 'daily_report_required',
+                'message' => __('db.Please send today\'s report before going Offline.'),
+                'report' => \App\Support\NcDailyReports::payload($request->user()),
+            ], 409);
+        }
+
         NcPresence::change($request->user(), $data['state'], $data);
 
         $message = match ($data['state']) {
@@ -101,6 +111,23 @@ class AttendanceController extends Controller
         $range = \App\Support\NcStats::range($request->input('range'), $request->input('from'), $request->input('to'));
 
         return response()->json(\App\Support\NcStats::overview($request->user(), $range));
+    }
+
+    // Owner, 1 Jan 2027: the end-of-day report (figures filled by the app + one line).
+    public function dailyReport(Request $request): JsonResponse
+    {
+        return response()->json(\App\Support\NcDailyReports::payload($request->user()));
+    }
+
+    public function submitDailyReport(Request $request): JsonResponse
+    {
+        $data = $request->validate(['note' => ['required', 'string', 'min:3', 'max:1000']], [
+            'note.required' => __('db.Write one line about your day.'),
+            'note.min' => __('db.Write one line about your day.'),
+        ]);
+        \App\Support\NcDailyReports::submit($request->user(), $data['note']);
+
+        return response()->json(['message' => __('db.Report sent. Thank you for today\'s work!')] + \App\Support\NcDailyReports::payload($request->user()));
     }
 
     public function today(Request $request): JsonResponse

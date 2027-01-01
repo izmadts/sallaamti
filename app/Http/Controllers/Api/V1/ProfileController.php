@@ -85,6 +85,38 @@ class ProfileController extends Controller
         return response()->json(['message' => __('db.Your picture has been updated.'), 'user' => new UserResource($user->fresh())]);
     }
 
+    /**
+     * Google Play account deletion policy (1 Jan 2027): a member deletes their
+     * account from inside the app, same as the website (ProfileController::destroy):
+     * deactivated now, kept 30 days (logging in again brings it back), then
+     * purged by accounts:purge-deactivated. Someone without a password of
+     * their own (Google / phone OTP sign-up) types DELETE instead.
+     */
+    public function deleteAccount(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        if ($user->has_real_password) {
+            $request->validate(['password' => ['required', 'current_password']], [
+                'password.required' => __('db.Enter your password to confirm.'),
+                'password.current_password' => __('db.The password is incorrect.'),
+            ]);
+        } else {
+            $request->validate(['confirm' => ['required', 'in:DELETE,delete']], [
+                'confirm.required' => __('db.Type DELETE to confirm.'),
+                'confirm.in' => __('db.Type DELETE to confirm.'),
+            ]);
+        }
+
+        $user->deactivate();
+        rescue(fn () => $user->deviceTokens()->delete(), null, false);
+        $user->tokens()->delete();
+
+        return response()->json([
+            'message' => __('db.Your account has been deleted. Your data is kept safe for 30 days: log in again in that time to bring it back. After 30 days it is deleted for good.'),
+        ]);
+    }
+
     public function updatePassword(Request $request): JsonResponse
     {
         $user = $request->user();

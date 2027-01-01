@@ -750,6 +750,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('commissions/ledger/{entry}/unflag', [\App\Http\Controllers\Admin\CommissionController::class, 'unflag'])->name('commissions.unflag')->middleware('can:commissions.manage');
     Route::post('commissions/ledger/{entry}/reclassify', [\App\Http\Controllers\Admin\CommissionController::class, 'reclassify'])->name('commissions.reclassify')->middleware('can:commissions.manage');
     Route::post('commissions/bonus', [\App\Http\Controllers\Admin\CommissionController::class, 'grantBonus'])->name('commissions.bonus')->middleware('can:commissions.manage');
+    // Owner, 1 Jan 2027: counselors' withdrawal requests (App\Support\CommissionWithdrawals).
+    Route::get('commissions/withdrawals', [\App\Http\Controllers\Admin\CommissionWithdrawalController::class, 'index'])->name('commissions.withdrawals')->middleware('can:commissions.view');
+    Route::post('commissions/withdrawals/{withdrawal}/paid', [\App\Http\Controllers\Admin\CommissionWithdrawalController::class, 'paid'])->name('commissions.withdrawals.paid')->middleware('can:commissions.manage');
+    Route::post('commissions/withdrawals/{withdrawal}/reject', [\App\Http\Controllers\Admin\CommissionWithdrawalController::class, 'reject'])->name('commissions.withdrawals.reject')->middleware('can:commissions.manage');
 
     // Sallaamti Wall moderation (permission-gated)
     Route::get('wall', [DuaWallAdminController::class, 'index'])->name('wall.index')->middleware('can:wall.view');

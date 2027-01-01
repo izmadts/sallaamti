@@ -27,8 +27,12 @@ class NcAttendanceController extends Controller
         $users = User::role(NcWork::ROLES)->where('is_active', true)->orderBy('name')->get();
         $profiles = NcWorkProfile::whereIn('user_id', $users->pluck('id'))->get()->keyBy('user_id');
         $stored = NcDailySummary::whereDate('date', $date)->whereIn('user_id', $users->pluck('id'))->get()->keyBy('user_id');
+        // Owner, 1 Jan 2027: each counselor's end-of-day report.
+        $reports = \App\Support\NcDailyReports::enabled()
+            ? \App\Models\NcDailyReport::whereDate('work_date', $date)->whereIn('user_id', $users->pluck('id'))->get()->keyBy('user_id')
+            : collect();
 
-        $rows = $users->map(function (User $u) use ($profiles, $stored, $date, $isToday) {
+        $rows = $users->map(function (User $u) use ($profiles, $stored, $date, $isToday, $reports) {
             $p = $profiles[$u->id] ?? null;
             $summary = $stored[$u->id] ?? null;
             $figures = $isToday || ! $summary ? NcDaySummary::compute($u, $date, $p) : null;
@@ -42,6 +46,7 @@ class NcAttendanceController extends Controller
                 'figures' => $figures ?? array_merge($summary->toArray(), ['target' => NcWork::target($p), 'late' => $summary->late]),
                 'attendance' => $summary?->finalAttendance() ?? ($figures['attendance'] ?? null),
                 'work_day' => NcWork::isWorkDay($p, $date),
+                'report' => $reports[$u->id] ?? null,
             ];
         })->filter(fn ($r) => $tab === 'all' || $r['type'] === $tab)->values();
 

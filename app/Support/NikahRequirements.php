@@ -129,32 +129,131 @@ class NikahRequirements
     }
 
     /**
+     * Owner, 1 Jan 2027 (live data had 183 free-text values): the level
+     * (0 = below Matric … 6 = PhD) read from how people actually type it,
+     * e.g. "Fsc", "F.A", "BA", "M.A english", "middle", "میٹرک". $highest:
+     * a member's own education takes the highest level mentioned ("Hafiz +
+     * F A" = Intermediate); a requirement takes the lowest ("matric or
+     * inter" = Matric). "Any" / "koi bhi" / "no issue" = 'any'. Null when
+     * not understood ("Hafiza", "well educated"): nobody is held to it.
+     */
+    public static function educationLevelFromText(?string $text, bool $highest = true): int|string|null
+    {
+        $t = mb_strtolower(trim((string) $text));
+        if ($t === '') {
+            return null;
+        }
+
+        if (preg_match('/\bany\b/u', $t)) {
+            return 'any';
+        }
+        foreach (['koi bhi', 'کوئی بھی', 'کوی بھی', 'no issue', 'no problem', 'no required', 'not required', 'doesn', 'does not matter',
+            'no matter', 'farq ni', 'farq nahi', 'koi demand', 'compatible', 'جو بھی'] as $anyWord) {
+            if (str_contains($t, $anyWord)) {
+                return 'any';
+            }
+        }
+
+        // Tokens without dots, plus each token joined to the next ("b com" → "bcom", "f a" → "fa").
+        $words = preg_split('/[^\p{L}\p{N}]+/u', str_replace('.', '', $t), -1, PREG_SPLIT_NO_EMPTY);
+        $tokens = $words;
+        foreach ($words as $i => $w) {
+            if (isset($words[$i + 1])) {
+                $tokens[] = $w.$words[$i + 1];
+            }
+        }
+        $has = fn (array $list) => (bool) array_intersect($tokens, $list);
+        $hasPrefix = function (array $prefixes) use ($tokens) {
+            foreach ($tokens as $tok) {
+                foreach ($prefixes as $p) {
+                    if (str_starts_with($tok, $p)) {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        };
+
+        $levels = [];
+        if ($has(['phd', 'doctorate'])) {
+            $levels[] = 6;
+        }
+        if ($hasPrefix(['mphil', 'mfil']) || $has(['ms'])) {
+            $levels[] = 5;
+        }
+        if ($hasPrefix(['master', 'msc', 'mba', 'mcs', 'mcom']) || $has(['ma'])) {
+            $levels[] = 4;
+        }
+        if ($hasPrefix(['bachelor', 'graduat', 'gredeat', 'bsc', 'bcom', 'bba', 'bds', 'mbbs', 'engineer', 'llb', 'bed', 'pharm', 'dpt'])
+            || $has(['ba', 'bs', 'bscs', 'bsit', 'bsse', 'graduation'])) {
+            $levels[] = 3;
+        }
+        if ($hasPrefix(['inter', 'fsc', 'icom', 'ایف']) || $has(['fa', 'ics', 'alevel', 'alevels', '11', '12', '12th', '2ndyear', 'secondyear', '1styear', 'firstyear', '12class'])) {
+            $levels[] = 2;
+        }
+        if ($hasPrefix(['matric', 'metric', 'matrix', 'matic', 'matrek', 'mataric', 'میٹرک', 'olevel']) || $has(['10', '10th', 'ssc'])) {
+            $levels[] = 1;
+        }
+        if ($hasPrefix(['middle', 'middal', 'midl', 'mudil', 'madal', 'midel', 'medal', 'primary', 'پرائمری', 'undermatric', 'andermatric'])
+            || $has(['5', '7', '8', '8th', '9', '9th', '7پاس'])) {
+            $levels[] = 0;
+        }
+
+        if (! $levels) {
+            return null;
+        }
+        // "Under matric" mentions Matric but means below it.
+        if ($has(['undermatric', 'andermatric', 'belowmatric'])) {
+            return 0;
+        }
+
+        return $highest ? max($levels) : min($levels);
+    }
+
+    /** A member's own level: the dropdown value's rank, else read from text. */
+    private static function haveLevel(?string $education): int|string|null
+    {
+        $option = self::educationOption($education);
+        if ($option) {
+            return self::educationRank($option) ?? $option; // Madrassah / Other / N/A stay as their name
+        }
+        $level = self::educationLevelFromText($education, true);
+
+        return is_int($level) ? $level : null;
+    }
+
+    /**
      * Does $education fall short of the minimum $required? Empty, "Any",
-     * "N/A" or an old free-text requirement = no requirement.
+     * "N/A" or a requirement we can't read = no requirement.
      */
     public static function educationFails(?string $education, ?string $required): bool
     {
-        $required = NikahOptions::prefList($required)[0] ?? null;
-        $required = self::educationOption($required);
-        if (! $required || $required === 'N/A') {
+        $raw = NikahOptions::prefList($required)[0] ?? null;
+        $option = self::educationOption($raw);
+        if ($option === 'N/A') {
             return false;
         }
 
-        $have = self::educationOption($education);
-        if (! $have) {
-            return false; // unknown or old free text: not held against them
+        if ($option && self::educationRank($option) === null) {
+            // Madrassah / Other: exactly that (an unknown education passes).
+            $have = self::educationOption($education);
+
+            return $have !== null && $have !== $option;
         }
 
-        $needRank = self::educationRank($required);
-        if ($needRank === null) {
-            // Madrassah / Other: exactly that.
-            return $have !== $required;
+        $needRank = $option ? self::educationRank($option) : self::educationLevelFromText($raw, false);
+        if (! is_int($needRank)) {
+            return false; // empty, Any, or not understood
         }
 
-        $haveRank = self::educationRank($have);
+        $have = self::haveLevel($education);
+        if ($have === null) {
+            return false; // unknown: not held against them
+        }
 
         // Madrassah / N/A / Other against a level: not met.
-        return $haveRank === null || $haveRank < $needRank;
+        return ! is_int($have) || $have < $needRank;
     }
 
     /**

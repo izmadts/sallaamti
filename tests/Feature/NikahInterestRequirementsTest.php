@@ -244,3 +244,17 @@ test('a build below the minimum gets 426 with Urdu and English; meta and unknown
     $this->withHeaders(['X-App-Build' => '20', 'User-Agent' => 'SallaamtiNikahCounselor/20 (Android)'])->getJson('/api/v1/meta/app-version?app=matchmaker')->assertOk();
     expect(class_exists(RequireMinAppBuild::class))->toBeTrue();
 });
+
+test('free-text education from old profiles is read smartly; anything unclear rules nobody out', function () {
+    // Her requirement typed as free text: "minimum bachelor".
+    $her = reqProfile('female', ['pref_education' => 'minimum bachelor', 'pref_marital_status' => 'Any']);
+
+    expect(NikahRequirements::educationFails('F.A', $her->pref_education))->toBeTrue()
+        ->and(NikahRequirements::educationFails('M.A english', $her->pref_education))->toBeFalse()
+        ->and(NikahRequirements::educationFails('Bs botany', $her->pref_education))->toBeFalse()
+        ->and(NikahRequirements::educationFails('Under matric', 'Matric / O-Levels'))->toBeTrue()
+        ->and(NikahRequirements::educationFails('well educated', $her->pref_education))->toBeFalse()
+        ->and(NikahRequirements::educationFails('Middle', 'koi bhi'))->toBeFalse()
+        ->and(NikahRequirements::educationFails('Middle', 'Hafiza'))->toBeFalse()
+        ->and(NikahRequirements::educationFails('matric', 'Matric or inter'))->toBeFalse();
+});

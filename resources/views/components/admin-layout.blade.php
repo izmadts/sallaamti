@@ -261,8 +261,17 @@
                 @endcan
                 <a href="{{ route('admin.commissions.ledger') }}"
                     class="flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition
-                          {{ request()->routeIs('admin.commissions.*') && !request()->routeIs('admin.commissions.rules*') ? 'bg-teal-700 text-white' : 'text-teal-100 hover:bg-teal-800' }}">
+                          {{ request()->routeIs('admin.commissions.*') && !request()->routeIs('admin.commissions.rules*') && !request()->routeIs('admin.commissions.withdrawals*') ? 'bg-teal-700 text-white' : 'text-teal-100 hover:bg-teal-800' }}">
                     <span class="flex items-center gap-3"><span class="text-base">💰</span> Commission Ledger</span>
+                </a>
+                <a href="{{ route('admin.commissions.withdrawals') }}"
+                    class="flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition
+                          {{ request()->routeIs('admin.commissions.withdrawals*') ? 'bg-teal-700 text-white' : 'text-teal-100 hover:bg-teal-800' }}">
+                    <span class="flex items-center gap-3"><span class="text-base">💸</span> Withdrawals</span>
+                    @php $waitingWithdrawals = \App\Support\AdminBadges::count('waitingWithdrawals', fn () => rescue(fn () => \App\Models\CommissionWithdrawal::where('status', 'requested')->count(), 0, false)); @endphp
+                    @if ($waitingWithdrawals > 0)
+                    <span class="bg-yellow-400 text-yellow-900 text-xs font-bold px-1.5 py-0.5 rounded-full">{{ $waitingWithdrawals }}</span>
+                    @endif
                 </a>
                 <a href="{{ route('admin.commissions.rules') }}"
                     class="flex items-center gap-3 px-3 py-2 rounded-lg transition

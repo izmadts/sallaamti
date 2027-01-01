@@ -96,6 +96,21 @@
                     @endforeach
                 </div>
                 @endif
+                @if ($row['report'])
+                <div class="mt-3 rounded-lg p-3 text-sm" style="background:#ecfdf5; border:1px solid #a7f3d0">
+                    <p class="font-semibold text-emerald-800">📝 Daily report · {{ $row['report']->submitted_at?->timezone('Asia/Karachi')->format('h:i A') }}</p>
+                    <p class="text-gray-800 mt-1">“{{ $row['report']->note }}”</p>
+                    @if ($row['report']->figures)
+                    <div class="mt-2 flex flex-wrap gap-1.5">
+                        @foreach ($row['report']->figures as $fig)
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full text-white" style="background: {{ $fig['color'] ?? '#6b7280' }}">{{ $fig['icon'] ?? '' }} {{ $fig['label'] ?? '' }}: {{ $fig['count'] ?? 0 }}</span>
+                        @endforeach
+                    </div>
+                    @endif
+                </div>
+                @elseif ($row['work_day'] && ($row['summary'] || $isToday))
+                <p class="mt-2 text-xs text-amber-700 font-semibold">📝 No daily report yet</p>
+                @endif
                 @if ($row['summary']?->attendance_override)
                 <p class="mt-2 text-xs text-gray-500">✏️ Changed from {{ ucfirst($row['summary']->attendance ?? '—') }} by {{ $row['summary']->overrideBy?->name ?? 'admin' }}: “{{ $row['summary']->override_reason }}”</p>
                 @endif

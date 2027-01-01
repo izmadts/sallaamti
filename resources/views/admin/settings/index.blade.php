@@ -142,6 +142,11 @@
                         <x-text-input name="nikah_interest_daily_limit" type="number" min="1" max="100" class="w-full mt-1" :value="($settings['nikah_interest_daily_limit'] ?? '') ?: '5'" />
                         <p class="text-xs text-gray-400 mt-1">Counted per Pakistan day. Counselor / office proposals have no limit.</p>
                     </div>
+                    <div>
+                        <x-input-label value="Nikah Counselor: minimum withdrawal (Rs.)" />
+                        <x-text-input name="nc_min_withdraw" type="number" min="100" class="w-full mt-1" :value="($settings['nc_min_withdraw'] ?? '') ?: '1000'" />
+                        <p class="text-xs text-gray-400 mt-1">A counselor can ask to be paid once their approved commission reaches this amount (Commission › Withdrawals).</p>
+                    </div>
                 </div>
                 <div class="flex items-center gap-3 pt-2">
                     <input type="checkbox" name="nikah_payment_required" id="nikah_payment_required" value="1"

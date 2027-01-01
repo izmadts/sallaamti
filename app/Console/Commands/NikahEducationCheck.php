@@ -10,8 +10,8 @@ use Illuminate\Console\Command;
 /**
  * Owner, 1 Jan 2027: the "minimum education" check only understands the
  * dropdown values. This lists profiles whose education / pref_education is
- * old free text (those are never held against anyone, so nobody is blocked
- * by them, but they also can't be matched on education).
+ * old free text, and how the matcher reads it ("Fsc" = Intermediate, "koi
+ * bhi" = Any; anything it can't read rules nobody out).
  *
  * --fix rewrites a value that only differs in case or spacing to the
  * dropdown spelling; everything else is left for the office to correct.
@@ -21,6 +21,17 @@ class NikahEducationCheck extends Command
     protected $signature = 'nikah:education-check {--fix : Rewrite values that only differ in case / spacing} {--dry-run : Only report (default)}';
 
     protected $description = 'Report Nikah profiles whose education or minimum education is outside the dropdown list';
+
+    /** How the matcher reads a free-text value (1 Jan 2027). */
+    private static function reading(int|string|null $level): string
+    {
+        return match (true) {
+            $level === 'any' => 'Any (nobody ruled out)',
+            $level === null => 'not understood (nobody ruled out)',
+            $level === 0 => 'below Matric',
+            default => array_search($level, NikahRequirements::EDUCATION_RANK, true) ?: (string) $level,
+        };
+    }
 
     public function handle(): int
     {
@@ -44,7 +55,7 @@ class NikahEducationCheck extends Command
                         $changes[$field] = $option;
                         $rows[] = [$p->id, $field, $value, '→ '.$option];
                     } else {
-                        $rows[] = [$p->id, $field, $value, 'not in list'];
+                        $rows[] = [$p->id, $field, $value, 'understood as: '.self::reading(NikahRequirements::educationLevelFromText($value, $field === 'education'))];
                     }
                 }
                 if ($fix && $changes) {

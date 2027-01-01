@@ -125,6 +125,8 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::post('notification-preferences', [ProfileController::class, 'updateNotificationPreferences'])->name('notification-preferences.update');
             Route::post('password', [ProfileController::class, 'updatePassword'])->name('password.update');
             Route::post('avatar', [ProfileController::class, 'updateAvatar'])->middleware('throttle:10,1')->name('avatar.update');
+            // Google Play account deletion policy (1 Jan 2027): delete from inside the app.
+            Route::post('delete-account', [ProfileController::class, 'deleteAccount'])->middleware('throttle:5,1')->name('delete-account');
         });
 
         // "Make a profile for my son/daughter" (owner, 12 Dec 2026).
@@ -338,6 +340,8 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::post('presence', [MatchmakerApi\AttendanceController::class, 'updatePresence'])->middleware('throttle:30,1')->name('presence.update');
             Route::post('activity/batch', [MatchmakerApi\AttendanceController::class, 'batch'])->middleware('throttle:30,1')->name('activity.batch');
             Route::get('today', [MatchmakerApi\AttendanceController::class, 'today'])->name('today');
+            Route::get('daily-report', [MatchmakerApi\AttendanceController::class, 'dailyReport'])->name('daily-report.show');
+            Route::post('daily-report', [MatchmakerApi\AttendanceController::class, 'submitDailyReport'])->middleware('throttle:20,1')->name('daily-report.store');
             Route::get('overview', [MatchmakerApi\AttendanceController::class, 'overview'])->name('overview');
 
 
@@ -381,6 +385,8 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::post('interests/{interest}/decline', [MatchmakerApi\InterestController::class, 'decline'])->name('interests.decline');
 
             Route::get('commissions', [MatchmakerApi\CommissionController::class, 'index'])->name('commissions.index');
+            Route::get('withdrawals', [MatchmakerApi\CommissionController::class, 'withdrawals'])->name('withdrawals.index');
+            Route::post('withdrawals', [MatchmakerApi\CommissionController::class, 'requestWithdrawal'])->middleware('throttle:10,1')->name('withdrawals.store');
             Route::get('performance', [MatchmakerApi\PerformanceController::class, 'index'])->name('performance.index');
             Route::get('referral', [MatchmakerApi\ReferralController::class, 'show'])->name('referral.show')->middleware('feature:referral');
             Route::get('meta/enums', [MatchmakerApi\MetaController::class, 'enums'])->name('meta.enums');

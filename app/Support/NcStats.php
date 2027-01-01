@@ -195,6 +195,8 @@ class NcStats
                 'calls_due_today' => (clone $mine)->whereDate('next_follow_up_at', '<=', $today)->whereNotIn('status', Lead::NO_FOLLOW_UP_STATUSES)->count(),
                 'overdue' => (clone $mine)->whereDate('next_follow_up_at', '<', $today)->whereNotIn('status', Lead::NO_FOLLOW_UP_STATUSES)->count(),
                 'statuses' => $statusNow,
+                // 1 Jan 2027: the home screen's single leads section also shows batches out.
+                'active_batches' => (clone $mine)->whereHas('proposalBatches', fn ($q) => $q->whereIn('status', ['sent', 'partially_responded']))->count(),
             ],
             'target' => [
                 'daily' => NcWork::target(NcWork::profile($user)),
