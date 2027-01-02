@@ -29,6 +29,14 @@ class PakistanCities
             'Sargodha', 'Sheikhupura', 'Shikarpur', 'Sialkot', 'Sibi', 'Skardu',
             'Sukkur', 'Swabi', 'Swat', 'Taxila', 'Toba Tek Singh', 'Turbat', 'Vehari',
             'Wah Cantt', 'Wazirabad',
+            // Owner, 2 Jan 2027: towns people write with their area.
+            'Arifwala', 'Badin', 'Burewala', 'Depalpur', 'Dinga', 'Fort Abbas', 'Ghotki',
+            'Gujar Khan', 'Haroonabad', 'Hasilpur', 'Jalalpur Jattan', 'Kandhkot', 'Karak',
+            'Kotri', 'Lakki Marwat', 'Lala Musa', 'Liaquatpur', 'Minchinabad', 'Mithi',
+            'Nankana Sahib', 'Narang Mandi', 'Pasrur', 'Pindi Bhattian', 'Rajanpur',
+            'Renala Khurd', 'Samundri', 'Shahdadkot', 'Shakargarh', 'Shorkot', 'Shujabad',
+            'Sujawal', 'Talagang', 'Tandlianwala', 'Tando Adam', 'Tando Allahyar', 'Taunsa',
+            'Thatta', 'Timergara', 'Umerkot', 'Zhob',
         ];
     }
 
@@ -51,6 +59,25 @@ class PakistanCities
         'ملتان' => 'Multan', 'فیصل آباد' => 'Faisalabad', 'پشاور' => 'Peshawar', 'کوئٹہ' => 'Quetta', 'گوجرانوالہ' => 'Gujranwala',
         'سیالکوٹ' => 'Sialkot', 'حیدرآباد' => 'Hyderabad', 'سرگودھا' => 'Sargodha', 'بہاولپور' => 'Bahawalpur',
     ];
+
+    // A listed city written exactly (any case, with or without spaces or
+    // dots) or a known short form; no guessing.
+    public static function exact(?string $raw): ?string
+    {
+        $key = mb_strtolower(trim(preg_replace('/\s+/u', ' ', (string) $raw), " .-/"));
+        if ($key === '') {
+            return null;
+        }
+        $compact = str_replace([' ', '.', '-'], '', $key);
+        foreach (self::all() as $city) {
+            $c = mb_strtolower($city);
+            if ($c === $key || str_replace(' ', '', $c) === $compact) {
+                return $city;
+            }
+        }
+
+        return self::ALIASES[$key] ?? self::ALIASES[$compact] ?? null;
+    }
 
     // The one city a typed value surely means, or null: exact name (any
     // case), a known short form, or the same consonants ("lhre" → l,h,r =

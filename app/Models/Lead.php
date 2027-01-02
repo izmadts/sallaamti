@@ -544,8 +544,16 @@ class Lead extends Model
         // value that is only a province ("Punjab") stays as it is.
         $beforeProvince = $value;
         $value = preg_replace('/\b(kpk|k\.p\.k|kp|khyber\s*pakhtunkhwa|punjab|panjab|sindh|balochistan|baluchistan|azad\s*kashmir|a\.?j\.?k|gilgit[\s-]*baltistan)\b\.?/iu', '', $value) ?? $value;
-        // "Karachi(As Soon Shift To Lahore)", "Kohat (Kpk)": the part before the bracket.
-        if (preg_match('/^([^(]+)\(/u', $value, $m) && trim($m[1]) !== '') {
+        // A city in brackets is the city ("Chak Mubark (Sargodha)" is Sargodha,
+        // Chak Mubark its area); other brackets are dropped ("Karachi(As
+        // Soon Shift To Lahore)", "Kohat (Kpk)" is Kohat).
+        if (preg_match('/^([^(]+)\(([^)]*)\)?/u', $value, $m) && trim($m[1]) !== '') {
+            $inBrackets = trim($m[2] ?? '', " .,-");
+            if ($inBrackets !== '' && ($city = self::knownCity($inBrackets))) {
+                $area = trim($m[1], " .,-/");
+
+                return [$city, $area !== '' ? mb_convert_case($area, MB_CASE_TITLE, 'UTF-8') : null];
+            }
             $value = $m[1];
         }
         $value = trim(preg_replace('/\s+/u', ' ', str_replace(['(', ')'], ' ', $value)));
@@ -562,12 +570,16 @@ class Lead extends Model
         $title = fn (string $s) => mb_convert_case($s, MB_CASE_TITLE, 'UTF-8');
         if (str_contains($value, ',')) {
             $parts = array_values(array_filter(array_map('trim', explode(',', $value))));
-            foreach ($parts as $i => $part) {
-                [$city, $area] = self::cityInWords($part);
-                if ($city) {
-                    $rest = array_filter(array_merge([$area], array_slice($parts, 0, $i), array_slice($parts, $i + 1)));
+            // A main city in any part first ("Teh, Jand Dist, Attock ..." is
+            // Attock), then a town we know written alone ("Dhirkot , Bagh").
+            foreach ([false, true] as $townsToo) {
+                foreach (array_reverse($parts, true) as $i => $part) {
+                    [$city, $area] = $townsToo ? [self::knownCity($part), null] : self::cityInWords($part, false);
+                    if ($city) {
+                        $rest = array_filter(array_merge([$area], array_slice($parts, 0, $i), array_slice($parts, $i + 1)));
 
-                    return [$city, $rest ? $title(implode(', ', $rest)) : null];
+                        return [$city, $rest ? $title(implode(', ', $rest)) : null];
+                    }
                 }
             }
 
@@ -579,43 +591,63 @@ class Lead extends Model
         return $city ? [$city, $area ? $title($area) : null] : [$title($value), null];
     }
 
-    // The known city in a few words, and the words around it: the whole
-    // value, else the longest known city at the start ("Faisal Abad Maunera
-    // Abad"), else at the end ("Chowk Azam Layyah").
-    private static function cityInWords(string $value): array
+    private const CITY_FILLER = ['mein', 'main', 'city', 'shehar', 'shahar', 'se', 'say', 'ka', 'ki', 'ke', 'in', 'now', 'pk', 'شہر', 'سٹی'];
+
+    /**
+     * The city in a few words and the words around it. The whole value when
+     * it is a city or town we know; else a main city (App\Support\PakistanCities)
+     * anywhere in it, the last one first (owner: the city is mostly written
+     * last, "Khanewal Multan" is Multan), spelt right first, then one misspelt word ("Jhulam");
+     * "Multan Road Lahore" is Lahore. A smaller town is only taken when it
+     * is the whole value ("Lakki Marwat" stays, not "Lakki"), so an unknown
+     * village is never cut into a wrong place.
+     */
+    private static function cityInWords(string $value, bool $townsToo = true): array
     {
-        if ($city = self::knownCity($value)) {
+        if ($townsToo && ($city = self::knownCity($value))) {
             return [$city, null];
         }
-        $words = preg_split('/\s+/u', trim($value));
+        $words = preg_split('/[\s\/]+/u', trim($value), -1, PREG_SPLIT_NO_EMPTY);
         $count = count($words);
-        $filler = ['mein', 'main', 'city', 'shehar', 'shahar', 'se', 'say', 'ka', 'ki', 'ke'];
-        $area = function (array $w) use ($filler) {
-            $w = array_filter($w, fn ($x) => ! in_array(mb_strtolower(trim($x, '.')), $filler, true));
+        $area = function (array $w) {
+            $w = array_filter($w, fn ($x) => ! in_array(mb_strtolower(trim($x, '.')), self::CITY_FILLER, true));
 
             return $w ? trim(implode(' ', $w), " .-/") : null;
         };
-        for ($take = min(4, $count - 1); $take >= 1; $take--) {
-            $head = array_slice($words, 0, $take);
-            $city = self::knownCity(implode(' ', $head)) ?? ($take > 1 ? self::knownCity(implode('', $head)) : null);
-            if ($city) {
-                return [$city, $area(array_slice($words, $take))];
+
+        foreach ([false, true] as $fuzzy) {
+            for ($size = $fuzzy ? 1 : min(4, $count); $size >= 1; $size--) {
+                // From the end: people write the area first, the city last.
+                for ($i = $count - $size; $i >= 0; $i--) {
+                    // "Multan Road": a road named after a city.
+                    if (in_array(mb_strtolower($words[$i + $size] ?? ''), ['road', 'rd', 'rd.'], true)) {
+                        continue;
+                    }
+                    // "Tehsil Sahiwal Sargodha": the tehsil's name is an area.
+                    if ($i > 0 && in_array(mb_strtolower(trim($words[$i - 1], '.,')), ['tehsil', 'tehseel', 'tahsil', 'tehsel', 'teh', 'tehs'], true)) {
+                        continue;
+                    }
+                    $slice = array_slice($words, $i, $size);
+                    $city = $fuzzy
+                        ? (mb_strlen($slice[0]) >= 4 ? \App\Support\PakistanCities::canonical(trim($slice[0], '.-')) : null)
+                        : (\App\Support\PakistanCities::exact(implode(' ', $slice)) ?? ($size > 1 ? \App\Support\PakistanCities::exact(implode('', $slice)) : null));
+                    if ($city) {
+                        return [$city, $area(array_merge(array_slice($words, 0, $i), array_slice($words, $i + $size)))];
+                    }
+                }
             }
         }
-        for ($take = min(3, $count - 1); $take >= 1; $take--) {
-            $tail = array_slice($words, -$take);
-            $city = self::knownCity(implode(' ', $tail)) ?? ($take > 1 ? self::knownCity(implode('', $tail)) : null);
-            if ($city) {
-                return [$city, $area(array_slice($words, 0, $count - $take))];
+
+        // A town we know written with filler words ("City Narang Mandi").
+        if ($townsToo) {
+            $rest = array_values(array_filter($words, fn ($x) => ! in_array(mb_strtolower(trim($x, '.')), self::CITY_FILLER, true)));
+            if ($rest && count($rest) < $count && ($city = self::knownCity(implode(' ', $rest)))) {
+                return [$city, null];
             }
         }
 
         return [null, null];
     }
-
-    // A real town name stays as it is ("Hasilpur" is not "Haripur");
-    // otherwise a short form or misspelling of a listed city ("Dear Ghazi
-    // Khan", "Dgkhan", "Faislabad") becomes that city. Null when unknown.
     // "Area: Maunera Abad" on the notes, once.
     public static function notesWithArea(?string $notes, ?string $area): ?string
     {
