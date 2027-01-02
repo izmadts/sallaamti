@@ -105,3 +105,27 @@ it('leads:link-profiles joins such leads that already exist', function () {
     expect(Lead::find($auto->id))->toBeNull()
         ->and($office->fresh()->nikah_profile_id)->toBe($profile->id);
 });
+
+it('leads:merge joins a duplicate with another number and counts the verified profile for the kept lead', function () {
+    $nc = vcUser('matchmaker', '03009990105');
+    vcUser('admin', '03009990106');
+    $office = Lead::create(['name' => 'Client', 'phone' => '03009990305', 'city' => 'Lahore', 'gender' => 'male', 'source' => 'facebook', 'status' => 'contacted', 'interest' => 'nikah', 'assigned_to' => $nc->id, 'created_by' => $nc->id]);
+
+    // Same client, account with another number: own-profile lead, verified.
+    $member = vcUser('member', '03009990405');
+    $profile = NikahProfile::create(['user_id' => $member->id, 'age' => 28, 'city' => 'Lahore', 'marital_status' => 'never_married', 'guardian_name' => 'G', 'guardian_contact' => '03009990999']);
+    $profile->forceFill(['payment_status' => 'confirmed'])->save();
+    ProfileVerification::approve($profile->fresh());
+    $auto = Lead::where('nikah_profile_id', $profile->id)->first();
+    expect(vcVerifiedCount($nc))->toBe(0);
+
+    $this->artisan("leads:merge {$office->id} {$auto->id} --dry-run")->expectsOutputToContain('Dry run')->assertSuccessful();
+    expect($office->fresh()->nikah_profile_id)->toBeNull();
+
+    $this->artisan("leads:merge {$office->id} {$auto->id}")->expectsOutputToContain("Merged #{$auto->id} into #{$office->id}")->assertSuccessful();
+
+    expect($office->fresh()->nikah_profile_id)->toBe($profile->id)
+        ->and($office->fresh()->status)->toBe('verified')
+        ->and($auto->fresh()->status)->toBe('closed')
+        ->and(vcVerifiedCount($nc))->toBe(1);
+});
