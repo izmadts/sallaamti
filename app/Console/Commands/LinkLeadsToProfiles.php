@@ -45,6 +45,25 @@ class LinkLeadsToProfiles extends Command
             }
         });
 
+        // Owner, 2 Jan 2027: own-profile leads made before the account had a
+        // phone, next to an office lead with that phone (Lead::joinSelfMadeByPhone).
+        $waiting = Lead::where('origin', Lead::SELF_PROFILE_ORIGIN)->whereNull('assigned_to')->whereNotNull('nikah_profile_id')->get();
+        foreach ($waiting as $auto) {
+            $user = NikahProfile::with('user')->find($auto->nikah_profile_id)?->user;
+            if (! $user) {
+                continue;
+            }
+            $office = Lead::joinSelfMadeByPhone($user, true);
+            if (! $office) {
+                continue;
+            }
+            $linked++;
+            $this->line("Own-profile lead #{$auto->id} removed, office lead #{$office->id} ({$office->name}) -> profile #{$auto->nikah_profile_id}");
+            if (! $dry) {
+                Lead::joinSelfMadeByPhone($user);
+            }
+        }
+
         $this->info(($dry ? 'Would join ' : 'Joined ') . $linked . ' lead(s).');
 
         return self::SUCCESS;

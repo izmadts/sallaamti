@@ -65,3 +65,43 @@ it('finds a verified profile whose Verified row is missing and adds it with --fi
 
     expect(vcVerifiedCount($nc))->toBe(1);
 });
+
+it('joins the office lead when a member who made their profile without a phone adds the phone later', function () {
+    $nc = vcUser('matchmaker', '03009990103');
+    $office = Lead::create(['name' => 'Client', 'phone' => '03009990303', 'city' => 'Lahore', 'gender' => 'male', 'source' => 'facebook', 'status' => 'new', 'interest' => 'nikah', 'assigned_to' => $nc->id, 'created_by' => $nc->id]);
+
+    $member = User::create(['name' => 'No Phone Member', 'email' => 'nophone@example.test', 'password' => Hash::make('Test-Pass-123')]);
+    $member->forceFill(['is_active' => true])->save();
+    $profile = NikahProfile::create(['user_id' => $member->id, 'age' => 28, 'city' => 'Lahore', 'marital_status' => 'never_married', 'guardian_name' => 'G', 'guardian_contact' => '03009990999']);
+
+    $auto = Lead::where('nikah_profile_id', $profile->id)->first();
+    expect($auto)->not->toBeNull()->and($auto->origin)->toBe(Lead::SELF_PROFILE_ORIGIN)->and($auto->phone)->toBeNull();
+
+    $member->update(['phone' => '03009990303']);
+
+    expect(Lead::find($auto->id))->toBeNull()
+        ->and($office->fresh()->nikah_profile_id)->toBe($profile->id)
+        ->and(Lead::where('nikah_profile_id', $profile->id)->count())->toBe(1);
+
+    $profile->forceFill(['payment_status' => 'confirmed'])->save();
+    ProfileVerification::approve($profile->fresh());
+    expect(vcVerifiedCount($nc))->toBe(1);
+});
+
+it('leads:link-profiles joins such leads that already exist', function () {
+    $nc = vcUser('matchmaker', '03009990104');
+    $member = User::create(['name' => 'Late Phone', 'email' => 'latephone@example.test', 'password' => Hash::make('Test-Pass-123')]);
+    $profile = NikahProfile::create(['user_id' => $member->id, 'age' => 28, 'city' => 'Lahore', 'marital_status' => 'never_married', 'guardian_name' => 'G', 'guardian_contact' => '03009990999']);
+    $auto = Lead::where('nikah_profile_id', $profile->id)->first();
+    // Phone added without the hook (as on live before this fix), then the office lead.
+    User::whereKey($member->id)->update(['phone' => '03009990304']);
+    $office = Lead::create(['name' => 'Client', 'phone' => '03009990304', 'city' => 'Lahore', 'gender' => 'male', 'source' => 'facebook', 'status' => 'new', 'interest' => 'nikah', 'assigned_to' => $nc->id, 'created_by' => $nc->id]);
+    expect(Lead::find($auto->id))->not->toBeNull();
+
+    $this->artisan('leads:link-profiles --dry-run')->expectsOutputToContain("Own-profile lead #{$auto->id} removed")->assertSuccessful();
+    expect(Lead::find($auto->id))->not->toBeNull();
+
+    $this->artisan('leads:link-profiles')->assertSuccessful();
+    expect(Lead::find($auto->id))->toBeNull()
+        ->and($office->fresh()->nikah_profile_id)->toBe($profile->id);
+});

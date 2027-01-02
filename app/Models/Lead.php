@@ -858,11 +858,51 @@ class Lead extends Model
         if (!$key) {
             return;
         }
+        self::joinSelfMadeByPhone($user);
         $profile = $user->nikahProfile ?? null;
         $status = self::statusFromProfile($profile, true);
         foreach (self::whereNull('nikah_profile_id')->where('interest', 'nikah')->where('phone', 'like', '%' . $key)->get() as $lead) {
             $lead->applyAutoStatus($status);
         }
+    }
+
+    // Owner, 2 Jan 2027 (lead #2885 next to #2557): a member who made their
+    // profile before their account had a phone got a waiting own-profile lead
+    // with no phone. When the phone arrives, the office lead with that phone
+    // takes the profile and the waiting lead goes (one lead per person);
+    // without an office lead the waiting lead just gets the phone.
+    public static function joinSelfMadeByPhone(User $user, bool $dryRun = false): ?self
+    {
+        $key = self::phoneKey($user->phone);
+        $profileId = $key ? NikahProfile::where('user_id', $user->id)->value('id') : null;
+        if (! $profileId) {
+            return null;
+        }
+        $auto = self::where('origin', self::SELF_PROFILE_ORIGIN)->whereNull('assigned_to')
+            ->where('nikah_profile_id', $profileId)->orderBy('id')->first();
+        if (! $auto) {
+            return null;
+        }
+
+        $office = self::where('phone_key', $key)->where('id', '!=', $auto->id)
+            ->where('interest', 'nikah')->whereNull('nikah_profile_id')
+            ->whereNotIn('status', \App\Support\LeadGuard::CLOSING_STATUSES)
+            ->orderByRaw('assigned_to IS NULL')->orderBy('id')->first();
+
+        if ($dryRun) {
+            return $office;
+        }
+        if ($office) {
+            MatchmakingTimelineEvent::log($office, NikahProfile::find($profileId), 'profile_linked', "Joined to the member's Nikah profile #{$profileId} (their account got this phone number); own-profile lead #{$auto->id} removed.");
+            self::retire($auto, $office);
+
+            return $office;
+        }
+        if (! $auto->phone) {
+            $auto->forceFill(['phone' => $user->phone])->save();
+        }
+
+        return null;
     }
 
     // Found live (21 Nov 2026) auditing the leads stats fix: syncForProfile()/
