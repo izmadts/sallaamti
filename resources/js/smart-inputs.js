@@ -33,9 +33,13 @@ export function normalizePhone(raw) {
     else if (!plus) {
         if (s.length === 11 && s.startsWith('03')) s = '92' + s.slice(1);
         if (s.length === 10 && s.startsWith('3')) s = '92' + s;
+        // Owner, 2 Jan 2027: without + or 00 only a Pakistani mobile is taken;
+        // "716210680" (03 left out) was saved as the foreign +716210680.
+        if (!s.startsWith('92')) return null;
     }
     if (s.startsWith('92')) return /^923\d{9}$/.test(s) ? '0' + s.slice(2) : null;
-    return s.length >= 8 && s.length <= 15 ? '+' + s : null;
+    // Abroad: a country code (never 0) and 10 to 15 digits in all.
+    return s.length >= 10 && s.length <= 15 && !s.startsWith('0') ? '+' + s : null;
 }
 
 function hint(input, text) {
