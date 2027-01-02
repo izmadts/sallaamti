@@ -516,21 +516,34 @@ class Lead extends Model
     // city. Returns null for input with nothing left to keep.
     public static function normalizeCity(?string $raw): ?string
     {
+        return self::cityAndArea($raw)[0];
+    }
+
+    /**
+     * Owner, 2 Jan 2027 ("city ke sath aage area likha howa hy"): the city
+     * and whatever else was written with it ("Faisal Abad Maunera Abad" ->
+     * Faisalabad + Maunera Abad; "Tehsil Sahiwal Sargodha" -> Sargodha +
+     * Tehsil Sahiwal). The area is kept in the lead's notes.
+     *
+     * @return array{0: ?string, 1: ?string}
+     */
+    public static function cityAndArea(?string $raw): array
+    {
         $value = trim((string) $raw);
         if ($value === '') {
-            return null;
+            return [null, null];
         }
 
-        // Owner, 2 Jan 2027: "D I Khan", "D,I,Khan", "D.G.Khan".
+        // "D I Khan", "D,I,Khan", "D.G.Khan".
         if (preg_match('/^d[\s.,]*([ig])[\s.,]*khan$/iu', $value, $m)) {
-            return strtolower($m[1]) === 'i' ? 'Dera Ismail Khan' : 'Dera Ghazi Khan';
+            return [strtolower($m[1]) === 'i' ? 'Dera Ismail Khan' : 'Dera Ghazi Khan', null];
         }
 
         $value = preg_replace('/\b(pakistan|distt\.?|district)\b/iu', '', $value) ?? $value;
         // Province with the city ("Dera Ismael Khan Kpk", "bhimber ajk"). A
         // value that is only a province ("Punjab") stays as it is.
         $beforeProvince = $value;
-        $value = preg_replace('/\b(kpk|k\.p\.k|kp|khyber\s*pakhtunkhwa|punjab|sindh|balochistan|baluchistan|azad\s*kashmir|a\.?j\.?k|gilgit[\s-]*baltistan)\b\.?/iu', '', $value) ?? $value;
+        $value = preg_replace('/\b(kpk|k\.p\.k|kp|khyber\s*pakhtunkhwa|punjab|panjab|sindh|balochistan|baluchistan|azad\s*kashmir|a\.?j\.?k|gilgit[\s-]*baltistan)\b\.?/iu', '', $value) ?? $value;
         // "Karachi(As Soon Shift To Lahore)", "Kohat (Kpk)": the part before the bracket.
         if (preg_match('/^([^(]+)\(/u', $value, $m) && trim($m[1]) !== '') {
             $value = $m[1];
@@ -541,27 +554,78 @@ class Lead extends Model
             $value = trim($beforeProvince, " \t\n\r\0\x0B,.-()");
         }
         if ($value === '') {
-            return null;
+            return [null, null];
         }
 
         // "Gujranwala,Kamoke", "Lahore, Punjab": the first part that is a city
         // we know; with none ("Teh, Jand Dist, Attock ...") the value stays whole.
+        $title = fn (string $s) => mb_convert_case($s, MB_CASE_TITLE, 'UTF-8');
         if (str_contains($value, ',')) {
-            foreach (array_filter(array_map('trim', explode(',', $value))) as $part) {
-                if ($city = self::knownCity($part)) {
-                    return $city;
+            $parts = array_values(array_filter(array_map('trim', explode(',', $value))));
+            foreach ($parts as $i => $part) {
+                [$city, $area] = self::cityInWords($part);
+                if ($city) {
+                    $rest = array_filter(array_merge([$area], array_slice($parts, 0, $i), array_slice($parts, $i + 1)));
+
+                    return [$city, $rest ? $title(implode(', ', $rest)) : null];
                 }
             }
 
-            return mb_convert_case(preg_replace('/\s*,\s*/u', ', ', $value), MB_CASE_TITLE, 'UTF-8');
+            return [$title(preg_replace('/\s*,\s*/u', ', ', $value)), null];
         }
 
-        return self::knownCity($value) ?? mb_convert_case($value, MB_CASE_TITLE, 'UTF-8');
+        [$city, $area] = self::cityInWords($value);
+
+        return $city ? [$city, $area ? $title($area) : null] : [$title($value), null];
+    }
+
+    // The known city in a few words, and the words around it: the whole
+    // value, else the longest known city at the start ("Faisal Abad Maunera
+    // Abad"), else at the end ("Chowk Azam Layyah").
+    private static function cityInWords(string $value): array
+    {
+        if ($city = self::knownCity($value)) {
+            return [$city, null];
+        }
+        $words = preg_split('/\s+/u', trim($value));
+        $count = count($words);
+        $filler = ['mein', 'main', 'city', 'shehar', 'shahar', 'se', 'say', 'ka', 'ki', 'ke'];
+        $area = function (array $w) use ($filler) {
+            $w = array_filter($w, fn ($x) => ! in_array(mb_strtolower(trim($x, '.')), $filler, true));
+
+            return $w ? trim(implode(' ', $w), " .-/") : null;
+        };
+        for ($take = min(4, $count - 1); $take >= 1; $take--) {
+            $head = array_slice($words, 0, $take);
+            $city = self::knownCity(implode(' ', $head)) ?? ($take > 1 ? self::knownCity(implode('', $head)) : null);
+            if ($city) {
+                return [$city, $area(array_slice($words, $take))];
+            }
+        }
+        for ($take = min(3, $count - 1); $take >= 1; $take--) {
+            $tail = array_slice($words, -$take);
+            $city = self::knownCity(implode(' ', $tail)) ?? ($take > 1 ? self::knownCity(implode('', $tail)) : null);
+            if ($city) {
+                return [$city, $area(array_slice($words, 0, $count - $take))];
+            }
+        }
+
+        return [null, null];
     }
 
     // A real town name stays as it is ("Hasilpur" is not "Haripur");
     // otherwise a short form or misspelling of a listed city ("Dear Ghazi
     // Khan", "Dgkhan", "Faislabad") becomes that city. Null when unknown.
+    // "Area: Maunera Abad" on the notes, once.
+    public static function notesWithArea(?string $notes, ?string $area): ?string
+    {
+        if (! $area || str_contains(mb_strtolower((string) $notes), mb_strtolower($area))) {
+            return $notes;
+        }
+
+        return trim('Area: ' . $area . ($notes ? "\n" . $notes : ''));
+    }
+
     private static function knownCity(string $value): ?string
     {
         $key = mb_strtolower($value);
@@ -574,7 +638,11 @@ class Lead extends Model
             }
         }
 
-        return self::pakistanCityMap()[$key] ?? \App\Support\PakistanCities::canonical($value);
+        $plain = str_replace(['.', '-', '/'], '', $value);
+
+        return self::pakistanCityMap()[$key]
+            ?? \App\Support\PakistanCities::canonical($value)
+            ?? ($plain !== $value && $plain !== '' ? \App\Support\PakistanCities::canonical($plain) : null);
     }
 
     // Every lead/counselor city in this system is a Pakistani one — the
@@ -1016,7 +1084,9 @@ class Lead extends Model
             // Owner, 2 Jan 2027: one name per city in the filter, whichever
             // screen, form or app wrote it ("Dear Ghazi Khan", "Dgkhan").
             if ($lead->isDirty('city') && filled($lead->city)) {
-                $lead->city = self::normalizeCity($lead->city);
+                [$city, $area] = self::cityAndArea($lead->city);
+                $lead->city = $city;
+                $lead->notes = self::notesWithArea($lead->notes, $area);
             }
             if (in_array($lead->status, self::NO_FOLLOW_UP_STATUSES, true)) {
                 $lead->next_follow_up_at = null;

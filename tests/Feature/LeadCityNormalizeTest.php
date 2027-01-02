@@ -18,7 +18,7 @@ it('turns misspellings, short forms and provinces into one city name', function 
     ['D,I,Khan', 'Dera Ismail Khan'],
     ['D I Khan', 'Dera Ismail Khan'],
     ['D.G.Khan', 'Dera Ghazi Khan'],
-    ['Teh, Jand Dist, Attock P/O Box Kahal', 'Teh, Jand Dist, Attock P/O Box Kahal'],
+    ['Teh, Jand Dist, Attock P/O Box Kahal', 'Attock'],
     ['Chak Mubark (Sargodha)', 'Chak Mubark'],
     ['Karachi(As Soon Shift To Lahore)', 'Karachi'],
     ['Kohat (Kpk)', 'Kohat'],
@@ -47,4 +47,30 @@ it('cleans the city whenever a lead is saved, and the command fixes old leads', 
 
     $this->artisan('leads:normalize-cities')->assertSuccessful();
     expect($lead->fresh()->city)->toBe('Dera Ghazi Khan');
+});
+
+it('takes the city out of a city written with its area or town', function (string $typed, string $city, ?string $area) {
+    expect(Lead::cityAndArea($typed))->toBe([$city, $area]);
+})->with([
+    ['Faisal Abad Maunera Abad', 'Faisalabad', 'Maunera Abad'],
+    ['Faisalabad Panjab', 'Faisalabad', null],
+    ['G.r.w', 'Gujranwala', null],
+    ['Chowk azam layyah', 'Layyah', 'Chowk Azam'],
+    ['Tehsil Sahiwal  Sargodha', 'Sargodha', 'Tehsil Sahiwal'],
+    ['taxila mughal market', 'Taxila', 'Mughal Market'],
+    ['Gujranwala  Mein', 'Gujranwala', null],
+    ['Gujranwala cantt', 'Gujranwala', 'Cantt'],
+    ['khanewal Multan', 'Khanewal', 'Multan'],
+    ['Wah model town Wah Cantt', 'Wah Cantt', 'Wah Model Town'],
+    ['poona Samahni, district bhimber Azad kashmir', 'Bhimber', 'Poona Samahni'],
+    ['Faqir Wali', 'Faqir Wali', null],
+    ['Lahore', 'Lahore', null],
+]);
+
+it('keeps the area in the notes when a lead is saved', function () {
+    $lead = Lead::create(['name' => 'Client', 'phone' => '03009990502', 'city' => 'Faisal Abad Maunera Abad', 'notes' => 'Called once', 'gender' => 'male', 'source' => 'facebook', 'status' => 'new', 'interest' => 'nikah']);
+    $lead = $lead->fresh();
+
+    expect($lead->city)->toBe('Faisalabad')
+        ->and($lead->notes)->toBe("Area: Maunera Abad\nCalled once");
 });

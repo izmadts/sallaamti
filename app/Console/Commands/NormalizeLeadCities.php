@@ -27,20 +27,26 @@ class NormalizeLeadCities extends Command
             ->selectRaw('city, COUNT(*) as n')->groupBy('city')->orderBy('city')->get();
 
         foreach ($cities as $row) {
-            $clean = Lead::normalizeCity($row->city);
+            [$clean, $area] = Lead::cityAndArea($row->city);
             if ($clean === $row->city) {
                 continue;
             }
-            $rows[] = [$row->city, $clean ?? '(empty)', $row->n];
+            $rows[] = [$row->city, $clean ?? '(empty)', $area ?? '', $row->n];
             $leads += (int) $row->n;
             if (! $dry) {
-                // No model events: only the name changes, nothing else should react.
-                DB::table('leads')->where('city', $row->city)->update(['city' => $clean]);
+                // No model events: only the name changes (and the area goes
+                // to the notes), nothing else should react.
+                foreach (DB::table('leads')->where('city', $row->city)->get(['id', 'notes']) as $lead) {
+                    DB::table('leads')->where('id', $lead->id)->update([
+                        'city' => $clean,
+                        'notes' => Lead::notesWithArea($lead->notes, $area),
+                    ]);
+                }
             }
         }
 
         if ($rows) {
-            $this->table(['Written as', 'Becomes', 'Leads'], $rows);
+            $this->table(['Written as', 'City', 'Area (to notes)', 'Leads'], $rows);
         }
         $this->info(($dry ? 'Would change ' : 'Changed ') . count($rows) . " spelling(s) on {$leads} lead(s).");
         if (! $dry) {
