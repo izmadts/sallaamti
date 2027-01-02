@@ -92,7 +92,7 @@ class CounselingBookingController extends Controller
         } elseif ($step === 'describe') {
             $validated = $request->validate([
                 'subject' => ['required', 'string', 'max:255'],
-                'description' => ['required', 'string', 'min:20', 'max:5000'],
+                'description' => ['required', 'string', 'max:5000', new \App\Rules\MinWords($request->boolean('is_urgent') ? \App\Rules\MinWords::COUNSELING_URGENT : \App\Rules\MinWords::COUNSELING)],
                 'is_anonymous' => ['nullable', 'boolean'],
                 'is_urgent' => ['nullable', 'boolean'],
             ]);
