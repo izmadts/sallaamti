@@ -94,7 +94,9 @@ class PakistanCities
         if (mb_strlen($typed) < 4 || ! preg_match('/^[a-z]+$/', $typed)) {
             return null;
         }
-        $allowed = mb_strlen($typed) <= 6 ? 1 : 2;
+        // 7 letters or fewer: one change only ("Sajawal" is Sujawal, not
+        // Sahiwal; "Ghakhar" is not Bhakkar; owner, 2 Jan 2027).
+        $allowed = mb_strlen($typed) <= 7 ? 1 : 2;
         $best = null;
         $bestD = PHP_INT_MAX;
         $second = PHP_INT_MAX;

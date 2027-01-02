@@ -521,17 +521,22 @@ class Lead extends Model
             return null;
         }
 
+        // Owner, 2 Jan 2027: "D I Khan", "D,I,Khan", "D.G.Khan".
+        if (preg_match('/^d[\s.,]*([ig])[\s.,]*khan$/iu', $value, $m)) {
+            return strtolower($m[1]) === 'i' ? 'Dera Ismail Khan' : 'Dera Ghazi Khan';
+        }
+
         $value = preg_replace('/\b(pakistan|distt\.?|district)\b/iu', '', $value) ?? $value;
-        // Owner, 2 Jan 2027: province after the city ("Dera Ismael Khan Kpk",
-        // "Dhirkot , Bagh Azad Kashmir"): the city is the first part. A value
-        // that is only a province ("Punjab") stays as it is.
+        // Province with the city ("Dera Ismael Khan Kpk", "bhimber ajk"). A
+        // value that is only a province ("Punjab") stays as it is.
         $beforeProvince = $value;
         $value = preg_replace('/\b(kpk|k\.p\.k|kp|khyber\s*pakhtunkhwa|punjab|sindh|balochistan|baluchistan|azad\s*kashmir|a\.?j\.?k|gilgit[\s-]*baltistan)\b\.?/iu', '', $value) ?? $value;
-        $value = trim(preg_replace('/\s+/u', ' ', $value));
-        if (str_contains($value, ',')) {
-            $value = trim(explode(',', $value)[0]);
+        // "Karachi(As Soon Shift To Lahore)", "Kohat (Kpk)": the part before the bracket.
+        if (preg_match('/^([^(]+)\(/u', $value, $m) && trim($m[1]) !== '') {
+            $value = $m[1];
         }
-        $value = trim($value, " \t\n\r\0\x0B,.-()");
+        $value = trim(preg_replace('/\s+/u', ' ', str_replace(['(', ')'], ' ', $value)));
+        $value = trim($value, " \t\n\r\0\x0B,.-/");
         if ($value === '') {
             $value = trim($beforeProvince, " \t\n\r\0\x0B,.-()");
         }
@@ -539,25 +544,37 @@ class Lead extends Model
             return null;
         }
 
-        $key = mb_strtolower($value);
-        if (isset(self::CITY_ALIASES[$key])) {
-            $value = self::CITY_ALIASES[$key];
-            $key = mb_strtolower($value);
+        // "Gujranwala,Kamoke", "Lahore, Punjab": the first part that is a city
+        // we know; with none ("Teh, Jand Dist, Attock ...") the value stays whole.
+        if (str_contains($value, ',')) {
+            foreach (array_filter(array_map('trim', explode(',', $value))) as $part) {
+                if ($city = self::knownCity($part)) {
+                    return $city;
+                }
+            }
+
+            return mb_convert_case(preg_replace('/\s*,\s*/u', ', ', $value), MB_CASE_TITLE, 'UTF-8');
         }
 
-        // A real town name stays as it is ("Hasilpur" is not "Haripur");
-        // otherwise a short form or misspelling of a listed city ("Dear Ghazi
-        // Khan", "Dgkhan", "Faislabad") becomes that city.
-        $known = self::pakistanCityMap()[$key] ?? null;
+        return self::knownCity($value) ?? mb_convert_case($value, MB_CASE_TITLE, 'UTF-8');
+    }
+
+    // A real town name stays as it is ("Hasilpur" is not "Haripur");
+    // otherwise a short form or misspelling of a listed city ("Dear Ghazi
+    // Khan", "Dgkhan", "Faislabad") becomes that city. Null when unknown.
+    private static function knownCity(string $value): ?string
+    {
+        $key = mb_strtolower($value);
+        if (isset(self::CITY_ALIASES[$key])) {
+            return self::CITY_ALIASES[$key];
+        }
         foreach (\App\Support\PakistanCities::all() as $listed) {
             if (mb_strtolower($listed) === $key) {
-                $known = $listed;
+                return $listed;
             }
         }
 
-        return $known
-            ?? \App\Support\PakistanCities::canonical($value)
-            ?? mb_convert_case($value, MB_CASE_TITLE, 'UTF-8');
+        return self::pakistanCityMap()[$key] ?? \App\Support\PakistanCities::canonical($value);
     }
 
     // Every lead/counselor city in this system is a Pakistani one — the
