@@ -22,18 +22,22 @@ class MatchmakerApplicationController extends Controller
 
     public function index(Request $request)
     {
-        // Eager-loaded so the index view can flag a deactivated certified
-        // counselor (user->is_active) without an N+1 per row.
+        // Owner, 2 Jan 2027: the team's performance like Google Search
+        // Console on top (a period, every number against the period before,
+        // NcTeamStats), a leaderboard of working counselors with their payout
+        // account, and the application pipeline with stage chips and search.
+        $range = \App\Support\NcStats::range($request->query('range', 'last_7'), $request->query('from'), $request->query('to'));
+
+        // Eager-loaded so the list can flag a deactivated certified counselor
+        // (user->is_active) without an N+1 per row.
         $query = MatchmakerApplication::with('user')->latest();
 
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
-        // Separate from pipeline `status` — a certified counselor asking
-        // for their physical card mailed is an ongoing fulfillment task,
-        // not a stage in the certification pipeline, so it gets its own
-        // filter rather than being folded into the Stage dropdown.
+        // Separate from the pipeline `status`: a certified counselor asking
+        // for their physical card is a fulfilment task, not a stage.
         if ($request->filled('card_status')) {
             match ($request->card_status) {
                 'requested' => $query->whereNotNull('card_requested_at')->whereNull('card_dispatched_at'),
@@ -42,29 +46,69 @@ class MatchmakerApplicationController extends Controller
             };
         }
 
+        $search = trim((string) $request->query('q', ''));
+        if ($search !== '') {
+            $like = '%' . str_replace(['%', '_'], ['\%', '\_'], $search) . '%';
+            $digits = preg_replace('/\D+/', '', $search);
+            $query->where(function ($q) use ($like, $digits) {
+                $q->where('full_name', 'like', $like)->orWhere('counselor_code', 'like', $like)->orWhere('area', 'like', $like);
+                if (strlen($digits) >= 4) {
+                    $q->orWhere('mobile_number', 'like', '%' . substr($digits, -10) . '%');
+                }
+            });
+        }
+
         $applications = $query->paginate(20)->withQueryString();
         $pendingCardRequests = MatchmakerApplication::whereNotNull('card_requested_at')->whereNull('card_dispatched_at')->count();
+        $stageCounts = MatchmakerApplication::selectRaw('status, COUNT(*) as n')->groupBy('status')->pluck('n', 'status')->map(fn ($n) => (int) $n);
 
-        // A matchmaker account doesn't have to come through this pipeline
-        // at all — admin can grant the role directly from Users > Roles.
-        // Those accounts were previously invisible on this page entirely
-        // (this page only ever queried MatchmakerApplication rows), even
-        // though they're real, currently-working counselors. Shown as
-        // their own section, always, regardless of the stage filter,
-        // since they have no stage to filter by.
+        // A matchmaker account doesn't have to come through this pipeline:
+        // admin can grant the role directly from Users > Roles. Shown as
+        // their own section, always, regardless of the stage filter.
         $directRoleUsers = User::role('matchmaker')
             ->whereNotIn('id', MatchmakerApplication::whereNotNull('user_id')->pluck('user_id'))
             ->orderBy('name')
             ->get();
 
-        // Owner (21 Nov 2026): "NC list dekhte hi unki performance bhi
-        // saath saath show ho" — quick-glance leads/touched/status-changes
-        // per counselor on this list, batched in two grouped queries rather
-        // than one pair per row (see CounselorActivity::bulkFor()).
+        // Everyone who can hold leads: certified (or still-working) counselors
+        // with an account, plus direct-role accounts.
+        $teamApps = MatchmakerApplication::with('user')->whereNotNull('user_id')
+            ->whereNotIn('status', MatchmakerApplication::TERMINAL_EXIT_STATUSES)->get()
+            ->filter(fn ($a) => $a->user && $a->user->is_active && $a->user->hasRole('matchmaker'))
+            ->unique('user_id');
+        $teamIds = $teamApps->pluck('user_id')->merge($directRoleUsers->pluck('id'))->unique()->values()->all();
+
+        $cards = \App\Support\NcTeamStats::cards($teamIds, $range);
+        $perUser = \App\Support\NcTeamStats::perUser($teamIds, $range['from'], $range['to']);
+        $leaderboard = collect($teamApps->all())->map(fn ($a) => ['user' => $a->user, 'application' => $a])
+            ->merge($directRoleUsers->map(fn ($u) => ['user' => $u, 'application' => null]))
+            ->map(fn ($row) => $row + ['stats' => $perUser[$row['user']->id] ?? array_fill_keys(array_keys(\App\Support\NcTeamStats::METRICS), 0)])
+            ->sortByDesc(fn ($row) => [$row['stats']['verified'], $row['stats']['registered'], $row['stats']['contacted'], $row['stats']['called']])
+            ->values();
+        // The search box narrows the leaderboard too (name, code, area, phone).
+        if ($search !== '') {
+            $needle = mb_strtolower($search);
+            $digits = preg_replace('/\D+/', '', $search);
+            $leaderboard = $leaderboard->filter(function ($row) use ($needle, $digits) {
+                $a = $row['application'];
+                $hay = mb_strtolower(implode(' ', array_filter([$row['user']->name, $a?->full_name, $a?->counselor_code, $a?->area])));
+                $phone = preg_replace('/\D+/', '', (string) ($a?->mobile_number ?? $row['user']->phone));
+
+                return str_contains($hay, $needle) || (strlen($digits) >= 4 && str_contains($phone, substr($digits, -10)));
+            })->values();
+        }
+
+        // Quick all-time figures per row of the pipeline list (leads held,
+        // touched, status changes), batched (CounselorActivity::bulkFor()).
         $counselorIds = $applications->pluck('user_id')->merge($directRoleUsers->pluck('id'))->filter()->all();
         $activityStats = \App\Support\CounselorActivity::bulkFor($counselorIds);
 
-        return view('admin.matchmaker-applications.index', compact('applications', 'directRoleUsers', 'pendingCardRequests', 'activityStats'));
+        $ranges = collect(\App\Support\NcStats::RANGES)->map(fn ($k) => ['key' => $k, 'label' => \App\Support\NcStats::rangeLabel($k)]);
+
+        return view('admin.matchmaker-applications.index', compact(
+            'applications', 'directRoleUsers', 'pendingCardRequests', 'activityStats',
+            'range', 'ranges', 'cards', 'leaderboard', 'stageCounts', 'search'
+        ));
     }
 
     public function show(MatchmakerApplication $matchmakerApplication, \App\Services\Matchmaking\CounselorPerformanceCalculator $calculator)
