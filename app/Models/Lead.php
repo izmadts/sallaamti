@@ -522,7 +522,19 @@ class Lead extends Model
         }
 
         $value = preg_replace('/\b(pakistan|distt\.?|district)\b/iu', '', $value) ?? $value;
-        $value = trim($value, " \t\n\r\0\x0B,.-");
+        // Owner, 2 Jan 2027: province after the city ("Dera Ismael Khan Kpk",
+        // "Dhirkot , Bagh Azad Kashmir"): the city is the first part. A value
+        // that is only a province ("Punjab") stays as it is.
+        $beforeProvince = $value;
+        $value = preg_replace('/\b(kpk|k\.p\.k|kp|khyber\s*pakhtunkhwa|punjab|sindh|balochistan|baluchistan|azad\s*kashmir|a\.?j\.?k|gilgit[\s-]*baltistan)\b\.?/iu', '', $value) ?? $value;
+        $value = trim(preg_replace('/\s+/u', ' ', $value));
+        if (str_contains($value, ',')) {
+            $value = trim(explode(',', $value)[0]);
+        }
+        $value = trim($value, " \t\n\r\0\x0B,.-()");
+        if ($value === '') {
+            $value = trim($beforeProvince, " \t\n\r\0\x0B,.-()");
+        }
         if ($value === '') {
             return null;
         }
@@ -533,9 +545,19 @@ class Lead extends Model
             $key = mb_strtolower($value);
         }
 
+        // A real town name stays as it is ("Hasilpur" is not "Haripur");
+        // otherwise a short form or misspelling of a listed city ("Dear Ghazi
+        // Khan", "Dgkhan", "Faislabad") becomes that city.
         $known = self::pakistanCityMap()[$key] ?? null;
+        foreach (\App\Support\PakistanCities::all() as $listed) {
+            if (mb_strtolower($listed) === $key) {
+                $known = $listed;
+            }
+        }
 
-        return $known ?? mb_convert_case($value, MB_CASE_TITLE, 'UTF-8');
+        return $known
+            ?? \App\Support\PakistanCities::canonical($value)
+            ?? mb_convert_case($value, MB_CASE_TITLE, 'UTF-8');
     }
 
     // Every lead/counselor city in this system is a Pakistani one — the
@@ -973,6 +995,11 @@ class Lead extends Model
             // so 0300-1234567, +92 300 1234567 and 3001234567 all find the lead.
             if ($lead->isDirty('phone') || ($lead->phone && ! $lead->phone_key)) {
                 $lead->phone_key = self::phoneKey($lead->phone);
+            }
+            // Owner, 2 Jan 2027: one name per city in the filter, whichever
+            // screen, form or app wrote it ("Dear Ghazi Khan", "Dgkhan").
+            if ($lead->isDirty('city') && filled($lead->city)) {
+                $lead->city = self::normalizeCity($lead->city);
             }
             if (in_array($lead->status, self::NO_FOLLOW_UP_STATUSES, true)) {
                 $lead->next_follow_up_at = null;

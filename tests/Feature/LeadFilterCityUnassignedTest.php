@@ -24,7 +24,7 @@ test('the city dropdown is sorted A-Z', function () {
 
     $this->actingAs($admin)->get(route('admin.leads.index'))
         ->assertOk()
-        ->assertSeeInOrder(['Abbottabad (1 open)', 'lahore (1 open)', 'Multan (1 open)']);
+        ->assertSeeInOrder(['Abbottabad (1 open)', 'Lahore (1 open)', 'Multan (1 open)']);
 });
 
 test('assigned to "Unassigned" shows only leads without a counselor', function () {
