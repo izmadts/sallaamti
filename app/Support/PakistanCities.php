@@ -30,7 +30,7 @@ class PakistanCities
             'Sukkur', 'Swabi', 'Swat', 'Taxila', 'Toba Tek Singh', 'Turbat', 'Vehari',
             'Wah Cantt', 'Wazirabad',
             // Owner, 2 Jan 2027: towns people write with their area.
-            'Arifwala', 'Badin', 'Burewala', 'Depalpur', 'Dinga', 'Fort Abbas', 'Ghotki',
+            'Arifwala', 'Badin', 'Burewala', 'Depalpur', 'Dinga', 'Farooqabad', 'Fort Abbas', 'Ghotki',
             'Gujar Khan', 'Haroonabad', 'Hasilpur', 'Jalalpur Jattan', 'Kandhkot', 'Karak',
             'Kotri', 'Lakki Marwat', 'Lala Musa', 'Liaquatpur', 'Minchinabad', 'Mithi',
             'Nankana Sahib', 'Narang Mandi', 'Pasrur', 'Pindi Bhattian', 'Rajanpur',
@@ -53,6 +53,10 @@ class PakistanCities
         'skt' => 'Sialkot', 'pew' => 'Peshawar', 'psh' => 'Peshawar', 'peshawer' => 'Peshawar', 'pishawar' => 'Peshawar',
         'qta' => 'Quetta', 'kweta' => 'Quetta', 'hyd' => 'Hyderabad', 'sgd' => 'Sargodha', 'srgodha' => 'Sargodha',
         'bwp' => 'Bahawalpur', 'dgk' => 'Dera Ghazi Khan', 'dgkhan' => 'Dera Ghazi Khan', 'dik' => 'Dera Ismail Khan', 'dikhan' => 'Dera Ismail Khan',
+        // 2 Jan 2027 (leads): Mandi Bahauddin as people write it.
+        'mondibaodin' => 'Mandi Bahauddin', 'mandibaodin' => 'Mandi Bahauddin', 'mindibowdin' => 'Mandi Bahauddin', 'mandibowdin' => 'Mandi Bahauddin',
+        'mandibahawadin' => 'Mandi Bahauddin', 'mandibhaudin' => 'Mandi Bahauddin', 'mainde bahauddin' => 'Mandi Bahauddin', 'mandibahaudin' => 'Mandi Bahauddin',
+        'farooq abad' => 'Farooqabad',
         'ryk' => 'Rahim Yar Khan', 'tts' => 'Toba Tek Singh', 'mbd' => 'Mandi Bahauddin', 'shp' => 'Sheikhupura', 'skp' => 'Sheikhupura',
         'ajk' => 'Muzaffarabad', 'mzd' => 'Muzaffarabad', 'nwb' => 'Nawabshah', 'nawab shah' => 'Nawabshah',
         'lahore' => 'Lahore', 'لاہور' => 'Lahore', 'کراچی' => 'Karachi', 'اسلام آباد' => 'Islamabad', 'راولپنڈی' => 'Rawalpindi',
@@ -128,6 +132,10 @@ class PakistanCities
         $bestD = PHP_INT_MAX;
         $second = PHP_INT_MAX;
         foreach (self::all() as $city) {
+            // Same first letter only: "Farooq Abad" is not Haroonabad.
+            if ($typed[0] !== mb_strtolower($city)[0]) {
+                continue;
+            }
             $d = levenshtein($typed, str_replace(' ', '', mb_strtolower($city)));
             if ($d < $bestD) {
                 $second = $bestD;
